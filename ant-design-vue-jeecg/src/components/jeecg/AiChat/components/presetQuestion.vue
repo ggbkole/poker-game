@@ -19,12 +19,7 @@
     </svg>
     <div class="content">
       <ul ref="ulElem">
-        <li
-          v-for="(item, index) in data"
-          :key="index"
-          class="item"
-          @click="handleQuestion(item)"
-        >
+        <li v-for="(item, index) in data" :key="index" class="item" @click="handleQuestion(item)">
           {{ item }}
         </li>
       </ul>
@@ -54,64 +49,64 @@ export default {
   name: 'PresetQuestion',
   data() {
     return {
-      data: ['请介绍一下正图科技', '介绍一下卫星影像平台？', '你可以干什么？'],
+      data: ['请介绍一下深圳市强瑞精密技术股份有限公司', '介绍一下卫星影像平台？', '你可以干什么？'],
       leftBtnStatus: '',
       rightBtnStatus: '',
       btnShow: false,
       timer: null
-    };
+    }
   },
   mounted() {
     this.$nextTick(() => {
-      const ulElem = this.$refs.ulElem;
-      ulElem.addEventListener('scroll', this.handleScroll);
-      this.handleScroll({ target: ulElem });
-    });
+      const ulElem = this.$refs.ulElem
+      ulElem.addEventListener('scroll', this.handleScroll)
+      this.handleScroll({ target: ulElem })
+    })
   },
   beforeDestroy() {
-    const ulElem = this.$refs.ulElem;
+    const ulElem = this.$refs.ulElem
     if (ulElem) {
-      ulElem.removeEventListener('scroll', this.handleScroll);
+      ulElem.removeEventListener('scroll', this.handleScroll)
     }
-    clearTimeout(this.timer);
+    clearTimeout(this.timer)
   },
   methods: {
     handleScroll(e) {
-      clearTimeout(this.timer);
+      clearTimeout(this.timer)
       this.timer = setTimeout(() => {
-        const scrollLeft = e.target.scrollLeft;
-        const offsetWidth = e.target.offsetWidth;
-        const scrollWidth = e.target.scrollWidth;
+        const scrollLeft = e.target.scrollLeft
+        const offsetWidth = e.target.offsetWidth
+        const scrollWidth = e.target.scrollWidth
 
-        this.btnShow = scrollWidth > offsetWidth;
+        this.btnShow = scrollWidth > offsetWidth
 
         if (scrollLeft <= 0) {
-          this.leftBtnStatus = 'disabled';
-          this.rightBtnStatus = '';
+          this.leftBtnStatus = 'disabled'
+          this.rightBtnStatus = ''
         } else if (scrollWidth - offsetWidth <= scrollLeft) {
-          this.rightBtnStatus = 'disabled';
-          this.leftBtnStatus = '';
+          this.rightBtnStatus = 'disabled'
+          this.leftBtnStatus = ''
         } else {
-          this.leftBtnStatus = '';
-          this.rightBtnStatus = '';
+          this.leftBtnStatus = ''
+          this.rightBtnStatus = ''
         }
-      }, 100);
+      }, 100)
     },
     onScroll(flag) {
-      const ulElem = this.$refs.ulElem;
-      const offsetWidth = ulElem.offsetWidth;
+      const ulElem = this.$refs.ulElem
+      const offsetWidth = ulElem.offsetWidth
 
       if (flag === 'prev') {
-        ulElem.scrollLeft -= offsetWidth;
+        ulElem.scrollLeft -= offsetWidth
       } else {
-        ulElem.scrollLeft += offsetWidth;
+        ulElem.scrollLeft += offsetWidth
       }
     },
     handleQuestion(item) {
-      this.$emit('outQuestion', item);
+      this.$emit('outQuestion', item)
     }
   }
-};
+}
 </script>
 
 <style lang="less" scoped>
