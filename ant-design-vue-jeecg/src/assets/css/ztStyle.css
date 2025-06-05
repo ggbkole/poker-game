@@ -1,0 +1,7 @@
+.xfCard .ant-tooltip-inner{
+  background-color: #fff;
+  color: #000c17;
+}
+.xfCard .ant-tooltip-arrow::before{
+  background-color: #fff;
+}
