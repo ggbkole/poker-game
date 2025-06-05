@@ -33,6 +33,15 @@ public class ZipUtil {
         if (!srcFile.exists()) {
             throw new RuntimeException(srcFile.getPath() + "所指文件不存在");
         }
+        // 判断目标文件夹是否存在，不存在则创建
+        File destDir = new File(destDirPath);
+        if (!destDir.exists()) {
+            if (!destDir.mkdirs()) {
+                throw new RuntimeException("创建目标文件夹失败: " + destDirPath);
+            }
+            log.info("创建目标文件夹: " + destDirPath);
+        }
+
         // 开始解压
         ZipFile zipFile = null;
         try {
