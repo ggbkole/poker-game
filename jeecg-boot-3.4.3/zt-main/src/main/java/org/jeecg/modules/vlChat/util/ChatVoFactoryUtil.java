@@ -1,0 +1,240 @@
+package org.jeecg.modules.vlChat.util;
+
+import com.alibaba.fastjson.JSONObject;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.rendering.PDFRenderer;
+import org.jeecg.common.exception.JeecgBootException;
+import org.jeecg.common.util.RestUtil;
+import org.jeecg.modules.vlChat.annotation.ApiChat;
+import org.jeecg.modules.vlChat.vo.AiMsgBody;
+import org.jeecg.modules.vlChat.vo.ChatVo;
+import org.jeecg.modules.vlChat.vo.StpData;
+import org.jeecg.modules.vlChat.vo.TuZhi;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+import java.lang.reflect.Field;
+import java.nio.file.Files;
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * 获取ChatVo 工厂类
+ * @author 13603
+ */
+public class ChatVoFactoryUtil {
+
+
+    /**
+     * 获取实体类的字段列表
+     * @param clazz
+     * @return
+     */
+    private static Field[] getAllFields(Class<?> clazz) {
+        List<Field> fieldList = new ArrayList<>();
+        while (clazz != null) {
+            fieldList.addAll(new ArrayList<>(Arrays.asList(clazz.getDeclaredFields())));
+            clazz = clazz.getSuperclass();
+        }
+        Field[] fields = new Field[fieldList.size()];
+        fieldList.toArray(fields);
+        return fields;
+    }
+
+    /**
+     * 获取请求体
+     * @param clazz
+     * @return
+     */
+    private static ChatVo getBy(String imgBase64,Class<?> clazz){
+        ChatVo chatVo = new ChatVo();
+        Field[] allFields = getAllFields(clazz);
+        ChatVo.Format format = chatVo.getFormat();
+
+        String content ="这是一张工业图纸，请严格按照以下要求提取指定字段信息，确保内容准确无误：";
+
+        Map<String,Object> propertiesMap = new HashMap<String,Object>();
+        List<String> requiredList = new ArrayList<>();
+        int num = 1;
+        for (Field field : allFields) {
+            ApiChat annotation = field.getAnnotation(ApiChat.class);
+            if (annotation==null){
+                continue;
+            }
+            Map<String,String> typeMap = new HashMap<String,String>();
+            typeMap.put("type",annotation.type());
+            propertiesMap.put(field.getName(),typeMap);
+            requiredList.add(field.getName());
+            String msg = num+"."+field.getName()+"("+annotation.value()+"):"+annotation.description()+"。";
+            content+= msg;
+            num++;
+        }
+        format.setProperties(propertiesMap);
+        format.setRequired(requiredList);
+        // 处理返回的数据
+        List<ChatVo.Message> messages = chatVo.getMessages();
+        ChatVo.Message message = messages.get(0);
+        message.setContent(content);
+        List<String> images = new ArrayList<>();
+        images.add(imgBase64);
+        message.setImages(images);
+        return chatVo;
+    }
+
+    /**
+     * 图片转Base64的字符串
+     * @param file
+     * @return
+     * @throws IOException
+     */
+    private static String imageToBase64(File file)  {
+        byte[] bytes = new byte[0];
+        try {
+            bytes = Files.readAllBytes(file.toPath());
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        return Base64.getEncoder().encodeToString(bytes);
+    }
+
+
+
+
+    /**
+     * 获取识别的数据
+     * @param file
+     * @param clazz
+     * @return
+     */
+    private static AiMsgBody getImgData(String url,File file,Class<?> clazz){
+        String base64 = imageToBase64(file);
+        ChatVo item = getBy(base64, clazz);
+        String jsonString = JSONObject.toJSONString(item);
+        JSONObject jsonObject = JSONObject.parseObject(jsonString);
+        JSONObject post = RestUtil.post(url, null, jsonObject);
+
+        AiMsgBody aiMsgBody = post.toJavaObject(AiMsgBody.class);
+        return aiMsgBody;
+    }
+
+    /**
+     * 根据图片识别参数
+     * @param url
+     * @param pdfPath
+     * @param outDir
+     * @return
+     */
+    public static TuZhi getImgData(String url,String pdfPath,String outDir) {
+        List<String> imageUrls = null;
+        try {
+            imageUrls = convertPdfToImages(pdfPath,outDir);
+        } catch (IOException e) {
+            throw new JeecgBootException(e.getMessage());
+        }
+        String path = imageUrls.get(0);
+        File file = new File(path);
+        AiMsgBody imgData = getImgData(url,file, TuZhi.class);
+        return JSONObject.parseObject(imgData.getMessage().getContent(), TuZhi.class);
+    }
+
+
+    /**
+     * pdf 转化为多张图片
+     * @param pdfPath
+     * @param outputDir
+     * @return
+     * @throws IOException
+     */
+    public static List<String> convertPdfToImages(String pdfPath,String outputDir) throws IOException {
+        List<String> pathList = new ArrayList<>();
+        String imageFormat ="png";
+        int dpi =300;
+        //String fileName = pdfPath.substring(pdfPath.lastIndexOf("/"), pdfPath.lastIndexOf("."));
+        String fileName = extractFileName(pdfPath);
+        // 加载PDF文档
+        try (PDDocument document = PDDocument.load(new File(pdfPath))) {
+            PDFRenderer renderer = new PDFRenderer(document);
+
+            // 创建输出目录
+            File outputFolder = new File(outputDir);
+            if (!outputFolder.exists()) {
+                outputFolder.mkdirs();
+            }
+            // 遍历每一页并转换为图片
+            for (int page = 0; page < document.getNumberOfPages(); page++) {
+                // 渲染页面为图像
+                BufferedImage image = renderer.renderImageWithDPI(page, dpi);
+                // 生成输出路径
+                String outputPath = String.format("%s"+fileName+"_%d.%s",  outputDir,  page + 1, imageFormat);
+                // 保存图片
+                ImageIO.write(image, imageFormat, new File(outputPath));
+                pathList.add(outputPath);
+            }
+        }
+        return pathList;
+    }
+
+
+    /**
+     * 提取文件名
+     * @param filePath
+     * @return
+     */
+    public static String extractFileName(String filePath) {
+        if (filePath == null || filePath.isEmpty()) {
+            return "";
+        }
+        // 匹配最后一个路径分隔符后的所有字符，直到扩展名前
+        Pattern pattern = Pattern.compile("[/\\\\]([^/\\\\]+)\\.[^/\\\\.]+$");
+        Matcher matcher = pattern.matcher(filePath);
+        if (matcher.find()) {
+            // 返回不带扩展名的文件名
+            return matcher.group(1);
+        }
+        // 处理没有路径分隔符但有扩展名的情况
+        int dotIndex = filePath.lastIndexOf('.');
+        if (dotIndex > 0) {
+            return filePath.substring(0, dotIndex);
+        }
+        // 处理没有扩展名的情况
+        return filePath;
+    }
+
+
+
+
+    /**
+     * 获取stp 解析的数据
+     * @param url
+     * @param file
+     * @return
+     */
+    public static StpData getStpData(String url, File file){
+        JSONObject jsonObject = new JSONObject();
+        jsonObject.put("path",file.getAbsolutePath());
+        JSONObject data = RestUtil.get(url, jsonObject);
+        JSONObject result = data.getJSONObject("result");
+        return result.toJavaObject(StpData.class);
+    }
+
+
+
+    /**
+     * 获取图片数据
+     * @param args
+     */
+//    public static void main(String[] args) {
+//        //TuZhi imgData = getImgData("http://prj.gdzt.net.cn:7010/ollamaApi/chat", "D:/imgText/111.pdf", "D:/imgText");
+//
+//        File file = new File("C:\\Users\\13603\\Desktop\\临时文件\\cs11.stp");
+//        StpData stpData = getStpData("http://127.0.0.1:8000/api/getStpData", file);
+//
+//        System.out.println(stpData);
+//    }
+
+
+
+}
