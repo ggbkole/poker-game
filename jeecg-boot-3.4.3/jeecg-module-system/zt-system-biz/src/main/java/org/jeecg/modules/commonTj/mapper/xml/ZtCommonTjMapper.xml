@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.commonTj.mapper.ZtCommonTjMapper">
+
+    <select id="getSum" parameterType="String"  resultType="java.lang.Double">
+        SELECT ${jhName} FROM ${table} ${ew.customSqlSegment}
+    </select>
+
+    <select id="getSumMap" parameterType="String"  resultType="java.util.Map">
+        SELECT
+            <foreach item="jhName" collection="jhNameList" open="" separator="," close=""> ${jhName} </foreach>
+        FROM ${table} ${ew.customSqlSegment}
+    </select>
+
+
+    <select id="getGroup" parameterType="String"  resultType="java.util.Map">
+        SELECT
+            <foreach item="groupName" collection="groupNameList" open="" separator="," close="">
+                ${groupName}
+            </foreach>,
+            <foreach item="jhName" collection="jhNameList" open="" separator="," close="">
+                ${jhName}
+            </foreach>
+        FROM ${table} ${ew.customSqlSegment}
+        GROUP BY
+        <foreach item="groupByName" collection="groupByNameList" open="" separator="," close="">
+            ${groupByName}
+        </foreach>
+    </select>
+
+</mapper>

@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.ztSystem.mapper.CommonBaseMapper">
+    <sql id="rRenameEw">
+        <if test="ew.sqlSelect != null and ew.sqlSelect != ''">
+            <foreach item="column" index="index" collection="ew.sqlSelect.split(',')" open="" separator="," close="">
+                r.${column}
+            </foreach>
+        </if>
+        <if test="ew.sqlSelect == null or ew.sqlSelect == ''">
+           r.*
+        </if>
+    </sql>
+
+    <sql id="lRenameEw">
+        <if test="ew.sqlSelect != null and ew.sqlSelect != ''">
+            <foreach item="column" index="index" collection="ew.sqlSelect.split(',')" open="" separator="," close="">
+                l.${column}
+            </foreach>
+        </if>
+        <if test="ew.sqlSelect == null or ew.sqlSelect == ''">
+            l.*
+        </if>
+    </sql>
+
+
+
+    <sql id="lRenameEw2">
+        <if test="ew2.sqlSelect != null and ew2.sqlSelect != ''">
+            <foreach item="column" index="index" collection="ew2.sqlSelect.split(',')" open="," separator="," close="">
+                l.${column} AS ${prefixName}_${column}
+            </foreach>
+        </if>
+        <if test="ew2.sqlSelect == null or ew2.sqlSelect == ''">
+            ,l.id AS ${prefixName}_id
+        </if>
+    </sql>
+
+
+    <sql id="rRenameEw2">
+        <if test="ew2.sqlSelect != null and ew2.sqlSelect != ''">
+            <foreach item="column" index="index" collection="ew2.sqlSelect.split(',')" open="," separator="," close="">
+                r.${column} AS ${prefixName}_${column}
+            </foreach>
+        </if>
+        <if test="ew2.sqlSelect == null or ew2.sqlSelect == ''">
+            ,r.id AS ${prefixName}_id
+        </if>
+    </sql>
+
+    <sql id ="selectTitle">*</sql>
+
+    <!-- 三表联查 全部字段   -->
+    <sql id="byAll">
+        SELECT
+        <include refid="selectTitle" />
+        FROM (
+        SELECT <include refid="lRenameEw"/>,scl.id as link_id,scl.expand1,scl.expand2,scl.expand3 <include refid="rRenameEw2"/>
+        FROM ${leftTable} l
+        JOIN sys_common_link scl ON l.id = scl.left_id  AND scl.code=#{code}
+        JOIN ${rightTable} r ON scl.right_id = r.id
+        <if test="ew2 != null">
+            <if test="ew2.nonEmptyOfWhere">
+                WHERE
+            </if>
+            ${rightWhere}
+        </if>
+        )AS ${leftTable}
+        ${ew.customSqlSegment}
+    </sql>
+
+
+
+    <!-- 三表联查 -->
+    <sql id="byEqLeft">
+        SELECT
+        <include refid="selectTitle" />
+        FROM (
+        SELECT <include refid="rRenameEw"/>,scl.id as link_id,scl.left_id,scl.expand1,scl.expand2,scl.expand3 <include refid="lRenameEw2"/>
+               FROM ${leftTable} l
+               JOIN sys_common_link scl ON l.id = scl.left_id  AND scl.code=#{code}
+               JOIN ${rightTable} r ON scl.right_id = r.id
+                <where>
+                    <if test="id != null and id != ''">
+                        l.id = #{id}
+                    </if>
+                </where>
+        )AS ${rightTable}
+        ${ew.customSqlSegment}
+    </sql>
+
+    <sql id="byEqRight">
+        SELECT
+        <include refid="selectTitle" />
+        FROM (
+               SELECT <include refid="lRenameEw"/>, scl.id as link_id,scl.right_id,scl.expand1,scl.expand2,scl.expand3 <include refid="rRenameEw2"/>
+               FROM ${leftTable} l
+               JOIN sys_common_link scl ON l.id = scl.left_id  AND scl.code=#{code}
+               JOIN ${rightTable} r ON scl.right_id = r.id
+               <where>
+                   <if test="id != null and id != ''">
+                       r.id = #{id}
+                   </if>
+               </where>
+        ) AS ${leftTable}
+        ${ew.customSqlSegment}
+    </sql>
+
+
+    <sql id="byInLeft">
+        SELECT
+        <include refid="selectTitle" />
+        FROM (
+               SELECT <include refid="rRenameEw"/>,scl.id as link_id,scl.left_id,scl.expand1,scl.expand2,scl.expand3 <include refid="lRenameEw2"/>
+               FROM ${leftTable} l
+               JOIN sys_common_link scl ON l.id = scl.left_id  AND scl.code=#{code}
+               JOIN ${rightTable} r ON scl.right_id = r.id
+               WHERE l.id IN
+               <foreach item="id" collection="ids" open="(" separator="," close=")">
+                   #{id}
+              </foreach>
+        )AS ${rightTable}
+        ${ew.customSqlSegment}
+    </sql>
+
+    <sql id="byInRight">
+        SELECT
+        <include refid="selectTitle" />
+        FROM (
+               SELECT <include refid="lRenameEw"/>,scl.id as link_id, scl.right_id ,scl.expand1,scl.expand2,scl.expand3 <include refid="rRenameEw2"/>
+               FROM ${leftTable} l
+               JOIN sys_common_link scl ON l.id = scl.left_id  AND scl.code=#{code}
+               JOIN ${rightTable} r ON scl.right_id = r.id
+               WHERE  r.id IN
+               <foreach item="id" collection="ids" open="(" separator="," close=")">
+                   #{id}
+               </foreach>
+         ) AS ${leftTable}
+         ${ew.customSqlSegment}
+    </sql>
+
+    <!--根据左id查询 数据不分页    -->
+    <select id="getListByLeftId" parameterType="String"  resultType="java.util.Map">
+        <include refid="byEqLeft" />
+    </select>
+    <!--根据左id查询 分页    -->
+    <select id="getPageListByLeftId" parameterType="String"  resultType="java.util.Map">
+        <include refid="byEqLeft" />
+    </select>
+    <!--根据 多条左id查询 数据不分页    -->
+    <select id="getListByInLeftId"  resultType="java.util.Map">
+        <include refid="byInLeft" />
+    </select>
+    <!--根据 多条左id查询 分页    -->
+    <select id="getPageListByInLeftId"  resultType="java.util.Map">
+        <include refid="byInLeft" />
+    </select>
+
+    <!--根据右id查询 数据不分页    -->
+    <select id="getListByRightId" parameterType="String"  resultType="java.util.Map">
+        <include refid="byEqRight" />
+    </select>
+    <!--根据右id查询 分页    -->
+    <select id="getPageListByRightId" parameterType="String"  resultType="java.util.Map">
+        <include refid="byEqRight" />
+    </select>
+
+    <!--根据 多条右id查询 数据不分页    -->
+    <select id="getListByInRightId" parameterType="String"  resultType="java.util.Map">
+        <include refid="byInRight" />
+    </select>
+    <!--根据 多条右id查询 分页    -->
+    <select id="getPageListByInRightId" parameterType="String"  resultType="java.util.Map">
+        <include refid="byInRight" />
+    </select>
+
+    <!--查询所有数据   -->
+    <select id="getList" parameterType="String"  resultType="java.util.Map">
+        <include refid="byAll" />
+    </select>
+    <!--查询所有数据 分页    -->
+    <select id="getPageList" parameterType="String"  resultType="java.util.Map">
+        <include refid="byAll" />
+    </select>
+    <!-- 三表联查 -->
+
+    <!-- sys_common_link  和左表 联查 -->
+    <sql id="getLeftByEqRight">
+        SELECT
+        <include refid="selectTitle" />
+        FROM (
+        SELECT <include refid="lRenameEw"/>, scl.id as link_id,scl.right_id,scl.expand1,scl.expand2,scl.expand3
+        FROM ${leftTable} l
+        JOIN sys_common_link scl ON l.id = scl.left_id  AND scl.code=#{code} AND scl.right_id = #{id}
+        ) AS ${leftTable}
+        ${ew.customSqlSegment}
+    </sql>
+    <!--  等于查询 分页和不分页   -->
+    <select id="getLeftListByRightId" parameterType="String"  resultType="java.util.Map">
+        <include refid="getLeftByEqRight" />
+    </select>
+    <!--根据右id查询 分页    -->
+    <select id="getLeftPageListByRightId" parameterType="String"  resultType="java.util.Map">
+        <include refid="getLeftByEqRight" />
+    </select>
+
+    <!--  in查询 分页和不分页   -->
+    <sql id="getLeftByInRight">
+        SELECT
+        <include refid="selectTitle" />
+        FROM (
+        SELECT <include refid="lRenameEw"/>, scl.id as link_id,scl.right_id,scl.expand1,scl.expand2,scl.expand3
+        FROM ${leftTable} l
+        JOIN sys_common_link scl ON l.id = scl.left_id  AND scl.code=#{code}
+        WHERE scl.right_id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ) AS ${leftTable}
+        ${ew.customSqlSegment}
+    </sql>
+    <!--  in查询 分页和不分页   -->
+    <select id="getLeftListByRightIds" parameterType="String"  resultType="java.util.Map">
+        <include refid="getLeftByInRight" />
+    </select>
+    <!--根据右id查询 分页    -->
+    <select id="getLeftPageListByRightIds" parameterType="String"  resultType="java.util.Map">
+        <include refid="getLeftByInRight" />
+    </select>
+
+
+    <!-- sys_common_link  和右表 联查 -->
+    <sql id="getRightByEqLeft">
+        SELECT
+        <include refid="selectTitle" />
+        FROM (
+        SELECT <include refid="rRenameEw"/>,scl.id as link_id,scl.left_id,scl.expand1,scl.expand2,scl.expand3
+        FROM ${rightTable} r
+        JOIN sys_common_link scl ON r.id = scl.right_id  AND scl.code=#{code} AND scl.left_id = #{id}
+        )AS ${rightTable}
+        ${ew.customSqlSegment}
+    </sql>
+
+    <select id="getRightListByLeftId" parameterType="String"  resultType="java.util.Map">
+        <include refid="getRightByEqLeft" />
+    </select>
+    <!--根据左id查询 分页    -->
+    <select id="getRightPageListByLeftId" parameterType="String"  resultType="java.util.Map">
+        <include refid="getRightByEqLeft" />
+    </select>
+
+
+    <sql id="getRightByInLeft">
+        SELECT
+        <include refid="selectTitle" />
+        FROM (
+        SELECT <include refid="rRenameEw"/>,scl.id as link_id,scl.left_id,scl.expand1,scl.expand2,scl.expand3
+        FROM ${rightTable} r
+        JOIN sys_common_link scl ON r.id = scl.right_id  AND scl.code=#{code}
+        WHERE scl.left_id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        )AS ${rightTable}
+        ${ew.customSqlSegment}
+    </sql>
+
+    <!--根据 多条左id查询 数据不分页    -->
+    <select id="getRightListByLeftIds"  resultType="java.util.Map">
+        <include refid="getRightByInLeft" />
+    </select>
+    <!--根据 多条左id查询 分页    -->
+    <select id="getRightPageListByLeftIds"  resultType="java.util.Map">
+        <include refid="getRightByInLeft" />
+    </select>
+
+
+</mapper>

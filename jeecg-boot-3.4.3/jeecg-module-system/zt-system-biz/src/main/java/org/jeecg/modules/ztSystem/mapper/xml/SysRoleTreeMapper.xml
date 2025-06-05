@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.ztSystem.mapper.SysRoleTreeMapper">
+    <select id="listByRoIdAndCode" resultType="org.jeecg.modules.ztSystem.entity.SysTreeTag">
+        SELECT sys_tree_tag.*
+        FROM sys_role_tree
+        INNER JOIN sys_tree_tag
+        ON sys_role_tree.tree_id = sys_tree_tag.id AND sys_role_tree.code = sys_tree_tag.template_code
+        WHERE sys_role_tree.role_id = #{roleId} AND sys_role_tree.code = #{code}
+        <if test="hasOpen != null">
+            AND sys_tree_tag.has_open = #{hasOpen}
+        </if>
+    </select>
+
+    <select id="listByTargetIdInRoId" resultType="org.jeecg.modules.ztSystem.vo.SysTreeTagVo">
+        SELECT sys_tree_tag.*,role_tree.id as keyId
+        FROM sys_tree_tag
+        LEFT JOIN (
+            SELECT * FROM sys_role_tree WHERE role_id=#{roleId}
+        ) as role_tree
+        ON role_tree.tree_id = sys_tree_tag.id
+        WHERE sys_tree_tag.target_id=#{targetId} AND sys_tree_tag.has_open='1'
+
+    </select>
+
+    <!-- 根据角色 和类型查询指定类型的 的列表 该角色持有的   -->
+    <select id="queryListByRoleId" resultType="org.jeecg.modules.ztSystem.vo.SysTreeTagVo">
+        SELECT sys_tree_tag.*, sys_role_tree.role_id as keyId
+        FROM sys_tree_tag
+        LEFT JOIN sys_role_tree
+        ON sys_role_tree.role_id = #{roleId}
+        AND sys_role_tree.tree_id = sys_tree_tag.id
+        WHERE sys_tree_tag.has_child=#{type} AND sys_tree_tag.pid=#{pid}
+    </select>
+
+    <!-- 根据角色 和类型查询指定类型的 的列表 该角色持有的   -->
+    <select id="queryListByRoleIds" resultType="org.jeecg.modules.ztSystem.vo.SysTreeTagVo">
+        SELECT sys_tree_tag.*
+        FROM sys_tree_tag
+        LEFT JOIN sys_role_tree
+        ON sys_role_tree.tree_id = sys_tree_tag.id
+        WHERE sys_tree_tag.has_child=#{type}
+        AND sys_role_tree.role_id IN
+        <foreach item="id" collection="roleIds" open="(" separator="," close=")">
+          #{id}
+        </foreach>
+    </select>
+
+
+    <select id="getRoleIdListByTreeId" resultType="java.lang.String">
+        SELECT role_id FROM sys_role_tree WHERE tree_id=#{treeId} AND code=#{code}
+    </select>
+
+    <delete id="deleteByCodeAndTreeId">
+        DELETE FROM sys_role_tree WHERE  code= #{code} AND tree_id = #{treeId}
+    </delete>
+
+</mapper>

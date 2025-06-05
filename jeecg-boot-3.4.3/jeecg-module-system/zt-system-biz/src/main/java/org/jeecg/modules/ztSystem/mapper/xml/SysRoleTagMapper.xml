@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.ztSystem.mapper.SysRoleTagMapper">
+
+    <select id="getRoleIdListByTagId" resultType="java.lang.String">
+        SELECT role_id FROM sys_role_tag WHERE tag_id=#{tagId} AND code=#{code}
+    </select>
+
+    <select id="listByRoIdAndCode" resultType="org.jeecg.modules.ztSystem.entity.SysTag">
+        SELECT sys_tag.*
+        FROM sys_role_tag
+        INNER JOIN sys_tag
+        ON sys_role_tag.tag_id = sys_tag.id AND sys_role_tag.code = sys_tag.template_code
+        WHERE sys_role_tag.role_id = #{roleId} AND sys_role_tag.code = #{code} AND sys_role_tag.table_name='sys_tag'
+    </select>
+
+</mapper>

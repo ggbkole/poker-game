@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.layerManage.mapper.ZtLayerMapper">
+    <select id="listByRoId" resultType="org.jeecg.modules.layerManage.entity.ZtLayer">
+        SELECT zt_layer.*,sys_role_tag.expand
+        FROM   zt_layer
+        INNER JOIN sys_role_tag
+        ON sys_role_tag.tag_id = zt_layer.id AND sys_role_tag.table_name ='zt_layer'
+        WHERE sys_role_tag.role_id = #{roleId}
+    </select>
+</mapper>
