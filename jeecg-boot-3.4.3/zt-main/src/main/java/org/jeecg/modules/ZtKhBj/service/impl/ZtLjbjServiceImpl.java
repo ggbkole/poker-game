@@ -2,6 +2,7 @@ package org.jeecg.modules.ZtKhBj.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+import lombok.extern.slf4j.Slf4j;
 import org.jeecg.common.exception.JeecgBootException;
 import org.jeecg.modules.GisSystem.util.ShpFileUtil;
 import org.jeecg.modules.ZtKhBj.entity.ZtKhBj;
@@ -37,6 +38,7 @@ import java.util.List;
  * @Version: V1.0
  */
 @Service
+@Slf4j
 public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> implements IZtLjbjService {
 
     @Autowired
@@ -135,6 +137,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
             cbMatchItem.matchExecute(ljbj,tuzhiData);
         }
 //        ljbj.setSjtj()
+        log.info("识别的图纸数据：{}",tuzhiData.toString());
         this.save(ljbj);
     }
 
