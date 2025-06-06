@@ -1,0 +1,179 @@
+package org.jeecg.modules.ZtKhBj.entity;
+
+import java.io.Serializable;
+import java.io.UnsupportedEncodingException;
+import java.util.Date;
+import java.math.BigDecimal;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Data;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.jeecgframework.poi.excel.annotation.Excel;
+import org.jeecg.common.aspect.annotation.Dict;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.EqualsAndHashCode;
+import lombok.experimental.Accessors;
+
+/**
+ * @Description: 零件报价附表
+ * @Author: jeecg-boot
+ * @Date:   2025-06-05
+ * @Version: V1.0
+ */
+@Data
+@TableName("zt_ljbj")
+@Accessors(chain = true)
+@EqualsAndHashCode(callSuper = false)
+@ApiModel(value="zt_ljbj对象", description="零件报价附表")
+public class ZtLjbj implements Serializable {
+    private static final long serialVersionUID = 1L;
+
+	/**主键*/
+	@TableId(type = IdType.ASSIGN_ID)
+    @ApiModelProperty(value = "主键")
+    private java.lang.String id;
+	/**创建人*/
+    @ApiModelProperty(value = "创建人")
+    private java.lang.String createBy;
+	/**创建日期*/
+	@JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd HH:mm:ss")
+    @DateTimeFormat(pattern="yyyy-MM-dd HH:mm:ss")
+    @ApiModelProperty(value = "创建日期")
+    private java.util.Date createTime;
+	/**更新人*/
+    @ApiModelProperty(value = "更新人")
+    private java.lang.String updateBy;
+	/**更新日期*/
+	@JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd HH:mm:ss")
+    @DateTimeFormat(pattern="yyyy-MM-dd HH:mm:ss")
+    @ApiModelProperty(value = "更新日期")
+    private java.util.Date updateTime;
+	/**所属部门*/
+    @ApiModelProperty(value = "所属部门")
+    private java.lang.String sysOrgCode;
+	/**状态*/
+	@Excel(name = "状态", width = 15, dicCode = "bjzt")
+	@Dict(dicCode = "bjzt")
+    @ApiModelProperty(value = "状态")
+    private java.lang.String state;
+	/**3d文件列表*/
+	@Excel(name = "3d文件列表", width = 15)
+    @ApiModelProperty(value = "3d文件列表")
+    private java.lang.String files;
+
+	/**2d图纸文件*/
+	@Excel(name = "2d图纸文件", width = 15)
+	@ApiModelProperty(value = "2d图纸文件")
+	private java.lang.String tuzFile;
+
+
+	/**材料*/
+	@Excel(name = "材料", width = 15, dictTable = "zt_clcb", dicText = "czmc", dicCode = "czmc")
+	@Dict(dictTable = "zt_clcb", dicText = "czmc", dicCode = "czmc")
+    @ApiModelProperty(value = "材料")
+    private java.lang.String cl;
+	/**表面处理*/
+	@Excel(name = "表面处理", width = 15, dictTable = "zt_bmcl", dicText = "name", dicCode = "name")
+	@Dict(dictTable = "zt_bmcl", dicText = "name", dicCode = "name")
+    @ApiModelProperty(value = "表面处理")
+    private java.lang.String bmcl;
+	/**热处理*/
+	@Excel(name = "热处理", width = 15, dictTable = "zt_rcl", dicText = "type", dicCode = "type")
+	@Dict(dictTable = "zt_rcl", dicText = "type", dicCode = "type")
+    @ApiModelProperty(value = "热处理")
+    private java.lang.String rcl;
+	/**机床*/
+	@Excel(name = "机床", width = 15, dictTable = "zt_jccb", dicText = "xh", dicCode = "xh")
+	@Dict(dictTable = "zt_jccb", dicText = "xh", dicCode = "xh")
+    @ApiModelProperty(value = "机床")
+    private java.lang.String jc;
+	/**精度*/
+	@Excel(name = "精度", width = 15, dictTable = "zt_jdcb", dicText = "type", dicCode = "type")
+	@Dict(dictTable = "zt_jdcb", dicText = "type", dicCode = "type")
+    @ApiModelProperty(value = "精度")
+    private java.lang.String jd;
+	/**表面粗糙度*/
+	@Excel(name = "表面粗糙度", width = 15, dictTable = "zt_ccd", dicText = "type", dicCode = "type")
+	@Dict(dictTable = "zt_ccd", dicText = "type", dicCode = "type")
+    @ApiModelProperty(value = "表面粗糙度")
+    private java.lang.String bmccd;
+	/**数量*/
+	@Excel(name = "数量", width = 15)
+    @ApiModelProperty(value = "数量")
+    private java.lang.Integer num;
+	/**实际体积（cm3）*/
+	@Excel(name = "实际体积（cm3）", width = 15)
+    @ApiModelProperty(value = "实际体积（cm3）")
+    private java.lang.Double sjtj;
+	/**表面积(dm3)*/
+	@Excel(name = "表面积(dm3)", width = 15)
+    @ApiModelProperty(value = "表面积(dm3)")
+    private java.lang.Double bmj;
+
+
+	/**毛坯尺寸(mm)*/
+	@Excel(name = "毛坯尺寸(mm)", width = 15)
+	@ApiModelProperty(value = "毛坯尺寸(mm)")
+	private java.lang.String mpcc;
+
+	/**加工时间（秒）*/
+	@Excel(name = "加工时间（秒）", width = 15)
+    @ApiModelProperty(value = "加工时间（秒）")
+    private java.lang.Integer jgTime;
+	/**报价主表id*/
+	@Excel(name = "报价主表id", width = 15)
+    @ApiModelProperty(value = "报价主表id")
+    private java.lang.String mainId;
+
+	/**材料密度(g/ cm³)*/
+	@TableField(exist = false)
+	private java.lang.Double clMd;
+
+	/**
+	 * 获取毛重
+	 * @return
+	 */
+	public Double gainMz(){
+		// 检查毛坯尺寸和密度是否存在
+		if (mpcc == null || mpcc.isEmpty() || clMd == null || clMd <= 0) {
+			return 0.0;
+		}
+		try {
+			// 解析尺寸字符串（格式：长x宽x高）
+			String[] dimensions = mpcc.split("x");
+			if (dimensions.length != 3) {
+				return 0.0;
+			}
+			// 将尺寸从毫米转换为厘米（1毫米=0.1厘米）
+			double length = Double.parseDouble(dimensions[0].trim()) * 0.1;
+			double width = Double.parseDouble(dimensions[1].trim()) * 0.1;
+			double height = Double.parseDouble(dimensions[2].trim()) * 0.1;
+			// 计算体积（立方厘米）
+			double volume = length * width * height;
+			// 计算毛重（克）并转换为千克
+			return (volume * clMd) / 1000.0;
+		} catch (NumberFormatException e) {
+			// 尺寸格式错误时返回null
+			return 0.0;
+		}
+	}
+
+	/**
+	 * 获取净重
+	 * @return
+	 */
+	public Double gainJz(){
+		// 成品体积
+		if (sjtj == null || sjtj <= 0) {
+			return 0.0;
+		}
+		// 计算净重重（克）并转换为千克
+		return (sjtj * clMd) / 1000.0;
+	}
+
+
+}

@@ -1,0 +1,207 @@
+package org.jeecg.modules.ZtKhBj.controller;
+
+import java.io.File;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.net.URLDecoder;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import org.jeecg.common.api.vo.Result;
+import org.jeecg.common.system.query.QueryGenerator;
+import org.jeecg.common.util.oConvertUtils;
+import org.jeecg.modules.GisSystem.entity.GeoJson;
+import org.jeecg.modules.GisSystem.util.ShpFileUtil;
+import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
+import org.jeecg.modules.ZtKhBj.service.IZtLjbjService;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.extern.slf4j.Slf4j;
+
+import org.jeecg.modules.vlChat.util.BjZipUtil;
+import org.jeecg.modules.vlChat.vo.TuzhiData;
+import org.jeecgframework.poi.excel.ExcelImportUtil;
+import org.jeecgframework.poi.excel.def.NormalExcelConstants;
+import org.jeecgframework.poi.excel.entity.ExportParams;
+import org.jeecgframework.poi.excel.entity.ImportParams;
+import org.jeecgframework.poi.excel.view.JeecgEntityExcelView;
+import org.jeecg.common.system.base.controller.JeecgController;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.multipart.MultipartHttpServletRequest;
+import org.springframework.web.servlet.ModelAndView;
+import com.alibaba.fastjson.JSON;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import org.jeecg.common.aspect.annotation.AutoLog;
+
+ /**
+ * @Description: 零件报价附表
+ * @Author: jeecg-boot
+ * @Date:   2025-06-05
+ * @Version: V1.0
+ */
+@Api(tags="零件报价附表")
+@RestController
+@RequestMapping("/ZtKhBj/ztLjbj")
+@Slf4j
+public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
+	@Autowired
+	private IZtLjbjService ztLjbjService;
+
+
+
+	/**
+	 * 分页列表查询
+	 *
+	 * @param ztLjbj
+	 * @param pageNo
+	 * @param pageSize
+	 * @param req
+	 * @return
+	 */
+	//@AutoLog(value = "零件报价附表-分页列表查询")
+	@ApiOperation(value="零件报价附表-分页列表查询", notes="零件报价附表-分页列表查询")
+	@GetMapping(value = "/list")
+	public Result<IPage<ZtLjbj>> queryPageList(ZtLjbj ztLjbj,
+								   @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
+								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
+								   HttpServletRequest req) {
+		QueryWrapper<ZtLjbj> queryWrapper = QueryGenerator.initQueryWrapper(ztLjbj, req.getParameterMap());
+		Page<ZtLjbj> page = new Page<ZtLjbj>(pageNo, pageSize);
+		IPage<ZtLjbj> pageList = ztLjbjService.page(page, queryWrapper);
+
+//
+//		File file = new File("C:\\Users\\13603\\Desktop\\临时文件\\cs11.zip");
+//		ztLjbjService.sbZipData(file,"1930832120353234946");
+
+		return Result.OK(pageList);
+	}
+
+	/**
+	 *   添加
+	 *
+	 * @param ztLjbj
+	 * @return
+	 */
+	@AutoLog(value = "零件报价附表-添加")
+	@ApiOperation(value="零件报价附表-添加", notes="零件报价附表-添加")
+	//@RequiresPermissions("org.jeecg.modules:zt_ljbj:add")
+	@PostMapping(value = "/add")
+	public Result<String> add(@RequestBody ZtLjbj ztLjbj) {
+		ztLjbjService.save(ztLjbj);
+		return Result.OK("添加成功！");
+	}
+
+	 /**
+	  * 文件解析
+	  * @param request
+	  * @param response
+	  * @return
+	  */
+	 @PostMapping(value = "/aiZipUpload")
+	 @ApiOperation(value = "zip文件解析,并添加数据", notes = "")
+	 public Result<?> zipUpload(HttpServletRequest request, HttpServletResponse response) throws IOException {
+		 // 获取上传文件对象
+		 String id = request.getParameter("id");
+		 MultipartHttpServletRequest multipartRequest = (MultipartHttpServletRequest) request;
+		 MultipartFile file = multipartRequest.getFile("file");
+		 ztLjbjService.sbZipData(file,id);
+		 return Result.ok();
+	 }
+
+
+	/**
+	 *  编辑
+	 *
+	 * @param ztLjbj
+	 * @return
+	 */
+	@AutoLog(value = "零件报价附表-编辑")
+	@ApiOperation(value="零件报价附表-编辑", notes="零件报价附表-编辑")
+	//@RequiresPermissions("org.jeecg.modules:zt_ljbj:edit")
+	@RequestMapping(value = "/edit", method = {RequestMethod.PUT,RequestMethod.POST})
+	public Result<String> edit(@RequestBody ZtLjbj ztLjbj) {
+		ztLjbjService.updateById(ztLjbj);
+		return Result.OK("编辑成功!");
+	}
+
+	/**
+	 *   通过id删除
+	 *
+	 * @param id
+	 * @return
+	 */
+	@AutoLog(value = "零件报价附表-通过id删除")
+	@ApiOperation(value="零件报价附表-通过id删除", notes="零件报价附表-通过id删除")
+	//@RequiresPermissions("org.jeecg.modules:zt_ljbj:delete")
+	@DeleteMapping(value = "/delete")
+	public Result<String> delete(@RequestParam(name="id",required=true) String id) {
+		ztLjbjService.removeById(id);
+		return Result.OK("删除成功!");
+	}
+
+	/**
+	 *  批量删除
+	 *
+	 * @param ids
+	 * @return
+	 */
+	@AutoLog(value = "零件报价附表-批量删除")
+	@ApiOperation(value="零件报价附表-批量删除", notes="零件报价附表-批量删除")
+	//@RequiresPermissions("org.jeecg.modules:zt_ljbj:deleteBatch")
+	@DeleteMapping(value = "/deleteBatch")
+	public Result<String> deleteBatch(@RequestParam(name="ids",required=true) String ids) {
+		this.ztLjbjService.removeByIds(Arrays.asList(ids.split(",")));
+		return Result.OK("批量删除成功!");
+	}
+
+	/**
+	 * 通过id查询
+	 *
+	 * @param id
+	 * @return
+	 */
+	//@AutoLog(value = "零件报价附表-通过id查询")
+	@ApiOperation(value="零件报价附表-通过id查询", notes="零件报价附表-通过id查询")
+	@GetMapping(value = "/queryById")
+	public Result<ZtLjbj> queryById(@RequestParam(name="id",required=true) String id) {
+		ZtLjbj ztLjbj = ztLjbjService.getById(id);
+		if(ztLjbj==null) {
+			return Result.error("未找到对应数据");
+		}
+		return Result.OK(ztLjbj);
+	}
+
+    /**
+    * 导出excel
+    *
+    * @param request
+    * @param ztLjbj
+    */
+    //@RequiresPermissions("org.jeecg.modules:zt_ljbj:exportXls")
+    @RequestMapping(value = "/exportXls")
+    public ModelAndView exportXls(HttpServletRequest request, ZtLjbj ztLjbj) {
+        return super.exportXls(request, ztLjbj, ZtLjbj.class, "零件报价附表");
+    }
+
+    /**
+      * 通过excel导入数据
+    *
+    * @param request
+    * @param response
+    * @return
+    */
+    //@RequiresPermissions("zt_ljbj:importExcel")
+    @RequestMapping(value = "/importExcel", method = RequestMethod.POST)
+    public Result<?> importExcel(HttpServletRequest request, HttpServletResponse response) {
+        return super.importExcel(request, response, ZtLjbj.class);
+    }
+
+}

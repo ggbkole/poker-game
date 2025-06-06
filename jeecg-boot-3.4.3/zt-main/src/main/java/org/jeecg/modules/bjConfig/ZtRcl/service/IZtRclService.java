@@ -2,6 +2,7 @@ package org.jeecg.modules.bjConfig.ZtRcl.service;
 
 import org.jeecg.modules.bjConfig.ZtRcl.entity.ZtRcl;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.jeecg.modules.bjConfig.util.CbMatchInterface;
 
 /**
  * @Description: 热处理成本
@@ -9,6 +10,6 @@ import com.baomidou.mybatisplus.extension.service.IService;
  * @Date:   2025-06-05
  * @Version: V1.0
  */
-public interface IZtRclService extends IService<ZtRcl> {
+public interface IZtRclService extends IService<ZtRcl> , CbMatchInterface {
 
 }

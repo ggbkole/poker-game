@@ -16,4 +16,22 @@ public class TuzhiData {
      * 三维模型识别的数据
      */
     private StpData stpData;
+
+    /**
+     * 2d 图纸文件路径
+     */
+    private String file2DPath;
+
+    /**
+     * 2d 图纸文件路径
+     */
+    private String fileImgPath;
+
+
+    /**
+     * 3d 图纸文件路径
+     */
+    private String file3DPath;
+
+
 }

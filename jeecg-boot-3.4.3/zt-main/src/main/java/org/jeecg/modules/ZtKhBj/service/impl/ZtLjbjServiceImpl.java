@@ -1,0 +1,162 @@
+package org.jeecg.modules.ZtKhBj.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+import org.jeecg.common.exception.JeecgBootException;
+import org.jeecg.modules.GisSystem.util.ShpFileUtil;
+import org.jeecg.modules.ZtKhBj.entity.ZtKhBj;
+import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
+import org.jeecg.modules.ZtKhBj.mapper.ZtLjbjMapper;
+import org.jeecg.modules.ZtKhBj.service.IZtKhBjService;
+import org.jeecg.modules.ZtKhBj.service.IZtLjbjService;
+import org.jeecg.modules.bjConfig.util.CbMatchInterface;
+import org.jeecg.modules.bjConfig.util.CbMatchUtil;
+import org.jeecg.modules.util.StrCommonUtil;
+import org.jeecg.modules.vlChat.util.BjZipUtil;
+import org.jeecg.modules.vlChat.vo.StpData;
+import org.jeecg.modules.vlChat.vo.TuZhi;
+import org.jeecg.modules.vlChat.vo.TuzhiData;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.stereotype.Service;
+
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.File;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.List;
+
+/**
+ * @Description: 零件报价附表
+ * @Author: jeecg-boot
+ * @Date:   2025-06-05
+ * @Version: V1.0
+ */
+@Service
+public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> implements IZtLjbjService {
+
+    @Autowired
+    @Lazy
+    private IZtKhBjService ztKhBjService;
+
+    @Autowired
+    private BjZipUtil bjZipUtil;
+
+    @Autowired
+    private CbMatchUtil cbMatchUtil;
+
+    @Value("${jeecg.path.upload}")
+    private String upLoadPath;
+
+    @Override
+    public void removeByMainId(String id) {
+        QueryWrapper<ZtLjbj> deleteWrapper = new QueryWrapper<>();
+        deleteWrapper.lambda().eq(ZtLjbj::getMainId,id);
+        this.remove(deleteWrapper);
+    }
+
+    @Override
+    public void removeByMainIds(List<String> ids) {
+        QueryWrapper<ZtLjbj> deleteWrapper = new QueryWrapper<>();
+        deleteWrapper.lambda().in(ZtLjbj::getMainId,ids);
+        this.remove(deleteWrapper);
+    }
+
+    /**
+     * 匹配识别的数据
+     * @param file
+     * @param id
+     */
+    @Override
+    public void sbZipData(MultipartFile file,String id) {
+        File zipfile = null;
+        try {
+            zipfile = ShpFileUtil.convert(file);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        sbZipData(zipfile,id);
+    }
+
+    /**
+     * 识别的数据
+     * @param zipFile
+     * @param id
+     */
+    @Override
+    public void sbZipData(File zipFile, String id) {
+        ZtKhBj byId = ztKhBjService.getById(id);
+        if (byId==null){
+            throw new JeecgBootException("错误不存在该id");
+        }
+        // 解压获取数据
+        String uid= IdWorker.getIdStr();
+        TuzhiData tuzhiData = bjZipUtil.getTuzhiDataByZip(zipFile, uid);
+        // 添加数据
+        ZtLjbj ljbj = new ZtLjbj();
+        ljbj.setId(uid);
+        ljbj.setMainId(id);
+        StpData stpData = tuzhiData.getStpData();
+        TuZhi tuZhi = tuzhiData.getTuZhi();
+        // 实际的体积
+        ljbj.setSjtj(stpData.getSjTj());
+        ljbj.setBmj(stpData.getSjBmj());
+        // 这个150时间得删除后续
+        ljbj.setJgTime(stpData.getTime()>0?stpData.getTime():150);
+        List<Double> mpcc = stpData.getMpcc();
+        // 使用 BigDecimal 进行精确四舍五入
+        Double c = BigDecimal.valueOf(mpcc.get(0)).setScale(2, RoundingMode.HALF_UP).doubleValue();
+        Double k = BigDecimal.valueOf(mpcc.get(1)).setScale(2, RoundingMode.HALF_UP).doubleValue();
+        Double g = BigDecimal.valueOf(mpcc.get(2)).setScale(2, RoundingMode.HALF_UP).doubleValue();
+        ljbj.setMpcc(c+"x"+k+"x"+g);
+        // 设置件数
+        ljbj.setNum(tuZhi.getPcs());
+        //  TODO 设置文件列表
+        String pdf2dPath = getPathStr(tuzhiData.getFile2DPath());
+        String img2dPath = getPathStr(tuzhiData.getFileImgPath());
+
+        String stp3dPath = getPathStr(tuzhiData.getFile3DPath());
+        String stl3dPath = getPathStr(tuzhiData.getStpData().getStl());
+        String img3dPath = getPathStr(tuzhiData.getStpData().getImg());
+
+
+        String file2dPaths = StrCommonUtil.stringSplitAdd(pdf2dPath, img2dPath);
+        String file3dPaths = StrCommonUtil.stringSplitAdd(stp3dPath, stl3dPath,img3dPath);
+        ljbj.setFiles(file3dPaths);
+        ljbj.setTuzFile(file2dPaths);
+
+        // 匹配识别到的数据 并填加数据
+        List<CbMatchInterface> cbMatchList = cbMatchUtil.getSortedByCustomPriority();
+        for (CbMatchInterface cbMatchItem : cbMatchList) {
+            cbMatchItem.matchExecute(ljbj,tuzhiData);
+        }
+//        ljbj.setSjtj()
+        this.save(ljbj);
+    }
+
+    /**
+     * 获取相对路径
+     * @param path
+     * @return
+     */
+    private String getPathStr(String path){
+        if (path == null || path.isEmpty()) {
+            return "";
+        }
+        // 统一将反斜杠替换为正斜杠
+        String normalizedPath = path.replace('\\', '/');
+        // 使用基准路径分割字符串
+        int index = normalizedPath.indexOf(upLoadPath);
+        if (index != -1) {
+            // 提取基准路径后的部分
+            return normalizedPath.substring(index + upLoadPath.length()+1);
+        }
+        return "";
+    }
+
+
+}
