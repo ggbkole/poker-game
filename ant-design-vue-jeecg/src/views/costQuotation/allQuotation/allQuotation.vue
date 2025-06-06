@@ -141,7 +141,7 @@ export default {
         {
           title: '客户信息',
           align: 'center',
-          dataIndex: 'kh'
+          dataIndex: 'kh_dictText'
         },
         {
           title: '操作',
