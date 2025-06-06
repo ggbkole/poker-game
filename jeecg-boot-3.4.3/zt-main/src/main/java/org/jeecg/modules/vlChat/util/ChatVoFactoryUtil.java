@@ -51,7 +51,7 @@ public class ChatVoFactoryUtil {
         Field[] allFields = getAllFields(clazz);
         ChatVo.Format format = chatVo.getFormat();
 
-        String content ="这是一张机械加工工程图纸，请严格按照以下要求提取指定字段信息，确保内容准确无误：";
+        String content ="这是一张机械加工工程图纸，请严格按照以下要求提取指定字段信息，对于图纸中间的结构可以适当忽略避免造成干扰，确保内容准确无误：";
 
         Map<String,Object> propertiesMap = new HashMap<String,Object>();
         List<String> requiredList = new ArrayList<>();
