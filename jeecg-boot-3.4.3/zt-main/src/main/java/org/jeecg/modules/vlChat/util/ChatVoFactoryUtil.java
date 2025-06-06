@@ -6,10 +6,7 @@ import org.apache.pdfbox.rendering.PDFRenderer;
 import org.jeecg.common.exception.JeecgBootException;
 import org.jeecg.common.util.RestUtil;
 import org.jeecg.modules.vlChat.annotation.ApiChat;
-import org.jeecg.modules.vlChat.vo.AiMsgBody;
-import org.jeecg.modules.vlChat.vo.ChatVo;
-import org.jeecg.modules.vlChat.vo.StpData;
-import org.jeecg.modules.vlChat.vo.TuZhi;
+import org.jeecg.modules.vlChat.vo.*;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -127,8 +124,9 @@ public class ChatVoFactoryUtil {
      * @param outDir
      * @return
      */
-    public static TuZhi getImgData(String url,String pdfPath,String outDir) {
+    public static TuzhiData getImgData(String url, String pdfPath, String outDir) {
         List<String> imageUrls = null;
+        TuzhiData tuzhiData = new TuzhiData();
         try {
             imageUrls = convertPdfToImages(pdfPath,outDir);
         } catch (IOException e) {
@@ -137,7 +135,10 @@ public class ChatVoFactoryUtil {
         String path = imageUrls.get(0);
         File file = new File(path);
         AiMsgBody imgData = getImgData(url,file, TuZhi.class);
-        return JSONObject.parseObject(imgData.getMessage().getContent(), TuZhi.class);
+        TuZhi tuZhi = JSONObject.parseObject(imgData.getMessage().getContent(), TuZhi.class);
+        tuzhiData.setTuZhi(tuZhi);
+        tuzhiData.setFileImgPath(path);
+        return tuzhiData;
     }
 
 

@@ -47,11 +47,12 @@ public class BjZipUtil {
                 new IllegalArgumentException("解压结果中未找到STP文件")
         );
         // 提取图片数据
-        TuZhi imgData = ChatVoFactoryUtil.getImgData(chatUrl, pdfFilePath, dirPath);
+        TuzhiData tuzhiData = ChatVoFactoryUtil.getImgData(chatUrl, pdfFilePath, dirPath);
         // 提取stp数据
         StpData stpData = ChatVoFactoryUtil.getStpData(ugUrl, new File(stpFilePath));
-        TuzhiData tuzhiData = new TuzhiData();
-        tuzhiData.setTuZhi(imgData);
+        // 设置pdf 和 stp 文件路径
+        tuzhiData.setFile2DPath(pdfFilePath);
+        tuzhiData.setFile3DPath(stpFilePath);
         tuzhiData.setStpData(stpData);
         return tuzhiData;
     }

@@ -1,11 +1,22 @@
 package org.jeecg.modules.bjConfig.ZtJccb.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import org.apache.commons.lang.StringUtils;
+import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
+import org.jeecg.modules.bjConfig.ZtClcb.service.IZtClcbService;
 import org.jeecg.modules.bjConfig.ZtJccb.entity.ZtJccb;
 import org.jeecg.modules.bjConfig.ZtJccb.mapper.ZtJccbMapper;
 import org.jeecg.modules.bjConfig.ZtJccb.service.IZtJccbService;
+import org.jeecg.modules.bjConfig.util.MatchPriority;
+import org.jeecg.modules.vlChat.vo.TuzhiData;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 /**
  * @Description: 机床成本表
@@ -14,6 +25,137 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
  * @Version: V1.0
  */
 @Service
+@MatchPriority(5)
 public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> implements IZtJccbService {
+
+    /**
+     * 材料成本
+     */
+    @Autowired
+    private IZtClcbService ztClcbService;
+
+    /**
+     * 匹配机床
+     * 1. 按尺寸 和 材料匹配可加工机床；
+     * 2. 选择单价最低的机床；
+     * @param item
+     * @param tuzhiData
+     */
+    @Override
+    public void matchExecute(ZtLjbj item, TuzhiData tuzhiData) {
+        // 获取尺寸
+        String mpcc = item.getMpcc();
+        if (StringUtils.isBlank(mpcc)){
+            return;
+        }
+        String clName = item.getCl();
+        if (StringUtils.isBlank(clName)){
+            return;
+        }
+        // 根据材料名 获取材料分类
+        String czlx = ztClcbService.getCzlxByczmc(clName);
+        if (StringUtils.isBlank(czlx)){
+            return;
+        }
+        // 获取可以加工该材料的所有数据
+        QueryWrapper<ZtJccb> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().eq(ZtJccb::getYxcl,czlx);
+        List<ZtJccb> list = this.list(queryWrapper);
+        if (list==null || list.size()==0){
+            return;
+        }
+        // 开始安装尺寸匹配 可以加工的机床
+        List<ZtJccb> hgJcList = getHgJcList(mpcc, list);
+        // 获取最低单价的 机床
+        ZtJccb ztJccb = hgJcList.stream().min(Comparator.comparingDouble(ZtJccb::getGsdj)).orElse(null);
+        if (ztJccb==null){
+            return;
+        }
+        // 设置匹配到的机床
+        item.setJc(ztJccb.getXh());
+    }
+
+    /**
+     * 获取可以加工的机床
+     * @return
+     */
+    private List<ZtJccb> getHgJcList(String mpcc,List<ZtJccb> list){
+        if (StringUtils.isBlank(mpcc)){
+            return new ArrayList<>();
+        }
+        List<Double> mpccList = formatCc(mpcc);
+        List<ZtJccb> resultList = new ArrayList<>();
+        for (ZtJccb jcItem : list) {
+            String zdxc = jcItem.getZdxc();
+            if (StringUtils.isBlank(zdxc)){
+                continue;
+            }
+            List<Double> jcCcList = formatCc(zdxc);
+            if (jcCcList.size()==0){
+                continue;
+            }
+            // 比较机床尺寸和材料尺寸
+            if (canProcess(mpccList, jcCcList)) {
+                resultList.add(jcItem);
+            }
+        }
+        return resultList;
+    }
+
+
+    /**
+     * 判断机床是否能加工材料
+     * @param clDimensions 材料尺寸列表
+     * @param jcDimensions 机床尺寸列表
+     * @return 如果机床能加工材料返回true，否则返回false
+     */
+    private boolean canProcess(List<Double> clDimensions, List<Double> jcDimensions) {
+        // 遍历材料的每个维度
+        for (int i = 0; i < clDimensions.size(); i++) {
+            // 如果机床维度数不足，但当前是第三个维度，认为机床该维度无限大
+            if (i >= jcDimensions.size()) {
+                // 假设第三个维度是高度
+                if (i == 2) {
+                    // 高度维度不检查，认为机床高度足够
+                    continue;
+                }
+                // 其他维度不足则不能加工
+                return false;
+            }
+
+            // 比较当前维度
+            if (clDimensions.get(i) > jcDimensions.get(i)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+
+    /**
+     * 格式化尺寸
+     * @param cc
+     * @return
+     */
+    private List<Double> formatCc(String cc){
+        String[] dimensions = cc.split("x");
+        List<Double>  itemList = new ArrayList<>();
+        if (dimensions.length < 2) {
+            return itemList;
+        }
+        // 单位为毫米
+        double length = Double.parseDouble(dimensions[0].trim());
+        double width = Double.parseDouble(dimensions[1].trim());
+        itemList.add(length);
+        itemList.add(width);
+        if (dimensions.length==3){
+            double height = Double.parseDouble(dimensions[2].trim());
+            itemList.add(height);
+        }
+        return itemList;
+    }
+
+
 
 }

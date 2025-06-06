@@ -183,7 +183,7 @@ public class ShpFileUtil {
      * @return
      * @throws IOException
      */
-    private static File convert(MultipartFile mf) throws IOException {
+    public static File convert(MultipartFile mf) throws IOException {
         // 1. 确定保存目录并创建目录
         String directoryPath = staticUploadPath;
         File directory = new File(directoryPath + File.separator);

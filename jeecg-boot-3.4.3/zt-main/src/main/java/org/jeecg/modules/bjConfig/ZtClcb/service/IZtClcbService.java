@@ -2,6 +2,7 @@ package org.jeecg.modules.bjConfig.ZtClcb.service;
 
 import org.jeecg.modules.bjConfig.ZtClcb.entity.ZtClcb;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.jeecg.modules.bjConfig.util.CbMatchInterface;
 
 /**
  * @Description: 材料成本
@@ -9,6 +10,12 @@ import com.baomidou.mybatisplus.extension.service.IService;
  * @Date:   2025-06-05
  * @Version: V1.0
  */
-public interface IZtClcbService extends IService<ZtClcb> {
+public interface IZtClcbService extends IService<ZtClcb>,CbMatchInterface {
 
+    /**
+     * 根据材料名称 获取材质类型
+     * @param clName
+     * @return
+     */
+    String getCzlxByczmc(String clName);
 }
