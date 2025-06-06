@@ -1,5 +1,5 @@
 import Vue from 'vue'
-import { axios , mapService } from '@/utils/request'
+import { axios, mapService } from '@/utils/request'
 import signMd5Utils from '@/utils/encryption/signMd5Utils'
 
 const api = {
@@ -13,47 +13,47 @@ const api = {
 export default api
 
 //post
-export function postAction(url,parameter) {
+export function postAction(url, parameter) {
   let sign = signMd5Utils.getSign(url, parameter);
   //将签名和时间戳，添加在请求接口 Header
-  let signHeader = {"X-Sign": sign,"X-TIMESTAMP": signMd5Utils.getDateTimeToString()};
+  let signHeader = { "X-Sign": sign, "X-TIMESTAMP": signMd5Utils.getDateTimeToString() };
 
   return axios({
     url: url,
-    method:'post' ,
+    method: 'post',
     data: parameter,
     headers: signHeader
   })
 }
 
 //post method= {post | put}
-export function httpAction(url,parameter,method) {
+export function httpAction(url, parameter, method) {
   let sign = signMd5Utils.getSign(url, parameter);
   //将签名和时间戳，添加在请求接口 Header
-  let signHeader = {"X-Sign": sign,"X-TIMESTAMP": signMd5Utils.getDateTimeToString()};
+  let signHeader = { "X-Sign": sign, "X-TIMESTAMP": signMd5Utils.getDateTimeToString() };
 
   return axios({
     url: url,
-    method:method ,
+    method: method,
     data: parameter,
     headers: signHeader
   })
 }
 
 //put
-export function putAction(url,parameter) {
+export function putAction(url, parameter) {
   return axios({
     url: url,
-    method:'put',
+    method: 'put',
     data: parameter
   })
 }
 
 //get
-export function getAction(url,parameter) {
+export function getAction(url, parameter) {
   let sign = signMd5Utils.getSign(url, parameter);
   //将签名和时间戳，添加在请求接口 Header
-  let signHeader = {"X-Sign": sign,"X-TIMESTAMP": signMd5Utils.getDateTimeToString()};
+  let signHeader = { "X-Sign": sign, "X-TIMESTAMP": signMd5Utils.getDateTimeToString() };
 
   return axios({
     url: url,
@@ -63,8 +63,24 @@ export function getAction(url,parameter) {
   })
 }
 
+// long get
+// 30 * 1000 * 60; //默认30分钟
+export function getLongAction(url, parameter, time = 30 * 1000 * 60) {
+  let sign = signMd5Utils.getSign(url, parameter);
+  //将签名和时间戳，添加在请求接口 Header
+  let signHeader = { "X-Sign": sign, "X-TIMESTAMP": signMd5Utils.getDateTimeToString() };
+  console.log('time', time)
+  return axios({
+    url: url,
+    method: 'post',
+    data: parameter,
+    headers: signHeader,
+    timeout: time
+  })
+}
+
 //deleteAction
-export function deleteAction(url,parameter) {
+export function deleteAction(url, parameter) {
   return axios({
     url: url,
     method: 'delete',
@@ -73,18 +89,18 @@ export function deleteAction(url,parameter) {
 }
 
 //post
-export function postFormAction(url,parameter) {
+export function postFormAction(url, parameter) {
   return axios({
     url: url,
-    method:'post' ,
+    method: 'post',
     params: parameter
   })
 }
 
-export function putFormAction(url,parameter) {
+export function putFormAction(url, parameter) {
   return axios({
     url: url,
-    method:'put' ,
+    method: 'put',
     params: parameter
   })
 }
@@ -139,16 +155,16 @@ export function saveService(parameter) {
  * @param parameter
  * @returns {*}
  */
-export function downFile(url,parameter, method){
+export function downFile(url, parameter, method) {
 
-  if(method=='get'){
+  if (method == 'get') {
     return axios({
       url: url,
       params: parameter,
-      method: method ,
+      method: method,
       responseType: 'blob'
     })
-  }else{
+  } else {
     return axios({
       url: url,
       method: method,
@@ -194,11 +210,11 @@ export function downloadFile(url, fileName, parameter) {
  * @param parameter
  * @returns {*}
  */
-export function uploadAction(url,parameter){
+export function uploadAction(url, parameter) {
   return axios({
     url: url,
     data: parameter,
-    method:'post' ,
+    method: 'post',
     headers: {
       'Content-Type': 'multipart/form-data',  // 文件上传
     },
@@ -211,18 +227,18 @@ export function uploadAction(url,parameter){
  * @param subStr
  * @returns {*}
  */
-export function getFileAccessHttpUrl(avatar,subStr) {
-  if(!subStr) subStr = 'http'
+export function getFileAccessHttpUrl(avatar, subStr) {
+  if (!subStr) subStr = 'http'
   try {
-    if(avatar && avatar.startsWith(subStr)){
+    if (avatar && avatar.startsWith(subStr)) {
       return avatar;
-    }else{
-      if(avatar &&　avatar.length>0 && avatar.indexOf('[')==-1){
+    } else {
+      if (avatar && avatar.length > 0 && avatar.indexOf('[') == -1) {
         return window._CONFIG['staticDomainURL'] + "/" + avatar;
       }
     }
-  }catch(err){
-   return;
+  } catch (err) {
+    return;
   }
 }
 
@@ -232,7 +248,7 @@ export function getFileAccessHttpUrl(avatar,subStr) {
  * @param parameter
  * @returns {AxiosPromise}
  */
-export function mapGetAction(url,parameter){
+export function mapGetAction(url, parameter) {
   return mapService({
     url: url,
     method: 'get',
