@@ -67,13 +67,15 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
         }
         map.put(FyTypeEnum.CLF,clItem);
         // 材料费 = 毛重(kg) × 含税单价(xxx/kg)
-        Double mz = item.gainMz();
         Double hsdj = 0.0;
         String bz ="未匹配到对应的材料,无法计算材料成本！";
         if (clItem!=null){
             hsdj = clItem.getHsdj();
+            item.setClMd(clItem.getMd());
             bz = "";
         }
+        // 毛重
+        Double mz = item.gainMz();
         Double fy = mz * hsdj;
 
         ZtFymx ztFymx = new ZtFymx();

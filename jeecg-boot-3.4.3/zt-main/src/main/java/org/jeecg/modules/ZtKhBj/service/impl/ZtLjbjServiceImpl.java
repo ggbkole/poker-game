@@ -183,9 +183,9 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
             item.computeBj(ljItem,map,index);
         }
         // 计算人工成本  和 其他费用  、 管理费和利润费
-        computeRgfBj(ljItem,map,index);
-        computeQtfBj(ljItem,map,index);
-        computeGllrBj(ljItem,map,index);
+        computeRgfBj(ljItem,map,++index);
+        computeQtfBj(ljItem,map,++index);
+        computeGllrBj(ljItem,map,++index);
         ljItem.setState(BJStateEnum.ZDBJWC.getValue());
         this.updateById(ljItem);
     }
