@@ -39,4 +39,12 @@ public interface IZtLjbjService extends IService<ZtLjbj> {
      * @param file
      */
     void sbZipData(File file, String id);
+
+
+    /**
+     * 开始给 某个零件报价
+     * @param id
+     */
+    void startBj(String id);
+
 }

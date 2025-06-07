@@ -5,9 +5,11 @@ import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import lombok.extern.slf4j.Slf4j;
 import org.jeecg.common.exception.JeecgBootException;
 import org.jeecg.modules.GisSystem.util.ShpFileUtil;
+import org.jeecg.modules.ZtKhBj.Enums.BJStateEnum;
 import org.jeecg.modules.ZtKhBj.entity.ZtKhBj;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import org.jeecg.modules.ZtKhBj.mapper.ZtLjbjMapper;
+import org.jeecg.modules.ZtKhBj.service.IZtFymxService;
 import org.jeecg.modules.ZtKhBj.service.IZtKhBjService;
 import org.jeecg.modules.ZtKhBj.service.IZtLjbjService;
 import org.jeecg.modules.bjConfig.util.CbMatchInterface;
@@ -50,6 +52,10 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
 
     @Autowired
     private CbMatchUtil cbMatchUtil;
+
+
+    @Autowired
+    private IZtFymxService ztFymxService;
 
     @Value("${jeecg.path.upload}")
     private String upLoadPath;
@@ -134,11 +140,30 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         // 匹配识别到的数据 并填加数据
         List<CbMatchInterface> cbMatchList = cbMatchUtil.getSortedByCustomPriority();
         for (CbMatchInterface cbMatchItem : cbMatchList) {
+            // TODO 内部方法增加 匹配的日志  输出的图纸--> 匹配的数据
             cbMatchItem.matchExecute(ljbj,tuzhiData);
         }
 //        ljbj.setSjtj()
         log.info("识别的图纸数据：{}",tuzhiData.toString());
+        ljbj.setState(BJStateEnum.WBJ.getValue());
         this.save(ljbj);
+    }
+
+    /**
+     * 开始报价
+     * @param id
+     */
+    @Override
+    public void startBj(String id) {
+        ZtLjbj ljItem = this.getById(id);
+        if (ljItem==null){
+            throw new JeecgBootException("错误！，该数据不存在。");
+        }
+        // 如果存在历史报价 明细将其删除
+        ztFymxService.removeByMainId(id);
+
+
+
     }
 
     /**

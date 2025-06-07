@@ -49,7 +49,7 @@ public enum BJStateEnum {
      */
     public static Boolean checkValueExist(String value) {
         for (BJStateEnum status : BJStateEnum.values()) {
-            if (status.getValue() == value) {
+            if (status.getValue().equals(value)) {
                 return true;
             }
         }
