@@ -89,19 +89,19 @@ public class ZtBmclServiceImpl extends ServiceImpl<ZtBmclMapper, ZtBmcl> impleme
                 // 按面积核算的成本单价(元/dm²) * 表面积
                 Double bmj = item.getBmj();
                 fy = bmj * mjdj;
-                info="表处理成本 = 表面积 × 按面积核算的成本单价(元/dm²)";
+                info="表面积 × 按面积核算的成本单价(元/dm²)";
                 jsgs = bmj+"*"+mjdj;
            // 如果表面积没有 判断重量是否 大于 设定的值 是按照重量算
             }else if (mz > bmclConfig.getZl()){
                 // 表处理成本 = 毛重 × 按重量核算单价（元/kg）
                 fy = mz * bmclItem.getZldj();
 
-                info="表处理成本 = 毛重(kg) × 按重量核算单价（元/kg）";
+                info="毛重(kg) × 按重量核算单价（元/kg）";
                 jsgs = mz+"*"+bmclItem.getZldj();
            // 不然安装件数来算
             }else {
                 fy = bmclItem.getSldj();
-                info="表处理成本 = 件单价";
+                info="件单价";
                 jsgs = ""+bmclItem.getSldj();
             }
             // 如果最终的费用 没有大于最低消费 则是最低消费
