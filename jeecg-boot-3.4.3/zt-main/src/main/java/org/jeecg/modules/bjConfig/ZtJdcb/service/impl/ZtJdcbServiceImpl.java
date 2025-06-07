@@ -1,7 +1,10 @@
 package org.jeecg.modules.bjConfig.ZtJdcb.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import org.apache.commons.lang.StringUtils;
+import org.jeecg.modules.ZtKhBj.Enums.FyTypeEnum;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
+import org.jeecg.modules.bjConfig.ZtCcd.entity.ZtCcd;
 import org.jeecg.modules.bjConfig.ZtJdcb.entity.ZtJdcb;
 import org.jeecg.modules.bjConfig.ZtJdcb.mapper.ZtJdcbMapper;
 import org.jeecg.modules.bjConfig.ZtJdcb.service.IZtJdcbService;
@@ -65,6 +68,25 @@ public class ZtJdcbServiceImpl extends ServiceImpl<ZtJdcbMapper, ZtJdcb> impleme
             return;
         }
         item.setJd(one.getType()+"");
+    }
+
+    /**
+     * 匹配精度系数
+     * @param item
+     * @param map
+     * @param px
+     */
+    @Override
+    public void computeBj(ZtLjbj item, Map<FyTypeEnum, Object> map, int px) {
+        String jd = item.getJd();
+        ZtJdcb jdItem = null;
+        if (StringUtils.isNotBlank(jd) ){
+            QueryWrapper<ZtJdcb> queryWrapper =new QueryWrapper<>();
+            double jdD = Double.parseDouble(jd);
+            queryWrapper.lambda().eq(ZtJdcb::getType,jdD);
+            jdItem = this.getOne(queryWrapper);
+        }
+        map.put(FyTypeEnum.JD,jdItem);
     }
 
 

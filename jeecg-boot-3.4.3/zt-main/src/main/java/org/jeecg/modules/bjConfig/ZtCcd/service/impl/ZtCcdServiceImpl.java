@@ -2,16 +2,20 @@ package org.jeecg.modules.bjConfig.ZtCcd.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.apache.commons.lang.StringUtils;
+import org.jeecg.modules.ZtKhBj.Enums.FyTypeEnum;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
+import org.jeecg.modules.ZtKhBj.service.IZtFymxService;
 import org.jeecg.modules.bjConfig.ZtCcd.entity.ZtCcd;
 import org.jeecg.modules.bjConfig.ZtCcd.mapper.ZtCcdMapper;
 import org.jeecg.modules.bjConfig.ZtCcd.service.IZtCcdService;
 import org.jeecg.modules.bjConfig.util.MatchPriority;
 import org.jeecg.modules.vlChat.vo.TuzhiData;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -48,6 +52,23 @@ public class ZtCcdServiceImpl extends ServiceImpl<ZtCcdMapper, ZtCcd> implements
         item.setBmccd(one.getType());
     }
 
+    /**
+     * 计算粗糙度系数
+     * @param item
+     * @param map
+     * @param px
+     */
+    @Override
+    public void computeBj(ZtLjbj item, Map<FyTypeEnum, Object> map, int px) {
+        String bmccd = item.getBmccd();
+        ZtCcd ccd = null;
+        if (StringUtils.isNotBlank(bmccd) ){
+            QueryWrapper<ZtCcd> queryWrapper = new QueryWrapper<>();
+            queryWrapper.lambda().eq(ZtCcd::getType,bmccd);
+            ccd = this.getOne(queryWrapper);
+        }
+        map.put(FyTypeEnum.CCD,ccd);
+    }
 
 
     private static String extractNumber(String str) {

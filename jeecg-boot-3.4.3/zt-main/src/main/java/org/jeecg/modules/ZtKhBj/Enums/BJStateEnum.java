@@ -9,8 +9,8 @@ public enum BJStateEnum {
      *
      */
     WBJ("0", "未报价"),
-    ZDBJWC("2", "自动报价完成"),
-    RGSHWC("3", "人工审核完成");
+    ZDBJWC("1", "自动报价完成"),
+    RGSHWC("2", "人工审核完成");
 
     private final String value;
     private final String text;

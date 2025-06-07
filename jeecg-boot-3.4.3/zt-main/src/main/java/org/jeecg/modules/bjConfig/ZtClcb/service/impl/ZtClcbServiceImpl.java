@@ -1,15 +1,22 @@
 package org.jeecg.modules.bjConfig.ZtClcb.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import org.apache.commons.lang.StringUtils;
+import org.jeecg.modules.ZtKhBj.Enums.FyTypeEnum;
+import org.jeecg.modules.ZtKhBj.entity.ZtFymx;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
+import org.jeecg.modules.ZtKhBj.service.IZtFymxService;
 import org.jeecg.modules.bjConfig.ZtClcb.entity.ZtClcb;
 import org.jeecg.modules.bjConfig.ZtClcb.mapper.ZtClcbMapper;
 import org.jeecg.modules.bjConfig.ZtClcb.service.IZtClcbService;
 import org.jeecg.modules.bjConfig.util.MatchPriority;
 import org.jeecg.modules.vlChat.vo.TuzhiData;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+
+import java.util.Map;
 
 /**
  * @Description: 材料成本
@@ -20,6 +27,10 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 @Service
 @MatchPriority(1)
 public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> implements IZtClcbService{
+
+
+    @Autowired
+    private IZtFymxService ztFymxService;
 
     /**
      * 匹配材料成本 需要设置 材料 和密度
@@ -38,6 +49,42 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
         }
         item.setCl(clItem.getCzmc());
         item.setClMd(clItem.getMd());
+    }
+
+    /**
+     * 计算材料成本  毛重(kg) × 含税单价(xxx/kg)
+     * @param item
+     * @param map
+     * @param px
+     */
+    @Override
+    public void computeBj(ZtLjbj item, Map<FyTypeEnum, Object> map, int px) {
+        ZtClcb clItem = null;
+        if (StringUtils.isNotBlank(item.getCl()) ){
+            QueryWrapper<ZtClcb> queryWrapper = new QueryWrapper<>();
+            queryWrapper.lambda().eq(ZtClcb::getCzmc,item.getCl());
+            clItem = this.getOne(queryWrapper);
+        }
+        map.put(FyTypeEnum.CLF,clItem);
+        // 材料费 = 毛重(kg) × 含税单价(xxx/kg)
+        Double mz = item.gainMz();
+        Double hsdj = 0.0;
+        String bz ="未匹配到对应的材料,无法计算材料成本！";
+        if (clItem!=null){
+            hsdj = clItem.getHsdj();
+            bz = "";
+        }
+        Double fy = mz * hsdj;
+
+        ZtFymx ztFymx = new ZtFymx();
+        ztFymx.setType(FyTypeEnum.CLF.getValue());
+        ztFymx.setFy(fy);
+        ztFymx.setJsgsInfo("材料费 = 毛重(kg) × 含税单价(xxx/kg)");
+        ztFymx.setJsgs(mz+"*"+hsdj);
+        ztFymx.setPx(px);
+        ztFymx.setBz(bz);
+        ztFymx.setMainId(item.getId());
+        ztFymxService.save(ztFymx);
     }
 
     @Override

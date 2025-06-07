@@ -110,8 +110,8 @@ public class ZtLjbj implements Serializable {
     @ApiModelProperty(value = "实际体积（cm3）")
     private java.lang.Double sjtj;
 	/**表面积(dm3)*/
-	@Excel(name = "表面积(dm3)", width = 15)
-    @ApiModelProperty(value = "表面积(dm3)")
+	@Excel(name = "表面积(dm2)", width = 15)
+    @ApiModelProperty(value = "表面积(dm2)")
     private java.lang.Double bmj;
 
 

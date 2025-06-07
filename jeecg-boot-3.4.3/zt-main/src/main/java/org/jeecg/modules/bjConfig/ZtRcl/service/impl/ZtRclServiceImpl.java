@@ -1,15 +1,22 @@
 package org.jeecg.modules.bjConfig.ZtRcl.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import org.apache.commons.lang.StringUtils;
+import org.jeecg.modules.ZtKhBj.Enums.FyTypeEnum;
+import org.jeecg.modules.ZtKhBj.entity.ZtFymx;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
+import org.jeecg.modules.ZtKhBj.service.IZtFymxService;
 import org.jeecg.modules.bjConfig.ZtRcl.entity.ZtRcl;
 import org.jeecg.modules.bjConfig.ZtRcl.mapper.ZtRclMapper;
 import org.jeecg.modules.bjConfig.ZtRcl.service.IZtRclService;
 import org.jeecg.modules.bjConfig.util.MatchPriority;
 import org.jeecg.modules.vlChat.vo.TuzhiData;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+
+import java.util.Map;
 
 /**
  * @Description: 热处理成本
@@ -20,6 +27,9 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 @Service
 @MatchPriority(2)
 public class ZtRclServiceImpl extends ServiceImpl<ZtRclMapper, ZtRcl> implements IZtRclService {
+
+    @Autowired
+    private IZtFymxService ztFymxService;
 
     /**
      * 热处理匹配
@@ -39,5 +49,42 @@ public class ZtRclServiceImpl extends ServiceImpl<ZtRclMapper, ZtRcl> implements
         // 热处理
         String type = one.getType();
         item.setRcl(type);
+    }
+
+    /**
+     * 计算热处理成本
+     * @param item
+     * @param map
+     * @param px
+     */
+    @Override
+    public void computeBj(ZtLjbj item, Map<FyTypeEnum, Object> map, int px) {
+        String rcl = item.getRcl();
+        ZtRcl rclItem=null;
+        if (StringUtils.isNotBlank(rcl) ){
+            QueryWrapper<ZtRcl> queryWrapper = new QueryWrapper<>();
+            queryWrapper.lambda().eq(ZtRcl::getType,rcl);
+            rclItem = this.getOne(queryWrapper);
+        }
+        map.put(FyTypeEnum.RCLF,rclItem);
+        // 热处理费 = 毛重(kg) × 成本（元/kg）
+        Double mz = item.gainMz();
+        String bz="未匹配到对应的热处理,无法计算热处理成本！";
+        Double cbdj=0.0;
+        if (rclItem!=null){
+            cbdj = rclItem.getCbdj();
+        }
+        Double fy = mz * cbdj;
+
+        // 保存数据
+        ZtFymx ztFymx = new ZtFymx();
+        ztFymx.setType(FyTypeEnum.RCLF.getValue());
+        ztFymx.setFy(fy);
+        ztFymx.setJsgsInfo("热处理费 = 毛重(kg) × 成本（元/kg）");
+        ztFymx.setJsgs(mz+"*"+cbdj);
+        ztFymx.setPx(px);
+        ztFymx.setBz(bz);
+        ztFymx.setMainId(item.getId());
+        ztFymxService.save(ztFymx);
     }
 }

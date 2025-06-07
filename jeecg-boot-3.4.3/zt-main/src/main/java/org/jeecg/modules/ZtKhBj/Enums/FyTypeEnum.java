@@ -15,7 +15,10 @@ public enum FyTypeEnum {
     BCF("bcf", "表处费"),
     RGF("rgf", "人工费"),
     QTF("qtf", "其他费"),
-    GLLRF("gllrf", "管理&利润费");
+    GLLRF("gllrf", "管理&利润费"),
+
+    JD("jd","精度系数"),
+    CCD("ccd","粗糙度系数");
 
     private final String value;
     private final String text;

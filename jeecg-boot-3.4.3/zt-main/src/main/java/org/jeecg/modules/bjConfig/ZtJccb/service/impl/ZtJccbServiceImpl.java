@@ -2,11 +2,16 @@ package org.jeecg.modules.bjConfig.ZtJccb.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.apache.commons.lang.StringUtils;
+import org.jeecg.modules.ZtKhBj.Enums.FyTypeEnum;
+import org.jeecg.modules.ZtKhBj.entity.ZtFymx;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
+import org.jeecg.modules.ZtKhBj.service.IZtFymxService;
+import org.jeecg.modules.bjConfig.ZtCcd.entity.ZtCcd;
 import org.jeecg.modules.bjConfig.ZtClcb.service.IZtClcbService;
 import org.jeecg.modules.bjConfig.ZtJccb.entity.ZtJccb;
 import org.jeecg.modules.bjConfig.ZtJccb.mapper.ZtJccbMapper;
 import org.jeecg.modules.bjConfig.ZtJccb.service.IZtJccbService;
+import org.jeecg.modules.bjConfig.ZtJdcb.entity.ZtJdcb;
 import org.jeecg.modules.bjConfig.util.MatchPriority;
 import org.jeecg.modules.vlChat.vo.TuzhiData;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +22,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @Description: 机床成本表
@@ -33,6 +39,10 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
      */
     @Autowired
     private IZtClcbService ztClcbService;
+
+
+    @Autowired
+    private IZtFymxService ztFymxService;
 
     /**
      * 匹配机床
@@ -73,6 +83,61 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
         }
         // 设置匹配到的机床
         item.setJc(ztJccb.getXh());
+    }
+
+    /**
+     * 计算机床成本  机加费 = 最低单价机床 × 加工时长 × (1 + 精度系数 + 粗糙度系数)
+     * @param item
+     * @param map
+     * @param px
+     */
+    @Override
+    public void computeBj(ZtLjbj item, Map<FyTypeEnum, Object> map, int px) {
+        String jcxh = item.getJc();
+        ZtJccb jc = null;
+        if (StringUtils.isNotBlank(jcxh) ){
+            QueryWrapper<ZtJccb> queryWrapper = new QueryWrapper<>();
+            queryWrapper.lambda().eq(ZtJccb::getXh,jcxh);
+            jc = this.getOne(queryWrapper);
+        }
+        map.put(FyTypeEnum.JJF,jc);
+        // 机加费 = 最低单价机床(元/小时) × 加工时长（小时） × (1 + 精度系数 + 粗糙度系数)
+        String bz="未匹配到对应的机床,无法计算机加费";
+        ZtJdcb jdItem = (ZtJdcb)map.get(FyTypeEnum.JD);
+        ZtCcd ccdItem = (ZtCcd)map.get(FyTypeEnum.CCD);
+        Double  jcdj=0.0;
+        // 如果匹配到机床
+        if (jc!=null){
+            jcdj = jc.getGsdj();
+            bz = "";
+        }
+        Double jdxs=0.0;
+        if (jdItem!=null){
+            jdxs = jdItem.getXs();
+        }else {
+            bz ="未匹配到处理精度；";
+        }
+        Double ccdxs=0.0;
+        if (ccdItem!=null){
+            ccdxs = ccdItem.getXs();
+        }else {
+            bz ="未匹配到粗糙度；";
+        }
+        Double time = Double.valueOf(item.getJgTime()) / 3600;
+
+        // 总费用
+        Double fy = jcdj * time *(1+jdxs+ccdxs);
+
+        // 保存数据
+        ZtFymx ztFymx = new ZtFymx();
+        ztFymx.setType(FyTypeEnum.RCLF.getValue());
+        ztFymx.setFy(fy);
+        ztFymx.setJsgsInfo("最低单价机床(元/小时) × 加工时长（小时） × (1 + 精度系数 + 粗糙度系数)");
+        ztFymx.setJsgs(jcdj+"*"+time+"*(1+"+jdxs+"+"+ccdxs+")");
+        ztFymx.setPx(px);
+        ztFymx.setBz(bz);
+        ztFymx.setMainId(item.getId());
+        ztFymxService.save(ztFymx);
     }
 
     /**

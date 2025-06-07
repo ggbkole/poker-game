@@ -62,5 +62,5 @@ public class ZtRcl implements Serializable {
 	/**成本（元/kg）*/
 	@Excel(name = "成本（元/kg）", width = 15)
     @ApiModelProperty(value = "成本（元/kg）")
-    private String cbdj;
+    private Double cbdj;
 }

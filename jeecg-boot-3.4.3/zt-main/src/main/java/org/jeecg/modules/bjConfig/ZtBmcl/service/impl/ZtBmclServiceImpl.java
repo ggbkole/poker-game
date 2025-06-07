@@ -1,15 +1,23 @@
 package org.jeecg.modules.bjConfig.ZtBmcl.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import org.apache.commons.lang.StringUtils;
+import org.jeecg.modules.ZtKhBj.Enums.FyTypeEnum;
+import org.jeecg.modules.ZtKhBj.entity.ZtFymx;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
+import org.jeecg.modules.ZtKhBj.service.IZtFymxService;
 import org.jeecg.modules.bjConfig.ZtBmcl.entity.ZtBmcl;
 import org.jeecg.modules.bjConfig.ZtBmcl.mapper.ZtBmclMapper;
 import org.jeecg.modules.bjConfig.ZtBmcl.service.IZtBmclService;
+import org.jeecg.modules.bjConfig.rgcb.vo.Bmcl;
 import org.jeecg.modules.bjConfig.util.MatchPriority;
 import org.jeecg.modules.vlChat.vo.TuzhiData;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+
+import java.util.Map;
 
 /**
  * @Description: 表面处理成本
@@ -20,6 +28,12 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 @Service
 @MatchPriority(6)
 public class ZtBmclServiceImpl extends ServiceImpl<ZtBmclMapper, ZtBmcl> implements IZtBmclService {
+
+    @Autowired
+    private IZtFymxService ztFymxService;
+
+    @Autowired
+    private Bmcl bmclConfig;
 
     /**
      * 表面处理类型
@@ -38,5 +52,75 @@ public class ZtBmclServiceImpl extends ServiceImpl<ZtBmclMapper, ZtBmcl> impleme
         }
         // 设置匹配到的表面处理类型
         item.setBmcl(one.getName());
+    }
+
+    /**
+     * 计算表面处理成本
+     * @param item
+     * @param map
+     * @param px
+     */
+    @Override
+    public void computeBj(ZtLjbj item, Map<FyTypeEnum, Object> map, int px) {
+        // bmclConfig
+        String bmcl = item.getBmcl();
+        // 毛重
+        Double mz = item.gainMz();
+        ZtBmcl bmclItem = null;
+        if (StringUtils.isNotBlank(bmcl) ){
+            QueryWrapper<ZtBmcl> queryWrapper = new QueryWrapper<>();
+            queryWrapper.lambda().eq(ZtBmcl::getName,bmcl);
+            bmclItem = this.getOne(queryWrapper);
+        }
+        map.put(FyTypeEnum.BCF,bmclItem);
+        // 总费用
+        Double fy = 0.0;
+        String bz="";
+        String info="";
+        String jsgs="";
+        if (bmclItem==null){
+            bz="未匹配到对应的表面处理,无法计算【表处费】";
+        }else {
+            // 可以匹配到的
+            Double mjdj = bmclItem.getMjdj();
+            // 面积单价有填的按照面积计算
+            if (mjdj>0){
+                // 按照面积计算(dm2)
+                // 按面积核算的成本单价(元/dm²) * 表面积
+                Double bmj = item.getBmj();
+                fy = bmj * mjdj;
+                info="表处理成本 = 表面积 × 按面积核算的成本单价(元/dm²)";
+                jsgs = bmj+"*"+mjdj;
+           // 如果表面积没有 判断重量是否 大于 设定的值 是按照重量算
+            }else if (mz > bmclConfig.getZl()){
+                // 表处理成本 = 毛重 × 按重量核算单价（元/kg）
+                fy = mz * bmclItem.getZldj();
+
+                info="表处理成本 = 毛重(kg) × 按重量核算单价（元/kg）";
+                jsgs = mz+"*"+bmclItem.getZldj();
+           // 不然安装件数来算
+            }else {
+                fy = bmclItem.getSldj();
+                info="表处理成本 = 件单价";
+                jsgs = ""+bmclItem.getSldj();
+            }
+            // 如果最终的费用 没有大于最低消费 则是最低消费
+            if (fy<bmclItem.getZdxf()){
+                info = "["+ info+"] < 最低消费（"+bmclItem.getZdxf()+")";
+                jsgs = ""+bmclItem.getZdxf();
+                fy = bmclItem.getZdxf();
+            }
+        }
+
+        // 保存数据
+        ZtFymx ztFymx = new ZtFymx();
+        ztFymx.setType(FyTypeEnum.BCF.getValue());
+        ztFymx.setFy(fy);
+        ztFymx.setJsgsInfo(info);
+        ztFymx.setJsgs(jsgs);
+        ztFymx.setPx(px);
+        ztFymx.setBz(bz);
+        ztFymx.setMainId(item.getId());
+        ztFymxService.save(ztFymx);
     }
 }

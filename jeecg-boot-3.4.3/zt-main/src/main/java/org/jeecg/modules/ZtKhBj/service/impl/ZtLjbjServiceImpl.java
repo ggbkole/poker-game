@@ -6,12 +6,15 @@ import lombok.extern.slf4j.Slf4j;
 import org.jeecg.common.exception.JeecgBootException;
 import org.jeecg.modules.GisSystem.util.ShpFileUtil;
 import org.jeecg.modules.ZtKhBj.Enums.BJStateEnum;
+import org.jeecg.modules.ZtKhBj.Enums.FyTypeEnum;
+import org.jeecg.modules.ZtKhBj.entity.ZtFymx;
 import org.jeecg.modules.ZtKhBj.entity.ZtKhBj;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import org.jeecg.modules.ZtKhBj.mapper.ZtLjbjMapper;
 import org.jeecg.modules.ZtKhBj.service.IZtFymxService;
 import org.jeecg.modules.ZtKhBj.service.IZtKhBjService;
 import org.jeecg.modules.ZtKhBj.service.IZtLjbjService;
+import org.jeecg.modules.bjConfig.rgcb.vo.Rgcb;
 import org.jeecg.modules.bjConfig.util.CbMatchInterface;
 import org.jeecg.modules.bjConfig.util.CbMatchUtil;
 import org.jeecg.modules.util.StrCommonUtil;
@@ -31,7 +34,9 @@ import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @Description: 零件报价附表
@@ -56,6 +61,12 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
 
     @Autowired
     private IZtFymxService ztFymxService;
+
+    /**
+     * 人工成本配置
+     */
+    @Autowired
+    private Rgcb rgcbConfig;
 
     @Value("${jeecg.path.upload}")
     private String upLoadPath;
@@ -147,6 +158,9 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         log.info("识别的图纸数据：{}",tuzhiData.toString());
         ljbj.setState(BJStateEnum.WBJ.getValue());
         this.save(ljbj);
+
+        // 开始报价
+        startBj(uid);
     }
 
     /**
@@ -159,12 +173,76 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         if (ljItem==null){
             throw new JeecgBootException("错误！，该数据不存在。");
         }
-        // 如果存在历史报价 明细将其删除
+        // 如果存在历史报价明细，就将其删除
         ztFymxService.removeByMainId(id);
+        List<CbMatchInterface> cbMatchInterfaceList = cbMatchUtil.getSortedByCustomPriority();
+        Map<FyTypeEnum,Object> map = new HashMap<>();
+        int index = 0;
+        for (CbMatchInterface item : cbMatchInterfaceList) {
+            index++;
+            item.computeBj(ljItem,map,index);
+        }
+        // 计算人工成本  和 其他费用  、 管理费和利润费
+        computeRgfBj(ljItem,map,index);
+        computeQtfBj(ljItem,map,index);
+        computeGllrBj(ljItem,map,index);
+        ljItem.setState(BJStateEnum.ZDBJWC.getValue());
+        this.updateById(ljItem);
+    }
 
+    /**
+     * 计算人工费
+     * @param ljItem
+     * @param map
+     * @param index
+     */
+    private void computeRgfBj(ZtLjbj ljItem,Map<FyTypeEnum,Object> map,Integer index){
+        Rgcb.Bcf bcf = rgcbConfig.getBcf();
+        Rgcb.Tjf tjf = rgcbConfig.getTjf();
+        // 加工时间 小时
+        Double jgTime = ljItem.getJgTime() / 3600.0;
+        Double bcfNum = bcf.getBcf()*bcf.getBcxs()*jgTime;
+        // 值机时间小时
+        Double zjsj = tjf.getTjsj()/60;
+        Double tjfNum =  tjf.getTjjg()*zjsj;
 
+        Double fy = bcfNum+tjfNum;
+
+        // 保存数据
+        ZtFymx ztFymx = new ZtFymx();
+        ztFymx.setType(FyTypeEnum.RGF.getValue());
+        ztFymx.setFy(fy);
+        ztFymx.setJsgsInfo("编程费 × 编程系数 × 加工时长(小时) + 值机费×固定操作人员时长(小时)");
+        ztFymx.setJsgs(bcf.getBcf()+"*"+bcf.getBcxs()+"*"+jgTime+"+"+tjf.getTjjg()+"*"+zjsj);
+        ztFymx.setPx(index);
+        ztFymx.setBz("");
+        ztFymx.setMainId(ljItem.getId());
+        ztFymxService.save(ztFymx);
+    }
+
+    /**
+     * TODO 计算其他费
+     * @param ljItem
+     * @param map
+     * @param index
+     */
+    private void computeQtfBj(ZtLjbj ljItem,Map<FyTypeEnum,Object> map,Integer index){
 
     }
+
+    /**
+     *  TODO 计算管理利润费
+     * @param ljItem
+     * @param map
+     * @param index
+     */
+    private void computeGllrBj(ZtLjbj ljItem,Map<FyTypeEnum,Object> map,Integer index){
+
+    }
+
+
+
+
 
     /**
      * 获取相对路径
