@@ -92,7 +92,7 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
      * @param px
      */
     @Override
-    public void computeBj(ZtLjbj item, Map<FyTypeEnum, Object> map, int px) {
+    public void computeBj(ZtLjbj item, Map<FyTypeEnum, Object> map, Map<FyTypeEnum, ZtFymx> fyMap,int px) {
         String jcxh = item.getJc();
         ZtJccb jc = null;
         if (StringUtils.isNotBlank(jcxh) ){
@@ -130,7 +130,7 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
 
         // 保存数据
         ZtFymx ztFymx = new ZtFymx();
-        ztFymx.setType(FyTypeEnum.RCLF.getValue());
+        ztFymx.setType(FyTypeEnum.JJF.getValue());
         ztFymx.setFy(fy);
         ztFymx.setJsgsInfo("最低单价机床(元/小时) × 加工时长（小时） × (1 + 精度系数 + 粗糙度系数)");
         ztFymx.setJsgs(jcdj+"*"+time+"*(1+"+jdxs+"+"+ccdxs+")");
@@ -138,6 +138,9 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
         ztFymx.setBz(bz);
         ztFymx.setMainId(item.getId());
         ztFymxService.save(ztFymx);
+
+        fyMap.put(FyTypeEnum.JJF,ztFymx);
+
     }
 
     /**

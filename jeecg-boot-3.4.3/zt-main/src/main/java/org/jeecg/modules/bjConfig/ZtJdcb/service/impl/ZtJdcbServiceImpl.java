@@ -3,6 +3,7 @@ package org.jeecg.modules.bjConfig.ZtJdcb.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.apache.commons.lang.StringUtils;
 import org.jeecg.modules.ZtKhBj.Enums.FyTypeEnum;
+import org.jeecg.modules.ZtKhBj.entity.ZtFymx;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import org.jeecg.modules.bjConfig.ZtCcd.entity.ZtCcd;
 import org.jeecg.modules.bjConfig.ZtJdcb.entity.ZtJdcb;
@@ -77,7 +78,7 @@ public class ZtJdcbServiceImpl extends ServiceImpl<ZtJdcbMapper, ZtJdcb> impleme
      * @param px
      */
     @Override
-    public void computeBj(ZtLjbj item, Map<FyTypeEnum, Object> map, int px) {
+    public void computeBj(ZtLjbj item, Map<FyTypeEnum, Object> map, Map<FyTypeEnum, ZtFymx> fyMap, int px) {
         String jd = item.getJd();
         ZtJdcb jdItem = null;
         if (StringUtils.isNotBlank(jd) ){

@@ -2,6 +2,7 @@ package org.jeecg.modules.ZtKhBj.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.jeecg.common.exception.JeecgBootException;
 import org.jeecg.modules.GisSystem.util.ShpFileUtil;
@@ -14,6 +15,9 @@ import org.jeecg.modules.ZtKhBj.mapper.ZtLjbjMapper;
 import org.jeecg.modules.ZtKhBj.service.IZtFymxService;
 import org.jeecg.modules.ZtKhBj.service.IZtKhBjService;
 import org.jeecg.modules.ZtKhBj.service.IZtLjbjService;
+import org.jeecg.modules.bjConfig.ZtKhxx.entity.ZtKhxx;
+import org.jeecg.modules.bjConfig.ZtKhxx.service.IZtKhxxService;
+import org.jeecg.modules.bjConfig.rgcb.vo.Qtcb;
 import org.jeecg.modules.bjConfig.rgcb.vo.Rgcb;
 import org.jeecg.modules.bjConfig.util.CbMatchInterface;
 import org.jeecg.modules.bjConfig.util.CbMatchUtil;
@@ -62,11 +66,17 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     @Autowired
     private IZtFymxService ztFymxService;
 
+    @Autowired
+    private IZtKhxxService ztKhxxService;
+
     /**
      * 人工成本配置
      */
     @Autowired
     private Rgcb rgcbConfig;
+
+    @Autowired
+    private Qtcb qtcbConfig;
 
     @Value("${jeecg.path.upload}")
     private String upLoadPath;
@@ -177,15 +187,16 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         ztFymxService.removeByMainId(id);
         List<CbMatchInterface> cbMatchInterfaceList = cbMatchUtil.getSortedByCustomPriority();
         Map<FyTypeEnum,Object> map = new HashMap<>();
+        Map<FyTypeEnum,ZtFymx> fyMap = new HashMap<>();
         int index = 0;
         for (CbMatchInterface item : cbMatchInterfaceList) {
             index++;
-            item.computeBj(ljItem,map,index);
+            item.computeBj(ljItem,map,fyMap,index);
         }
         // 计算人工成本  和 其他费用  、 管理费和利润费
-        computeRgfBj(ljItem,map,++index);
-        computeQtfBj(ljItem,map,++index);
-        computeGllrBj(ljItem,map,++index);
+        computeRgfBj(ljItem,map,fyMap,++index);
+        computeQtfBj(ljItem,map,fyMap,++index);
+        computeGllrBj(ljItem,map,fyMap,++index);
         ljItem.setState(BJStateEnum.ZDBJWC.getValue());
         this.updateById(ljItem);
     }
@@ -196,7 +207,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
      * @param map
      * @param index
      */
-    private void computeRgfBj(ZtLjbj ljItem,Map<FyTypeEnum,Object> map,Integer index){
+    private void computeRgfBj(ZtLjbj ljItem,Map<FyTypeEnum,Object> map,Map<FyTypeEnum,ZtFymx> fyMap,Integer index){
         Rgcb.Bcf bcf = rgcbConfig.getBcf();
         Rgcb.Tjf tjf = rgcbConfig.getTjf();
         // 加工时间 小时
@@ -218,6 +229,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         ztFymx.setBz("");
         ztFymx.setMainId(ljItem.getId());
         ztFymxService.save(ztFymx);
+        fyMap.put(FyTypeEnum.RGF,ztFymx);
     }
 
     /**
@@ -226,8 +238,31 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
      * @param map
      * @param index
      */
-    private void computeQtfBj(ZtLjbj ljItem,Map<FyTypeEnum,Object> map,Integer index){
+    private void computeQtfBj(ZtLjbj ljItem,Map<FyTypeEnum,Object> map,Map<FyTypeEnum,ZtFymx> fyMap,Integer index){
+        // 其他费 =（材料费+热处理费+机加费+表处费+人工费）×税率
+        Double clf = fyMap.get(FyTypeEnum.CLF).getFy();
+        Double rclf = fyMap.get(FyTypeEnum.RCLF).getFy();
+        Double jjf = fyMap.get(FyTypeEnum.JJF).getFy();
+        Double bcf = fyMap.get(FyTypeEnum.BCF).getFy();
+        Double rgf = fyMap.get(FyTypeEnum.RGF).getFy();
+        //  其他费
+        double sl = qtcbConfig.getSl()/100.0;
 
+        Double fy = (clf+rclf+jjf+bcf+rgf)*sl;
+
+
+        // 保存数据
+        ZtFymx ztFymx = new ZtFymx();
+        ztFymx.setType(FyTypeEnum.QTF.getValue());
+        ztFymx.setFy(fy);
+        ztFymx.setJsgsInfo("(材料费+热处理费+机加费+表处费+人工费)×税率");
+        ztFymx.setJsgs("("+clf+"+"+rclf+"+"+jjf+"+"+bcf+"+"+rgf+")*"+sl);
+        ztFymx.setPx(index);
+        ztFymx.setBz("");
+        ztFymx.setMainId(ljItem.getId());
+        ztFymxService.save(ztFymx);
+        // 其他费用
+        fyMap.put(FyTypeEnum.QTF,ztFymx);
     }
 
     /**
@@ -236,10 +271,52 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
      * @param map
      * @param index
      */
-    private void computeGllrBj(ZtLjbj ljItem,Map<FyTypeEnum,Object> map,Integer index){
+    private void computeGllrBj(ZtLjbj ljItem,Map<FyTypeEnum,Object> map,Map<FyTypeEnum,ZtFymx> fyMap,Integer index){
+        // 管理利润费 =(材料费+热处理费+机加费+表处费+人工费+其他费)×管理费系数&利润;
+        Double clf = fyMap.get(FyTypeEnum.CLF).getFy();
+        Double rclf = fyMap.get(FyTypeEnum.RCLF).getFy();
+        Double jjf = fyMap.get(FyTypeEnum.JJF).getFy();
+        Double bcf = fyMap.get(FyTypeEnum.BCF).getFy();
+        Double rgf = fyMap.get(FyTypeEnum.RGF).getFy();
+        Double qtf = fyMap.get(FyTypeEnum.QTF).getFy();
+         // 根据客户 获取 管理费系数&利润
+        ZtKhxx khxx = getKhxxByMainId(ljItem.getMainId());
+        // 利润率
+        Double lrl = khxx == null ? 0.0 : (khxx.getLrl() == null ? 0.0 : khxx.getLrl());
+        lrl = lrl/100.0;
 
+        // 计算管理利润费
+        Double fy = (clf+rclf+jjf+bcf+rgf+qtf)* lrl;
+        // 保存数据
+        ZtFymx ztFymx = new ZtFymx();
+        ztFymx.setType(FyTypeEnum.GLLRF.getValue());
+        ztFymx.setFy(fy);
+        ztFymx.setJsgsInfo("(材料费+热处理费+机加费+表处费+人工费+其他费)×管理费系数&利润");
+        ztFymx.setJsgs("("+clf+"+"+rclf+"+"+jjf+"+"+bcf+"+"+rgf+"+"+qtf+")*"+lrl);
+        ztFymx.setPx(index);
+        ztFymx.setBz("");
+        ztFymx.setMainId(ljItem.getId());
+        ztFymxService.save(ztFymx);
+        // 其他费用
+        fyMap.put(FyTypeEnum.GLLRF,ztFymx);
     }
 
+    /**
+     * 根据主表id 获取 客户信息
+     * @param mainId
+     * @return
+     */
+    private ZtKhxx getKhxxByMainId(String mainId){
+        ZtKhBj byId = ztKhBjService.getById(mainId);
+        if (byId==null){
+            return null;
+        }
+        String khId = byId.getKh();
+        if (StringUtils.isBlank(khId)){
+            return null;
+        }
+        return ztKhxxService.getById(khId);
+    }
 
 
 

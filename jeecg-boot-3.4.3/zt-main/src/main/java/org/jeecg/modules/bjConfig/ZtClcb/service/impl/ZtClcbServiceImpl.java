@@ -58,7 +58,7 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
      * @param px
      */
     @Override
-    public void computeBj(ZtLjbj item, Map<FyTypeEnum, Object> map, int px) {
+    public void computeBj(ZtLjbj item, Map<FyTypeEnum, Object> map,Map<FyTypeEnum,ZtFymx> fyMap,int px) {
         ZtClcb clItem = null;
         if (StringUtils.isNotBlank(item.getCl()) ){
             QueryWrapper<ZtClcb> queryWrapper = new QueryWrapper<>();
@@ -87,6 +87,8 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
         ztFymx.setBz(bz);
         ztFymx.setMainId(item.getId());
         ztFymxService.save(ztFymx);
+        // 材料费
+        fyMap.put(FyTypeEnum.CLF,ztFymx);
     }
 
     @Override

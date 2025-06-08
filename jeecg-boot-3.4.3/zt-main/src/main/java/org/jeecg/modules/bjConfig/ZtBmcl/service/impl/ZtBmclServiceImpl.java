@@ -61,7 +61,7 @@ public class ZtBmclServiceImpl extends ServiceImpl<ZtBmclMapper, ZtBmcl> impleme
      * @param px
      */
     @Override
-    public void computeBj(ZtLjbj item, Map<FyTypeEnum, Object> map, int px) {
+    public void computeBj(ZtLjbj item, Map<FyTypeEnum, Object> map,Map<FyTypeEnum, ZtFymx> fyMap,int px) {
         // bmclConfig
         String bmcl = item.getBmcl();
         // 毛重
@@ -122,5 +122,7 @@ public class ZtBmclServiceImpl extends ServiceImpl<ZtBmclMapper, ZtBmcl> impleme
         ztFymx.setBz(bz);
         ztFymx.setMainId(item.getId());
         ztFymxService.save(ztFymx);
+        // 表面处理费用
+        fyMap.put(FyTypeEnum.BCF,ztFymx);
     }
 }

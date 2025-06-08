@@ -3,6 +3,7 @@ package org.jeecg.modules.bjConfig.ZtCcd.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.apache.commons.lang.StringUtils;
 import org.jeecg.modules.ZtKhBj.Enums.FyTypeEnum;
+import org.jeecg.modules.ZtKhBj.entity.ZtFymx;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import org.jeecg.modules.ZtKhBj.service.IZtFymxService;
 import org.jeecg.modules.bjConfig.ZtCcd.entity.ZtCcd;
@@ -59,7 +60,7 @@ public class ZtCcdServiceImpl extends ServiceImpl<ZtCcdMapper, ZtCcd> implements
      * @param px
      */
     @Override
-    public void computeBj(ZtLjbj item, Map<FyTypeEnum, Object> map, int px) {
+    public void computeBj(ZtLjbj item, Map<FyTypeEnum, Object> map, Map<FyTypeEnum, ZtFymx> fyMap, int px) {
         String bmccd = item.getBmccd();
         ZtCcd ccd = null;
         if (StringUtils.isNotBlank(bmccd) ){

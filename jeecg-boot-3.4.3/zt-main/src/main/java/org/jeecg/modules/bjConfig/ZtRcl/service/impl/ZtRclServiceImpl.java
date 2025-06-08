@@ -58,7 +58,7 @@ public class ZtRclServiceImpl extends ServiceImpl<ZtRclMapper, ZtRcl> implements
      * @param px
      */
     @Override
-    public void computeBj(ZtLjbj item, Map<FyTypeEnum, Object> map, int px) {
+    public void computeBj(ZtLjbj item, Map<FyTypeEnum, Object> map,Map<FyTypeEnum,ZtFymx> fyMap, int px) {
         String rcl = item.getRcl();
         ZtRcl rclItem=null;
         if (StringUtils.isNotBlank(rcl) ){
@@ -86,5 +86,7 @@ public class ZtRclServiceImpl extends ServiceImpl<ZtRclMapper, ZtRcl> implements
         ztFymx.setBz(bz);
         ztFymx.setMainId(item.getId());
         ztFymxService.save(ztFymx);
+        // 热处理费
+        fyMap.put(FyTypeEnum.RCLF,ztFymx);
     }
 }
