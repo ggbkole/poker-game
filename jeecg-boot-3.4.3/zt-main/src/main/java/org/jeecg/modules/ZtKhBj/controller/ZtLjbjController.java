@@ -15,6 +15,7 @@ import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.modules.GisSystem.entity.GeoJson;
 import org.jeecg.modules.GisSystem.util.ShpFileUtil;
+import org.jeecg.modules.ZtKhBj.Enums.BJStateEnum;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import org.jeecg.modules.ZtKhBj.service.IZtLjbjService;
 
@@ -187,7 +188,7 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 	 @ApiOperation(value="零件报价附表-根据id更新报价", notes="零件报价附表-根据id更新报价")
 	 @GetMapping(value = "/updateBjById")
 	 public Result<?> updateBjById(@RequestParam(name="id",required=true) String id) {
-		 ztLjbjService.updateBjById(id);
+		 ztLjbjService.updateBjById(id, BJStateEnum.RGSHWC);
 		 return Result.OK();
 	 }
 
@@ -210,7 +211,7 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 		 // 保存数据
 		 ztLjbjService.updateById(ztLjbj);
 		 // 计算报价
-		 ztLjbjService.updateBjById(id);
+		 ztLjbjService.updateBjById(id,BJStateEnum.RGSHWC);
 		 // 获取计算报价的信息
 		 ZtLjbj infoById = ztLjbjService.getInfoById(id);
 		 return Result.OK("计算报价成功!",infoById);

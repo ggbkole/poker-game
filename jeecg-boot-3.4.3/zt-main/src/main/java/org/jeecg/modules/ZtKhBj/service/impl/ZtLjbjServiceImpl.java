@@ -192,7 +192,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         Boolean flag = hasWs(ljbj);
         if (!flag){
             // 开始报价
-            updateBjById(uid);
+            updateBjById(uid,BJStateEnum.ZDBJWC);
         }
     }
 
@@ -237,7 +237,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
      * @param id
      */
     @Override
-    public void updateBjById(String id) {
+    public void updateBjById(String id,BJStateEnum type) {
         ZtLjbj ljItem = this.getById(id);
         if (ljItem==null){
             throw new JeecgBootException("错误！，该数据不存在。");
@@ -261,7 +261,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         computeRgfBj(ljItem,map,fyMap,++index);
         computeQtfBj(ljItem,map,fyMap,++index);
         computeGllrBj(ljItem,map,fyMap,++index);
-        ljItem.setState(BJStateEnum.ZDBJWC.getValue());
+        ljItem.setState(type.getValue());
         this.updateById(ljItem);
     }
 

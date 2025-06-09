@@ -53,7 +53,7 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
     }
 
     /**
-     * 计算材料成本  毛重(kg) × 含税单价(xxx/kg)
+     * 计算材料成本  毛重(kg) × 含税单价(元/kg)
      * @param item
      * @param map
      * @param px
@@ -67,7 +67,7 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
             clItem = this.getOne(queryWrapper);
         }
         map.put(FyTypeEnum.CLF,clItem);
-        // 材料费 = 毛重(kg) × 含税单价(xxx/kg)
+        // 材料费 = 毛重(kg) × 含税单价(元/kg)
         Double hsdj = 0.0;
         String bz ="未匹配到对应的材料,无法计算材料成本！";
         if (clItem!=null){
@@ -88,7 +88,7 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
         ZtFymx ztFymx = new ZtFymx();
         ztFymx.setType(FyTypeEnum.CLF.getValue());
         ztFymx.setFy(fy);
-        ztFymx.setJsgsInfo("毛重(kg) × 含税单价(xxx/kg) × 数量");
+        ztFymx.setJsgsInfo("毛重(kg) × 含税单价(元/kg) × 数量");
         ztFymx.setJsgs(mz+"*"+hsdj+"*"+num);
         ztFymx.setPx(px);
         ztFymx.setBz(bz);

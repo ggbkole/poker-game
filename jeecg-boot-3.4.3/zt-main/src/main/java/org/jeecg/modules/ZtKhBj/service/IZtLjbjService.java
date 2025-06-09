@@ -1,5 +1,6 @@
 package org.jeecg.modules.ZtKhBj.service;
 
+import org.jeecg.modules.ZtKhBj.Enums.BJStateEnum;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import com.baomidou.mybatisplus.extension.service.IService;
 import org.springframework.web.multipart.MultipartFile;
@@ -70,7 +71,7 @@ public interface IZtLjbjService extends IService<ZtLjbj> {
      * 更新报价
      * @param id
      */
-    void updateBjById(String id);
+    void updateBjById(String id, BJStateEnum type);
 
     /**
      * 根据id 获取详细信息
