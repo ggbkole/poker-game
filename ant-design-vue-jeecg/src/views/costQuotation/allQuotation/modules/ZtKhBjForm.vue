@@ -18,7 +18,7 @@
                 show-search
                 :filter-option="filterOption"
               >
-                <a-select-option v-for="item in OPTIONSList" :key="item.label" :value="item.label">
+                <a-select-option v-for="item in OPTIONSList" :key="item.label" :value="item.value">
                   {{ item.label }}
                 </a-select-option>
               </a-select>

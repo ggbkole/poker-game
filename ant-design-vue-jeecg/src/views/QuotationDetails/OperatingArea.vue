@@ -5,9 +5,9 @@
         <!-- 操作区域 -->
         <div class="form">
           <div class="form_content">
-            <a-form-model ref="form" :model="model" :rules="validatorRules" slot="detail">
+            <a-form-model v-if="false" ref="form" :model="model" :rules="validatorRules" slot="detail">
               <a-row>
-                <a-col :span="24">
+                <a-col :span="12">
                   <a-form-model-item label="坯料(mm)：" :labelCol="labelCol" :wrapperCol="wrapperCol" prop=" ">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
                       <template v-if="swapShow">
@@ -23,27 +23,20 @@
                     </div>
                   </a-form-model-item>
                 </a-col>
-                <a-col :span="24">
+                <a-col :span="12">
                   <a-form-model-item label="数量" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="czlx">
-                    <a-input v-model="model.sl" placeholder=""></a-input>
+                    <a-input v-model="model.num" placeholder="请输入"></a-input>
                   </a-form-model-item>
                 </a-col>
-                <a-col :span="24" style="margin-top: 10px;">
+                <a-col :span="12" style="margin-top: 10px;">
                   <a-form-model-item label="材料" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="czmc">
                     <div class="select_box">
-                      <a-select v-model="model.cl" placeholder="please select your zone">
-                        <!-- <a-select-option value="shanghai">
-                          Zone one
-                        </a-select-option>
-                        <a-select-option value="beijing">
-                          Zone two
-                        </a-select-option> -->
-                      </a-select>
+                      <a-select v-model="model.cl" placeholder="please select your zone"> </a-select>
                       <a-icon type="robot" @click="visible2 = true" />
                     </div>
                   </a-form-model-item>
                 </a-col>
-                <a-col :span="24" style="height: auto!important;">
+                <a-col :span="12" style="height: auto!important;">
                   <a-form-model-item label="表面处理" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="md">
                     <div class="select_box" v-for="(item, index) in model.bmList" :key="index">
                       <a-select v-model="model.bmcl" placeholder="please select your zone">
@@ -71,7 +64,7 @@
                     </div>
                   </a-form-model-item>
                 </a-col>
-                <a-col :span="24" style="height: auto!important;">
+                <a-col :span="12" style="height: auto!important;">
                   <a-form-model-item label="热处理" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="jgndxs">
                     <div class="select_box" v-for="(item, index) in model.rclList" :key="index">
                       <a-select v-model="model.rcl" placeholder="please select your zone">
@@ -99,7 +92,7 @@
                     </div>
                   </a-form-model-item>
                 </a-col>
-                <a-col :span="24">
+                <a-col :span="12">
                   <a-form-model-item label="机床" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="hsdj">
                     <a-select v-model="model.jc" placeholder="please select your zone">
                       <!-- <a-select-option value="shanghai">
@@ -111,7 +104,7 @@
                     </a-select>
                   </a-form-model-item>
                 </a-col>
-                <a-col :span="24">
+                <a-col :span="12">
                   <a-form-model-item label="精度" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="flhsdj">
                     <a-select v-model="model.jdu" placeholder="please select your zone">
                       <!-- <a-select-option value="shanghai">
@@ -123,7 +116,7 @@
                     </a-select>
                   </a-form-model-item>
                 </a-col>
-                <a-col :span="24">
+                <a-col :span="12">
                   <a-form-model-item label="表面粗糙度" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="mrbcl">
                     <a-select v-model="model.bmccd" placeholder="please select your zone">
                       <!-- <a-select-option value="shanghai">
@@ -135,27 +128,27 @@
                     </a-select>
                   </a-form-model-item>
                 </a-col>
-                <a-col :span="24">
+                <a-col :span="12">
                   <a-form-model-item label="废料占比（%）" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="gjz">
                     <a-input v-model="model.gjz" placeholder="请输入"></a-input>
                   </a-form-model-item>
                 </a-col>
-                <a-col :span="24">
+                <a-col :span="12">
                   <a-form-model-item label="工时（分钟）" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="gjz">
                     <a-input v-model="model.gjz" placeholder="请输入"></a-input>
                   </a-form-model-item>
                 </a-col>
-                <a-col :span="24">
+                <a-col :span="12">
                   <a-form-model-item label="装夹次数" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="gjz">
                     <a-input v-model="model.gjz" placeholder="请输入"></a-input>
                   </a-form-model-item>
                 </a-col>
-                <a-col :span="24">
+                <a-col :span="12">
                   <a-form-model-item label="调价费用" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="gjz">
                     <a-input v-model="model.gjz" placeholder="请输入"></a-input>
                   </a-form-model-item>
                 </a-col>
-                <a-col :span="24" style="height: auto!important;margin-top: 5px;">
+                <a-col :span="12" style="height: auto!important;margin-top: 5px;">
                   <a-form-model-item label="备注要求" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="gjz">
                     <a-textarea
                       :auto-size="{ minRows: 3, maxRows: 5 }"
@@ -167,11 +160,142 @@
                 </a-col>
               </a-row>
             </a-form-model>
+            <a-form-model ref="form" :model="model" :rules="validatorRules" slot="detail">
+              <a-row>
+                <a-col :span="12" v-if="false">
+                  <a-form-model-item label="状态" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="state">
+                    <j-dict-select-tag
+                      disabled
+                      type="list"
+                      v-model="model.state"
+                      dictCode="bjzt"
+                      placeholder="请选择状态"
+                    />
+                  </a-form-model-item>
+                </a-col>
+                <!-- <a-col :span="12">
+                  <a-form-model-item label="文件列表" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="files">
+                    <j-upload v-model="model.files"></j-upload>
+                  </a-form-model-item>
+                </a-col> -->
+                <a-col :span="12">
+                  <a-form-model-item label="材料" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="cl">
+                    <j-dict-select-tag
+                      type="list"
+                      v-model="model.cl"
+                      dictCode="zt_clcb,czmc,czmc"
+                      placeholder="请选择材料"
+                    />
+                  </a-form-model-item>
+                </a-col>
+                <a-col :span="12">
+                  <a-form-model-item label="表面处理" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="bmcl">
+                    <j-dict-select-tag
+                      type="list"
+                      v-model="model.bmcl"
+                      dictCode="zt_bmcl,name,name"
+                      placeholder="请选择表面处理"
+                    />
+                  </a-form-model-item>
+                </a-col>
+                <a-col :span="12">
+                  <a-form-model-item label="热处理" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="rcl">
+                    <j-dict-select-tag
+                      type="list"
+                      v-model="model.rcl"
+                      dictCode="zt_rcl,type,type"
+                      placeholder="请选择热处理"
+                    />
+                  </a-form-model-item>
+                </a-col>
+                <a-col :span="12">
+                  <a-form-model-item label="机床" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="jc">
+                    <j-dict-select-tag
+                      type="list"
+                      v-model="model.jc"
+                      dictCode="zt_jccb,xh,xh"
+                      placeholder="请选择机床"
+                    />
+                  </a-form-model-item>
+                </a-col>
+                <a-col :span="12">
+                  <a-form-model-item label="精度" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="jd">
+                    <j-dict-select-tag
+                      type="list"
+                      v-model="model.jd"
+                      dictCode="zt_jdcb,type,type"
+                      placeholder="请选择精度"
+                    />
+                  </a-form-model-item>
+                </a-col>
+                <a-col :span="12">
+                  <a-form-model-item label="表面粗糙度" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="bmccd">
+                    <j-dict-select-tag
+                      type="list"
+                      v-model="model.bmccd"
+                      dictCode="zt_ccd,type,type"
+                      placeholder="请选择表面粗糙度"
+                    />
+                  </a-form-model-item>
+                </a-col>
+                <a-col :span="12">
+                  <a-form-model-item label="数量" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="num">
+                    <a-input-number v-model="model.num" placeholder="请输入数量" style="width: 100%" />
+                  </a-form-model-item>
+                </a-col>
+                <!-- <a-col :span="12">
+                  <a-form-model-item label="实际体积（cm3）" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="sjtj">
+                    <a-input-number
+                      disabled
+                      v-model="model.sjtj"
+                      placeholder="请输入实际体积（cm3）"
+                      style="width: 100%"
+                    />
+                  </a-form-model-item>
+                </a-col> -->
+                <a-col :span="12">
+                  <a-form-model-item label="表面积(dm3)" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="bmj">
+                    <a-input-number disabled v-model="model.bmj" placeholder="请输入表面积(dm3)" style="width: 100%" />
+                  </a-form-model-item>
+                </a-col>
+                <a-col :span="12">
+                  <a-form-model-item label="毛坯尺寸(mm)" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="mpcc">
+                    <a-input disabled v-model="model.mpcc" placeholder="请输入毛坯尺寸(mm)"></a-input>
+                  </a-form-model-item>
+                </a-col>
+                <a-col :span="12">
+                  <a-form-model-item label="加工时长(s)" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="jgTime">
+                    <a-input-number v-model="model.jgTime" placeholder="请输入毛坯尺寸(mm)" style="width: 100%" />
+                  </a-form-model-item>
+                </a-col>
+              </a-row>
+            </a-form-model>
           </div>
           <div class="price">
             <div class="cost-table">
-              <!-- 费用明细 -->
+              <div class="flex" style="justify-content: flex-end;">
+                <a-button type="primary" @click="submitForm(true)"> 计算价格</a-button>
+              </div>
+              <!-- 总价 -->
+              <!-- <div class="cost-row total-row">
+                <div class="cost-item" style="width: 100%">
+                  <span class="cost-label">单价(元)</span>
+                  <span class="cost-value highlight">{{ this.model.dj }}</span>
+                </div>
+              </div>
+
               <div class="cost-row">
+                <div class="cost-item" style="width: 100%">
+                  <span class="cost-label">总价(元)</span>
+                  <span class="cost-value highlight">{{ this.model.zfy.toFixed(2) }}</span>
+                </div>
+              </div> -->
+              <div>
+                <a-table :columns="columns" :data-source="model.fymxList" :pagination="false">
+                  <span slot="name" slot-scope="text">{{ text }}</span>
+                </a-table>
+              </div>
+              <!-- <div class="cost-row">
                 <div class="cost-item">
                   <span class="cost-label">材料费(元)</span>
                   <span class="cost-value">0.00</span>
@@ -204,7 +328,6 @@
                 </div>
               </div>
 
-              <!-- 统计行 -->
               <div class="cost-row total-row">
                 <div class="cost-item">
                   <span class="cost-label">管理费&利润(元)</span>
@@ -214,62 +337,52 @@
                   <span class="cost-label">数量折扣(元)</span>
                   <span class="cost-value">0.00</span>
                 </div>
-              </div>
+              </div> -->
+            </div>
 
-              <!-- 总价 -->
-              <div class="cost-row total-row">
+            <div class="order">
+              <!-- <div class="cost-row total-row">
                 <div class="cost-item" style="width: 100%">
                   <span class="cost-label">单价(元)</span>
-                  <span class="cost-value highlight">0.00</span>
+                  <span class="cost-value highlight">{{ this.model.dj }}</span>
                 </div>
               </div>
 
               <div class="cost-row">
-                <div class="cost-item" style="width: 100%">
-                  <span class="cost-label">总价(元)</span>
-                  <span class="cost-value highlight">1241.00</span>
-                </div>
+                <div class="cost-item" style="width: 100%"></div>
+              </div> -->
+              <div>
+                <span class="cost-label">单价(元)</span>
+                <span class="cost-value highlight">{{ this.model.dj }}</span>
               </div>
-              <div class="flex" style="justify-content: flex-end;">
-                <a-button type="primary"> 计算价格</a-button>
+              <div>
+                <span class="cost-label">总价(元)</span>
+                <span class="cost-value highlight">{{ this.model.zfy.toFixed(2) }}</span>
               </div>
+              <!-- <a-button type="primary"> 保存并上一件</a-button>
+              <a-button type="primary"> 保存并下一件</a-button> -->
+              <!-- <a-button type="primary" @click="submitForm()"> 保存并关闭</a-button> -->
+              <a-button type="" @click="close"> 关闭 </a-button>
             </div>
           </div>
         </div>
       </div>
     </div>
-    <div class="order">
-      <a-button type="primary"> 保存并上一件</a-button>
-      <a-button type="primary"> 保存并下一件</a-button>
-      <a-button type="primary" @click="submitForm"> 保存并关闭</a-button>
-      <a-button type="" @click="close"> 取消</a-button>
-    </div>
-    <!-- 弹窗 -->
-    <a-modal v-model="visible2" title="热处理AI纠错" @ok="handleOk">
-      <p>热处理：淬火</p>
-      <div class="search">
-        <a-input v-model="searchText" placeholder="请输入"> </a-input>
-        <a-button type="primary">添加</a-button>
-      </div>
-      <div>
-        <a-tag style="margin-top: 10px;" closable @close="handleClose(item)" v-for="item in 10" :key="item">
-          Tag {{ item }}
-        </a-tag>
-      </div>
-    </a-modal>
   </div>
 </template>
 <script>
 const formItemLayout = {
-  labelCol: { span: 4 },
+  labelCol: { span: 5 },
   wrapperCol: { span: 8 }
 }
 const formTailLayout = {
-  labelCol: { span: 4 },
+  labelCol: { span: 5 },
   wrapperCol: { span: 8, offset: 4 }
 }
-import { ModelStl } from 'vue-3d-model'
+import { f, ModelStl } from 'vue-3d-model'
 import AllPreview from '../../components/common/AllPreview.vue'
+import { httpAction, getAction } from '@/api/manage'
+
 export default {
   name: 'PreviewFile',
   components: { ModelStl, AllPreview },
@@ -299,14 +412,56 @@ export default {
       swapShow: true,
       labelCol: {
         xs: { span: 24 },
-        sm: { span: 7 }
-      },
-      validatorRules: {
-        czlx: [{ type: 'date', required: true, message: '请输入数量', trigger: 'change' }]
+        sm: { span: 9 }
       },
       wrapperCol: {
         xs: { span: 24 },
-        sm: { span: 16 }
+        sm: { span: 14 }
+      },
+      columns: [
+        {
+          dataIndex: 'name',
+          title: '名称',
+          align: 'center',
+          slots: { title: 'customTitle' },
+          scopedSlots: { customRender: 'name' },
+          width: 120
+        },
+        {
+          title: '费用',
+          align: 'center',
+          dataIndex: 'fy'
+        },
+        {
+          title: '计算公式',
+          align: 'center',
+          dataIndex: 'jsgsInfo'
+        },
+        {
+          title: '计算过程',
+          align: 'center',
+          dataIndex: 'jsgs'
+        },
+        {
+          title: '备注',
+          align: 'center',
+          dataIndex: 'bz'
+        }
+      ],
+      validatorRules: {
+        czlx: [{ type: 'date', required: true, message: '请输入数量', trigger: 'change' }],
+        cl: [{ required: true, message: '请选择材料', trigger: 'change' }],
+        bmcl: [{ required: true, message: '请选择表面处理', trigger: 'change' }],
+        jc: [{ required: true, message: '请选择机床', trigger: 'change' }],
+        jd: [{ required: true, message: '请选择精度', trigger: 'change' }],
+        bmccd: [{ required: true, message: '请选择表面粗糙度', trigger: 'change' }],
+        num: [{ required: true, message: '请输入数量', trigger: 'blur' }]
+      },
+      url: {
+        add: '/ZtKhBj/ztLjbj/add',
+        count: '/ZtKhBj/ztLjbj/updateBj',
+        edit: '/ZtKhBj/ztLjbj/edit',
+        queryById: '/ZtKhBj/ztLjbj/queryById'
       }
       // formItemLayout,
       // formTailLayout,
@@ -315,11 +470,51 @@ export default {
   },
   methods: {
     init(item) {
-      this.model = { ...item, ...this.model }
-      console.log(this.model)
+      this.model = { ...item }
+      this.model.dj = (this.model.zfy / this.model.num).toFixed(2)
+      console.log('this.model', this.model)
+    },
+    submitForm(flag) {
+      console.log('flag', flag)
+      const that = this
+      // 触发表单验证
+      this.$refs.form.validate(valid => {
+        if (valid) {
+          that.confirmLoading = true
+          let httpurl = ''
+          let method = ''
+          if (flag) {
+            httpurl += this.url.count
+            method = 'post'
+          } else {
+            httpurl += this.url.edit
+            method = 'put'
+          }
+          httpAction(httpurl, this.model, method)
+            .then(res => {
+              if (res.success) {
+                that.$message.success(res.message)
+                console.log('res', res)
+                if (!flag) {
+                  this.$emit('close', true)
+                  this.model = {}
+                } else {
+                  this.model = res.result
+                  this.model.dj = (this.model.zfy / this.model.num).toFixed(2)
+                }
+              } else {
+                that.$message.warning(res.message)
+              }
+            })
+            .finally(() => {
+              that.confirmLoading = false
+            })
+        }
+      })
     },
     close() {
-      this.$emit('close')
+      this.model = {}
+      this.$emit('close', true)
     },
     handleOk() {},
     handleClose(value) {
@@ -335,37 +530,37 @@ export default {
       // 2. 总条目数小于3
       return index === this.model[fildName].length - 1 && this.model[fildName].length < 3
     },
-    submitForm() {
-      const that = this
-      console.log(this)
-      console.log(1111111111111111)
-      // 触发表单验证
-      this.$refs.form.validate(valid => {
-        console.log('valid', valid)
-        if (valid) {
-          // that.confirmLoading = true;
-          // let httpurl = '';
-          // let method = '';
-          // if(!this.model.id){
-          //   httpurl+=this.url.add;
-          //   method = 'post';
-          // }else{
-          //   httpurl+=this.url.edit;
-          //    method = 'put';
-          // }
-          // httpAction(httpurl,this.model,method).then((res)=>{
-          //   if(res.success){
-          //     that.$message.success(res.message);
-          //     that.$emit('ok');
-          //   }else{
-          //     that.$message.warning(res.message);
-          //   }
-          // }).finally(() => {
-          //   that.confirmLoading = false;
-          // })
-        }
-      })
-    },
+    // submitForm() {
+    //   const that = this
+    //   console.log(this)
+    //   console.log(1111111111111111)
+    //   // 触发表单验证
+    //   this.$refs.form.validate(valid => {
+    //     console.log('valid', valid)
+    //     if (valid) {
+    //       // that.confirmLoading = true;
+    //       // let httpurl = '';
+    //       // let method = '';
+    //       // if(!this.model.id){
+    //       //   httpurl+=this.url.add;
+    //       //   method = 'post';
+    //       // }else{
+    //       //   httpurl+=this.url.edit;
+    //       //    method = 'put';
+    //       // }
+    //       // httpAction(httpurl,this.model,method).then((res)=>{
+    //       //   if(res.success){
+    //       //     that.$message.success(res.message);
+    //       //     that.$emit('ok');
+    //       //   }else{
+    //       //     that.$message.warning(res.message);
+    //       //   }
+    //       // }).finally(() => {
+    //       //   that.confirmLoading = false;
+    //       // })
+    //     }
+    //   })
+    // },
     check() {
       this.form.validateFields(err => {
         if (!err) {
@@ -392,14 +587,23 @@ export default {
 
 .right {
   width: 450px;
+  /* width: 30vw; */
+  width: 45vw;
   /* flex: 2; */
+}
+/deep/ .ant-col-12 {
+  margin-top: 1vh;
+  height: 45px;
 }
 .order {
   display: flex;
-  justify-content: flex-end;
+  /* justify-content: flex-end; */
+  justify-content: space-around;
+  align-items: center;
   gap: 10px;
   height: 38px;
-  padding-bottom: 10px;
+  /* padding-bottom: 10px; */
+  background: #f8f9fa;
 }
 .form {
   height: 84vh;
@@ -435,12 +639,15 @@ export default {
   margin-bottom: 0 !important;
 }
 .form_content {
-  border-bottom: 1px solid #e8e8e8;
+  padding-bottom: 10px;
+  height: 336px;
+  /* border-bottom: 1px solid #e8e8e8; */
 }
 
 /* s */
 .cost-table {
-  margin: 20px auto;
+  /* margin: 20px auto; */
+
   font-family: Arial, sans-serif;
   border: 1px solid #e0e0e0;
   border-radius: 8px;
@@ -465,6 +672,7 @@ export default {
 
 .cost-label {
   color: #666;
+  margin-right: 10px;
 }
 
 .cost-value {
@@ -493,5 +701,10 @@ export default {
   display: flex;
   gap: 10px;
   margin-bottom: 10px;
+}
+.price {
+  position: absolute;
+  left: 0;
+  right: 0;
 }
 </style>

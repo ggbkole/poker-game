@@ -237,10 +237,7 @@
                 <div class="info-item">
                   <div class="info-icon"></div>
                   <span class="info-label"> 备注要求</span>
-                  <!-- <tooltip-ellipsis :value="record.bzyq" :length="10"></tooltip-ellipsis> -->
-                  <!-- <j-ellipsis :value="record.bzyq" :length="10"></j-ellipsis> -->
                   <tooltip-ellipsis :value="beizhuFilter(record.bzyq)" :length="10"></tooltip-ellipsis>
-                  <!-- <tooltip-ellipsis :value="beizhu" :length="10"></tooltip-ellipsis> -->
                 </div>
               </div>
             </template>
@@ -251,7 +248,6 @@
                   <div class="info-icon"></div>
                   <span class="info-label"> 数量(件)</span>
                   <j-ellipsis :value="record.sl" :length="10"></j-ellipsis>
-                  <!-- <a-icon type="edit" theme="twoTone" /> -->
                 </div>
                 <div class="info-item">
                   <div class="info-icon"></div>
@@ -278,25 +274,21 @@
                 <div class="info-item">
                   <div class="info-icon"></div>
                   <span class="info-label"> 材料费(元)</span>
-                  <!-- <span>{{ record.clf }}</span> -->
                   <j-ellipsis :value="record.clf" :length="10"></j-ellipsis>
                 </div>
                 <div class="info-item">
                   <div class="info-icon"></div>
                   <span class="info-label"> 表处费(元)</span>
-                  <!-- <span>{{ record.bcf }}</span> -->
                   <j-ellipsis :value="record.bcf" :length="10"></j-ellipsis>
                 </div>
                 <div class="info-item">
                   <div class="info-icon"></div>
                   <span class="info-label"> 热处费(元)</span>
-                  <!-- <span>{{ record.rcf }}</span> -->
                   <j-ellipsis :value="record.rcf" :length="10"></j-ellipsis>
                 </div>
                 <div class="info-item">
                   <div class="info-icon"></div>
                   <span class="info-label"> 机加费(元)</span>
-                  <!-- <span>{{ record.jjf }}</span> -->
                   <j-ellipsis :value="record.jjf" :length="10"></j-ellipsis>
                 </div>
                 <div class="info-item">
@@ -307,19 +299,16 @@
                 <div class="info-item">
                   <div class="info-icon"></div>
                   <span class="info-label"> 其他费(元)</span>
-                  <!-- <span>{{ record.qtf }}</span> -->
                   <j-ellipsis :value="record.qtf" :length="10"></j-ellipsis>
                 </div>
                 <div class="info-item">
                   <div class="info-icon"></div>
                   <span class="info-label"> 折扣&调价费用(元)</span>
-                  <!-- <span>{{ record.zk }}</span> -->
                   <j-ellipsis :value="record.zk" :length="10"></j-ellipsis>
                 </div>
                 <div class="info-item">
                   <div class="info-icon"></div>
                   <span class="info-label"> 管理&利润(元)</span>
-                  <!-- <span>{{ record.glf }}</span> -->
                   <j-ellipsis :value="record.glf" :length="10"></j-ellipsis>
                 </div>
               </div>
@@ -329,65 +318,34 @@
               <div style="height: 166px;">
                 <div class="info-item">
                   <div class="info-icon"></div>
-                  <span style="height: 22px;">
-                    <!-- {{ `(${floor(divide(record.clf, record.dj), 3) * 100 || 0}%)` }} -->
-                    {{ calculatePercentage(record.clf, record.dj) || 0 }}%
-                  </span>
+                  <span style="height: 22px;"> {{ calculatePercentage(record.clf, record.dj) || 0 }}% </span>
                 </div>
                 <div class="info-item">
                   <div class="info-icon"></div>
-                  <!-- <span style="height: 22px;">{{ `(${record.bcf / record.dj || 0}%)` }}</span> -->
-                  <span style="height: 22px;">
-                    <!-- {{ `(${floor(divide(record.bcf, record.dj), 3) * 100 || 0}%)` }} -->
-                    {{ calculatePercentage(record.bcf, record.dj) || 0 }}%
-                  </span>
+                  <span style="height: 22px;"> {{ calculatePercentage(record.bcf, record.dj) || 0 }}% </span>
                 </div>
                 <div class="info-item">
                   <div class="info-icon"></div>
-                  <span style="height: 22px;">
-                    <!-- {{ `(${floor(divide(record.rcf, record.dj), 3) * 100 || 0}%)` }} -->
-                    {{ calculatePercentage(record.rcf, record.dj) || 0 }}%
-                  </span>
+                  <span style="height: 22px;"> {{ calculatePercentage(record.rcf, record.dj) || 0 }}% </span>
                 </div>
                 <div class="info-item">
                   <div class="info-icon"></div>
-                  <span style="height: 22px;">
-                    <!-- {{ `(${floor(divide(record.jjf, record.dj), 3) * 100 || 0}%)` }} -->
-                    {{ calculatePercentage(record.jjf, record.dj) || 0 }}%
-                  </span>
+                  <span style="height: 22px;"> {{ calculatePercentage(record.jjf, record.dj) || 0 }}% </span>
                 </div>
                 <div class="info-item">
                   <div class="info-icon"></div>
-                  <span style="height: 22px;">
-                    <!-- {{ `(${floor(divide(record.rgf, record.dj), 3) * 100 || 0}%)` }} -->
-                    {{ calculatePercentage(record.rgf, record.dj) || 0 }}%
-                  </span>
+                  <span style="height: 22px;"> {{ calculatePercentage(record.rgf, record.dj) || 0 }}% </span>
                 </div>
                 <div class="info-item">
                   <div class="info-icon"></div>
-                  <span style="height: 22px;">
-                    <!-- {{ `(${floor(divide(record.qtf, record.dj), 3) * 100 || 0}%)` }} -->
-                    {{ calculatePercentage(record.qtf, record.dj) || 0 }}%
-                  </span>
+                  <span style="height: 22px;"> {{ calculatePercentage(record.qtf, record.dj) || 0 }}% </span>
                 </div>
               </div>
             </template>
             <template slot="status" slot-scope="text, record">
-              <!-- <a-tag color="#87d068" v-if="Number(record.jd) >= 100">
-              已报价
-            </a-tag> -->
               <a-tag :color="bjztColor[record.zt]">
                 {{ statusText(record.zt) }}
               </a-tag>
-              <!-- <a-tag color="#87d068" v-if="Number(record.jd) >= 100">
-                自动报价完成
-              </a-tag>
-              <a-tag color="#87d068" v-else-if="Number(record.jd) >= 50">
-                人工审核完成
-              </a-tag>
-              <a-tag color="#f50" v-else>
-                未解析
-              </a-tag> -->
             </template>
             <template slot="progress" slot-scope="text, record">
               <a-progress type="circle" :width="50" :percent="Number(record.jd)" />
@@ -400,8 +358,7 @@
             </template>
 
             <span slot="action" slot-scope="text, record">
-              <!-- <a @click="handleModelEdit(record)">编辑</a> -->
-              <a @click="handleEdit(record)">编辑</a>
+              <a @click="handleModelEdit(record)">编辑</a>
               <a-divider type="vertical" />
               <a-dropdown>
                 <a class="ant-dropdown-link">更多 <a-icon type="down"/></a>
@@ -418,7 +375,6 @@
                       :action="uploadAction"
                       @change="e => handleUploadChange(e, record)"
                     >
-                      <!-- <a-icon :type="'plus'" /> -->
                       <div class="">
                         添加2D/3D图纸
                       </div>
@@ -427,9 +383,9 @@
                   <!-- <a-menu-item v-if="record.threeDFile">
                     <a @click="preview(record)">预览3D</a>
                   </a-menu-item> -->
-                  <!-- <a-menu-item>
+                  <a-menu-item>
                     <a @click="handleEdit(record)">编辑参数</a>
-                  </a-menu-item> -->
+                  </a-menu-item>
                   <a-menu-item>
                     <a @click="handleDetail(record)">详情</a>
                   </a-menu-item>
@@ -508,11 +464,11 @@ export default {
         // deleteBatch: '/ztbj/zttlLjlb/deleteBatch',
         // exportXlsUrl: '/ztbj/zttlLjlb/exportXls',
         // importExcelUrl: 'ztbj/zttlLjlb/importExcel'
-          list: "/ZtKhBj/ztLjbj/list",
-          delete: "/ZtKhBj/ztLjbj/delete",
-          deleteBatch: "/ZtKhBj/ztLjbj/deleteBatch",
-          exportXlsUrl: "/ZtKhBj/ztLjbj/exportXls",
-          importExcelUrl: "ZtKhBj/ztLjbj/importExcel",
+        list: '/ZtKhBj/ztLjbj/list',
+        delete: '/ZtKhBj/ztLjbj/delete',
+        deleteBatch: '/ZtKhBj/ztLjbj/deleteBatch',
+        exportXlsUrl: '/ZtKhBj/ztLjbj/exportXls',
+        importExcelUrl: 'ZtKhBj/ztLjbj/importExcel'
       },
       threeFileType: ['.stp', '.step', '.sldprt', '.prt', '.ipt', '.par', '.catpart', '.igs', '.x_t'],
       dictOptions: {},

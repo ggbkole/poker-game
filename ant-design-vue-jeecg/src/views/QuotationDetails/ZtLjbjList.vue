@@ -9,31 +9,47 @@
     <!-- 查询区域-END -->
 
     <!-- 操作按钮区域 -->
-    <div class="table-operator">
-      <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
-      <a-button type="primary" icon="download" @click="handleExportXls('零件报价附表')">导出</a-button>
-      <a-upload
-        name="file"
-        :showUploadList="false"
-        :multiple="false"
-        :headers="tokenHeader"
-        :action="importExcelUrl"
-        @change="handleImportExcel"
-      >
-        <a-button type="primary" icon="import">导入</a-button>
-      </a-upload>
+    <div class="table-operator" style="display: flex;">
+      <div class="flex">
+        <div class="title">零件列表</div>
+        <div class="select">
+          <a-select default-value="全部状态" style="width: 120px" @change="handleChange">
+            <a-select-option :value="item.value" v-for="item in statusList" :key="item.value">
+              {{ item.title }}
+            </a-select-option>
+          </a-select>
+        </div>
+      </div>
+
+      <a-button @click="Examine(selectionRows[0])" type="primary" icon="" :disabled="true">审核</a-button>
+      <!-- <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
+          <a-button type="primary" icon="download" @click="handleExportXls('零件列表')">导出</a-button>
+          <a-upload
+            name="file"
+            :showUploadList="false"
+            :multiple="false"
+            :headers="tokenHeader"
+            :action="importExcelUrl"
+            @change="handleImportExcel"
+          >
+            <a-button type="primary" icon="import">导入</a-button>
+          </a-upload> -->
       <!-- 高级查询区域 -->
-      <j-super-query
-        :fieldList="superFieldList"
-        ref="superQueryModal"
-        @handleSuperQuery="handleSuperQuery"
-      ></j-super-query>
-      <a-dropdown v-if="selectedRowKeys.length > 0">
-        <a-menu slot="overlay">
-          <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />删除</a-menu-item>
-        </a-menu>
-        <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down"/></a-button>
-      </a-dropdown>
+      <!-- <j-super-query
+            :fieldList="superFieldList"
+            ref="superQueryModal"
+            @handleSuperQuery="handleSuperQuery"
+          ></j-super-query>
+          <a-dropdown v-if="selectedRowKeys.length > 0">
+            <a-menu slot="overlay">
+              <a-menu-item key="1"><a-icon type="select" />批量选择采购方</a-menu-item>
+              <a-menu-item key="2"><a-icon type="edit" />批量编辑数量</a-menu-item>
+              <a-menu-item key="3"><a-icon type="download" />批量下载图纸</a-menu-item>
+              <a-menu-item key="4"><a-icon type="export" />批量导出报价单</a-menu-item>
+              <a-menu-item key="5" @click="batchDel"><a-icon type="delete" />批量删除</a-menu-item>
+            </a-menu>
+            <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down"/></a-button>
+          </a-dropdown> -->
     </div>
 
     <!-- table区域-begin -->
@@ -49,7 +65,6 @@
         ref="table"
         size="middle"
         :scroll="{ x: true }"
-        bordered
         rowKey="id"
         :columns="columns"
         :dataSource="dataSource"
@@ -59,7 +74,8 @@
         class="j-table-force-nowrap"
         @change="handleTableChange"
       >
-        <template slot="htmlSlot" slot-scope="text">
+        <!-- 边框bordered -->
+        <!-- <template slot="htmlSlot" slot-scope="text">
           <div v-html="text"></div>
         </template>
         <template slot="imgSlot" slot-scope="text, record">
@@ -78,18 +94,277 @@
           <a-button v-else :ghost="true" type="primary" icon="download" size="small" @click="downloadFile(text)">
             下载
           </a-button>
+        </template> -->
+
+        <template slot="htmlSlot" slot-scope="text">
+          <div v-html="text"></div>
+        </template>
+        <template slot="state" slot-scope="text, record">
+          <a-tag :color="bjztColor[record.state]">
+            {{ record.state_dictText }}
+          </a-tag>
+        </template>
+        <template slot="file" slot-scope="text, record">
+          <div style="display: flex;">
+            <div class="info" style="width: 8vw;">
+              <!-- {{ text }} -->
+              <div class="info-item">
+                <span class="info-label">名称</span>
+                <j-ellipsis :value="record.mc" :length="10"></j-ellipsis>
+                <!-- <a-icon type="edit" theme="twoTone" /> -->
+              </div>
+              <div class="info-item">
+                <span class="info-label">编号</span>
+                <j-ellipsis :value="record.bh" :length="10"></j-ellipsis>
+              </div>
+              <div class="info-item" v-if="false">
+                <span class="info-label">
+                  <!-- {{ checkFileExtension(record.threeDFile, ['.pdf', '.jpg', '.png']) ? '2D文件' : '3D文件' }} -->
+                  3D文件
+                </span>
+                <!-- <span>{{ record.threeDFile }}</span> -->
+                <j-ellipsis :value="record.threeDFile" :length="10"></j-ellipsis>
+              </div>
+              <div class="info-item" v-if="false">
+                <span class="info-label">采购方</span>
+                <j-ellipsis :value="record.cgf" :length="10"></j-ellipsis>
+              </div>
+            </div>
+          </div>
+        </template>
+        <template slot="imgSlot" slot-scope="text, record">
+          <!-- 数据处理 更改字段 符合之前的列表显示 -->
+          <div style="display: flex;justify-content: space-between; width: 26vw;">
+            <div style="display: flex;align-items: center;">
+              <div class="file_img">
+                <span v-if="!record && !record" style="font-size: 12px;font-style: italic;">无图片</span>
+                <img
+                  @click="lookPdf(getImgView(record.twoDFile))"
+                  class="img"
+                  v-else
+                  :src="getImgView(record.mc)"
+                  height="100%"
+                  alt=""
+                  style=""
+                />
+              </div>
+
+              <div style="margin-left: 12px;" class="file_img">
+                <span v-if="!record && !record.threeDFileLst" style="font-size: 12px;font-style: italic;">无图片</span>
+                <img class="img" v-else @click="preview(record, true)" :src="getImgView(record.threeDFileLst)" alt="" />
+              </div>
+            </div>
+            <div class="info info_file" style="width: 140px;">
+              <!-- <div class="info-item">
+                <span class="info-label">实际体积（cm3）</span>
+                <j-ellipsis :value="record.sjtj" :length="10"></j-ellipsis>
+              </div> -->
+              <div class="info-item">
+                <!-- <span class="info-label">表面积(mm²)</span> -->
+                <span class="info-label">表面积(dm3)</span>
+                <!-- <span>{{ record.bmj }}</span> -->
+                <j-ellipsis :value="record.bmj" :length="10"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <span class="info-label">毛坯尺寸(mm) </span>
+                <!-- <span>{{ record.cc }}</span> -->
+                <j-ellipsis :value="record.mpcc" :length="10"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <span class="info-label">毛重(kg)</span>
+                <!-- <span>{{ record.mz }}</span> -->
+                <j-ellipsis :value="record.mz" :length="10"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <span class="info-label">净重(kg)</span>
+                <!-- <span>{{ record.jz }}</span> -->
+                <j-ellipsis :value="record.jz" :length="10"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <span class="info-label">加工时长（s）</span>
+                <!-- <span>{{ record.gs }}</span> -->
+                <j-ellipsis :value="record.jgTime" :length="10"></j-ellipsis>
+              </div>
+            </div>
+          </div>
+        </template>
+        <template slot="jgyq" slot-scope="text, record">
+          <div class="info" style="width: 9vw;">
+            <div class="info-item">
+              <div class="info-icon">
+                <a-icon type="trophy" theme="twoTone" />
+              </div>
+              <span class="info-label"> 材料</span>
+              <j-ellipsis :value="record.cl" :length="10"></j-ellipsis>
+            </div>
+            <div class="info-item">
+              <div class="info-icon">
+                <a-icon type="trophy" theme="twoTone" />
+              </div>
+
+              <span class="info-label"> 表面处理</span>
+              <j-ellipsis :value="record.bmcl" :length="10"></j-ellipsis>
+            </div>
+            <div class="info-item">
+              <div class="info-icon">
+                <a-icon type="trophy" theme="twoTone" />
+              </div>
+              <span class="info-label"> 热处理</span>
+              <j-ellipsis :value="record.rcl" :length="10"></j-ellipsis>
+            </div>
+            <div class="info-item">
+              <div class="info-icon">
+                <a-icon type="trophy" theme="twoTone" />
+              </div>
+              <span class="info-label"> 机床</span>
+              <j-ellipsis :value="record.jc" :length="10"></j-ellipsis>
+            </div>
+            <div class="info-item">
+              <div class="info-icon"></div>
+              <span class="info-label"> 精度</span>
+              <j-ellipsis :value="record.jd" :length="10"></j-ellipsis>
+              <!-- <tooltip-ellipsis :value="arrayifiedData(record.jd)" :length="10"></tooltip-ellipsis> -->
+            </div>
+            <div class="info-item">
+              <div class="info-icon"></div>
+              <span class="info-label"> 表面粗糙度</span>
+              <j-ellipsis :value="record.bmccd" :length="10"></j-ellipsis>
+            </div>
+            <div class="info-item">
+              <div class="info-icon"></div>
+              <span class="info-label"> 备注要求</span>
+
+              <j-ellipsis :value="record.bz" :length="10"></j-ellipsis>
+              <!-- <tooltip-ellipsis :value="beizhuFilter(record.bzyq)" :length="10"></tooltip-ellipsis> -->
+            </div>
+          </div>
+        </template>
+
+        <template slot="bjxx" slot-scope="text, record">
+          <div class="info" style="width: 5vw;">
+            <div class="info-item">
+              <div class="info-icon"></div>
+              <span class="info-label"> 数量(件)</span>
+              <j-ellipsis :value="record.num" :length="10"></j-ellipsis>
+            </div>
+            <div class="info-item">
+              <div class="info-icon"></div>
+              <span class="info-label"> 单价(元)</span>
+              <j-ellipsis :value="(record.zfy / record.num).toFixed(2)" :length="10"></j-ellipsis>
+            </div>
+            <div class="info-item">
+              <div class="info-icon"></div>
+              <span class="info-label"> 总价(元)</span>
+              <j-ellipsis :value="record.zfy" :length="10"></j-ellipsis>
+            </div>
+            <div class="info-item">
+              <div class="info-icon"></div>
+              <span class="info-label"> 时间 </span>
+              <j-ellipsis :value="record.createTime" :length="10"></j-ellipsis>
+            </div>
+            <div class="info-item"></div>
+            <div class="info-item"></div>
+            <div class="info-item"></div>
+          </div>
+        </template>
+        <template slot="fy" slot-scope="text, record">
+          <div class="info" style="width: 8vw;">
+            <div class="info-item" v-for="item in record.fymxList" :key="item.id">
+              <div class="info-icon"></div>
+              <!-- <span class="info-label">(元)</span> -->
+              <span class="info-label">{{ item.name }}(元)</span>
+              <j-ellipsis :value="String(item.fy)" :length="10"></j-ellipsis>
+            </div>
+            <!-- <div class="info-item">
+              <div class="info-icon"></div>
+              <span class="info-label"> 材料费(元)</span>
+              <j-ellipsis :value="record.clf" :length="10"></j-ellipsis>
+            </div>
+            <div class="info-item">
+              <div class="info-icon"></div>
+              <span class="info-label"> 表处费(元)</span>
+              <j-ellipsis :value="record.bcf" :length="10"></j-ellipsis>
+            </div>
+            <div class="info-item">
+              <div class="info-icon"></div>
+              <span class="info-label"> 热处费(元)</span>
+              <j-ellipsis :value="record.rcf" :length="10"></j-ellipsis>
+            </div>
+            <div class="info-item">
+              <div class="info-icon"></div>
+              <span class="info-label"> 机加费(元)</span>
+              <j-ellipsis :value="record.jjf" :length="10"></j-ellipsis>
+            </div>
+            <div class="info-item">
+              <div class="info-icon"></div>
+              <span class="info-label"> 人工费(元)</span>
+              <span>{{ record.rgf }}</span>
+            </div>
+            <div class="info-item">
+              <div class="info-icon"></div>
+              <span class="info-label"> 其他费(元)</span>
+              <j-ellipsis :value="record.qtf" :length="10"></j-ellipsis>
+            </div>
+            <div class="info-item">
+              <div class="info-icon"></div>
+              <span class="info-label"> 折扣&调价费用(元)</span>
+              <j-ellipsis :value="record.zk" :length="10"></j-ellipsis>
+            </div>
+            <div class="info-item">
+              <div class="info-icon"></div>
+              <span class="info-label"> 管理&利润(元)</span>
+              <j-ellipsis :value="record.glf" :length="10"></j-ellipsis>
+            </div> -->
+          </div>
+        </template>
+        <!-- 占比 -->
+        <template slot="zb" slot-scope="text, record">
+          <div>
+            <div class="info-item" v-for="item in record.fymxList" :key="item.id">
+              <div class="info-icon"></div>
+              <span style="height: 22px;"> {{ calculatePercentage(record.zfy, item.fy) || 0 }}% </span>
+            </div>
+            <!-- <div class="info-item">
+              <div class="info-icon"></div>
+              <span style="height: 22px;"> {{ calculatePercentage(record.clf, record.dj) || 0 }}% </span>
+            </div>
+            <div class="info-item">
+              <div class="info-icon"></div>
+              <span style="height: 22px;"> {{ calculatePercentage(record.bcf, record.dj) || 0 }}% </span>
+            </div>
+            <div class="info-item">
+              <div class="info-icon"></div>
+              <span style="height: 22px;"> {{ calculatePercentage(record.rcf, record.dj) || 0 }}% </span>
+            </div>
+            <div class="info-item">
+              <div class="info-icon"></div>
+              <span style="height: 22px;"> {{ calculatePercentage(record.jjf, record.dj) || 0 }}% </span>
+            </div>
+            <div class="info-item">
+              <div class="info-icon"></div>
+              <span style="height: 22px;"> {{ calculatePercentage(record.rgf, record.dj) || 0 }}% </span>
+            </div>
+            <div class="info-item">
+              <div class="info-icon"></div>
+              <span style="height: 22px;"> {{ calculatePercentage(record.qtf, record.dj) || 0 }}% </span>
+            </div> -->
+          </div>
         </template>
 
         <span slot="action" slot-scope="text, record">
-          <a @click="handleEdit(record)">编辑</a>
-
+          <!-- <a @click="handleEdit(record)">编辑</a> -->
+          <a @click="handleModelEdit(record)">完善报价</a>
           <a-divider type="vertical" />
           <a-dropdown>
             <a class="ant-dropdown-link">更多 <a-icon type="down"/></a>
             <a-menu slot="overlay">
               <a-menu-item>
+                <a @click="handleEdit(record)">编辑</a>
+              </a-menu-item>
+              <a-menu-item>
                 <a @click="handleDetail(record)">详情</a>
               </a-menu-item>
+
               <a-menu-item>
                 <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
                   <a>删除</a>
@@ -102,6 +377,7 @@
     </div>
 
     <zt-ljbj-modal ref="modalForm" @ok="modalFormOk"></zt-ljbj-modal>
+    <ZtLjbjDetails ref="ZtLjbjDetailsRef"> </ZtLjbjDetails>
   </a-card>
 </template>
 
@@ -110,13 +386,20 @@ import '@/assets/less/TableExpand.less'
 import { mixinDevice } from '@/utils/mixin'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 import ZtLjbjModal from './module/ZtLjbjModal'
-import { filterMultiDictText } from '@/components/dict/JDictSelectUtil'
+import ZtLjbjDetails from './module/ZtLjbjDetails'
+import TooltipEllipsis from './modules/JEllipsis.vue'
+import { filterMultiDictText, filterDictTextByCache } from '@/components/dict/JDictSelectUtil'
+import { ajaxGetDictItems } from '@api/api'
+import { httpAction, getAction } from '@/api/manage'
+import { floor, divide } from 'lodash'
 
 export default {
   name: 'ZtLjbjList',
   mixins: [JeecgListMixin, mixinDevice],
   components: {
-    ZtLjbjModal
+    ZtLjbjModal,
+    ZtLjbjDetails,
+    TooltipEllipsis
   },
   data() {
     return {
@@ -136,78 +419,122 @@ export default {
         {
           title: '状态',
           align: 'center',
-          dataIndex: 'state_dictText'
+          dataIndex: 'state_dictText',
+          scopedSlots: { customRender: 'state' }
+        },
+        // {
+        //   title: '文件',
+        //   align: 'center',
+        //   dataIndex: 'file',
+        //   scopedSlots: { customRender: 'file' }
+        // },
+        // {
+        //   title: '文件列表',
+        //   align: 'center',
+        //   dataIndex: 'files',
+        //   scopedSlots: { customRender: 'fileSlot' }
+        // },
+        {
+          title: '模型/图纸',
+          align: 'center',
+          dataIndex: 'bmclmc',
+          scopedSlots: { customRender: 'imgSlot' }
         },
         {
-          title: '文件列表',
+          title: '加工要求',
           align: 'center',
-          dataIndex: 'files',
-          scopedSlots: { customRender: 'fileSlot' }
+          dataIndex: 'jgyq',
+          scopedSlots: { customRender: 'jgyq' }
         },
         {
-          title: '材料',
+          title: '报价信息',
           align: 'center',
-          dataIndex: 'cl_dictText'
+          dataIndex: 'bjxx',
+          scopedSlots: { customRender: 'bjxx' }
         },
         {
-          title: '表面处理',
+          title: '费用（元）',
           align: 'center',
-          dataIndex: 'bmcl_dictText'
+          dataIndex: 'fy',
+          scopedSlots: { customRender: 'fy' }
         },
         {
-          title: '热处理',
-          align: 'center',
-          dataIndex: 'rcl_dictText'
+          title: '占比（%）',
+          dataIndex: 'zb',
+          scopedSlots: { customRender: 'zb' }
         },
-        {
-          title: '机床',
-          align: 'center',
-          dataIndex: 'jc_dictText'
-        },
-        {
-          title: '精度',
-          align: 'center',
-          dataIndex: 'jd_dictText'
-        },
-        {
-          title: '表面粗糙度',
-          align: 'center',
-          dataIndex: 'bmccd_dictText'
-        },
-        {
-          title: '数量',
-          align: 'center',
-          dataIndex: 'num'
-        },
-        {
-          title: '实际体积（cm3）',
-          align: 'center',
-          dataIndex: 'sjtj'
-        },
-        {
-          title: '表面积(dm3)',
-          align: 'center',
-          dataIndex: 'bmj'
-        },
-        {
-          title: '毛坯尺寸(mm)',
-          align: 'center',
-          dataIndex: 'mpcc'
-        },
-        {
-          title: '毛坯尺寸(mm)',
-          align: 'center',
-          dataIndex: 'jgTime'
-        },
+        // {
+        //   title: '材料',
+        //   align: 'center',
+        //   dataIndex: 'cl_dictText'
+        // },
+        // {
+        //   title: '表面处理',
+        //   align: 'center',
+        //   dataIndex: 'bmcl_dictText'
+        // },
+        // {
+        //   title: '热处理',
+        //   align: 'center',
+        //   dataIndex: 'rcl_dictText'
+        // },
+        // {
+        //   title: '机床',
+        //   align: 'center',
+        //   dataIndex: 'jc_dictText'
+        // },
+        // {
+        //   title: '精度',
+        //   align: 'center',
+        //   dataIndex: 'jd_dictText'
+        // },
+        // {
+        //   title: '表面粗糙度',
+        //   align: 'center',
+        //   dataIndex: 'bmccd_dictText'
+        // },
+        // {
+        //   title: '数量',
+        //   align: 'center',
+        //   dataIndex: 'num'
+        // },
+        // {
+        //   title: '实际体积（cm3）',
+        //   align: 'center',
+        //   dataIndex: 'sjtj'
+        // },
+        // {
+        //   title: '表面积(dm3)',
+        //   align: 'center',
+        //   dataIndex: 'bmj'
+        // },
+        // {
+        //   title: '毛坯尺寸(mm)',
+        //   align: 'center',
+        //   dataIndex: 'mpcc'
+        // },
+        // {
+        //   title: '毛坯尺寸(mm)',
+        //   align: 'center',
+        //   dataIndex: 'jgTime'
+        // },
         {
           title: '操作',
           dataIndex: 'action',
           align: 'center',
           fixed: 'right',
-          width: 147,
+          width: 100,
           scopedSlots: { customRender: 'action' }
         }
       ],
+      bjztColor: {
+        '0': '', //未开始报价
+        // '1': '#f50', //未解析
+        '1': '#87d068b0',
+        // '2': '#87d068b0', //自动报价完成
+        '2': '#87d068' //人工审核完成
+        // '2': '#87d068b0', //自动报价完成
+      },
       url: {
         list: '/ZtKhBj/ztLjbj/list',
         delete: '/ZtKhBj/ztLjbj/delete',
@@ -215,12 +542,15 @@ export default {
         exportXlsUrl: '/ZtKhBj/ztLjbj/exportXls',
         importExcelUrl: 'ZtKhBj/ztLjbj/importExcel'
       },
+      disableMixinCreated: true,
       dictOptions: {},
-      superFieldList: []
+      superFieldList: [],
+      statusList: []
     }
   },
   created() {
     this.getSuperFieldList()
+    this.getDictList()
   },
   computed: {
     importExcelUrl: function() {
@@ -228,6 +558,121 @@ export default {
     }
   },
   methods: {
+    init() {
+      const ztbjId = window.localStorage.getItem('zttlBjdId')
+      if (ztbjId) {
+        this.zttlBjdId = ztbjId
+      }
+      this.queryParam.mainId = this.zttlBjdId
+      this.loadData(0)
+      // this.getSuperFieldList()
+    },
+    handleDetail(item) {
+      this.$refs.ZtLjbjDetailsRef.title = '报价详情'
+      this.$refs.ZtLjbjDetailsRef.edit(item)
+    },
+    loadData(arg) {
+      if (!this.url.list) {
+        this.$message.error('请设置url.list属性!')
+        return
+      }
+      //加载数据 若传入参数1则加载第一页的内容
+      if (arg === 1) {
+        this.ipagination.current = 1
+      }
+      var params = this.getQueryParams() //查询条件
+      this.loading = true
+      getAction(this.url.list, params).then(res => {
+        if (res.success) {
+          //update-begin---author:zhangyafei    Date:20201118  for：适配不分页的数据列表------------
+          this.dataSource = res.result.records || res.result
+          this.dataSource = this.dataSource.map(item => {
+            this.filterData(item)
+            return item
+          })
+          // .map(item => this.filterData(item))
+          if (res.result.total) {
+            this.ipagination.total = res.result.total
+          } else {
+            this.ipagination.total = 0
+          }
+          //update-end---author:zhangyafei    Date:20201118  for：适配不分页的数据列表------------
+        }
+        if (res.code === 510) {
+          this.$message.warning(res.message)
+        }
+        this.loading = false
+      })
+    },
+    // 点击图片预览
+    preview(item) {
+      this.$emit('preview', item, true) // 预览
+    },
+    // 数据处理
+    filterData(item) {
+      console.log('filterData------------------', item)
+      if (item.tuzFile) {
+        item.mc = item.tuzFile.split(',').filter(item => item.includes('.png') || item.includes('.jpg'))[0]
+        item.twoDFile = item.tuzFile.split(',').filter(item => item.includes('.png') || item.includes('.jpg'))[0]
+      }
+      if (item.files) {
+        item.threeDFileLst = item.files.split(',').filter(item => item.includes('.png') || item.includes('.jpg'))[0]
+      }
+      console.log('item', item)
+    },
+    // calculatePercentage(fy, dj) {
+    //   // 单价
+    //   // return floor(floor(divide(fy, dj), 3) * 100, 2)
+    //   // return (floor(divide(fy, dj), 3) * 100).toFixed(2)
+    //   // const value = (divide(fy, dj).toFixed(2) * 100).toFixed(2)
+
+    //   if (typeof fy !== 'number' || typeof dj !== 'number' || dj === 0) {
+    //     return 0
+    //   }
+    //   const value = divide(fy, dj)
+    //   if (value === 'NaN' || value === 'Infinity') {
+    //     return 0
+    //   } else {
+    //     return value
+    //   }
+    // },
+    calculatePercentage(totalPrice, itemPrice) {
+      if (typeof totalPrice !== 'number' || typeof itemPrice !== 'number' || totalPrice === 0) {
+        return 0
+      }
+      const percentage = (itemPrice / totalPrice) * 100
+      if (!isFinite(percentage)) {
+        return 0
+      }
+      return Math.round(percentage * 100) / 100
+    },
+    arrayifiedData(value) {
+      if (!value) return ['']
+      const data = JSON.parse(value)
+      return Object.entries(data).map(([key, value]) => {
+        return key + ':' + value
+      })
+    },
+    beizhuFilter(value) {
+      if (!value) return ['']
+      return JSON.parse(value)
+    },
+    handleChange() {},
+    getDictList() {
+      ajaxGetDictItems('bjzt').then(res => {
+        if (res.success) {
+          this.statusList = res.result
+          this.statusList.unshift({ value: '', text: '全部状态' })
+          console.log(res.result)
+        } else {
+          this.$message.warning(res.message)
+        }
+      })
+    },
+    handleModelEdit(item) {
+      console.log('item------------------', item)
+      this.$emit('handleModelEdit', item)
+    },
     initDictConfig() {},
     getSuperFieldList() {
       let fieldList = []
@@ -251,4 +696,85 @@ export default {
 </script>
 <style scoped>
 @import '~@assets/less/common.less';
+.flex {
+  display: flex;
+  align-items: center;
+}
+.title {
+  padding-left: 10px;
+  margin-bottom: 10px;
+  margin-right: 10px;
+  font-weight: 700;
+  font-size: 16px;
+  border-left: 4px solid #1890ff;
+}
+.select {
+  margin-right: 10px;
+  margin-bottom: 10px;
+  display: flex;
+  gap: 10px;
+}
+.status-text {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: red;
+  margin: 0 5px;
+}
+.img {
+}
+.info {
+  /* flex: 1; */
+  padding-left: 5px;
+}
+.info-item {
+  display: flex;
+  align-items: center;
+  height: 21px;
+}
+.info-icon {
+  width: 14px;
+  margin-right: 5px;
+}
+
+/* .info-item > span:nth-child(1) {
+  color: rgb(124, 124, 124);
+  border-bottom: 1px solid transparent;
+  padding-right: 6px;
+  font-weight: 400;
+} */
+.info-item > span {
+  flex: 1;
+  display: inline-block;
+  color: #000;
+  font-size: 13px;
+  font-weight: 200;
+  /* overflow: hidden; */
+  /* text-overflow: ellipsis; */
+  /* white-space: nowrap; */
+  /* max-width: 200px; */
+  text-align: left;
+}
+.info-item > .info-label {
+  color: rgb(124, 124, 124) !important;
+  border-bottom: 1px solid transparent;
+  padding-right: 6px;
+  font-weight: 400;
+  font-size: 13px;
+}
+.file_img {
+  width: 8vw;
+  height: 8vw;
+}
+.file_img > img {
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+}
+.info_file {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
 </style>

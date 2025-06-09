@@ -6,21 +6,37 @@
       placement="left"
       :closable="true"
       :visible="visible"
+      :destroyOnClose="true"
       @close="close"
     >
       <!-- src="http://prj.gdzt.net.cn:7010/zt-bjtl/sys/common/static/ddadadq(1)_1747641603810.stl" -->
       <a-spin :spinning="spinning">
         <div class="container">
-          <a-button type="primary"> 切换图纸 </a-button>
+          <!-- {{ url }} -->
+          <a-button type="primary" @click="handleChange"> 切换 {{ !isShow ? '模型' : '图纸' }} </a-button>
+          <!-- <a-button style="position: absolute;top: 0;left: 0;" type="primary" @click="handleChange">
+            切换图纸
+          </a-button> -->
           <div :class="{ content: true, content2: !preview }">
             <model-stl
-              v-if="visible"
+              v-if="visible2 && isShow"
               :scale="{ x: 0.65, y: 0.65, z: 0.65 }"
               :src="url"
               @on-load="loadDone"
               @on-error="loadError"
               @on-progress="progress"
             />
+            <div class="tuzImg" v-if="!isShow">
+              <!-- @click="lookPdf(getImgView(model.mc))" -->
+              <img
+                style="width: 100%;height: 100%;"
+                class="img"
+                @click="showPreview"
+                :src="getImgView(model.mc)"
+                height="100%"
+                alt=""
+              />
+            </div>
             <p v-if="errInfo">
               {{ errInfo }}
             </p>
@@ -33,20 +49,16 @@
           </template>
         </div>
       </a-spin>
+      <!-- 预览弹窗 -->
+      <div v-if="previewVisible" class="preview-modal" @click="closePreview">
+        <img :src="getImgView(model.mc)" alt="预览图片" class="preview-img" />
+        <a-icon
+          type="close-circle"
+          @click="closePreview"
+          style="position: fixed; top: 2vh; right: 1vw; color: #fff;font-size: 20px;"
+        />
+      </div>
     </a-drawer>
-    <!-- 弹窗 -->
-    <a-modal v-model="visible2" title="热处理AI纠错" @ok="handleOk">
-      <p>热处理：淬火</p>
-      <div class="search">
-        <a-input v-model="searchText" placeholder="请输入关键字"> </a-input>
-        <a-button type="primary">添加</a-button>
-      </div>
-      <div>
-        <a-tag style="margin-top: 10px;" closable @close="handleClose(item)" v-for="item in 10" :key="item">
-          Tag {{ item }}
-        </a-tag>
-      </div>
-    </a-modal>
   </div>
 </template>
 <script>
@@ -54,9 +66,13 @@
 
 import { ModelStl } from 'vue-3d-model'
 import { getFileAccessHttpUrl } from '@/api/manage'
+import { mixinDevice } from '@/utils/mixin'
+import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 export default {
   name: 'PreviewFile',
   components: { ModelStl },
+  mixins: [JeecgListMixin, mixinDevice],
+
   props: {
     visible: {
       type: Boolean,
@@ -76,18 +92,34 @@ export default {
   },
   data() {
     return {
+      disableMixinCreated: true,
       visible2: false,
       searchText: '',
       url: '',
       value: '',
       errInfo: '',
-      spinning: false
+      spinning: false,
+      isShow: true,
+      model: {},
+      previewVisible: false
     }
   },
   methods: {
+    handleChange() {
+      this.isShow = !this.isShow
+      console.log('this.isShow', this.isShow)
+    },
+    showPreview() {
+      this.previewVisible = true
+    },
+    closePreview() {
+      this.previewVisible = false
+    },
     init(item) {
-      this.spinning = true
+      this.model = item
       this.url = this.getImgView(item.threeDFile)
+      this.visible2 = true
+      this.spinning = true
       console.log('item-----------------', item.threeDFile)
     },
     progress(val) {
@@ -96,6 +128,8 @@ export default {
     },
     loadDone(val) {
       this.spinning = false
+      console.log('val', val)
+      console.log('loadDone')
     },
     loadError(err) {
       console.log('err', err)
@@ -110,10 +144,19 @@ export default {
     },
     close() {
       this.url = ''
-      this.$emit('close')
+      this.visible2 = false
+      this.spinning = false
+      this.isShow = true
+      this.$emit('close', true)
+    },
+    close2() {
+      this.url = ''
+      this.visible2 = false
+      this.spinning = false
+      this.isShow = true
     },
     handleClose(value) {
-      console.log(value)
+      console.log('value', value)
     },
     handleOk() {}
   }
@@ -122,6 +165,7 @@ export default {
 <style scoped>
 .container {
   display: flex;
+  justify-content: space-between;
   height: 87vh;
   width: 100%;
 }
@@ -135,9 +179,17 @@ export default {
   width: 80vw;
 }
 .content2 {
-  width: 48vw;
-  width: 45vw;
-  margin-right: 5vw;
+  /* width: 48vw; */
+  /* width: 30vw; */
+  /* width: 40vw; */
+  width: calc(30vw - 120px);
+  height: 320px;
+  height: 270px;
+  margin-right: 2vw;
+}
+.tuzImg {
+  width: 100%;
+  height: 100%;
 }
 .right {
   /* width: 200px; */
@@ -180,9 +232,6 @@ export default {
 }
 /deep/ .ant-form-item {
   margin-bottom: 0 !important;
-}
-.form_content {
-  border-bottom: 1px solid #e8e8e8;
 }
 
 /* s */
@@ -240,5 +289,24 @@ export default {
   display: flex;
   gap: 10px;
   margin-bottom: 10px;
+}
+/* 图片预览 */
+.preview-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10009;
+}
+
+.preview-img {
+  max-width: 90%;
+  max-height: 90%;
+  object-fit: contain;
 }
 </style>

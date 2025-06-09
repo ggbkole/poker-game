@@ -144,6 +144,21 @@ export default {
           dataIndex: 'kh_dictText'
         },
         {
+          title: '已报价数量',
+          align: 'center',
+          dataIndex: 'ybjNum'
+        },
+        {
+          title: '零件数量',
+          align: 'center',
+          dataIndex: 'ljNum'
+        },
+        {
+          title: '总费用',
+          align: 'center',
+          dataIndex: 'fyTotal'
+        },
+        {
           title: '操作',
           dataIndex: 'action',
           align: 'center',

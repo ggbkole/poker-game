@@ -1,0 +1,388 @@
+<template>
+  <a-drawer
+    :title="title"
+    :width="width"
+    placement="right"
+    :closable="false"
+    @close="close"
+    destroyOnClose
+    :visible="visible"
+  >
+    <div class="drawer-content" style="">
+      <!-- 基础信息 -->
+      <div class="items" style="">
+        <div class="items_title">基础信息</div>
+        <div class="items_content">
+          <div class="left">
+            <div class="items_content_item">
+              <span class="label">名称：</span>
+              <span class="value">
+                <!-- {{ this.model.mc }} -->
+                <j-ellipsis class="value" :value="String(model.mc)" :length="24"></j-ellipsis>
+              </span>
+            </div>
+            <div class="items_content_item">
+              <span class="label">3D文件：</span>
+              <span class="value">
+                <j-ellipsis class="value" :value="String(model.threeDFileLst)" :length="24"></j-ellipsis>
+              </span>
+            </div>
+            <div class="items_content_item">
+              <span class="label">编号：</span>
+              <span class="value">
+                <j-ellipsis class="value" :value="String(model.threeDFileLst)" :length="24"></j-ellipsis>
+              </span>
+            </div>
+            <div class="items_content_item">
+              <span class="label">2D文件：</span>
+              <span class="value">
+                <j-ellipsis class="value" :value="String(model.twoDFile)" :length="24"></j-ellipsis>
+              </span>
+            </div>
+            <div class="items_content_item">
+              <span class="label">报价配置</span>
+              <span class="value"></span>
+            </div>
+          </div>
+          <div class="right">
+            <a-tag>待完善报价</a-tag>
+          </div>
+        </div>
+      </div>
+      <!-- 零件信息 -->
+      <div class="items" style="">
+        <div class="items_title">零件信息</div>
+        <div class="items_content">
+          <div class="left">
+            <div class="items_content_item">
+              <span class="label">体积：</span>
+              <span class="value">
+                <j-ellipsis class="value" :value="String(model.twoDFile)" :length="10"></j-ellipsis>
+              </span>
+            </div>
+            <div class="items_content_item">
+              <span class="label">毛重：</span>
+              <span class="value">
+                <j-ellipsis class="value" :value="String(model.mz)" :length="10"></j-ellipsis>
+              </span>
+            </div>
+            <div class="items_content_item">
+              <span class="label">表面积：</span>
+              <span class="value">
+                <j-ellipsis class="value" :value="String(model.bmj)" :length="10"></j-ellipsis>
+              </span>
+            </div>
+            <div class="items_content_item">
+              <span class="label">净重：</span>
+              <span class="value">
+                <j-ellipsis class="value" :value="String(model.jz)" :length="10"></j-ellipsis>
+              </span>
+            </div>
+            <div class="items_content_item">
+              <span class="label">尺寸：</span>
+              <span class="value">
+                <j-ellipsis class="value" :value="String(model.twoDFile)" :length="10"></j-ellipsis>
+              </span>
+            </div>
+          </div>
+          <div class="right">
+            <img :src="getImgView(model.threeDFileLst)" style="width: 100px;height: 100px;" alt="" />
+          </div>
+        </div>
+      </div>
+      <!-- 加工要求 -->
+      <div class="items" style="">
+        <div class="items_title">加工要求</div>
+        <div class="items_content">
+          <div class="left">
+            <div class="items_content_item">
+              <span class="label">材料：</span>
+              <span class="value">
+                <j-ellipsis class="value" :value="String(model.cl)" :length="10"></j-ellipsis>
+              </span>
+            </div>
+            <div class="items_content_item">
+              <span class="label">机床：</span>
+              <span class="value">
+                <j-ellipsis class="value" :value="String(model.jc)" :length="10"></j-ellipsis>
+              </span>
+            </div>
+            <div class="items_content_item">
+              <span class="label">表面处理：</span>
+              <span class="value">
+                <j-ellipsis class="value" :value="String(model.bmcl)" :length="10"></j-ellipsis>
+              </span>
+            </div>
+            <div class="items_content_item">
+              <span class="label">精度：</span>
+              <span class="value">
+                <j-ellipsis class="value" :value="String(model.jd)" :length="10"></j-ellipsis>
+              </span>
+            </div>
+            <div class="items_content_item">
+              <span class="label">热处理：</span>
+              <span class="value">
+                <j-ellipsis class="value" :value="String(model.rcl)" :length="10"></j-ellipsis>
+              </span>
+            </div>
+            <div class="items_content_item">
+              <span class="label">表面粗糙度：</span>
+              <span class="value">
+                <j-ellipsis class="value" :value="String(model.bmccd)" :length="10"></j-ellipsis>
+              </span>
+            </div>
+            <div class="items_content_item">
+              <span class="label">备注：</span>
+              <span class="value">
+                <j-ellipsis class="value" :value="String(model.bz)" :length="10"></j-ellipsis>
+              </span>
+            </div>
+          </div>
+          <div class="right">
+            <!-- <a-tag>待完善报价</a-tag> -->
+          </div>
+        </div>
+      </div>
+      <!-- 费用明细 -->
+      <div class="items" style="">
+        <div class="items_title">费用明细</div>
+        <div class="items_content" style="position: relative;">
+          <div class="left" style="flex: 1;">
+            <div class="items_content_item" v-for="item in model.fymxList" :key="item.id">
+              <span class="label">{{ item.name }}</span>
+              <!-- <span class="value">_model1(1)</span> -->
+              <j-ellipsis class="value" :value="String(item.fy)" :length="24"></j-ellipsis>
+            </div>
+            <!-- <div class="items_content_item">
+              <span class="label">名称：</span>
+              <span class="value">_model1(1)</span>
+            </div>
+            <div class="items_content_item">
+              <span class="label">名称：</span>
+              <span class="value">_model1(1)</span>
+            </div>
+            <div class="items_content_item">
+              <span class="label">名称：</span>
+              <span class="value">_model1(1)</span>
+            </div>
+            <div class="items_content_item">
+              <span class="label">名称：</span>
+              <span class="value">_model1(1)</span>
+            </div> -->
+          </div>
+          <div class="right" style="width: 500px;">
+            <div class="charts_box" ref="charts_box" style="height: 184px;width:500px;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="drawer-footer">
+        <a-button @click="handleCancel" style="margin-bottom: 0;">关闭</a-button>
+        <a-button v-if="!disableSubmit" @click="handleOk" type="primary" style="margin-bottom: 0;">提交</a-button>
+      </div>
+    </div>
+    <!-- <zt-ljbj-form ref="realForm" @ok="submitCallback" :disabled="disableSubmit" normal></zt-ljbj-form> -->
+  </a-drawer>
+</template>
+
+<script>
+import ZtLjbjForm from './ZtLjbjForm'
+import { JeecgListMixin } from '@/mixins/JeecgListMixin'
+import * as echarts from 'echarts'
+
+export default {
+  name: 'ZtLjbjDetails',
+  mixins: [JeecgListMixin],
+  components: {
+    ZtLjbjForm
+  },
+  data() {
+    return {
+      title: '报价详情',
+      disableMixinCreated: true,
+      width: 800,
+      visible: false,
+      disableSubmit: false,
+      model: {},
+      myChart: null
+    }
+  },
+  created() {},
+  mounted() {},
+  methods: {
+    calculatePercentage(totalPrice, itemPrice) {
+      if (typeof totalPrice !== 'number' || typeof itemPrice !== 'number' || totalPrice === 0) {
+        return 0
+      }
+      const percentage = (itemPrice / totalPrice) * 100
+      if (!isFinite(percentage)) {
+        return 0
+      }
+      return Math.round(percentage * 100) / 100
+    },
+    // 渲染柱状图
+    renderBarChart() {
+      this.$nextTick(() => {
+        setTimeout(() => {
+          const chartDom = this.$refs.charts_box
+          const dom = document.querySelector('.charts_box')
+          console.log('chartDom', chartDom)
+          console.log('dom', dom)
+
+          this.myChart = echarts.init(dom)
+          const datas = [
+            [
+              ...this.model.fymxList.map(item => {
+                return {
+                  name: item.name,
+                  value: this.calculatePercentage(this.model.zfy, item.fy)
+                }
+              })
+            ]
+          ]
+          const option = {
+            grid: {
+              left: '1%',
+              top: '0%',
+              show: false
+            },
+            tooltip: {
+              trigger: 'item',
+              orient: 'vertical',
+              padding: 0,
+              itemWidth: 20,
+              formatter: '{b}: ({d}%)' // ECharts 默认格式会自动显示%
+              // formatter: '{{name}|{c} %'
+            },
+            title: {
+              text: '',
+              left: '',
+              textStyle: {
+                color: '#999',
+                fontWeight: 'normal',
+                fontSize: 14
+              }
+            },
+            legend: {
+              top: '20%',
+              left: 'right',
+              orient: 'vertical',
+              padding: 0,
+              itemGap: 0
+            },
+            series: datas.map(function(data, idx) {
+              return {
+                type: 'pie',
+                text: '1111',
+                radius: [40, 60],
+                center: ['50%', '50%'], // 中心位于容器正中
+                itemStyle: {
+                  borderColor: '#fff',
+                  borderWidth: 1
+                },
+                label: {
+                  alignTo: 'edge',
+                  // formatter: '{name|{b}}\n{time|{c} %}',
+                  formatter: '{time|{c} %}',
+                  // minMargin: 5,
+                  // edgeDistance: 10,
+                  // lineHeight: 15,
+                  rich: {
+                    time: {
+                      // fontSize: 10,
+                      color: '#999'
+                    }
+                  }
+                },
+                data: data
+              }
+            })
+          }
+          this.myChart.setOption(option)
+        }, 500)
+      })
+    },
+    add() {
+      this.visible = true
+      this.$nextTick(() => {
+        this.$refs.realForm.add()
+      })
+    },
+    edit(record) {
+      this.visible = true
+      this.model = record
+      this.renderBarChart()
+
+      // this.$nextTick(() => {
+      //   this.$refs.realForm.edit(record)
+      // })
+    },
+    close() {
+      this.$emit('close')
+      this.visible = false
+    },
+    handleOk() {
+      this.$refs.realForm.submitForm()
+    },
+    submitCallback() {
+      this.$emit('ok')
+      this.visible = false
+    },
+    handleCancel() {
+      this.close()
+    }
+  }
+}
+</script>
+<style scoped>
+/deep/ .ant-drawer-body {
+  padding: 0;
+  background: rgb(245, 247, 250);
+}
+.drawer-content {
+  height: calc(100vh - 55px);
+  background: #f5f7fa;
+  padding: 14px;
+}
+.items {
+  background: #fff;
+  border-radius: 10px;
+  padding: 10px;
+  margin: 10px 0;
+}
+.items_content {
+  display: flex;
+}
+.left {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  padding: 10px;
+}
+.right {
+  width: 130px;
+  padding: 10px;
+}
+.items_content_item {
+  width: 50%;
+  margin: 10px 0;
+}
+.items_title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #000;
+  position: relative;
+}
+.items_title::before {
+  content: ' '; /* 空内容但保留样式 */
+  display: inline-block;
+  position: absolute;
+  top: 0;
+  left: -9px;
+  width: 3px;
+  height: 100%; /* 确保伪元素高度与标题一致 */
+  background: #1890ff;
+}
+.value {
+  color: #000000bb;
+}
+</style>

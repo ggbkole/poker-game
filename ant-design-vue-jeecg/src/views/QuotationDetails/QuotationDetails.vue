@@ -8,21 +8,42 @@
               <a-descriptions title="" style="margin-top: 10px;">
                 <a-descriptions-item label="报价单号">
                   <!-- <span>{{ itemInfo.bjdh }} </span> -->
-                  <j-ellipsis :value="itemInfo.bjdh" :length="10"></j-ellipsis>
+                  <j-ellipsis :value="itemInfo.dh" :length="10"></j-ellipsis>
                 </a-descriptions-item>
                 <a-descriptions-item label="零件数量">
-                  <j-ellipsis :value="itemInfo.ljsl" :length="10"></j-ellipsis>
+                  <j-ellipsis :value="itemInfo.ljNum" :length="10" v-if="itemInfo.ljNum"></j-ellipsis>
+                  <template v-else>
+                    {{ itemInfo.ljNum }}
+                  </template>
                 </a-descriptions-item>
                 <a-descriptions-item label="已报价数量">
-                  <j-ellipsis :value="itemInfo.ybjsl" :length="10"></j-ellipsis>
+                  <j-ellipsis :value="itemInfo.ybjNum" :length="10" v-if="itemInfo.ybjNum"></j-ellipsis>
+                  <template v-else>
+                    {{ itemInfo.ybjNum }}
+                  </template>
                 </a-descriptions-item>
                 <a-descriptions-item label="客户信息">
-                  <j-ellipsis :value="itemInfo.khxx" :length="10"></j-ellipsis>
+                  <j-ellipsis :value="itemInfo.kh" :length="10"></j-ellipsis>
                 </a-descriptions-item>
-                <a-descriptions-item label="报价进度">
+                <a-descriptions-item label="报价进度" class="test">
                   <div class="progress">
-                    <div class="progtrss-text">{{ itemInfo.bjjd }}%</div>
-                    <div class="progress-bar" :style="{ width: `${itemInfo.bjjd}%` }"></div>
+                    <div class="progtrss-text">
+                      {{
+                        Number.isNaN(itemInfo.itemInfo / itemInfo.totalNum)
+                          ? '0'
+                          : (itemInfo.itemInfo / itemInfo.totalNum).toFixed(2)
+                      }}%
+                    </div>
+                    <div
+                      class="progress-bar"
+                      :style="{
+                        width: `${
+                          Number.isNaN(itemInfo.ybjNum / itemInfo.totalNum)
+                            ? '0'
+                            : (itemInfo.ybjNum / itemInfo.totalNum).toFixed(2)
+                        }%`
+                      }"
+                    ></div>
                   </div>
                 </a-descriptions-item>
               </a-descriptions>
@@ -61,13 +82,13 @@
               <div
                 class="item"
                 style="text-align: center;min-width: 125px;
-  max-width: 100%; /* 允许元素宽度达到父容器宽度 */
-  width: auto; /* 保持元素宽度为自适应宽度 */"
+                      max-width: 100%; /* 允许元素宽度达到父容器宽度 */
+                      width: auto; /* 保持元素宽度为自适应宽度 */"
               >
                 <div class="" style="color: rgba(0, 0, 0, 0.85);">总费用(元)</div>
                 <div class="total">
-                  <template v-if="itemInfo.zfy">
-                    {{ Number(itemInfo.zfy).toFixed(2) }}
+                  <template v-if="itemInfo.fyTotal">
+                    {{ Number(itemInfo.fyTotal).toFixed(2) }}
                   </template>
                   <template v-else>
                     0
@@ -97,10 +118,6 @@
                 <div class="progress_box">
                   <div style="width: 100px;">报价进度</div>
                   <a-progress :percent="100" size="small" />
-                  <!-- <div class="progress">
-                    <div class="progtrss-text">{{ itemInfo.bjjd }}%</div>
-                    <div class="progress-bar" :style="{ width: `${itemInfo.bjjd}%` }"></div>
-                  </div> -->
                 </div>
               </div>
 
@@ -116,7 +133,6 @@
                 <div class="">总费用(元)</div>
                 <div class="total">
                   {{ itemInfo.zfy }}
-                  <!-- {{ getImgView('02431axp-742-03-002_jig_1747640647576.stp') }} -->
                 </div>
               </div>
             </div>
@@ -140,14 +156,7 @@
                     支持2D格式：<span class="upload_label">.pdf, .dwg, .dxf, .slddrw, .png, </span> -->
                     支持压缩包格式：<span class="upload_label">.zip</span>
                   </p>
-                  <!-- <p>
-                    支持上传<em class="file_name" @click="listFile">物料管理清单</em>（.xlsx）导入零件信息。
-                    具体操作见<em class="file_name" @click="listFile">《操作手册》</em>
-                  </p> -->
                 </a-upload-dragger>
-                <!-- <div style="margin-top: 10px;">
-                  <a-alert banner message="严禁生产违禁产品，如管制刀具、枪支弹药等。" type="warning" />
-                </div> -->
               </div>
               <div class="upload" v-if="false">
                 <a-upload-dragger
@@ -164,22 +173,8 @@
                   <div class="">
                     添加图纸
                   </div>
-                  <!-- <div class="icon-size">
-                  <a-icon type="inbox" />
-                </div>
-                <div>
-                  添加图纸
-                </div> -->
                 </a-upload-dragger>
               </div>
-              <!-- <div class="btn">
-                <div><a-icon type="edit" /></div>
-                编辑
-              </div>
-              <div class="btn" @click="downAllFile">
-                <div><a-icon type="arrow-down" /></div>
-                下载全部图纸
-              </div> -->
               <div class="btn" @click="handleClickExportXls">
                 <div><a-icon type="export" /></div>
                 导出全部报价单
@@ -188,6 +183,7 @@
           </div>
         </div>
         <ZttlLjlbList
+          v-if="false"
           ref="ZttlLjlbListRef"
           @dataSource="getCompData"
           @handleModelEdit="handleEdit"
@@ -232,9 +228,9 @@
                   >
                 </p>
               </a-upload-dragger>
-              <div style="margin-top: 10px;">
+              <!-- <div style="margin-top: 10px;">
                 <a-alert banner message="严禁生产违禁产品，如管制刀具、枪支弹药等。" type="warning" />
-              </div>
+              </div> -->
             </div>
           </div>
         </div>
@@ -246,8 +242,8 @@
     ></AllPreview> -->
 
     <!-- 3D文件编辑 / 文件预览 -->
-    <PreviewFileAndEdit ref="previewFileAndEditRef" :visible="visible" :preview="true" @close="visible = false">
-      <OperatingArea ref="operatingAreaRef" @close="visible = false"> </OperatingArea>
+    <PreviewFileAndEdit ref="previewFileAndEditRef" :visible="visible" :preview="previewType" @close="closePreviewFile">
+      <OperatingArea ref="operatingAreaRef" @close="closePreviewFile"> </OperatingArea>
     </PreviewFileAndEdit>
 
     <!-- pdf预览 编辑操作区-->
@@ -301,13 +297,11 @@ export default {
       spinning: true,
       uploadShow: false,
       itemInfo: {
-        bjdh: '',
-        bjjd: '',
-        bjzt: '',
-        khxx: '',
-        ljsl: '',
-        ybjsl: '',
-        zfy: ''
+        dh: '',
+        ljNum: 0,
+        ybjNum: 0,
+        kh: '',
+        bjjd: ''
       },
       url: {
         // list: '/ztbj/zttlBmclcb/test',
@@ -320,6 +314,7 @@ export default {
       urlArr: [],
       disableMixinCreated: true,
       visible: false,
+      previewType: false,
       pdfVisible: false,
       isShow: false,
       spinning: false,
@@ -363,8 +358,19 @@ export default {
         // this.itemInfo =  {}
       })
     },
-    initList() {
-      this.$refs.ZttlLjlbListRef.init()
+    initList(clear = true) {
+      if (clear) {
+        this.$refs.ZtLjbjListRef.dataSource = []
+      }
+      this.$refs.ZtLjbjListRef.init()
+    },
+    closePreviewFile(load) {
+      this.$refs.previewFileAndEditRef.close2()
+      this.visible = false
+      if (load) {
+        this.getDetails()
+        this.initList(false)
+      }
     },
     getZttlBjdId() {
       if (this.$route.params && this.$route.params.id) {
@@ -387,7 +393,7 @@ export default {
     },
     downAllFile() {},
     handleClickExportXls() {
-      this.$refs.ZttlLjlbListRef.handleExportXls('零件列表')
+      this.$refs.ZtLjbjListRef.handleExportXls('零件列表')
     },
     getCompData(value) {
       // console.log('getCompData', value)
@@ -467,27 +473,24 @@ export default {
     },
     handleEdit(item, preview) {
       // console.log('handleEdit----------', item, preview)
-      if (!item.threeDFile) {
+      item.threeDFile = item.files.split(',').filter(item => item.includes('.stl'))[0]
+      console.log('handleEdit----------', item, preview)
+      if (!item.threeDFile || !item.files) {
         this.$message.warning('文件不存在')
         return
       }
       const result = this.isThreeDModelFile(item.threeDFile)
       this.previewType = preview
       if (result) {
-        // console.log('3DDDDDDDDDDDDDDDDDDDDDDDDDD')
         this.visible = true
-        // console.log('handleEdit', item)
         this.$nextTick(() => {
-          // console.log('result', result)
           this.EditInfo = item
-          // console.log('1111111', !this.previewType)
           if (!this.previewType) {
             this.$refs.operatingAreaRef.init(item)
           }
           this.$refs.previewFileAndEditRef.init(item)
         })
       } else {
-        // console.log('2DDDDDDDDDDDDDDDDDDDDDDDDDD')
         this.pdfVisible = true
         const url = this.getImgView(item.threeDFile)
         this.urlArr = [url]
@@ -551,9 +554,10 @@ export default {
 }
 .progress {
   position: relative;
+  margin-bottom: -3px;
   flex: 1;
   border-radius: 10px;
-  height: 12px;
+  height: 15px;
   width: 152px;
   background: #ebeef5;
 }
@@ -572,6 +576,10 @@ export default {
   border-radius: 10px;
   background: #1890ff;
   /* padding-left: 7px; */
+}
+/deep/ .ant-descriptions-item {
+  /* display: flex;
+  align-items: center; */
 }
 .total {
   font-size: 30px;
