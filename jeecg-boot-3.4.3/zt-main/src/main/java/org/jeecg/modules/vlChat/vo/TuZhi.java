@@ -15,14 +15,14 @@ public class TuZhi {
     private String mat;
 
 
-    @ApiChat(value = "表面处理",type = "string",description = "识别图纸中关于表面处理工艺")
+    @ApiChat(value = "表面处理",type = "string",description = "提取图纸中右下角中【FINISH:】明确标注的表面处理工艺")
     private String finish;
 
     @ApiChat(value = "件数",type = "integer",description = "确认图纸标题栏或技术要求中的零件数量")
     private Integer pcs;
 
-    @ApiChat(value = "单位",type = "string",description = "确认图纸中标注的尺寸单位（如 mm、inch 等）")
-    private String unit;
+//    @ApiChat(value = "单位",type = "string",description = "确认图纸中标注的尺寸单位（如 mm、inch 等）")
+//    private String unit;
 
     @ApiChat(value = "热处理",type = "string",description = "识别图纸中关于热处理工艺")
     private String rcl;

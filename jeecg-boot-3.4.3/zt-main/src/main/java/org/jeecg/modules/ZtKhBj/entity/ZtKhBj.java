@@ -72,6 +72,11 @@ public class ZtKhBj implements Serializable {
     @NotBlank(groups = AddAction.class, message = "客户信息不能为空")
     private String kh;
 
+    @Excel(name = "状态", width = 15)
+    @ApiModelProperty(value = "状态")
+    @Dict(dicCode = "bjzbzt")
+    private String state;
+
     /**
      * 已报价数量
      */
