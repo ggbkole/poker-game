@@ -389,6 +389,11 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
             String id = record.getId();
             List<ZtFymx> ztFymxes = Optional.ofNullable(groupedMap.get(id)).orElse(new ArrayList<>());
             record.setFymxList(ztFymxes);
+            for (ZtFymx ztFymx : ztFymxes) {
+                String name = FyTypeEnum.getTextByValue(ztFymx.getType());
+                ztFymx.setName(name);
+            }
+
             // 计算总费用
             Double sum = ztFymxes.stream().mapToDouble(ZtFymx::getFy).sum();
             record.setZfy(sum);
