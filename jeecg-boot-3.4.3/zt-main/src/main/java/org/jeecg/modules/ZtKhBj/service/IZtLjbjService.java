@@ -47,4 +47,28 @@ public interface IZtLjbjService extends IService<ZtLjbj> {
      */
     void startBj(String id);
 
+    /**
+     * 根据id 删除数据
+     * @param id
+     */
+    void myRemoveById(String id);
+
+    /**
+     * 根据ids 删除数据
+     * @param ids
+     */
+    void myRemoveByIds(List<String> ids);
+
+    /**
+     * 设置费用明细
+     * @param records
+     */
+    void setFymxList(List<ZtLjbj> records);
+
+    /**
+     * 根据主表id 获取详细的信息列表
+     * @param id
+     * @return
+     */
+    List<ZtLjbj> getInfoListByMainId(String id);
 }

@@ -38,9 +38,8 @@ import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @Description: 零件报价附表
@@ -83,16 +82,26 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
 
     @Override
     public void removeByMainId(String id) {
-        QueryWrapper<ZtLjbj> deleteWrapper = new QueryWrapper<>();
-        deleteWrapper.lambda().eq(ZtLjbj::getMainId,id);
-        this.remove(deleteWrapper);
+        QueryWrapper<ZtLjbj> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().eq(ZtLjbj::getMainId,id);
+        List<ZtLjbj> list = this.list(queryWrapper);
+        if (list==null || list.size()==0){
+            return;
+        }
+        List<String> ids = list.stream().map(ZtLjbj::getId).collect(Collectors.toList());
+        this.myRemoveByIds(ids);
     }
 
     @Override
-    public void removeByMainIds(List<String> ids) {
-        QueryWrapper<ZtLjbj> deleteWrapper = new QueryWrapper<>();
-        deleteWrapper.lambda().in(ZtLjbj::getMainId,ids);
-        this.remove(deleteWrapper);
+    public void removeByMainIds(List<String> mainIds) {
+        QueryWrapper<ZtLjbj> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().in(ZtLjbj::getMainId,mainIds);
+        List<ZtLjbj> list = this.list(queryWrapper);
+        if (list==null || list.size()==0){
+            return;
+        }
+        List<String> ids = list.stream().map(ZtLjbj::getId).collect(Collectors.toList());
+        this.myRemoveByIds(ids);
     }
 
     /**
@@ -200,6 +209,8 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         ljItem.setState(BJStateEnum.ZDBJWC.getValue());
         this.updateById(ljItem);
     }
+
+
 
     /**
      * 计算人工费
@@ -319,8 +330,6 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     }
 
 
-
-
     /**
      * 获取相对路径
      * @param path
@@ -341,5 +350,57 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         return "";
     }
 
+
+    @Override
+    public void myRemoveById(String id) {
+        ztFymxService.removeByMainId(id);
+        this.removeById(id);
+    }
+
+    @Override
+    public void myRemoveByIds(List<String> ids) {
+        ztFymxService.removeByMainIds(ids);
+        this.removeByIds(ids);
+    }
+
+    /**
+     * 设置费用明细
+     * @param records
+     */
+    @Override
+    public void setFymxList(List<ZtLjbj> records) {
+        if (records==null || records.size()==0){
+            return;
+        }
+        List<String> ljIds = records.stream().map(ZtLjbj::getId).collect(Collectors.toList());
+        // 费用明细 list
+        QueryWrapper<ZtFymx> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().in(ZtFymx::getMainId,ljIds);
+        List<ZtFymx> list = Optional.ofNullable(ztFymxService.list(queryWrapper)).orElse(new ArrayList<>());
+
+        Map<String, List<ZtFymx>> groupedMap = list.stream().collect(Collectors.groupingBy(ZtFymx::getMainId));
+        for (ZtLjbj record : records) {
+            String id = record.getId();
+            List<ZtFymx> ztFymxes = Optional.ofNullable(groupedMap.get(id)).orElse(new ArrayList<>());
+            record.setFymxList(ztFymxes);
+            // 计算总费用
+            Double sum = ztFymxes.stream().mapToDouble(ZtFymx::getFy).sum();
+            record.setZfy(sum);
+        }
+    }
+
+    /**
+     * 根据主表id 获取详细的信息
+     * @param id
+     * @return
+     */
+    @Override
+    public List<ZtLjbj> getInfoListByMainId(String id) {
+        QueryWrapper<ZtLjbj> queryWrapper =new QueryWrapper<>();
+        queryWrapper.lambda().eq(ZtLjbj::getMainId,id);
+        List<ZtLjbj> list = Optional.ofNullable(this.list(queryWrapper)).orElse(new ArrayList<>()) ;
+        this.setFymxList(list);
+        return list;
+    }
 
 }

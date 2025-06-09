@@ -5,10 +5,14 @@ import java.io.UnsupportedEncodingException;
 import java.util.Date;
 import java.math.BigDecimal;
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import org.jeecg.modules.myValidator.ZtDictCheck;
+import org.jeecg.modules.validation.AddAction;
+import org.jeecg.modules.validation.DeleteAction;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.jeecgframework.poi.excel.annotation.Excel;
 import org.jeecg.common.aspect.annotation.Dict;
@@ -16,6 +20,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
+
+import javax.validation.constraints.NotBlank;
 
 /**
  * @Description: 客户报价主表
@@ -62,5 +68,36 @@ public class ZtKhBj implements Serializable {
 	@Excel(name = "客户信息", width = 15)
     @ApiModelProperty(value = "客户信息")
     @Dict(dictTable = "zt_khxx", dicText = "name", dicCode = "id")
+    @ZtDictCheck(groups = AddAction.class, message = "客户信息错误",dictTable = "zt_khxx", dicCode = "id")
+    @NotBlank(groups = AddAction.class, message = "客户信息不能为空")
     private String kh;
+
+    /**
+     * 已报价数量
+     */
+    @TableField(exist = false)
+    private Integer ybjNum;
+
+
+    /**
+     * 总数
+     */
+    @TableField(exist = false)
+    private Integer totalNum;
+
+
+
+    /**
+     * 零件数量
+     */
+    @TableField(exist = false)
+    private Integer ljNum;
+
+    /**
+     * 总费用
+     */
+    @TableField(exist = false)
+    private Double fyTotal;
+
+
 }

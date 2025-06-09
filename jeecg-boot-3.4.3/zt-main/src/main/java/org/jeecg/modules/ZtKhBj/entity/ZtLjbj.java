@@ -4,6 +4,8 @@ import java.io.Serializable;
 import java.io.UnsupportedEncodingException;
 import java.util.Date;
 import java.math.BigDecimal;
+import java.util.List;
+
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -132,6 +134,20 @@ public class ZtLjbj implements Serializable {
 	/**材料密度(g/ cm³)*/
 	@TableField(exist = false)
 	private java.lang.Double clMd;
+
+
+	/**
+	 * 费用明细list
+	 */
+	@TableField(exist = false)
+	private List<ZtFymx>  fymxList;
+
+	/**
+	 * 总费用
+	 */
+	@TableField(exist = false)
+	private Double  zfy;
+
 
 	/**
 	 * 获取毛重

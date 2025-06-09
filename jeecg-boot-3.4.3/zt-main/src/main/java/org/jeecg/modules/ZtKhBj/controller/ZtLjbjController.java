@@ -76,11 +76,8 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 		QueryWrapper<ZtLjbj> queryWrapper = QueryGenerator.initQueryWrapper(ztLjbj, req.getParameterMap());
 		Page<ZtLjbj> page = new Page<ZtLjbj>(pageNo, pageSize);
 		IPage<ZtLjbj> pageList = ztLjbjService.page(page, queryWrapper);
-
-//
-//		File file = new File("C:\\Users\\13603\\Desktop\\临时文件\\cs11.zip");
-//		ztLjbjService.sbZipData(file,"1930832120353234946");
-
+		// 设置费用明细
+		ztLjbjService.setFymxList(pageList.getRecords());
 		return Result.OK(pageList);
 	}
 
@@ -143,7 +140,7 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 	//@RequiresPermissions("org.jeecg.modules:zt_ljbj:delete")
 	@DeleteMapping(value = "/delete")
 	public Result<String> delete(@RequestParam(name="id",required=true) String id) {
-		ztLjbjService.removeById(id);
+		ztLjbjService.myRemoveById(id);
 		return Result.OK("删除成功!");
 	}
 
@@ -158,7 +155,7 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 	//@RequiresPermissions("org.jeecg.modules:zt_ljbj:deleteBatch")
 	@DeleteMapping(value = "/deleteBatch")
 	public Result<String> deleteBatch(@RequestParam(name="ids",required=true) String ids) {
-		this.ztLjbjService.removeByIds(Arrays.asList(ids.split(",")));
+		this.ztLjbjService.myRemoveByIds(Arrays.asList(ids.split(",")));
 		return Result.OK("批量删除成功!");
 	}
 
