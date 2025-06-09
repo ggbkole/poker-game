@@ -23,10 +23,13 @@ import org.jeecg.modules.bjConfig.rgcb.vo.Rgcb;
 import org.jeecg.modules.bjConfig.util.CbMatchInterface;
 import org.jeecg.modules.bjConfig.util.CbMatchUtil;
 import org.jeecg.modules.util.StrCommonUtil;
+import org.jeecg.modules.util.TableBeanUtil;
+import org.jeecg.modules.vlChat.annotation.BjNotBlank;
 import org.jeecg.modules.vlChat.util.BjZipUtil;
 import org.jeecg.modules.vlChat.vo.StpData;
 import org.jeecg.modules.vlChat.vo.TuZhi;
 import org.jeecg.modules.vlChat.vo.TuzhiData;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
@@ -37,6 +40,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
@@ -183,9 +187,47 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         log.info("识别的图纸数据：{}",tuzhiData.toString());
         ljbj.setState(BJStateEnum.WBJ.getValue());
         this.save(ljbj);
+        // 判断是否 可以进行自动报价
+        Boolean flag = hasWs(ljbj);
+        if (!flag){
+            // 开始报价
+            updateBjById(uid);
+        }
+    }
 
-        // 开始报价
-        updateBjById(uid);
+    /**
+     * 判断是否需要 待完善
+     * @param ljbj
+     * @return
+     */
+    private Boolean hasWs(ZtLjbj ljbj) {
+        // 获取实体类的所有的表字段
+        Field[] allFields = TableBeanUtil.getAllFields(ljbj.getClass());
+        for (Field  item : allFields) {
+            BjNotBlank annotation = item.getAnnotation(BjNotBlank.class);
+            if (annotation==null){
+                continue;
+            }
+            // 如果不为空
+            Object value=null;
+            try {
+                value  = item.get(ljbj);
+            } catch (IllegalAccessException e) {
+                throw new RuntimeException(e);
+            }
+            if (value == null){
+                return true;
+            }
+            // 如果是字符串类型
+            if(value instanceof String){
+                String valueItem = (String)value;
+                if (StringUtils.isBlank(valueItem)){
+                    return true;
+                }
+            }
+
+        }
+        return false;
     }
 
     /**
@@ -197,6 +239,11 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         ZtLjbj ljItem = this.getById(id);
         if (ljItem==null){
             throw new JeecgBootException("错误！，该数据不存在。");
+        }
+        // 是否需要完善
+        Boolean aBoolean = hasWs(ljItem);
+        if (aBoolean){
+            throw new JeecgBootException("错误！请完善报价，再自动报价。");
         }
         // 如果存在历史报价明细，就将其删除
         ztFymxService.removeByMainId(id);
@@ -216,6 +263,30 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         this.updateById(ljItem);
     }
 
+    /**
+     * @param id
+     * @return
+     */
+    @Override
+    public ZtLjbj getInfoById(String id) {
+        ZtLjbj item = this.getById(id);
+        if (item==null){
+            return null;
+        }
+        QueryWrapper<ZtFymx> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().eq(ZtFymx::getMainId,id);
+        List<ZtFymx> list = Optional.ofNullable(ztFymxService.list(queryWrapper)).orElse(new ArrayList<>());
+        Double sum = 0.0;
+        for (ZtFymx ztFymx : list) {
+            String name = FyTypeEnum.getTextByValue(ztFymx.getType());
+            ztFymx.setName(name);
+            sum += ztFymx.getFy();
+        }
+        // 计算总费用
+        item.setZfy(sum);
+        item.setFymxList(list);
+        return item;
+    }
 
 
     /**

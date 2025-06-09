@@ -71,4 +71,11 @@ public interface IZtLjbjService extends IService<ZtLjbj> {
      * @param id
      */
     void updateBjById(String id);
+
+    /**
+     * 根据id 获取详细信息
+     * @param id
+     * @return
+     */
+    ZtLjbj getInfoById(String id);
 }

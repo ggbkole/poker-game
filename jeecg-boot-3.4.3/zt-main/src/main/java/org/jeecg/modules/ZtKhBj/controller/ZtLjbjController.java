@@ -171,13 +171,12 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 	@ApiOperation(value="零件报价附表-通过id查询", notes="零件报价附表-通过id查询")
 	@GetMapping(value = "/queryById")
 	public Result<ZtLjbj> queryById(@RequestParam(name="id",required=true) String id) {
-		ZtLjbj ztLjbj = ztLjbjService.getById(id);
+		ZtLjbj ztLjbj = ztLjbjService.getInfoById(id);
 		if(ztLjbj==null) {
 			return Result.error("未找到对应数据");
 		}
 		return Result.OK(ztLjbj);
 	}
-
 
 	 /**
 	  * 更新报价
@@ -185,12 +184,40 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 	  * @param id
 	  * @return
 	  */
-	 @ApiOperation(value="零件报价附表-更新报价", notes="零件报价附表-更新报价")
+	 @ApiOperation(value="零件报价附表-根据id更新报价", notes="零件报价附表-根据id更新报价")
 	 @GetMapping(value = "/updateBjById")
 	 public Result<?> updateBjById(@RequestParam(name="id",required=true) String id) {
 		 ztLjbjService.updateBjById(id);
 		 return Result.OK();
 	 }
+
+	 /**
+	  *  编辑
+	  *
+	  * @param ztLjbj
+	  * @return
+	  */
+	 @AutoLog(value = "零件报价附表-实体数据保存并更新报价")
+	 @ApiOperation(value="零件报价附表-实体数据保存并更新报价", notes="零件报价附表-实体数据保存并更新报价")
+	 //@RequiresPermissions("org.jeecg.modules:zt_ljbj:edit")
+	 @RequestMapping(value = "/updateBj", method = {RequestMethod.PUT,RequestMethod.POST})
+	 public Result<?> updateBj(@RequestBody ZtLjbj ztLjbj) {
+		 String id = ztLjbj.getId();
+		 ZtLjbj byId = ztLjbjService.getById(id);
+		 if (byId==null){
+			 return Result.error("错误不存在该数据!");
+		 }
+		 // 保存数据
+		 ztLjbjService.updateById(ztLjbj);
+		 // 计算报价
+		 ztLjbjService.updateBjById(id);
+		 // 获取计算报价的信息
+		 ZtLjbj infoById = ztLjbjService.getInfoById(id);
+		 return Result.OK("计算报价成功!",infoById);
+	 }
+
+
+
 
 
 
