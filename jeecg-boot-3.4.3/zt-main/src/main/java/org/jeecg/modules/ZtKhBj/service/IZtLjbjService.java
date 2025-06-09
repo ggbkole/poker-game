@@ -42,12 +42,6 @@ public interface IZtLjbjService extends IService<ZtLjbj> {
 
 
     /**
-     * 开始给 某个零件报价
-     * @param id
-     */
-    void startBj(String id);
-
-    /**
      * 根据id 删除数据
      * @param id
      */
@@ -71,4 +65,10 @@ public interface IZtLjbjService extends IService<ZtLjbj> {
      * @return
      */
     List<ZtLjbj> getInfoListByMainId(String id);
+
+    /**
+     * 更新报价
+     * @param id
+     */
+    void updateBjById(String id);
 }

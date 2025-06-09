@@ -17,6 +17,7 @@ import org.jeecg.modules.ZtKhBj.service.IZtKhBjService;
 import org.jeecg.modules.ZtKhBj.service.IZtLjbjService;
 import org.jeecg.modules.bjConfig.ZtKhxx.entity.ZtKhxx;
 import org.jeecg.modules.bjConfig.ZtKhxx.service.IZtKhxxService;
+import org.jeecg.modules.bjConfig.rgcb.vo.Mpyl;
 import org.jeecg.modules.bjConfig.rgcb.vo.Qtcb;
 import org.jeecg.modules.bjConfig.rgcb.vo.Rgcb;
 import org.jeecg.modules.bjConfig.util.CbMatchInterface;
@@ -76,6 +77,9 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
 
     @Autowired
     private Qtcb qtcbConfig;
+
+    @Autowired
+    private Mpyl mpylConfig;
 
     @Value("${jeecg.path.upload}")
     private String upLoadPath;
@@ -147,9 +151,11 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         ljbj.setJgTime(stpData.getTime()>0?stpData.getTime():150);
         List<Double> mpcc = stpData.getMpcc();
         // 使用 BigDecimal 进行精确四舍五入
-        Double c = BigDecimal.valueOf(mpcc.get(0)).setScale(2, RoundingMode.HALF_UP).doubleValue();
-        Double k = BigDecimal.valueOf(mpcc.get(1)).setScale(2, RoundingMode.HALF_UP).doubleValue();
-        Double g = BigDecimal.valueOf(mpcc.get(2)).setScale(2, RoundingMode.HALF_UP).doubleValue();
+        // 设置毛坯尺寸
+        Mpyl.Flyl flyl = mpylConfig.getFlyl();
+        Double c = BigDecimal.valueOf(mpcc.get(0)+flyl.getLength()).setScale(2, RoundingMode.HALF_UP).doubleValue();
+        Double k = BigDecimal.valueOf(mpcc.get(1)+flyl.getWidth()).setScale(2, RoundingMode.HALF_UP).doubleValue();
+        Double g = BigDecimal.valueOf(mpcc.get(2)+flyl.getHeight()).setScale(2, RoundingMode.HALF_UP).doubleValue();
         ljbj.setMpcc(c+"x"+k+"x"+g);
         // 设置件数
         ljbj.setNum(tuZhi.getPcs());
@@ -179,7 +185,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         this.save(ljbj);
 
         // 开始报价
-        startBj(uid);
+        updateBjById(uid);
     }
 
     /**
@@ -187,7 +193,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
      * @param id
      */
     @Override
-    public void startBj(String id) {
+    public void updateBjById(String id) {
         ZtLjbj ljItem = this.getById(id);
         if (ljItem==null){
             throw new JeecgBootException("错误！，该数据不存在。");
@@ -402,5 +408,4 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         this.setFymxList(list);
         return list;
     }
-
 }

@@ -176,6 +176,22 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 		return Result.OK(ztLjbj);
 	}
 
+
+	 /**
+	  * 更新报价
+	  *
+	  * @param id
+	  * @return
+	  */
+	 @ApiOperation(value="零件报价附表-更新报价", notes="零件报价附表-更新报价")
+	 @GetMapping(value = "/updateBjById")
+	 public Result<?> updateBjById(@RequestParam(name="id",required=true) String id) {
+		 ztLjbjService.updateBjById(id);
+		 return Result.OK();
+	 }
+
+
+
     /**
     * 导出excel
     *
