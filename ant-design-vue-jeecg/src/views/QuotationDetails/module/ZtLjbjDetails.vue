@@ -63,7 +63,7 @@
             <div class="items_content_item">
               <span class="label">毛重：</span>
               <span class="value">
-                <j-ellipsis class="value" :value="String(model.mz)" :length="10"></j-ellipsis>
+                <j-ellipsis class="value" :value="String(model.mz || '')" :length="10"></j-ellipsis>
               </span>
             </div>
             <div class="items_content_item">
@@ -75,7 +75,7 @@
             <div class="items_content_item">
               <span class="label">净重：</span>
               <span class="value">
-                <j-ellipsis class="value" :value="String(model.jz)" :length="10"></j-ellipsis>
+                <j-ellipsis class="value" :value="String(model.jz || '')" :length="10"></j-ellipsis>
               </span>
             </div>
             <div class="items_content_item">
@@ -176,8 +176,21 @@
         </div>
       </div>
       <div class="drawer-footer">
-        <a-button @click="handleCancel" style="margin-bottom: 0;">关闭</a-button>
-        <a-button v-if="!disableSubmit" @click="handleOk" type="primary" style="margin-bottom: 0;">提交</a-button>
+        <div>
+          <span class="cost-label">数量(件)</span>
+          <span class="cost-value highlight">{{ this.model.num }}</span>
+        </div>
+        <div>
+          <span class="cost-label">单价(元)</span>
+          <span class="cost-value highlight">{{ this.model.dj }}</span>
+        </div>
+        <div>
+          <span class="cost-label">总价(元)</span>
+          <span class="cost-value" style="color: #1890ff;font-weight: 700;">{{ this.model.zfy.toFixed(2) }}</span>
+        </div>
+
+        <!-- <a-button @click="handleCancel" style="margin-bottom: 0;">关闭</a-button>
+        <a-button v-if="!disableSubmit" @click="handleOk" type="primary" style="margin-bottom: 0;">提交</a-button> -->
       </div>
     </div>
     <!-- <zt-ljbj-form ref="realForm" @ok="submitCallback" :disabled="disableSubmit" normal></zt-ljbj-form> -->
@@ -310,6 +323,7 @@ export default {
     edit(record) {
       this.visible = true
       this.model = record
+      this.model.dj = (this.model.zfy / this.model.num).toFixed(2)
       this.renderBarChart()
 
       // this.$nextTick(() => {
@@ -364,7 +378,8 @@ export default {
 }
 .items_content_item {
   width: 50%;
-  margin: 10px 0;
+  /* margin: 10px 0; */
+  margin: 5px 0;
 }
 .items_title {
   font-size: 15px;
@@ -383,6 +398,18 @@ export default {
   background: #1890ff;
 }
 .value {
+  color: #000000bb;
+}
+.drawer-footer {
+  display: flex;
+  justify-content: space-around;
+  background: #fff;
+  padding: 10px;
+}
+.cost-label {
+}
+.cost-value {
+  margin-left: 5px;
   color: #000000bb;
 }
 </style>
