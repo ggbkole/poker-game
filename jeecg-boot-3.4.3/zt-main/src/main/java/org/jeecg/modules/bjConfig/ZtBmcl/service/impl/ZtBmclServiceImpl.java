@@ -11,6 +11,7 @@ import org.jeecg.modules.bjConfig.ZtBmcl.mapper.ZtBmclMapper;
 import org.jeecg.modules.bjConfig.ZtBmcl.service.IZtBmclService;
 import org.jeecg.modules.bjConfig.rgcb.vo.Bmcl;
 import org.jeecg.modules.bjConfig.util.MatchPriority;
+import org.jeecg.modules.vlChat.util.ChatVoFactoryUtil;
 import org.jeecg.modules.vlChat.vo.TuzhiData;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -88,6 +89,7 @@ public class ZtBmclServiceImpl extends ServiceImpl<ZtBmclMapper, ZtBmcl> impleme
                 // 按照面积计算(dm2)
                 // 按面积核算的成本单价(元/dm²) * 表面积
                 Double bmj = item.getBmj();
+                bmj = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(bmj);
                 fy = bmj * mjdj;
                 info="表面积 × 按面积核算的成本单价(元/dm²)";
                 jsgs = bmj+"*"+mjdj;
@@ -97,6 +99,7 @@ public class ZtBmclServiceImpl extends ServiceImpl<ZtBmclMapper, ZtBmcl> impleme
                 fy = mz * bmclItem.getZldj();
 
                 info="毛重(kg) × 按重量核算单价（元/kg）";
+                mz = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(mz);
                 jsgs = mz+"*"+bmclItem.getZldj();
            // 不然安装件数来算
             }else {

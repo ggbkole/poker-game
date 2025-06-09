@@ -26,6 +26,7 @@ import org.jeecg.modules.util.StrCommonUtil;
 import org.jeecg.modules.util.TableBeanUtil;
 import org.jeecg.modules.vlChat.annotation.BjNotBlank;
 import org.jeecg.modules.vlChat.util.BjZipUtil;
+import org.jeecg.modules.vlChat.util.ChatVoFactoryUtil;
 import org.jeecg.modules.vlChat.vo.StpData;
 import org.jeecg.modules.vlChat.vo.TuZhi;
 import org.jeecg.modules.vlChat.vo.TuzhiData;
@@ -211,6 +212,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
             // 如果不为空
             Object value=null;
             try {
+                item.setAccessible(true);
                 value  = item.get(ljbj);
             } catch (IllegalAccessException e) {
                 throw new RuntimeException(e);
@@ -312,6 +314,10 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         ztFymx.setType(FyTypeEnum.RGF.getValue());
         ztFymx.setFy(fy);
         ztFymx.setJsgsInfo("编程费 × 编程系数 × 加工时长(小时) + 值机费×固定操作人员时长(小时)");
+
+        jgTime = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(jgTime);
+        zjsj = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(zjsj);
+
         ztFymx.setJsgs(bcf.getBcf()+"*"+bcf.getBcxs()+"*"+jgTime+"+"+tjf.getTjjg()+"*"+zjsj);
         ztFymx.setPx(index);
         ztFymx.setBz("");
@@ -338,6 +344,12 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
 
         Double fy = (clf+rclf+jjf+bcf+rgf)*sl;
 
+        // 4舍5入
+        clf = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(clf);
+        rclf = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(rclf);
+        jjf = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(jjf);
+        bcf = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(bcf);
+        rgf = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(rgf);
 
         // 保存数据
         ZtFymx ztFymx = new ZtFymx();
@@ -375,6 +387,15 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
 
         // 计算管理利润费
         Double fy = (clf+rclf+jjf+bcf+rgf+qtf)* lrl;
+
+        // 4舍5入
+        clf = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(clf);
+        rclf = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(rclf);
+        jjf = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(jjf);
+        bcf = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(bcf);
+        rgf = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(rgf);
+        qtf = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(qtf);
+
         // 保存数据
         ZtFymx ztFymx = new ZtFymx();
         ztFymx.setType(FyTypeEnum.GLLRF.getValue());

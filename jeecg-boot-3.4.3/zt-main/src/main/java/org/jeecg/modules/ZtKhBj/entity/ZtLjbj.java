@@ -86,7 +86,6 @@ public class ZtLjbj implements Serializable {
 	@Excel(name = "表面处理", width = 15, dictTable = "zt_bmcl", dicText = "name", dicCode = "name")
 	@Dict(dictTable = "zt_bmcl", dicText = "name", dicCode = "name")
     @ApiModelProperty(value = "表面处理")
-	@BjNotBlank
     private java.lang.String bmcl;
 	/**热处理*/
 	@Excel(name = "热处理", width = 15, dictTable = "zt_rcl", dicText = "type", dicCode = "type")
@@ -117,7 +116,6 @@ public class ZtLjbj implements Serializable {
 	/**实际体积（cm3）*/
 	@Excel(name = "实际体积（cm3）", width = 15)
     @ApiModelProperty(value = "实际体积（cm3）")
-	@BjNotBlank
     private java.lang.Double sjtj;
 	/**表面积(dm3)*/
 	@Excel(name = "表面积(dm2)", width = 15)

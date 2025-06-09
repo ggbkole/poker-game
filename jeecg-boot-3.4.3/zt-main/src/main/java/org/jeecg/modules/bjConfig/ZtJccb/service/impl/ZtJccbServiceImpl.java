@@ -13,6 +13,7 @@ import org.jeecg.modules.bjConfig.ZtJccb.mapper.ZtJccbMapper;
 import org.jeecg.modules.bjConfig.ZtJccb.service.IZtJccbService;
 import org.jeecg.modules.bjConfig.ZtJdcb.entity.ZtJdcb;
 import org.jeecg.modules.bjConfig.util.MatchPriority;
+import org.jeecg.modules.vlChat.util.ChatVoFactoryUtil;
 import org.jeecg.modules.vlChat.vo.TuzhiData;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -127,6 +128,9 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
 
         // 总费用
         Double fy = jcdj * time *(1+jdxs+ccdxs);
+
+        jcdj = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(jcdj);
+        time = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(time);
 
         // 保存数据
         ZtFymx ztFymx = new ZtFymx();

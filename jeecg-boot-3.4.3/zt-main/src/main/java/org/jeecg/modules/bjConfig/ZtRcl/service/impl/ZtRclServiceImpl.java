@@ -10,6 +10,7 @@ import org.jeecg.modules.bjConfig.ZtRcl.entity.ZtRcl;
 import org.jeecg.modules.bjConfig.ZtRcl.mapper.ZtRclMapper;
 import org.jeecg.modules.bjConfig.ZtRcl.service.IZtRclService;
 import org.jeecg.modules.bjConfig.util.MatchPriority;
+import org.jeecg.modules.vlChat.util.ChatVoFactoryUtil;
 import org.jeecg.modules.vlChat.vo.TuzhiData;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -76,11 +77,14 @@ public class ZtRclServiceImpl extends ServiceImpl<ZtRclMapper, ZtRcl> implements
         }
         Double fy = mz * cbdj;
 
+        mz = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(mz);
+        cbdj = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(cbdj);
+
         // 保存数据
         ZtFymx ztFymx = new ZtFymx();
         ztFymx.setType(FyTypeEnum.RCLF.getValue());
         ztFymx.setFy(fy);
-        ztFymx.setJsgsInfo("热处理费 = 毛重(kg) × 成本（元/kg）");
+        ztFymx.setJsgsInfo("毛重(kg) × 成本（元/kg）");
         ztFymx.setJsgs(mz+"*"+cbdj);
         ztFymx.setPx(px);
         ztFymx.setBz(bz);

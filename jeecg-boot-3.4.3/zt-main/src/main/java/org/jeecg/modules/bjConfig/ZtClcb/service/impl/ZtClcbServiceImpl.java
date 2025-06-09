@@ -10,6 +10,7 @@ import org.jeecg.modules.bjConfig.ZtClcb.entity.ZtClcb;
 import org.jeecg.modules.bjConfig.ZtClcb.mapper.ZtClcbMapper;
 import org.jeecg.modules.bjConfig.ZtClcb.service.IZtClcbService;
 import org.jeecg.modules.bjConfig.util.MatchPriority;
+import org.jeecg.modules.vlChat.util.ChatVoFactoryUtil;
 import org.jeecg.modules.vlChat.vo.TuzhiData;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -78,10 +79,15 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
         Double mz = item.gainMz();
         Double fy = mz * hsdj;
 
+        // 4舍5入 保留2位小数
+        mz = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(mz);
+        hsdj = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(hsdj);
+
+
         ZtFymx ztFymx = new ZtFymx();
         ztFymx.setType(FyTypeEnum.CLF.getValue());
         ztFymx.setFy(fy);
-        ztFymx.setJsgsInfo("材料费 = 毛重(kg) × 含税单价(xxx/kg)");
+        ztFymx.setJsgsInfo("毛重(kg) × 含税单价(xxx/kg)");
         ztFymx.setJsgs(mz+"*"+hsdj);
         ztFymx.setPx(px);
         ztFymx.setBz(bz);
