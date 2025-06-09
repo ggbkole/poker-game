@@ -27,4 +27,10 @@ public interface IZtKhBjService extends IService<ZtKhBj> {
      * @param ids
      */
     void myRemoveByIds(List<String> ids);
+
+    /**
+     * 设置详细信息
+     * @param record
+     */
+    void setInfo(ZtKhBj record);
 }

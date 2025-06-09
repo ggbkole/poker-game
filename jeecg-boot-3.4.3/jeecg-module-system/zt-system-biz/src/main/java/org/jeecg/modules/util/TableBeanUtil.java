@@ -67,6 +67,22 @@ public class TableBeanUtil {
         return fields;
     }
 
+    /**
+     * 获取实体类的 所有的字段
+     * @param clazz
+     * @return
+     */
+    public static Field[] getAllFields(Class<?> clazz) {
+        List<Field> fieldList = new ArrayList<>();
+        while (clazz != null) {
+            fieldList.addAll(new ArrayList<>(Arrays.asList(clazz.getDeclaredFields())));
+            clazz = clazz.getSuperclass();
+        }
+        Field[] fields = new Field[fieldList.size()];
+        fieldList.toArray(fields);
+        return fields;
+    }
+
 
     /**
      * 检查表是否存在

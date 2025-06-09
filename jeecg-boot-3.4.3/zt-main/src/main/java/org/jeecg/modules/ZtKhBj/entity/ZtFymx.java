@@ -5,6 +5,7 @@ import java.io.UnsupportedEncodingException;
 import java.util.Date;
 import java.math.BigDecimal;
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
@@ -59,6 +60,13 @@ public class ZtFymx implements Serializable {
 	@Dict(dicCode = "fyType")
     @ApiModelProperty(value = "类型")
     private java.lang.String type;
+
+
+    /**类型*/
+    @TableField(exist = false)
+    private java.lang.String name;
+
+
 	/**匹配信息*/
 	@Excel(name = "匹配信息", width = 15)
     @ApiModelProperty(value = "匹配信息")

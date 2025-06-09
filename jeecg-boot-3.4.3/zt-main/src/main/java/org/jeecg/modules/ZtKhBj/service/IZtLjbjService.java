@@ -1,5 +1,6 @@
 package org.jeecg.modules.ZtKhBj.service;
 
+import org.jeecg.modules.ZtKhBj.Enums.BJStateEnum;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import com.baomidou.mybatisplus.extension.service.IService;
 import org.springframework.web.multipart.MultipartFile;
@@ -42,9 +43,40 @@ public interface IZtLjbjService extends IService<ZtLjbj> {
 
 
     /**
-     * 开始给 某个零件报价
+     * 根据id 删除数据
      * @param id
      */
-    void startBj(String id);
+    void myRemoveById(String id);
 
+    /**
+     * 根据ids 删除数据
+     * @param ids
+     */
+    void myRemoveByIds(List<String> ids);
+
+    /**
+     * 设置费用明细
+     * @param records
+     */
+    void setFymxList(List<ZtLjbj> records);
+
+    /**
+     * 根据主表id 获取详细的信息列表
+     * @param id
+     * @return
+     */
+    List<ZtLjbj> getInfoListByMainId(String id);
+
+    /**
+     * 更新报价
+     * @param id
+     */
+    void updateBjById(String id, BJStateEnum type);
+
+    /**
+     * 根据id 获取详细信息
+     * @param id
+     * @return
+     */
+    ZtLjbj getInfoById(String id);
 }

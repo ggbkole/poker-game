@@ -13,6 +13,8 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Field;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.file.Files;
 import java.util.*;
 import java.util.regex.Matcher;
@@ -219,6 +221,21 @@ public class ChatVoFactoryUtil {
         JSONObject data = RestUtil.get(url, jsonObject);
         JSONObject result = data.getJSONObject("result");
         return result.toJavaObject(StpData.class);
+    }
+
+    /**
+     * 对double 小数进行 4舍5入
+     * @param number
+     * @return
+     */
+    public static Double roundHalfUpToTwoDecimals(Double number){
+       return roundHalfUpDecimals(number,4);
+    }
+
+    public static Double roundHalfUpDecimals(Double number,Integer num){
+        BigDecimal bd = new BigDecimal(Double.toString(number));
+        bd = bd.setScale(num, RoundingMode.HALF_UP);
+        return bd.doubleValue();
     }
 
 

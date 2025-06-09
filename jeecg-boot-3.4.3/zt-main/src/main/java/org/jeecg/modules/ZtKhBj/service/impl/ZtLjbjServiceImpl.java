@@ -17,15 +17,20 @@ import org.jeecg.modules.ZtKhBj.service.IZtKhBjService;
 import org.jeecg.modules.ZtKhBj.service.IZtLjbjService;
 import org.jeecg.modules.bjConfig.ZtKhxx.entity.ZtKhxx;
 import org.jeecg.modules.bjConfig.ZtKhxx.service.IZtKhxxService;
+import org.jeecg.modules.bjConfig.rgcb.vo.Mpyl;
 import org.jeecg.modules.bjConfig.rgcb.vo.Qtcb;
 import org.jeecg.modules.bjConfig.rgcb.vo.Rgcb;
 import org.jeecg.modules.bjConfig.util.CbMatchInterface;
 import org.jeecg.modules.bjConfig.util.CbMatchUtil;
 import org.jeecg.modules.util.StrCommonUtil;
+import org.jeecg.modules.util.TableBeanUtil;
+import org.jeecg.modules.vlChat.annotation.BjNotBlank;
 import org.jeecg.modules.vlChat.util.BjZipUtil;
+import org.jeecg.modules.vlChat.util.ChatVoFactoryUtil;
 import org.jeecg.modules.vlChat.vo.StpData;
 import org.jeecg.modules.vlChat.vo.TuZhi;
 import org.jeecg.modules.vlChat.vo.TuzhiData;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
@@ -36,11 +41,11 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @Description: 零件报价附表
@@ -78,21 +83,34 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     @Autowired
     private Qtcb qtcbConfig;
 
+    @Autowired
+    private Mpyl mpylConfig;
+
     @Value("${jeecg.path.upload}")
     private String upLoadPath;
 
     @Override
     public void removeByMainId(String id) {
-        QueryWrapper<ZtLjbj> deleteWrapper = new QueryWrapper<>();
-        deleteWrapper.lambda().eq(ZtLjbj::getMainId,id);
-        this.remove(deleteWrapper);
+        QueryWrapper<ZtLjbj> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().eq(ZtLjbj::getMainId,id);
+        List<ZtLjbj> list = this.list(queryWrapper);
+        if (list==null || list.size()==0){
+            return;
+        }
+        List<String> ids = list.stream().map(ZtLjbj::getId).collect(Collectors.toList());
+        this.myRemoveByIds(ids);
     }
 
     @Override
-    public void removeByMainIds(List<String> ids) {
-        QueryWrapper<ZtLjbj> deleteWrapper = new QueryWrapper<>();
-        deleteWrapper.lambda().in(ZtLjbj::getMainId,ids);
-        this.remove(deleteWrapper);
+    public void removeByMainIds(List<String> mainIds) {
+        QueryWrapper<ZtLjbj> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().in(ZtLjbj::getMainId,mainIds);
+        List<ZtLjbj> list = this.list(queryWrapper);
+        if (list==null || list.size()==0){
+            return;
+        }
+        List<String> ids = list.stream().map(ZtLjbj::getId).collect(Collectors.toList());
+        this.myRemoveByIds(ids);
     }
 
     /**
@@ -138,9 +156,11 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         ljbj.setJgTime(stpData.getTime()>0?stpData.getTime():150);
         List<Double> mpcc = stpData.getMpcc();
         // 使用 BigDecimal 进行精确四舍五入
-        Double c = BigDecimal.valueOf(mpcc.get(0)).setScale(2, RoundingMode.HALF_UP).doubleValue();
-        Double k = BigDecimal.valueOf(mpcc.get(1)).setScale(2, RoundingMode.HALF_UP).doubleValue();
-        Double g = BigDecimal.valueOf(mpcc.get(2)).setScale(2, RoundingMode.HALF_UP).doubleValue();
+        // 设置毛坯尺寸
+        Mpyl.Flyl flyl = mpylConfig.getFlyl();
+        Double c = BigDecimal.valueOf(mpcc.get(0)+flyl.getLength()).setScale(2, RoundingMode.HALF_UP).doubleValue();
+        Double k = BigDecimal.valueOf(mpcc.get(1)+flyl.getWidth()).setScale(2, RoundingMode.HALF_UP).doubleValue();
+        Double g = BigDecimal.valueOf(mpcc.get(2)+flyl.getHeight()).setScale(2, RoundingMode.HALF_UP).doubleValue();
         ljbj.setMpcc(c+"x"+k+"x"+g);
         // 设置件数
         ljbj.setNum(tuZhi.getPcs());
@@ -168,9 +188,48 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         log.info("识别的图纸数据：{}",tuzhiData.toString());
         ljbj.setState(BJStateEnum.WBJ.getValue());
         this.save(ljbj);
+        // 判断是否 可以进行自动报价
+        Boolean flag = hasWs(ljbj);
+        if (!flag){
+            // 开始报价
+            updateBjById(uid,BJStateEnum.ZDBJWC);
+        }
+    }
 
-        // 开始报价
-        startBj(uid);
+    /**
+     * 判断是否需要 待完善
+     * @param ljbj
+     * @return
+     */
+    private Boolean hasWs(ZtLjbj ljbj) {
+        // 获取实体类的所有的表字段
+        Field[] allFields = TableBeanUtil.getAllFields(ljbj.getClass());
+        for (Field  item : allFields) {
+            BjNotBlank annotation = item.getAnnotation(BjNotBlank.class);
+            if (annotation==null){
+                continue;
+            }
+            // 如果不为空
+            Object value=null;
+            try {
+                item.setAccessible(true);
+                value  = item.get(ljbj);
+            } catch (IllegalAccessException e) {
+                throw new RuntimeException(e);
+            }
+            if (value == null){
+                return true;
+            }
+            // 如果是字符串类型
+            if(value instanceof String){
+                String valueItem = (String)value;
+                if (StringUtils.isBlank(valueItem)){
+                    return true;
+                }
+            }
+
+        }
+        return false;
     }
 
     /**
@@ -178,10 +237,15 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
      * @param id
      */
     @Override
-    public void startBj(String id) {
+    public void updateBjById(String id,BJStateEnum type) {
         ZtLjbj ljItem = this.getById(id);
         if (ljItem==null){
             throw new JeecgBootException("错误！，该数据不存在。");
+        }
+        // 是否需要完善
+        Boolean aBoolean = hasWs(ljItem);
+        if (aBoolean){
+            throw new JeecgBootException("错误！请完善报价，再自动报价。");
         }
         // 如果存在历史报价明细，就将其删除
         ztFymxService.removeByMainId(id);
@@ -197,9 +261,35 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         computeRgfBj(ljItem,map,fyMap,++index);
         computeQtfBj(ljItem,map,fyMap,++index);
         computeGllrBj(ljItem,map,fyMap,++index);
-        ljItem.setState(BJStateEnum.ZDBJWC.getValue());
+        ljItem.setState(type.getValue());
         this.updateById(ljItem);
     }
+
+    /**
+     * @param id
+     * @return
+     */
+    @Override
+    public ZtLjbj getInfoById(String id) {
+        ZtLjbj item = this.getById(id);
+        if (item==null){
+            return null;
+        }
+        QueryWrapper<ZtFymx> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().eq(ZtFymx::getMainId,id);
+        List<ZtFymx> list = Optional.ofNullable(ztFymxService.list(queryWrapper)).orElse(new ArrayList<>());
+        Double sum = 0.0;
+        for (ZtFymx ztFymx : list) {
+            String name = FyTypeEnum.getTextByValue(ztFymx.getType());
+            ztFymx.setName(name);
+            sum += ztFymx.getFy();
+        }
+        // 计算总费用
+        item.setZfy(sum);
+        item.setFymxList(list);
+        return item;
+    }
+
 
     /**
      * 计算人工费
@@ -210,12 +300,14 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     private void computeRgfBj(ZtLjbj ljItem,Map<FyTypeEnum,Object> map,Map<FyTypeEnum,ZtFymx> fyMap,Integer index){
         Rgcb.Bcf bcf = rgcbConfig.getBcf();
         Rgcb.Tjf tjf = rgcbConfig.getTjf();
+
+        Integer num = ljItem.getNum();
         // 加工时间 小时
         Double jgTime = ljItem.getJgTime() / 3600.0;
         Double bcfNum = bcf.getBcf()*bcf.getBcxs()*jgTime;
         // 值机时间小时
         Double zjsj = tjf.getTjsj()/60;
-        Double tjfNum =  tjf.getTjjg()*zjsj;
+        Double tjfNum =  tjf.getTjjg()*zjsj*num;
 
         Double fy = bcfNum+tjfNum;
 
@@ -223,8 +315,12 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         ZtFymx ztFymx = new ZtFymx();
         ztFymx.setType(FyTypeEnum.RGF.getValue());
         ztFymx.setFy(fy);
-        ztFymx.setJsgsInfo("编程费 × 编程系数 × 加工时长(小时) + 值机费×固定操作人员时长(小时)");
-        ztFymx.setJsgs(bcf.getBcf()+"*"+bcf.getBcxs()+"*"+jgTime+"+"+tjf.getTjjg()+"*"+zjsj);
+        ztFymx.setJsgsInfo("编程费 × 编程系数 × 加工时长(小时) + 值机费×固定操作人员时长(小时) × 数量");
+
+        jgTime = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(jgTime);
+        zjsj = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(zjsj);
+
+        ztFymx.setJsgs(bcf.getBcf()+"*"+bcf.getBcxs()+"*"+jgTime+"+"+tjf.getTjjg()+"*"+zjsj+"*"+num);
         ztFymx.setPx(index);
         ztFymx.setBz("");
         ztFymx.setMainId(ljItem.getId());
@@ -250,6 +346,12 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
 
         Double fy = (clf+rclf+jjf+bcf+rgf)*sl;
 
+        // 4舍5入
+        clf = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(clf);
+        rclf = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(rclf);
+        jjf = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(jjf);
+        bcf = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(bcf);
+        rgf = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(rgf);
 
         // 保存数据
         ZtFymx ztFymx = new ZtFymx();
@@ -287,6 +389,15 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
 
         // 计算管理利润费
         Double fy = (clf+rclf+jjf+bcf+rgf+qtf)* lrl;
+
+        // 4舍5入
+        clf = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(clf);
+        rclf = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(rclf);
+        jjf = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(jjf);
+        bcf = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(bcf);
+        rgf = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(rgf);
+        qtf = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(qtf);
+
         // 保存数据
         ZtFymx ztFymx = new ZtFymx();
         ztFymx.setType(FyTypeEnum.GLLRF.getValue());
@@ -319,8 +430,6 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     }
 
 
-
-
     /**
      * 获取相对路径
      * @param path
@@ -342,4 +451,61 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     }
 
 
+    @Override
+    public void myRemoveById(String id) {
+        ztFymxService.removeByMainId(id);
+        this.removeById(id);
+    }
+
+    @Override
+    public void myRemoveByIds(List<String> ids) {
+        ztFymxService.removeByMainIds(ids);
+        this.removeByIds(ids);
+    }
+
+    /**
+     * 设置费用明细
+     * @param records
+     */
+    @Override
+    public void setFymxList(List<ZtLjbj> records) {
+        if (records==null || records.size()==0){
+            return;
+        }
+        List<String> ljIds = records.stream().map(ZtLjbj::getId).collect(Collectors.toList());
+        // 费用明细 list
+        QueryWrapper<ZtFymx> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().in(ZtFymx::getMainId,ljIds);
+        List<ZtFymx> list = Optional.ofNullable(ztFymxService.list(queryWrapper)).orElse(new ArrayList<>());
+
+        Map<String, List<ZtFymx>> groupedMap = list.stream().collect(Collectors.groupingBy(ZtFymx::getMainId));
+        for (ZtLjbj record : records) {
+            String id = record.getId();
+            List<ZtFymx> ztFymxes = Optional.ofNullable(groupedMap.get(id)).orElse(new ArrayList<>());
+            record.setFymxList(ztFymxes);
+            for (ZtFymx ztFymx : ztFymxes) {
+                String name = FyTypeEnum.getTextByValue(ztFymx.getType());
+                ztFymx.setName(name);
+            }
+
+            // 计算总费用
+            Double sum = ztFymxes.stream().mapToDouble(ZtFymx::getFy).sum();
+            sum = ChatVoFactoryUtil.roundHalfUpDecimals(sum,2);
+            record.setZfy(sum);
+        }
+    }
+
+    /**
+     * 根据主表id 获取详细的信息
+     * @param id
+     * @return
+     */
+    @Override
+    public List<ZtLjbj> getInfoListByMainId(String id) {
+        QueryWrapper<ZtLjbj> queryWrapper =new QueryWrapper<>();
+        queryWrapper.lambda().eq(ZtLjbj::getMainId,id);
+        List<ZtLjbj> list = Optional.ofNullable(this.list(queryWrapper)).orElse(new ArrayList<>()) ;
+        this.setFymxList(list);
+        return list;
+    }
 }

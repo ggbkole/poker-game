@@ -4,12 +4,17 @@ import java.io.Serializable;
 import java.io.UnsupportedEncodingException;
 import java.util.Date;
 import java.math.BigDecimal;
+import java.util.List;
+
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import org.jeecg.modules.aspect.annotation.ZtAutoDict;
+import org.jeecg.modules.aspect.annotation.ZtDict;
+import org.jeecg.modules.vlChat.annotation.BjNotBlank;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.jeecgframework.poi.excel.annotation.Excel;
 import org.jeecg.common.aspect.annotation.Dict;
@@ -75,6 +80,7 @@ public class ZtLjbj implements Serializable {
 	@Excel(name = "材料", width = 15, dictTable = "zt_clcb", dicText = "czmc", dicCode = "czmc")
 	@Dict(dictTable = "zt_clcb", dicText = "czmc", dicCode = "czmc")
     @ApiModelProperty(value = "材料")
+	@BjNotBlank
     private java.lang.String cl;
 	/**表面处理*/
 	@Excel(name = "表面处理", width = 15, dictTable = "zt_bmcl", dicText = "name", dicCode = "name")
@@ -90,6 +96,7 @@ public class ZtLjbj implements Serializable {
 	@Excel(name = "机床", width = 15, dictTable = "zt_jccb", dicText = "xh", dicCode = "xh")
 	@Dict(dictTable = "zt_jccb", dicText = "xh", dicCode = "xh")
     @ApiModelProperty(value = "机床")
+	@BjNotBlank
     private java.lang.String jc;
 	/**精度*/
 	@Excel(name = "精度", width = 15, dictTable = "zt_jdcb", dicText = "type", dicCode = "type")
@@ -104,6 +111,7 @@ public class ZtLjbj implements Serializable {
 	/**数量*/
 	@Excel(name = "数量", width = 15)
     @ApiModelProperty(value = "数量")
+	@BjNotBlank
     private java.lang.Integer num;
 	/**实际体积（cm3）*/
 	@Excel(name = "实际体积（cm3）", width = 15)
@@ -118,11 +126,13 @@ public class ZtLjbj implements Serializable {
 	/**毛坯尺寸(mm)*/
 	@Excel(name = "毛坯尺寸(mm)", width = 15)
 	@ApiModelProperty(value = "毛坯尺寸(mm)")
+	@BjNotBlank
 	private java.lang.String mpcc;
 
 	/**加工时间（秒）*/
 	@Excel(name = "加工时间（秒）", width = 15)
     @ApiModelProperty(value = "加工时间（秒）")
+	@BjNotBlank
     private java.lang.Integer jgTime;
 	/**报价主表id*/
 	@Excel(name = "报价主表id", width = 15)
@@ -132,6 +142,20 @@ public class ZtLjbj implements Serializable {
 	/**材料密度(g/ cm³)*/
 	@TableField(exist = false)
 	private java.lang.Double clMd;
+
+
+	/**
+	 * 费用明细list
+	 */
+	@TableField(exist = false)
+	private List<ZtFymx>  fymxList;
+
+	/**
+	 * 总费用
+	 */
+	@TableField(exist = false)
+	private Double  zfy;
+
 
 	/**
 	 * 获取毛重

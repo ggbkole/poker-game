@@ -15,6 +15,7 @@ import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.modules.GisSystem.entity.GeoJson;
 import org.jeecg.modules.GisSystem.util.ShpFileUtil;
+import org.jeecg.modules.ZtKhBj.Enums.BJStateEnum;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import org.jeecg.modules.ZtKhBj.service.IZtLjbjService;
 
@@ -23,6 +24,8 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 
+import org.jeecg.modules.aspect.annotation.ZtAutoDict;
+import org.jeecg.modules.aspect.annotation.ZtDict;
 import org.jeecg.modules.vlChat.util.BjZipUtil;
 import org.jeecg.modules.vlChat.vo.TuzhiData;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
@@ -76,11 +79,8 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 		QueryWrapper<ZtLjbj> queryWrapper = QueryGenerator.initQueryWrapper(ztLjbj, req.getParameterMap());
 		Page<ZtLjbj> page = new Page<ZtLjbj>(pageNo, pageSize);
 		IPage<ZtLjbj> pageList = ztLjbjService.page(page, queryWrapper);
-
-//
-//		File file = new File("C:\\Users\\13603\\Desktop\\临时文件\\cs11.zip");
-//		ztLjbjService.sbZipData(file,"1930832120353234946");
-
+		// 设置费用明细
+		ztLjbjService.setFymxList(pageList.getRecords());
 		return Result.OK(pageList);
 	}
 
@@ -143,7 +143,7 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 	//@RequiresPermissions("org.jeecg.modules:zt_ljbj:delete")
 	@DeleteMapping(value = "/delete")
 	public Result<String> delete(@RequestParam(name="id",required=true) String id) {
-		ztLjbjService.removeById(id);
+		ztLjbjService.myRemoveById(id);
 		return Result.OK("删除成功!");
 	}
 
@@ -158,7 +158,7 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 	//@RequiresPermissions("org.jeecg.modules:zt_ljbj:deleteBatch")
 	@DeleteMapping(value = "/deleteBatch")
 	public Result<String> deleteBatch(@RequestParam(name="ids",required=true) String ids) {
-		this.ztLjbjService.removeByIds(Arrays.asList(ids.split(",")));
+		this.ztLjbjService.myRemoveByIds(Arrays.asList(ids.split(",")));
 		return Result.OK("批量删除成功!");
 	}
 
@@ -172,12 +172,55 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 	@ApiOperation(value="零件报价附表-通过id查询", notes="零件报价附表-通过id查询")
 	@GetMapping(value = "/queryById")
 	public Result<ZtLjbj> queryById(@RequestParam(name="id",required=true) String id) {
-		ZtLjbj ztLjbj = ztLjbjService.getById(id);
+		ZtLjbj ztLjbj = ztLjbjService.getInfoById(id);
 		if(ztLjbj==null) {
 			return Result.error("未找到对应数据");
 		}
 		return Result.OK(ztLjbj);
 	}
+
+	 /**
+	  * 更新报价
+	  *
+	  * @param id
+	  * @return
+	  */
+	 @ApiOperation(value="零件报价附表-根据id更新报价", notes="零件报价附表-根据id更新报价")
+	 @GetMapping(value = "/updateBjById")
+	 public Result<?> updateBjById(@RequestParam(name="id",required=true) String id) {
+		 ztLjbjService.updateBjById(id, BJStateEnum.RGSHWC);
+		 return Result.OK();
+	 }
+
+	 /**
+	  *  编辑
+	  *
+	  * @param ztLjbj
+	  * @return
+	  */
+	 @AutoLog(value = "零件报价附表-实体数据保存并更新报价")
+	 @ApiOperation(value="零件报价附表-实体数据保存并更新报价", notes="零件报价附表-实体数据保存并更新报价")
+	 //@RequiresPermissions("org.jeecg.modules:zt_ljbj:edit")
+	 @RequestMapping(value = "/updateBj", method = {RequestMethod.PUT,RequestMethod.POST})
+	 public Result<?> updateBj(@RequestBody ZtLjbj ztLjbj) {
+		 String id = ztLjbj.getId();
+		 ZtLjbj byId = ztLjbjService.getById(id);
+		 if (byId==null){
+			 return Result.error("错误不存在该数据!");
+		 }
+		 // 保存数据
+		 ztLjbjService.updateById(ztLjbj);
+		 // 计算报价
+		 ztLjbjService.updateBjById(id,BJStateEnum.RGSHWC);
+		 // 获取计算报价的信息
+		 ZtLjbj infoById = ztLjbjService.getInfoById(id);
+		 return Result.OK("计算报价成功!",infoById);
+	 }
+
+
+
+
+
 
     /**
     * 导出excel

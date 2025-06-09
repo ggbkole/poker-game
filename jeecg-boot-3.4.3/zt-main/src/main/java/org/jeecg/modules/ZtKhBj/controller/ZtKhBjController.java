@@ -1,8 +1,6 @@
 package org.jeecg.modules.ZtKhBj.controller;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
@@ -20,6 +18,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 
+import org.jeecg.modules.validation.AddAction;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
 import org.jeecgframework.poi.excel.entity.ExportParams;
@@ -27,6 +26,7 @@ import org.jeecgframework.poi.excel.entity.ImportParams;
 import org.jeecgframework.poi.excel.view.JeecgEntityExcelView;
 import org.jeecg.common.system.base.controller.JeecgController;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
@@ -69,6 +69,11 @@ public class ZtKhBjController extends JeecgController<ZtKhBj, IZtKhBjService> {
 		QueryWrapper<ZtKhBj> queryWrapper = QueryGenerator.initQueryWrapper(ztKhBj, req.getParameterMap());
 		Page<ZtKhBj> page = new Page<ZtKhBj>(pageNo, pageSize);
 		IPage<ZtKhBj> pageList = ztKhBjService.page(page, queryWrapper);
+
+		List<ZtKhBj> records = Optional.ofNullable(pageList.getRecords()).orElse(new ArrayList<>());
+		for (ZtKhBj record : records) {
+			ztKhBjService.setInfo(record);
+		}
 		return Result.OK(pageList);
 	}
 
@@ -82,7 +87,7 @@ public class ZtKhBjController extends JeecgController<ZtKhBj, IZtKhBjService> {
 	@ApiOperation(value="客户报价主表-添加", notes="客户报价主表-添加")
 	//@RequiresPermissions("org.jeecg.modules:zt_kh_bj:add")
 	@PostMapping(value = "/add")
-	public Result<String> add(@RequestBody ZtKhBj ztKhBj) {
+	public Result<String> add(@RequestBody @Validated({AddAction.class}) ZtKhBj ztKhBj) {
 		// 设置单号
 		long timeId = System.currentTimeMillis();
 		ztKhBj.setDh(timeId+"");
