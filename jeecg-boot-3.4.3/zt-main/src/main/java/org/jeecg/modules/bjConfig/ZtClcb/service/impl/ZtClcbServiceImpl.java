@@ -77,7 +77,8 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
         }
         // 毛重
         Double mz = item.gainMz();
-        Double fy = mz * hsdj;
+        Integer num = item.getNum();
+        Double fy = mz * hsdj*num;
 
         // 4舍5入 保留2位小数
         mz = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(mz);
@@ -87,8 +88,8 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
         ZtFymx ztFymx = new ZtFymx();
         ztFymx.setType(FyTypeEnum.CLF.getValue());
         ztFymx.setFy(fy);
-        ztFymx.setJsgsInfo("毛重(kg) × 含税单价(xxx/kg)");
-        ztFymx.setJsgs(mz+"*"+hsdj);
+        ztFymx.setJsgsInfo("毛重(kg) × 含税单价(xxx/kg) × 数量");
+        ztFymx.setJsgs(mz+"*"+hsdj+"*"+num);
         ztFymx.setPx(px);
         ztFymx.setBz(bz);
         ztFymx.setMainId(item.getId());

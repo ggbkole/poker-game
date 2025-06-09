@@ -68,14 +68,15 @@ public class ZtRclServiceImpl extends ServiceImpl<ZtRclMapper, ZtRcl> implements
             rclItem = this.getOne(queryWrapper);
         }
         map.put(FyTypeEnum.RCLF,rclItem);
-        // 热处理费 = 毛重(kg) × 成本（元/kg）
+        // 热处理费 = 毛重(kg) × 成本（元/kg） × 数量
         Double mz = item.gainMz();
+        Integer num = item.getNum();
         String bz="未匹配到对应的热处理,无法计算热处理成本！";
         Double cbdj=0.0;
         if (rclItem!=null){
             cbdj = rclItem.getCbdj();
         }
-        Double fy = mz * cbdj;
+        Double fy = mz * cbdj * num;
 
         mz = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(mz);
         cbdj = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(cbdj);
@@ -84,8 +85,8 @@ public class ZtRclServiceImpl extends ServiceImpl<ZtRclMapper, ZtRcl> implements
         ZtFymx ztFymx = new ZtFymx();
         ztFymx.setType(FyTypeEnum.RCLF.getValue());
         ztFymx.setFy(fy);
-        ztFymx.setJsgsInfo("毛重(kg) × 成本（元/kg）");
-        ztFymx.setJsgs(mz+"*"+cbdj);
+        ztFymx.setJsgsInfo("毛重(kg) × 成本（元/kg） × 数量");
+        ztFymx.setJsgs(mz+"*"+cbdj + "*" + num);
         ztFymx.setPx(px);
         ztFymx.setBz(bz);
         ztFymx.setMainId(item.getId());

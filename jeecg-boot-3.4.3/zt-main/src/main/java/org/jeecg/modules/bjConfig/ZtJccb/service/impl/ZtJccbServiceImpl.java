@@ -95,6 +95,7 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
     @Override
     public void computeBj(ZtLjbj item, Map<FyTypeEnum, Object> map, Map<FyTypeEnum, ZtFymx> fyMap,int px) {
         String jcxh = item.getJc();
+        Integer num = item.getNum();
         ZtJccb jc = null;
         if (StringUtils.isNotBlank(jcxh) ){
             QueryWrapper<ZtJccb> queryWrapper = new QueryWrapper<>();
@@ -102,7 +103,7 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
             jc = this.getOne(queryWrapper);
         }
         map.put(FyTypeEnum.JJF,jc);
-        // 机加费 = 最低单价机床(元/小时) × 加工时长（小时） × (1 + 精度系数 + 粗糙度系数)
+        // 机加费 = 最低单价机床(元/小时) × 加工时长（小时） × (1 + 精度系数 + 粗糙度系数)  × 数量
         String bz="未匹配到对应的机床,无法计算机加费";
         ZtJdcb jdItem = (ZtJdcb)map.get(FyTypeEnum.JD);
         ZtCcd ccdItem = (ZtCcd)map.get(FyTypeEnum.CCD);
@@ -127,7 +128,7 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
         Double time = Double.valueOf(item.getJgTime()) / 3600;
 
         // 总费用
-        Double fy = jcdj * time *(1+jdxs+ccdxs);
+        Double fy = jcdj * time *(1+jdxs+ccdxs) * num;
 
         jcdj = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(jcdj);
         time = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(time);
@@ -136,8 +137,8 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
         ZtFymx ztFymx = new ZtFymx();
         ztFymx.setType(FyTypeEnum.JJF.getValue());
         ztFymx.setFy(fy);
-        ztFymx.setJsgsInfo("最低单价机床(元/小时) × 加工时长（小时） × (1 + 精度系数 + 粗糙度系数)");
-        ztFymx.setJsgs(jcdj+"*"+time+"*(1+"+jdxs+"+"+ccdxs+")");
+        ztFymx.setJsgsInfo("最低单价机床(元/小时) × 加工时长（小时） × (1 + 精度系数 + 粗糙度系数) × 数量");
+        ztFymx.setJsgs(jcdj+"*"+time+"*(1+"+jdxs+"+"+ccdxs+")"+"*"+num);
         ztFymx.setPx(px);
         ztFymx.setBz(bz);
         ztFymx.setMainId(item.getId());

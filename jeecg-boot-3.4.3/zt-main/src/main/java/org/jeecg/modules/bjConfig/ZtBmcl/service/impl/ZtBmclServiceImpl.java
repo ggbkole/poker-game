@@ -65,6 +65,7 @@ public class ZtBmclServiceImpl extends ServiceImpl<ZtBmclMapper, ZtBmcl> impleme
     public void computeBj(ZtLjbj item, Map<FyTypeEnum, Object> map,Map<FyTypeEnum, ZtFymx> fyMap,int px) {
         // bmclConfig
         String bmcl = item.getBmcl();
+        Integer num = item.getNum();
         // 毛重
         Double mz = item.gainMz();
         ZtBmcl bmclItem = null;
@@ -90,22 +91,22 @@ public class ZtBmclServiceImpl extends ServiceImpl<ZtBmclMapper, ZtBmcl> impleme
                 // 按面积核算的成本单价(元/dm²) * 表面积
                 Double bmj = item.getBmj();
                 bmj = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(bmj);
-                fy = bmj * mjdj;
-                info="表面积 × 按面积核算的成本单价(元/dm²)";
-                jsgs = bmj+"*"+mjdj;
+                fy = bmj * mjdj*num;
+                info="表面积 × 按面积核算的成本单价(元/dm²)  × 数量";
+                jsgs = bmj+"*"+mjdj+"*"+num;
            // 如果表面积没有 判断重量是否 大于 设定的值 是按照重量算
             }else if (mz > bmclConfig.getZl()){
-                // 表处理成本 = 毛重 × 按重量核算单价（元/kg）
-                fy = mz * bmclItem.getZldj();
+                // 表处理成本 = 毛重 × 按重量核算单价（元/kg） × 数量
+                fy = mz * bmclItem.getZldj() * num;
 
-                info="毛重(kg) × 按重量核算单价（元/kg）";
+                info="毛重(kg) × 按重量核算单价（元/kg）× 数量";
                 mz = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(mz);
-                jsgs = mz+"*"+bmclItem.getZldj();
+                jsgs = mz+"*"+bmclItem.getZldj() * num;
            // 不然安装件数来算
             }else {
-                fy = bmclItem.getSldj();
-                info="件单价";
-                jsgs = ""+bmclItem.getSldj();
+                fy = bmclItem.getSldj()* num;
+                info="件单价× 数量";
+                jsgs = bmclItem.getSldj()+"*"+ num;
             }
             // 如果最终的费用 没有大于最低消费 则是最低消费
             if (fy<bmclItem.getZdxf()){

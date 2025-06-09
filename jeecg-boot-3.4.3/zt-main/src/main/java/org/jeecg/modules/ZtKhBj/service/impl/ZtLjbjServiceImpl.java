@@ -300,12 +300,14 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     private void computeRgfBj(ZtLjbj ljItem,Map<FyTypeEnum,Object> map,Map<FyTypeEnum,ZtFymx> fyMap,Integer index){
         Rgcb.Bcf bcf = rgcbConfig.getBcf();
         Rgcb.Tjf tjf = rgcbConfig.getTjf();
+
+        Integer num = ljItem.getNum();
         // 加工时间 小时
         Double jgTime = ljItem.getJgTime() / 3600.0;
         Double bcfNum = bcf.getBcf()*bcf.getBcxs()*jgTime;
         // 值机时间小时
         Double zjsj = tjf.getTjsj()/60;
-        Double tjfNum =  tjf.getTjjg()*zjsj;
+        Double tjfNum =  tjf.getTjjg()*zjsj*num;
 
         Double fy = bcfNum+tjfNum;
 
@@ -313,12 +315,12 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         ZtFymx ztFymx = new ZtFymx();
         ztFymx.setType(FyTypeEnum.RGF.getValue());
         ztFymx.setFy(fy);
-        ztFymx.setJsgsInfo("编程费 × 编程系数 × 加工时长(小时) + 值机费×固定操作人员时长(小时)");
+        ztFymx.setJsgsInfo("编程费 × 编程系数 × 加工时长(小时) + 值机费×固定操作人员时长(小时) × 数量");
 
         jgTime = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(jgTime);
         zjsj = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(zjsj);
 
-        ztFymx.setJsgs(bcf.getBcf()+"*"+bcf.getBcxs()+"*"+jgTime+"+"+tjf.getTjjg()+"*"+zjsj);
+        ztFymx.setJsgs(bcf.getBcf()+"*"+bcf.getBcxs()+"*"+jgTime+"+"+tjf.getTjjg()+"*"+zjsj+"*"+num);
         ztFymx.setPx(index);
         ztFymx.setBz("");
         ztFymx.setMainId(ljItem.getId());
@@ -488,6 +490,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
 
             // 计算总费用
             Double sum = ztFymxes.stream().mapToDouble(ZtFymx::getFy).sum();
+            sum = ChatVoFactoryUtil.roundHalfUpDecimals(sum,2);
             record.setZfy(sum);
         }
     }

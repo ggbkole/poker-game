@@ -229,8 +229,12 @@ public class ChatVoFactoryUtil {
      * @return
      */
     public static Double roundHalfUpToTwoDecimals(Double number){
+       return roundHalfUpDecimals(number,4);
+    }
+
+    public static Double roundHalfUpDecimals(Double number,Integer num){
         BigDecimal bd = new BigDecimal(Double.toString(number));
-        bd = bd.setScale(4, RoundingMode.HALF_UP);
+        bd = bd.setScale(num, RoundingMode.HALF_UP);
         return bd.doubleValue();
     }
 
