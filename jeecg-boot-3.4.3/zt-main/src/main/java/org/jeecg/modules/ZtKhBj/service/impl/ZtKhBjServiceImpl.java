@@ -7,6 +7,7 @@ import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import org.jeecg.modules.ZtKhBj.mapper.ZtKhBjMapper;
 import org.jeecg.modules.ZtKhBj.service.IZtKhBjService;
 import org.jeecg.modules.ZtKhBj.service.IZtLjbjService;
+import org.jeecg.modules.vlChat.util.ChatVoFactoryUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -63,6 +64,8 @@ public class ZtKhBjServiceImpl extends ServiceImpl<ZtKhBjMapper, ZtKhBj> impleme
             }
             totalNum++;
         }
+        // 保留2位小数
+        fyTotal = ChatVoFactoryUtil.roundHalfUpDecimals(fyTotal,2);
         record.setYbjNum(ybjNum);
         record.setTotalNum(totalNum);
         record.setLjNum(ljNum);

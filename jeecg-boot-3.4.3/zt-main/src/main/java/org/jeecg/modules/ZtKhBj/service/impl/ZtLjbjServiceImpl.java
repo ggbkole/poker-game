@@ -190,15 +190,14 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         // 实际的体积
         ljbj.setSjtj(stpData.getSjTj());
         ljbj.setBmj(stpData.getSjBmj());
-        // 这个150时间得删除后续
-        ljbj.setJgTime(stpData.getTime()>0?stpData.getTime():150);
+        ljbj.setJgTime(stpData.getTime());
         List<Double> mpcc = stpData.getMpcc();
         // 使用 BigDecimal 进行精确四舍五入
         // 设置毛坯尺寸
-        Mpyl.Flyl flyl = mpylConfig.getFlyl();
+        Mpyl.Flyl flyl =  mpylConfig.getFlyl();
         Double c = BigDecimal.valueOf(mpcc.get(0)+flyl.getLength()).setScale(2, RoundingMode.HALF_UP).doubleValue();
         Double k = BigDecimal.valueOf(mpcc.get(1)+flyl.getWidth()).setScale(2, RoundingMode.HALF_UP).doubleValue();
-        Double g = BigDecimal.valueOf(mpcc.get(2)+flyl.getHeight()).setScale(2, RoundingMode.HALF_UP).doubleValue();
+        Double g = BigDecimal.valueOf(mpcc.get(2)).setScale(2, RoundingMode.HALF_UP).doubleValue()  ;
         ljbj.setMpcc(c+"x"+k+"x"+g);
         // 设置件数
         ljbj.setNum(tuZhi.getPcs());
@@ -364,22 +363,30 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         // 值机时间小时
         Double zjsj = tjf.getTjsj()/60;
         Double tjfNum =  tjf.getTjjg()*zjsj*num;
-
         Double fy = bcfNum+tjfNum;
-
-        // 保存数据
-        ZtFymx ztFymx = new ZtFymx();
-        ztFymx.setType(FyTypeEnum.RGF.getValue());
-        ztFymx.setFy(fy);
-        ztFymx.setJsgsInfo("编程费 × 编程系数 × 加工时长(小时) + 值机费×固定操作人员时长(小时) × 数量");
 
         jgTime = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(jgTime);
         zjsj = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(zjsj);
 
-        ztFymx.setJsgs(bcf.getBcf()+"*"+bcf.getBcxs()+"*"+jgTime+"+"+tjf.getTjjg()+"*"+zjsj+"*"+num);
+        String info ="编程费 × 编程系数 × 加工时长(小时) + 值机费×固定操作人员时长(小时) × 数量";
+        String jsgs = bcf.getBcf()+"*"+bcf.getBcxs()+"*"+jgTime+"+"+tjf.getTjjg()+"*"+zjsj+"*"+num;
+        String bz ="";
+        // 是否无需计算
+        if (true){
+            fy = 0.0;
+            bz ="设置关闭了人工费计算所以金额为0";
+        }
+        // 保存数据
+        ZtFymx ztFymx = new ZtFymx();
+        ztFymx.setType(FyTypeEnum.RGF.getValue());
+        ztFymx.setFy(fy);
+        ztFymx.setJsgsInfo(info);
+
+        ztFymx.setJsgs(jsgs);
         ztFymx.setPx(index);
         ztFymx.setBz("");
         ztFymx.setMainId(ljItem.getId());
+        ztFymx.setBz(bz);
         ztFymxService.save(ztFymx);
         fyMap.put(FyTypeEnum.RGF,ztFymx);
     }

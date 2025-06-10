@@ -15,13 +15,13 @@ import org.jeecgframework.poi.excel.annotation.Excel;
 @Data
 public class ZtLjbjExport {
 
-    @Excel(name = "序号", width = 15)
+    @Excel(name = "序号", width = 10)
     private Integer xh;
     @Excel(name = "名称", width = 15)
     private String name;
 
     /**3d文件列表*/
-    @Excel(name = "3d模型",width = 50,height = 50,type = 2 )
+    @Excel(name = "3d模型",width = 35,height = 50,type = 2 )
     private java.lang.String mxPng;
 
 
@@ -75,20 +75,20 @@ public class ZtLjbjExport {
     private java.lang.String bmccd;
 
 
-    @Excel(name = "费用详情", width = 50)
+    @Excel(name = "费用详情", width = 20,groupName = "费用")
     private String  fyxq;
 
 
 
-    @Excel(name = "单价（元）", width = 15)
+    @Excel(name = "单价（元）", width = 15,groupName = "费用")
     private Double  dj;
 
 
     /**数量*/
-    @Excel(name = "数量", width = 15)
+    @Excel(name = "数量", width = 15,groupName = "费用")
     private java.lang.Integer num;
 
-    @Excel(name = "总价（元）", width = 15, isStatistics = true)
+    @Excel(name = "总价（元）", width = 15, isStatistics = true,groupName = "费用")
     private Double  zfy;
 
 }
