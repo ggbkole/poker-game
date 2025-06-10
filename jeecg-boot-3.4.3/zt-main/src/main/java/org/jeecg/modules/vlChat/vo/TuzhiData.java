@@ -7,6 +7,9 @@ import lombok.Data;
  */
 @Data
 public class TuzhiData {
+
+    private String fileName;
+
     /**
      * 二维图纸识别的数据
      */

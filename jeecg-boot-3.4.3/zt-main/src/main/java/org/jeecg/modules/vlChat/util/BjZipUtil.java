@@ -8,6 +8,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.io.File;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.Optional;
 
@@ -34,6 +36,7 @@ public class BjZipUtil {
      */
     public TuzhiData  getTuzhiDataByZip(File file,String tempPathStr){
         String dirPath = uploadpath + File.separator+tempPathStr+File.separator;
+        String fileName = getFileName(file);
         // 解压出来的全部文件的文件路径
         List<String> fileList = ZipUtil.unZipFiles(file, dirPath);
         // 校验并提取文件路径
@@ -48,6 +51,7 @@ public class BjZipUtil {
         );
         // 提取图片数据
         TuzhiData tuzhiData = ChatVoFactoryUtil.getImgData(chatUrl, pdfFilePath, dirPath);
+        tuzhiData.setFileName(fileName);
         // 提取stp数据
         StpData stpData = ChatVoFactoryUtil.getStpData(ugUrl, new File(stpFilePath));
         // 设置pdf 和 stp 文件路径
@@ -55,6 +59,18 @@ public class BjZipUtil {
         tuzhiData.setFile3DPath(stpFilePath);
         tuzhiData.setStpData(stpData);
         return tuzhiData;
+    }
+
+    /**
+     * 获取文件名称
+     * @param file
+     * @return
+     */
+    private String getFileName(File file){
+        Path path = Paths.get(file.getPath());
+        String fileName = path.getFileName().toString();
+        int dotIndex = fileName.lastIndexOf('.');
+        return  (dotIndex == -1) ? fileName : fileName.substring(0, dotIndex);
     }
 
 

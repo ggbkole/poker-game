@@ -6,6 +6,7 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.geotools.data.*;
 import org.geotools.data.shapefile.ShapefileDataStore;
 import org.geotools.data.shapefile.ShapefileDataStoreFactory;
@@ -164,7 +165,7 @@ public class ShpFileUtil {
      */
     public static GeoJson shpToGeoJson(MultipartFile zipFile) throws IOException {
         // 1. 确定保存目录并创建目录
-        File convert = convert(zipFile);
+        File convert = convert(zipFile,null);
         File tempDirectory = createTempDirectory();
         FeatureCollection collection = getFeatureCollectionByShpFile(tempDirectory,convert);
         JSONObject jsonObject = GisComUtil.featureCollectionToJSONObject(collection);
@@ -179,13 +180,18 @@ public class ShpFileUtil {
 
     /**
      * 临时转化文件
-     * @param file
+     * @param mf
+     * @param directoryPath
      * @return
      * @throws IOException
      */
-    public static File convert(MultipartFile mf) throws IOException {
+    public static File convert(MultipartFile mf,String directoryPath) throws IOException {
         // 1. 确定保存目录并创建目录
-        String directoryPath = staticUploadPath;
+        if (StringUtils.isBlank(directoryPath)){
+            directoryPath =staticUploadPath;
+        }else {
+            directoryPath = staticUploadPath+File.separator+directoryPath;
+        }
         File directory = new File(directoryPath + File.separator);
         if (!directory.exists()) {
             if (!directory.mkdirs()) {

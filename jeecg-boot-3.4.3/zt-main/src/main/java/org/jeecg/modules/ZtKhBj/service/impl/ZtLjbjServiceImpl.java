@@ -122,7 +122,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     public void sbZipData(MultipartFile file,String id) {
         File zipfile = null;
         try {
-            zipfile = ShpFileUtil.convert(file);
+            zipfile = ShpFileUtil.convert(file,id);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -145,6 +145,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         TuzhiData tuzhiData = bjZipUtil.getTuzhiDataByZip(zipFile, uid);
         // 添加数据
         ZtLjbj ljbj = new ZtLjbj();
+        ljbj.setName(tuzhiData.getFileName());
         ljbj.setId(uid);
         ljbj.setMainId(id);
         StpData stpData = tuzhiData.getStpData();
