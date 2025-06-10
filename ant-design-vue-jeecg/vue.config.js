@@ -86,28 +86,29 @@ module.exports = {
   devServer: {
     port: 8888,
     proxy: {
-      /* '/api': {
-         target: 'https://mock.ihx.me/mock/5baf3052f7da7e07e04a5116/antd-pro', //mock API接口系统
-         ws: false,
-         changeOrigin: true,
-         pathRewrite: {
-           '/jeecg-boot': ''  //默认所有请求都加了jeecg-boot前缀，需要去掉
-         }
-       }, */
-      '/ztsis': {
+      '/zt-bjtlnew': {
         target: '192.168.0.124:8083', // 请求本地 需要jeecg-boot后台项目
-        ws: false,
+        ws: true,
         changeOrigin: true
-      }
-    },
-    watchOptions: {
-      ignored: [
-        '**/hiberfil.sys',
-        '**/DumpStack.log.tmp',
-        '**/node_modules/**'
-      ]
+      },
+      // // // 代理WebSocket请求
+      // '/ws': {
+      //   target: '192.168.0.124:8083', // WebSocket服务器地址
+      //   ws: true, // 关键：启用WebSocket代理
+      //   changeOrigin: true,
+      //   pathRewrite: {
+      //     '^/ws': '' // 重写路径（可选）
+      //   }
     }
   },
+  watchOptions: {
+    ignored: [
+      '**/hiberfil.sys',
+      '**/DumpStack.log.tmp',
+      '**/node_modules/**'
+    ]
+  }
+},
 
   lintOnSave: undefined
 }

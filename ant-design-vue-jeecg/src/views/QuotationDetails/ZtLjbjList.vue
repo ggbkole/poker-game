@@ -13,11 +13,17 @@
       <div class="flex">
         <div class="title">零件列表</div>
         <div class="select">
-          <a-select default-value="全部状态" style="width: 120px" @change="handleChange">
+          <!-- <a-select default-value="全部状态" style="width: 120px" @change="handleChange">
             <a-select-option :value="item.value" v-for="item in statusList" :key="item.value">
               {{ item.title }}
             </a-select-option>
-          </a-select>
+          </a-select> -->
+
+          <a-radio-group default-value="" button-style="solid" v-model="currantType">
+            <a-radio-button :value="item.value" v-for="item in statusList" :key="item.value">
+              {{ item.title }}
+            </a-radio-button>
+          </a-radio-group>
         </div>
       </div>
 
@@ -60,14 +66,15 @@
         >项
         <a style="margin-left: 24px" @click="onClearSelected">清空</a>
       </div>
-
+      <!-- dataList -->
+      <!-- dataSource -->
       <a-table
         ref="table"
         size="middle"
         :scroll="{ x: true }"
         rowKey="id"
         :columns="columns"
-        :dataSource="dataSource"
+        :dataSource="dataList"
         :pagination="ipagination"
         :loading="loading"
         :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange }"
@@ -377,7 +384,7 @@
     </div>
 
     <zt-ljbj-modal ref="modalForm" @ok="modalFormOk"></zt-ljbj-modal>
-    <ZtLjbjDetails ref="ZtLjbjDetailsRef"> </ZtLjbjDetails>
+    <ZtLjbjDetails ref="ZtLjbjDetailsRef" @preview="preview"> </ZtLjbjDetails>
   </a-card>
 </template>
 
@@ -546,7 +553,8 @@ export default {
       disableMixinCreated: true,
       dictOptions: {},
       superFieldList: [],
-      statusList: []
+      statusList: [],
+      currantType: ''
     }
   },
   created() {
@@ -556,6 +564,15 @@ export default {
   computed: {
     importExcelUrl: function() {
       return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
+    },
+    dataList() {
+      console.log('currantType', this.currantType)
+      return this.dataSource.filter(item => {
+        if (!this.currantType) {
+          return true
+        }
+        return item.state === this.currantType
+      })
     }
   },
   methods: {
@@ -696,13 +713,15 @@ export default {
       if (!value) return ['']
       return JSON.parse(value)
     },
-    handleChange() {},
+    handleChange() {
+      // this.dataSource = this.dataSource.map()
+    },
     getDictList() {
       ajaxGetDictItems('bjzt').then(res => {
         if (res.success) {
           this.statusList = res.result
-          this.statusList.unshift({ value: '', text: '全部状态' })
-          console.log(res.result)
+          this.statusList.unshift({ label: '全部状态', value: '', title: '全部状态' })
+          console.log('statusList', this.statusList)
         } else {
           this.$message.warning(res.message)
         }

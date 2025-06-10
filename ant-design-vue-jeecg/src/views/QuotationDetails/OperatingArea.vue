@@ -5,161 +5,6 @@
         <!-- 操作区域 -->
         <div class="form">
           <div class="form_content">
-            <a-form-model v-if="false" ref="form" :model="model" :rules="validatorRules" slot="detail">
-              <a-row>
-                <a-col :span="12">
-                  <a-form-model-item label="坯料(mm)：" :labelCol="labelCol" :wrapperCol="wrapperCol" prop=" ">
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                      <template v-if="swapShow">
-                        <span> 长 <a-input-number v-model="model.c" :min="0"/></span>
-                        <span> 宽 <a-input-number v-model="model.k" :min="0"/></span>
-                        <span>高 <a-input-number v-model="model.g" :min="0"/></span>
-                      </template>
-                      <template v-else>
-                        <span>直径 <a-input-number v-model="model.zj" :min="0"/></span>
-                        <span>长度 <a-input-number v-model="model.cd" :min="0"/></span>
-                      </template>
-                      <a-icon type="swap" @click="handleChange" />
-                    </div>
-                  </a-form-model-item>
-                </a-col>
-                <a-col :span="12">
-                  <a-form-model-item label="数量" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="czlx">
-                    <a-input v-model="model.num" placeholder="请输入"></a-input>
-                  </a-form-model-item>
-                </a-col>
-                <a-col :span="12" style="margin-top: 10px;">
-                  <a-form-model-item label="材料" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="czmc">
-                    <div class="select_box">
-                      <a-select v-model="model.cl" placeholder="please select your zone"> </a-select>
-                      <a-icon type="robot" @click="visible2 = true" />
-                    </div>
-                  </a-form-model-item>
-                </a-col>
-                <a-col :span="12" style="height: auto!important;">
-                  <a-form-model-item label="表面处理" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="md">
-                    <div class="select_box" v-for="(item, index) in model.bmList" :key="index">
-                      <a-select v-model="model.bmcl" placeholder="please select your zone">
-                        <!-- <a-select-option value="shanghai">
-                          Zone one
-                        </a-select-option>
-                        <a-select-option value="beijing">
-                          Zone two
-                        </a-select-option> -->
-                      </a-select>
-                      <!-- model.bmList.length <= index -->
-                      <div class="select_icon">
-                        <a-icon
-                          v-if="shouldShowPlus(index, 'bmList')"
-                          type="plus-circle"
-                          @click="model.bmList.push({})"
-                        />
-                        <a-icon
-                          v-if="model.bmList.length > 1"
-                          type="minus-circle"
-                          @click="model.bmList.splice(index, 1)"
-                        />
-                        <a-icon type="robot" />
-                      </div>
-                    </div>
-                  </a-form-model-item>
-                </a-col>
-                <a-col :span="12" style="height: auto!important;">
-                  <a-form-model-item label="热处理" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="jgndxs">
-                    <div class="select_box" v-for="(item, index) in model.rclList" :key="index">
-                      <a-select v-model="model.rcl" placeholder="please select your zone">
-                        <!-- <a-select-option value="shanghai">
-                          Zone one
-                        </a-select-option>
-                        <a-select-option value="beijing">
-                          Zone two
-                        </a-select-option> -->
-                      </a-select>
-                      <!-- model.bmList.length <= index -->
-                      <div class="select_icon">
-                        <a-icon
-                          v-if="shouldShowPlus(index, 'rclList')"
-                          type="plus-circle"
-                          @click="model.rclList.push({})"
-                        />
-                        <a-icon
-                          v-if="model.rclList.length > 1"
-                          type="minus-circle"
-                          @click="model.rclList.splice(index, 1)"
-                        />
-                        <a-icon type="robot" />
-                      </div>
-                    </div>
-                  </a-form-model-item>
-                </a-col>
-                <a-col :span="12">
-                  <a-form-model-item label="机床" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="hsdj">
-                    <a-select v-model="model.jc" placeholder="please select your zone">
-                      <!-- <a-select-option value="shanghai">
-                        Zone one
-                      </a-select-option>
-                      <a-select-option value="beijing">
-                        Zone two
-                      </a-select-option> -->
-                    </a-select>
-                  </a-form-model-item>
-                </a-col>
-                <a-col :span="12">
-                  <a-form-model-item label="精度" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="flhsdj">
-                    <a-select v-model="model.jdu" placeholder="please select your zone">
-                      <!-- <a-select-option value="shanghai">
-                        Zone one
-                      </a-select-option>
-                      <a-select-option value="beijing">
-                        Zone two
-                      </a-select-option> -->
-                    </a-select>
-                  </a-form-model-item>
-                </a-col>
-                <a-col :span="12">
-                  <a-form-model-item label="表面粗糙度" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="mrbcl">
-                    <a-select v-model="model.bmccd" placeholder="please select your zone">
-                      <!-- <a-select-option value="shanghai">
-                        Zone one
-                      </a-select-option>
-                      <a-select-option value="beijing">
-                        Zone two
-                      </a-select-option> -->
-                    </a-select>
-                  </a-form-model-item>
-                </a-col>
-                <a-col :span="12">
-                  <a-form-model-item label="废料占比（%）" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="gjz">
-                    <a-input v-model="model.gjz" placeholder="请输入"></a-input>
-                  </a-form-model-item>
-                </a-col>
-                <a-col :span="12">
-                  <a-form-model-item label="工时（分钟）" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="gjz">
-                    <a-input v-model="model.gjz" placeholder="请输入"></a-input>
-                  </a-form-model-item>
-                </a-col>
-                <a-col :span="12">
-                  <a-form-model-item label="装夹次数" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="gjz">
-                    <a-input v-model="model.gjz" placeholder="请输入"></a-input>
-                  </a-form-model-item>
-                </a-col>
-                <a-col :span="12">
-                  <a-form-model-item label="调价费用" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="gjz">
-                    <a-input v-model="model.gjz" placeholder="请输入"></a-input>
-                  </a-form-model-item>
-                </a-col>
-                <a-col :span="12" style="height: auto!important;margin-top: 5px;">
-                  <a-form-model-item label="备注要求" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="gjz">
-                    <a-textarea
-                      :auto-size="{ minRows: 3, maxRows: 5 }"
-                      v-model="model.gjz"
-                      :maxLength="300"
-                      placeholder="请输入"
-                    ></a-textarea>
-                  </a-form-model-item>
-                </a-col>
-              </a-row>
-            </a-form-model>
             <a-form-model ref="form" :model="model" :rules="validatorRules" slot="detail">
               <a-row>
                 <a-col :span="12" v-if="false">
@@ -270,19 +115,19 @@
                 </a-col>
               </a-row>
             </a-form-model>
+            <div class="flex-center">
+              <a-button type="primary" @click="submitForm(true)" style="margin-bottom: 6px;"> 计算价格</a-button>
+            </div>
           </div>
+
           <div class="price">
             <div class="cost-table">
-              <div class="flex" style="justify-content: flex-end;">
-                <a-button
-                  type="primary"
-                  @click="submitForm(true)"
-                  style="margin-bottom: 6px;
-    margin-top: -9px;"
+              <!-- <div class="price2">
+                <a-button type="primary" @click="changeTu" style="margin-bottom: 6px;margin-left: 1vw;">
+                  切换图纸</a-button
                 >
-                  计算价格</a-button
-                >
-              </div>
+                <a-button type="primary" @click="submitForm(true)" style="margin-bottom: 6px;"> 计算价格</a-button>
+              </div> -->
               <!-- 总价 -->
               <!-- <div class="cost-row total-row">
                 <div class="cost-item" style="width: 100%">
@@ -481,6 +326,9 @@ export default {
       this.model.dj = (this.model.zfy / this.model.num).toFixed(2)
       console.log('this.model', this.model)
     },
+    changeTu() {
+      this.$emit('changeTu')
+    },
     submitForm(flag) {
       console.log('flag', flag)
       const that = this
@@ -647,14 +495,15 @@ export default {
 }
 .form_content {
   padding-bottom: 10px;
-  height: 336px;
+  /* height: 336px; */
+  /* height: 365px; */
   /* border-bottom: 1px solid #e8e8e8; */
 }
 
 /* s */
 .cost-table {
   /* margin: 20px auto; */
-
+  position: relative;
   font-family: Arial, sans-serif;
   border: 1px solid #e0e0e0;
   border-radius: 8px;
@@ -709,9 +558,27 @@ export default {
   gap: 10px;
   margin-bottom: 10px;
 }
+
 .price {
   position: absolute;
   left: 0;
   right: 0;
+}
+.price2 {
+  position: absolute;
+  /* top: -45px; */
+  top: -60px;
+  left: 0;
+  right: 0;
+  padding: 0 1vw;
+  /* height: 100px; */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.flex-center {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
 }
 </style>

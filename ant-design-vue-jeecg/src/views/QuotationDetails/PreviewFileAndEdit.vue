@@ -7,13 +7,13 @@
       :closable="true"
       :visible="visible"
       :destroyOnClose="true"
+      :zIndex="1001"
       @close="close"
     >
       <!-- src="http://prj.gdzt.net.cn:7010/zt-bjtl/sys/common/static/ddadadq(1)_1747641603810.stl" -->
       <a-spin :spinning="spinning">
         <div class="container">
           <!-- {{ url }} -->
-          <a-button type="primary" @click="handleChange"> 切换 {{ !isShow ? '模型' : '图纸' }} </a-button>
           <!-- <a-button style="position: absolute;top: 0;left: 0;" type="primary" @click="handleChange">
             切换图纸
           </a-button> -->
@@ -40,6 +40,9 @@
             <p v-if="errInfo">
               {{ errInfo }}
             </p>
+            <div class="flex-center">
+              <a-button type="primary" @click="handleChange"> 切换 {{ !isShow ? '模型' : '图纸' }} </a-button>
+            </div>
           </div>
           <template v-if="!preview">
             <div class="right">
@@ -186,6 +189,7 @@ export default {
   height: 320px;
   height: 270px;
   margin-right: 2vw;
+  margin-left: 2vw;
 }
 .tuzImg {
   width: 100%;
@@ -308,5 +312,10 @@ export default {
   max-width: 90%;
   max-height: 90%;
   object-fit: contain;
+}
+.flex-center {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
 }
 </style>

@@ -3,35 +3,7 @@
     <!-- 查询区域 -->
     <div class="table-page-search-wrapper">
       <a-form layout="inline" @keyup.enter.native="searchQuery">
-        <a-row :gutter="24">
-          <a-col :xl="6" :lg="7" :md="8" :sm="24">
-            <a-form-item label="报价单号">
-              <a-input placeholder="请输入报价单号" v-model="queryParam.bjdh"></a-input>
-            </a-form-item>
-          </a-col>
-          <a-col :xl="6" :lg="7" :md="8" :sm="24">
-            <a-form-item label="客户信息">
-              <a-input placeholder="请输入客户信息" v-model="queryParam.khxx"></a-input>
-            </a-form-item>
-          </a-col>
-          <template v-if="toggleSearchStatus">
-            <a-col :xl="6" :lg="7" :md="8" :sm="24">
-              <a-form-item label="报价状态">
-                <j-dict-select-tag v-model="queryParam.bjzt" placeholder="请选择" dictCode="bjzt" />
-              </a-form-item>
-            </a-col>
-          </template>
-          <a-col :xl="6" :lg="7" :md="8" :sm="24">
-            <span style="float: left;overflow: hidden;" class="table-page-search-submitButtons">
-              <a-button type="primary" @click="searchQuery" icon="search">查询</a-button>
-              <a-button type="primary" @click="searchReset" icon="reload" style="margin-left: 8px">重置</a-button>
-              <a @click="handleToggleSearch" style="margin-left: 8px">
-                {{ toggleSearchStatus ? '收起' : '展开' }}
-                <a-icon :type="toggleSearchStatus ? 'up' : 'down'" />
-              </a>
-            </span>
-          </a-col>
-        </a-row>
+        <a-row :gutter="24"> </a-row>
       </a-form>
     </div>
     <!-- 查询区域-END -->
@@ -39,7 +11,7 @@
     <!-- 操作按钮区域 -->
     <div class="table-operator">
       <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
-      <a-button type="primary" icon="download" @click="handleExportXls('报价单')">导出</a-button>
+      <a-button type="primary" icon="download" @click="handleExportXls('客户报价主表')">导出</a-button>
       <a-upload
         name="file"
         :showUploadList="false"
@@ -56,7 +28,7 @@
         ref="superQueryModal"
         @handleSuperQuery="handleSuperQuery"
       ></j-super-query>
-      <a-button type="primary" icon="switcher" :disabled="filterDisabled" @click="handleArchiving">归档</a-button>
+      <a-button type="primary" icon="switcher" :disabled="!filterDisabled" @click="handleArchiving">归档</a-button>
       <a-dropdown v-if="selectedRowKeys.length > 0">
         <a-menu slot="overlay">
           <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />删除</a-menu-item>
@@ -103,34 +75,27 @@
             style="max-width:80px;font-size: 12px;font-style: italic;"
           />
         </template>
-        <template slot="bjjd" slot-scope="text, record">
-          <div>
-            <a-progress :percent="Number(text)" />
-          </div>
-        </template>
-        <template slot="bjzt" slot-scope="text, record">
-          <div>
-            <a-tag :color="bjztColor[record.bjzt]">
-              {{ statusText(record.bjzt) }}
-            </a-tag>
-          </div>
-        </template>
-        <template slot="zfy" slot-scope="text, record">
-          <div>
-            {{ Number(record.zfy).toFixed(2) }}
-          </div>
-        </template>
         <template slot="fileSlot" slot-scope="text">
           <span v-if="!text" style="font-size: 12px;font-style: italic;">无文件</span>
           <a-button v-else :ghost="true" type="primary" icon="download" size="small" @click="downloadFile(text)">
             下载
           </a-button>
         </template>
+        <template slot="progress" slot-scope="text, record">
+          <!-- {{ record.ybjNum }} -->
+          <!-- {{ record.totalNum }} -->
 
+          <a-progress
+            style="width: 110px;"
+            :percent="calculatePercentage(record.totalNum, record.ybjNum)"
+            size="small"
+          />
+        </template>
         <span slot="action" slot-scope="text, record">
           <a @click="handleEdit(record)">编辑</a>
+
           <a-divider type="vertical" />
-          <a-dropdown @click="e => e.preventDefault()">
+          <a-dropdown>
             <a class="ant-dropdown-link">更多 <a-icon type="down"/></a>
             <a-menu slot="overlay">
               <a-menu-item>
@@ -147,7 +112,7 @@
       </a-table>
     </div>
 
-    <zttl-bjd-modal ref="modalForm" @ok="modalFormOk"></zttl-bjd-modal>
+    <zt-kh-bj-modal ref="modalForm" @ok="modalFormOk"></zt-kh-bj-modal>
   </a-card>
 </template>
 
@@ -155,19 +120,18 @@
 import '@/assets/less/TableExpand.less'
 import { mixinDevice } from '@/utils/mixin'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
-import ZttlBjdModal from './ZttlBjdModal'
-import { registerConnector } from '@antv/data-set'
-import { ajaxGetDictItems } from '@api/api'
+import ZtKhBjModal from './modules/ZtKhBjModal'
+import { getAction, postAction, putAction } from '@/api/manage'
 
 export default {
-  name: 'ZttlBjdList',
+  name: 'ZtKhBjList',
   mixins: [JeecgListMixin, mixinDevice],
   components: {
-    ZttlBjdModal
+    ZtKhBjModal
   },
   data() {
     return {
-      description: '报价单管理页面',
+      description: '客户历史报价主表管理页面',
       disableMixinCreated: true,
       // 表头
       columns: [
@@ -182,42 +146,36 @@ export default {
           }
         },
         {
-          title: '报价单号',
+          title: '单号',
           align: 'center',
-          dataIndex: 'bjdh'
+          dataIndex: 'dh'
         },
         {
           title: '客户信息',
           align: 'center',
-          dataIndex: 'khxx'
-        },
-        {
-          title: '零件数量',
-          align: 'center',
-          dataIndex: 'ljsl'
+          dataIndex: 'kh_dictText'
         },
         {
           title: '已报价数量',
           align: 'center',
-          dataIndex: 'ybjsl'
+          dataIndex: 'ybjNum'
         },
         {
-          title: '报价进度',
+          title: '零件数量',
           align: 'center',
-          dataIndex: 'bjjd',
-          scopedSlots: { customRender: 'bjjd' }
+          dataIndex: 'ljNum'
         },
         {
-          title: '报价状态',
+          title: '总费用',
           align: 'center',
-          dataIndex: 'bjzt',
-          scopedSlots: { customRender: 'bjzt' }
+          dataIndex: 'fyTotal'
         },
         {
-          title: '总费用（元）',
+          title: '进度',
           align: 'center',
-          dataIndex: 'zfy',
-          scopedSlots: { customRender: 'zfy' }
+          dataIndex: 'progress',
+          width: 150,
+          scopedSlots: { customRender: 'progress' }
         },
         {
           title: '操作',
@@ -228,13 +186,7 @@ export default {
           scopedSlots: { customRender: 'action' }
         }
       ],
-
       url: {
-        // list: '/ztbj/zttlBjd/list',
-        // delete: '/ztbj/zttlBjd/delete',
-        // deleteBatch: '/ztbj/zttlBjd/deleteBatch',
-        // exportXlsUrl: '/ztbj/zttlBjd/exportXls',
-        // importExcelUrl: 'ztbj/zttlBjd/importExcel'
         list: '/ZtKhBj/ztKhBj/list',
         delete: '/ZtKhBj/ztKhBj/delete',
         deleteBatch: '/ZtKhBj/ztKhBj/deleteBatch',
@@ -242,21 +194,13 @@ export default {
         importExcelUrl: 'ZtKhBj/ztKhBj/importExcel'
       },
       dictOptions: {},
-      superFieldList: [],
-      statusList: [],
-      bjztColor: {
-        '0': '', //未开始报价
-        '1': '#f50', //未解析
-        '2': '#87d068b0', //自动报价完成
-        '3': '#87d068' //人工审核完成
-      }
+      superFieldList: []
     }
   },
   created() {
-    this.queryParam.gdzt = '0'
-    this.loadData(0)
+    this.queryParam.state = '1'
+    this.loadData()
     this.getSuperFieldList()
-    this.getDictList()
   },
   computed: {
     importExcelUrl: function() {
@@ -264,32 +208,50 @@ export default {
     },
     // 人工审核完成状态才能归档
     filterDisabled: function() {
-      if (!this.selectionRows.length) return true
-      return this.selectionRows.some(item => item.bjzt !== '1')
-      // return this.selectionRows.some(item => item.bjzt !== '3')
+      if (!this.selectionRows.length) return false
+      return this.selectionRows.every(item => {
+        const value = isFinite(item.totalNum / item.ybjNum) ? item.totalNum / item.ybjNum === 1 : false
+        console.log(value)
+        return value
+      })
     }
   },
   methods: {
-    getDictList() {
-      ajaxGetDictItems('bjzt').then(res => {
-        if (res.success) {
-          this.statusList = res.result
-          console.log(res.result)
-        } else {
-          this.$message.warning(res.message)
-        }
-      })
-    },
-    statusText(value) {
-      const status = this.statusList.find(item => item.value === value)
-      return status ? status.text : ''
-    },
     handleArchiving() {
-      console.log('归档')
-      const list = this.selectionRows.filter(item => item.bjzt !== '1')
-      console.log(list)
-      // gdzt:1 归档
-      // 调用编辑接口
+      const ids = this.selectionRows.map(item => item.id)
+      console.log('ids', ids)
+      this.processIds(ids)
+    },
+    async processIds(ids) {
+      const promises = ids.map(item => {
+        return getAction(`/ZtKhBj/ztKhBj/gdById?id=${item}`)
+      })
+      try {
+        const result = await Promise.all(promises)
+        console.log('Result:', result)
+        if (result.every(item => item.success)) {
+          this.$message.success(result[0].message)
+          this.loadData(0)
+        } else {
+          this.$message.error('操作失败！')
+        }
+      } catch (error) {
+        console.error('Error occurred:', error)
+      }
+    },
+    calculatePercentage(totalPrice, itemPrice) {
+      if (typeof totalPrice !== 'number' || typeof itemPrice !== 'number' || totalPrice === 0) {
+        return 0
+      }
+      const percentage = (itemPrice / totalPrice) * 100
+      // console.log('totalPrice', totalPrice)
+      // console.log('itemPrice', itemPrice)
+      // console.log('value', itemPrice / totalPrice)
+      // console.log('percentage', percentage)
+      if (!isFinite(percentage)) {
+        return 0
+      }
+      return Math.round(percentage * 100) / 100
     },
     customRow(record) {
       return {
@@ -309,13 +271,8 @@ export default {
     initDictConfig() {},
     getSuperFieldList() {
       let fieldList = []
-      fieldList.push({ type: 'string', value: 'bjdh', text: '报价单号', dictCode: '' })
-      fieldList.push({ type: 'string', value: 'khxx', text: '客户信息', dictCode: '' })
-      fieldList.push({ type: 'string', value: 'ljsl', text: '零件数量', dictCode: '' })
-      fieldList.push({ type: 'string', value: 'ybjsl', text: '已报价数量', dictCode: '' })
-      fieldList.push({ type: 'string', value: 'bjjd', text: '报价进度', dictCode: '' })
-      fieldList.push({ type: 'string', value: 'bjzt', text: '报价状态', dictCode: '' })
-      fieldList.push({ type: 'string', value: 'zfy', text: '总费用（元）', dictCode: '' })
+      fieldList.push({ type: 'string', value: 'dh', text: '单号', dictCode: '' })
+      fieldList.push({ type: 'string', value: 'kh', text: '客户信息', dictCode: '' })
       this.superFieldList = fieldList
     }
   }

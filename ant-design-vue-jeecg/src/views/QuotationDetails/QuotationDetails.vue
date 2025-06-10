@@ -128,15 +128,31 @@
             </div>
             <div class="quotation-right">
               <div class="upload upload_box">
+                <!-- <a-upload-dragger
+                  style="height: 100px;"
+                  name="file"
+                  accept=".zip"
+                  :multiple="true"
+                  :showUploadList="false"
+                  :data="uploadData"
+                  :directory="true"
+                  :headers="tokenHeader"
+                  :action="uploadAction"
+                  :beforeUpload="beforeUpload"
+                  @change="handleChange"
+                > 
+                批量--
+                -->
                 <a-upload-dragger
                   style="height: 100px;"
                   name="file"
-                  :multiple="true"
                   accept=".zip"
+                  :multiple="true"
                   :showUploadList="false"
                   :data="uploadData"
                   :headers="tokenHeader"
                   :action="uploadAction"
+                  :beforeUpload="beforeUpload"
                   @change="handleChange"
                 >
                   <a-icon style="font-size: 24px;color: #1890FF;" type="cloud-upload" />
@@ -187,43 +203,6 @@
           @itemInfo="getDetails"
           @preview="handleEdit"
         ></ZtLjbjList>
-        <div v-if="false">
-          <div class="title">上传图纸</div>
-          <div class="">
-            <div class="upload upload_box">
-              <a-upload-dragger
-                style="height: 100px;"
-                name="file"
-                :multiple="true"
-                accept=".pdf,.jpg,.png,.stp,.step,.sldprt,.prt,.ipt,.par,.catpart,.igs,.x_t"
-                :showUploadList="false"
-                :headers="tokenHeader"
-                :action="uploadAction"
-                @change="handleChange"
-              >
-                <a-icon style="font-size: 100px;color: #1890FF;" type="cloud-upload" />
-                <p style="font-size: 22px;">将文件拖到此处，或点击上传</p>
-                <p>
-                  支持3D格式：<span style="">.stp, .step, .sldprt, .prt, .ipt, .par, .catpart, .igs，.x_t </span>
-                  支持2D格式：<span class="upload_label">.pdf, .dwg, .dxf, .slddrw, .png, </span> 支持压缩包格式：<span
-                    class="upload_label"
-                    >.zip，.rar</span
-                  >
-                </p>
-                <p>
-                  支持上传<em class="file_name" @click="listFile">物料管理清单</em>（.xlsx）导入零件信息。 具体操作见<em
-                    class="file_name"
-                    @click="listFile"
-                    >《操作手册》</em
-                  >
-                </p>
-              </a-upload-dragger>
-              <!-- <div style="margin-top: 10px;">
-                <a-alert banner message="严禁生产违禁产品，如管制刀具、枪支弹药等。" type="warning" />
-              </div> -->
-            </div>
-          </div>
-        </div>
       </a-spin>
     </a-card>
     <!-- <AllPreview
@@ -233,7 +212,7 @@
 
     <!-- 3D文件编辑 / 文件预览 -->
     <PreviewFileAndEdit ref="previewFileAndEditRef" :visible="visible" :preview="previewType" @close="closePreviewFile">
-      <OperatingArea ref="operatingAreaRef" @close="closePreviewFile"> </OperatingArea>
+      <OperatingArea ref="operatingAreaRef" @close="closePreviewFile" @changeTu="changeTu"> </OperatingArea>
     </PreviewFileAndEdit>
 
     <!-- pdf预览 编辑操作区-->
@@ -261,6 +240,10 @@ import ZttlLjlbList from './modules/ZttlLjlbList.vue'
 import ZtLjbjList from './ZtLjbjList.vue'
 import { columns, dataSource, statusList } from './setting'
 import { getAction, getLongAction, postAction, putAction, deleteAction } from '@api/manage'
+import store from '@/store/'
+import { ACCESS_TOKEN } from '@/store/mutation-types'
+
+import Vue from 'vue'
 
 export default {
   name: 'QuotationDetails',
@@ -310,7 +293,14 @@ export default {
       spinning: false,
       dataList: [],
       aiIdentifyTP: {},
-      EditInfo: {}
+      EditInfo: {},
+      // socket相关
+      websock: null,
+      lockReconnect: false,
+      //websocket错误连接次数
+      wsConnectErrorTime: 1,
+      heartCheck: null,
+      timeoutObj: null
     }
   },
   created() {},
@@ -322,16 +312,137 @@ export default {
   },
   deactivated() {
     console.log('deactivated')
-    this.$refs.ZttlLjlbListRef.onClearSelected() //清空选中状态
+    this.$refs.ZtLjbjListRef.onClearSelected() //清空选中状态
     // this.$refs.ZttlLjlbListRef.dataSource = []
   },
   mounted() {
+    this.initWebSocket()
+
     // setTimeout(() => {
     //   this.visible = true
     // }, 3000)
   },
-
+  destroyed: function() {
+    // 离开页面生命周期函数
+    this.websocketOnclose()
+  },
   methods: {
+    beforeUpload(file, fileList) {
+      console.log('file', file)
+      console.log('fileList', fileList)
+    },
+    initWebSocket: function() {
+      // WebSocket与普通的请求所用协议有所不同，ws等同于http，wss等同于https
+      var userId = store.getters.userInfo.id
+      var url =
+        window._CONFIG['domianURL'].replace('https://', 'wss://').replace('http://', 'ws://') +
+        '/websocket/ht/' +
+        userId
+      //console.log(url);
+      //update-begin-author:taoyan date:2022-4-22 for:  v2.4.6 的 websocket 服务端，存在性能和安全问题。 #3278
+      let token = Vue.ls.get(ACCESS_TOKEN)
+      console.log('url', url)
+      console.log('token', token)
+      this.websock = new WebSocket(url, [token])
+      //update-end-author:taoyan date:2022-4-22 for:  v2.4.6 的 websocket 服务端，存在性能和安全问题。 #3278
+      this.websock.onopen = this.websocketOnopen
+      this.websock.onerror = this.websocketOnerror
+      this.websock.onmessage = this.websocketOnmessage
+      this.websock.onclose = this.websocketOnclose
+    },
+    websocketOnopen: function() {
+      console.log('WebSocket连接成功')
+      //心跳检测重置
+      // this.heartCheck.reset().start()
+    },
+    websocketOnerror: function(e) {
+      console.log('WebSocket连接发生错误，第%s次', this.wsConnectErrorTime)
+
+      this.wsConnectErrorTime = this.wsConnectErrorTime + 1
+      if (this.wsConnectErrorTime > 5) {
+        console.log('WebSocket连接错误超过5次，就不再重新连了！')
+        this.lockReconnect = true
+        return
+      }
+      this.spinning = false
+      this.reconnect()
+    },
+    websocketOnmessage: function(e) {
+      console.log('-----接收消息-------', e.data)
+      let data = eval('(' + e.data + ')') //解析对象
+      console.log('websocketOnmessage', data)
+      if (data.cmd === 'aiZipUpload') {
+        this.spinning = false
+        if (data.msgTxt === '成功') {
+          this.$message.success(data.msgTxt)
+        } else {
+          this.$message.error(data.msgTxt)
+        }
+      }
+
+      // this.voiceBroadcast(data.msgTxt)
+      // if (data.cmd == 'topic') {
+      //   //系统通知
+      //   this.loadData()
+      // } else if (data.cmd == 'user') {
+      //   //用户消息
+      //   this.loadData()
+      // }
+      //心跳检测重置
+      this.heartCheck.reset().start()
+    },
+    websocketOnclose: function(e) {
+      console.log('connection closed (' + e + ')')
+      if (e) {
+        console.log('connection closed (' + e.code + ')')
+      }
+      // this.reconnect()
+    },
+    websocketSend(text) {
+      // 数据发送
+      try {
+        this.websock.send(text)
+      } catch (err) {
+        console.log('send failed (' + err.code + ')')
+      }
+    },
+    reconnect() {
+      var that = this
+      if (that.lockReconnect) return
+      that.lockReconnect = true
+      //没连接上会一直重连，设置延迟避免请求过多
+      setTimeout(function() {
+        console.info('尝试重连...')
+        that.initWebSocket()
+        that.lockReconnect = false
+      }, 5 * 1000)
+    },
+    heartCheckFun() {
+      var that = this
+      //心跳检测,每20s心跳一次
+      that.heartCheck = {
+        timeout: 20000,
+        timeoutObj: null,
+        serverTimeoutObj: null,
+        reset: function() {
+          clearTimeout(this.timeoutObj)
+          //clearTimeout(this.serverTimeoutObj);
+          return this
+        },
+        start: function() {
+          var self = this
+          this.timeoutObj = setTimeout(function() {
+            //这里发送一个心跳，后端收到后，返回一个心跳消息，
+            //onmessage拿到返回的心跳就说明连接正常
+            that.websocketSend('HeartBeat')
+            console.info('客户端发送心跳')
+            //self.serverTimeoutObj = setTimeout(function(){//如果超过一定时间还没重置，说明后端主动断开了
+            //  that.websock.close();//如果onclose会执行reconnect，我们执行ws.close()就行了.如果直接执行reconnect 会触发onclose导致重连两次
+            //}, self.timeout)
+          }, this.timeout)
+        }
+      }
+    },
     // uploadData(val) {
     //   console.log('value', val)
     // },
@@ -367,6 +478,10 @@ export default {
         this.$refs.ZtLjbjListRef.dataSource = []
       }
       this.$refs.ZtLjbjListRef.init()
+      this.$refs.ZtLjbjListRef.currantType = ''
+    },
+    changeTu() {
+      this.$refs.previewFileAndEditRef.handleChange()
     },
     closePreviewFile(load) {
       this.$refs.previewFileAndEditRef.close2()
@@ -409,9 +524,9 @@ export default {
       console.log('file', file)
       if (file.status === 'done') {
         console.log('file', file)
-        this.spinning = false
-        this.$message.success('上传成功')
-        this.initList()
+        // this.spinning = false
+        // this.$message.success('上传成功')
+        // this.initList()
         // if (file.response.code === 0) {
         //   this.isThreeDModelFile(file.response.message)
         //     ? this.getThereDIdentify(file.response.message)

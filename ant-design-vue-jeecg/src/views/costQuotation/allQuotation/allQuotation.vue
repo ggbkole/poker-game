@@ -28,6 +28,7 @@
         ref="superQueryModal"
         @handleSuperQuery="handleSuperQuery"
       ></j-super-query>
+      <a-button type="primary" icon="switcher" :disabled="!filterDisabled" @click="handleArchiving">归档</a-button>
       <a-dropdown v-if="selectedRowKeys.length > 0">
         <a-menu slot="overlay">
           <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />删除</a-menu-item>
@@ -80,7 +81,16 @@
             下载
           </a-button>
         </template>
+        <template slot="progress" slot-scope="text, record">
+          <!-- {{ record.ybjNum }} -->
+          <!-- {{ record.totalNum }} -->
 
+          <a-progress
+            style="width: 110px;"
+            :percent="calculatePercentage(record.totalNum, record.ybjNum)"
+            size="small"
+          />
+        </template>
         <span slot="action" slot-scope="text, record">
           <a @click="handleEdit(record)">编辑</a>
 
@@ -111,6 +121,7 @@ import '@/assets/less/TableExpand.less'
 import { mixinDevice } from '@/utils/mixin'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 import ZtKhBjModal from './modules/ZtKhBjModal'
+import { getAction, postAction, putAction } from '@/api/manage'
 
 export default {
   name: 'ZtKhBjList',
@@ -121,6 +132,7 @@ export default {
   data() {
     return {
       description: '客户报价主表管理页面',
+      disableMixinCreated: true,
       // 表头
       columns: [
         {
@@ -159,6 +171,13 @@ export default {
           dataIndex: 'fyTotal'
         },
         {
+          title: '进度',
+          align: 'center',
+          dataIndex: 'progress',
+          width: 150,
+          scopedSlots: { customRender: 'progress' }
+        },
+        {
           title: '操作',
           dataIndex: 'action',
           align: 'center',
@@ -179,14 +198,61 @@ export default {
     }
   },
   created() {
+    this.queryParam.state = '0'
+    this.loadData()
     this.getSuperFieldList()
   },
   computed: {
     importExcelUrl: function() {
       return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
+    },
+    // 人工审核完成状态才能归档
+    filterDisabled: function() {
+      if (!this.selectionRows.length) return false
+      return this.selectionRows.every(item => {
+        const value = isFinite(item.totalNum / item.ybjNum) ? item.totalNum / item.ybjNum === 1 : false
+        console.log(value)
+        return value
+      })
     }
   },
   methods: {
+    handleArchiving() {
+      const ids = this.selectionRows.map(item => item.id)
+      console.log('ids', ids)
+      this.processIds(ids)
+    },
+    async processIds(ids) {
+      const promises = ids.map(item => {
+        return getAction(`/ZtKhBj/ztKhBj/gdById?id=${item}`)
+      })
+      try {
+        const result = await Promise.all(promises)
+        console.log('Result:', result)
+        if (result.every(item => item.success)) {
+          this.$message.success(result[0].message)
+          this.loadData(0)
+        } else {
+          this.$message.error('操作失败！')
+        }
+      } catch (error) {
+        console.error('Error occurred:', error)
+      }
+    },
+    calculatePercentage(totalPrice, itemPrice) {
+      if (typeof totalPrice !== 'number' || typeof itemPrice !== 'number' || totalPrice === 0) {
+        return 0
+      }
+      const percentage = (itemPrice / totalPrice) * 100
+      // console.log('totalPrice', totalPrice)
+      // console.log('itemPrice', itemPrice)
+      // console.log('value', itemPrice / totalPrice)
+      // console.log('percentage', percentage)
+      if (!isFinite(percentage)) {
+        return 0
+      }
+      return Math.round(percentage * 100) / 100
+    },
     customRow(record) {
       return {
         on: {

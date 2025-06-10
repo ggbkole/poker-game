@@ -1,7 +1,7 @@
 <template>
   <a-drawer
     :title="title"
-    :width="width"
+    width="50vw"
     placement="right"
     :closable="false"
     @close="close"
@@ -23,16 +23,23 @@
             </div>
             <div class="items_content_item">
               <span class="label">3D文件：</span>
-              <span class="value" @click="showPreview(model.threeDFileLst)">
+              <span class="value" @click="preview">
                 <j-ellipsis class="value" :value="String(model.threeDFileLst || '')" :length="24"></j-ellipsis>
               </span>
             </div>
             <div class="items_content_item"></div>
             <div class="items_content_item">
               <span class="label">2D文件：</span>
+              <img
+                @click="showPreview(model.twoDFile)"
+                :src="getImgView(model.twoDFile || '')"
+                style="width: 80px;height: 80px;"
+                alt=""
+              />
+              <!-- 
               <span class="value" @click="showPreview(model.twoDFile)">
                 <j-ellipsis class="value" :value="String(model.twoDFile || '')" :length="24"></j-ellipsis>
-              </span>
+              </span> -->
             </div>
           </div>
           <div class="right">
@@ -47,28 +54,29 @@
         <div class="items_title">零件信息</div>
         <div class="items_content">
           <div class="left">
-            <div class="items_content_item">
+            <!-- <div class="items_content_item">
               <span class="label">体积：</span>
               <span class="value">
-                <j-ellipsis class="value" :value="String(model.twoDFile || '')" :length="10"></j-ellipsis>
+                <j-ellipsis class="value" :value="String(model.sjtj || '')" :length="20"></j-ellipsis>
+              </span>
+            </div> -->
+            <div class="items_content_item">
+              <span class="label">表面积：</span>
+              <span class="value">
+                <j-ellipsis class="value" :value="String(model.bmj || '')" :length="20"></j-ellipsis>
               </span>
             </div>
             <div class="items_content_item">
               <span class="label">毛重：</span>
               <span class="value">
-                <j-ellipsis class="value" :value="String(model.mz || '')" :length="10"></j-ellipsis>
+                <j-ellipsis class="value" :value="String(model.mz || '')" :length="20"></j-ellipsis>
               </span>
             </div>
-            <div class="items_content_item">
-              <span class="label">表面积：</span>
-              <span class="value">
-                <j-ellipsis class="value" :value="String(model.bmj || '')" :length="10"></j-ellipsis>
-              </span>
-            </div>
+
             <div class="items_content_item">
               <span class="label">净重：</span>
               <span class="value">
-                <j-ellipsis class="value" :value="String(model.jz || '')" :length="10"></j-ellipsis>
+                <j-ellipsis class="value" :value="String(model.jz || '')" :length="20"></j-ellipsis>
               </span>
             </div>
             <div class="items_content_item">
@@ -79,7 +87,7 @@
             </div>
           </div>
           <div class="right" @click="showPreview(model.threeDFileLst)">
-            <img :src="getImgView(model.threeDFileLst || '')" style="width: 100px;height: 100px;" alt="" />
+            <img :src="getImgView(model.threeDFileLst || '')" style="width: 80px;height: 80px;" alt="" />
           </div>
         </div>
       </div>
@@ -91,43 +99,43 @@
             <div class="items_content_item">
               <span class="label">材料：</span>
               <span class="value">
-                <j-ellipsis class="value" :value="String(model.cl || '')" :length="10"></j-ellipsis>
+                <j-ellipsis class="value" :value="String(model.cl || '')" :length="20"></j-ellipsis>
               </span>
             </div>
             <div class="items_content_item">
               <span class="label">机床：</span>
               <span class="value">
-                <j-ellipsis class="value" :value="String(model.jc || '')" :length="10"></j-ellipsis>
+                <j-ellipsis class="value" :value="String(model.jc || '')" :length="20"></j-ellipsis>
               </span>
             </div>
             <div class="items_content_item">
               <span class="label">表面处理：</span>
               <span class="value">
-                <j-ellipsis class="value" :value="String(model.bmcl || '')" :length="10"></j-ellipsis>
+                <j-ellipsis class="value" :value="String(model.bmcl || '')" :length="20"></j-ellipsis>
               </span>
             </div>
             <div class="items_content_item">
               <span class="label">精度：</span>
               <span class="value">
-                <j-ellipsis class="value" :value="String(model.jd || '')" :length="10"></j-ellipsis>
+                <j-ellipsis class="value" :value="String(model.jd || '')" :length="20"></j-ellipsis>
               </span>
             </div>
             <div class="items_content_item">
               <span class="label">热处理：</span>
               <span class="value">
-                <j-ellipsis class="value" :value="String(model.rcl || '')" :length="10"></j-ellipsis>
+                <j-ellipsis class="value" :value="String(model.rcl || '')" :length="20"></j-ellipsis>
               </span>
             </div>
             <div class="items_content_item">
               <span class="label">表面粗糙度：</span>
               <span class="value">
-                <j-ellipsis class="value" :value="String(model.bmccd || '')" :length="10"></j-ellipsis>
+                <j-ellipsis class="value" :value="String(model.bmccd || '')" :length="20"></j-ellipsis>
               </span>
             </div>
             <div class="items_content_item">
               <span class="label">备注：</span>
               <span class="value">
-                <j-ellipsis class="value" :value="String(model.bz || '')" :length="10"></j-ellipsis>
+                <j-ellipsis class="value" :value="String(model.bz || '')" :length="20"></j-ellipsis>
               </span>
             </div>
           </div>
@@ -163,7 +171,7 @@
               <span class="value">_model1(1)</span>
             </div> -->
           </div>
-          <div class="right" style="width: 500px;">
+          <div class="right" style="width: 520px;padding-right: 10px;">
             <div class="charts_box" ref="charts_box" style="height: 184px;width:500px;"></div>
           </div>
         </div>
@@ -237,6 +245,9 @@ export default {
   created() {},
   mounted() {},
   methods: {
+    preview() {
+      this.$emit('preview', this.model)
+    },
     showPreview(url) {
       this.previewVisible = true
       this.imgUrl = this.getImgView(url)
@@ -378,7 +389,7 @@ export default {
   background: #fff;
   border-radius: 10px;
   padding: 10px;
-  margin: 17px 0;
+  margin: 9px 0;
 }
 .items_content {
   display: flex;
