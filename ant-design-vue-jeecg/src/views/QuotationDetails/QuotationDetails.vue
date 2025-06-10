@@ -152,7 +152,6 @@
                   :data="uploadData"
                   :headers="tokenHeader"
                   :action="uploadAction"
-                  :beforeUpload="beforeUpload"
                   @change="handleChange"
                 >
                   <a-icon style="font-size: 24px;color: #1890FF;" type="cloud-upload" />
@@ -191,7 +190,6 @@
         <ZttlLjlbList
           v-if="false"
           ref="ZttlLjlbListRef"
-          @dataSource="getCompData"
           @handleModelEdit="handleEdit"
           @itemInfo="getDetails"
           @preview="handleEdit"
@@ -329,7 +327,10 @@ export default {
   methods: {
     beforeUpload(file, fileList) {
       console.log('file', file)
+
       console.log('fileList', fileList)
+
+      this.writeOffbuttonDisable = !!this.notLastThreeType.length
     },
     initWebSocket: function() {
       // WebSocket与普通的请求所用协议有所不同，ws等同于http，wss等同于https
@@ -375,6 +376,8 @@ export default {
         this.spinning = false
         if (data.msgTxt === '成功') {
           this.$message.success(data.msgTxt)
+          this.getDetails()
+          this.initList()
         } else {
           this.$message.error(data.msgTxt)
         }
@@ -538,55 +541,6 @@ export default {
       }
       this.isShow = true
     },
-    getAiIdentifyTP(fileName, id = '') {
-      const data = {
-        id: this.zttlBjdId,
-        file: fileName
-      }
-      this.spinning = true
-      getLongAction('/ZtKhBj/ztLjbj/aiZipUpload', data)
-        .then(res => {
-          if (res.success) {
-            this.aiIdentifyTP = res.result
-            this.$message.success('识别成功')
-            this.initList()
-            // this.getDetails()
-          } else {
-            this.$message.error('识别失败')
-          }
-        })
-        .finally(() => {
-          this.spinning = false
-        })
-    },
-    getThereDIdentify(fileName, id = '') {
-      const data = {
-        pid: this.zttlBjdId,
-        id: '',
-        imgUrl: fileName
-      }
-      this.spinning = true
-      getLongAction('/ztbj/zttlLjlb/thereDIdentify', data)
-        .then(res => {
-          if (res.success) {
-            this.aiIdentifyTP = res.result
-            this.$message.success('识别成功')
-            //
-            this.initList()
-            // this.getDetails()
-          } else {
-            this.$message.error('识别失败')
-          }
-        })
-        .finally(() => {
-          this.spinning = false
-        })
-    },
-    isThreeDModelFile(filename) {
-      if (typeof filename !== 'string') return false
-      const lowerName = filename.toLowerCase()
-      return this.threeFileType.some(ext => lowerName.endsWith(ext))
-    },
     openExpense() {
       this.$refs.expense.init()
     },
@@ -617,6 +571,11 @@ export default {
           this.$refs.operatingAreaRef2.init(item)
         })
       }
+    },
+    isThreeDModelFile(filename) {
+      if (typeof filename !== 'string') return false
+      const lowerName = filename.toLowerCase()
+      return this.threeFileType.some(ext => lowerName.endsWith(ext))
     },
     listFile(e) {
       // 阻止冒泡事件

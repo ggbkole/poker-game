@@ -19,7 +19,7 @@
             </a-select-option>
           </a-select> -->
 
-          <a-radio-group default-value="" button-style="solid" v-model="currantType">
+          <a-radio-group default-value="" button-style="solid" v-model="currantType" @change="handleChange">
             <a-radio-button :value="item.value" v-for="item in statusList" :key="item.value">
               {{ item.title }}
             </a-radio-button>
@@ -74,7 +74,7 @@
         :scroll="{ x: true }"
         rowKey="id"
         :columns="columns"
-        :dataSource="dataList"
+        :dataSource="dataSource"
         :pagination="ipagination"
         :loading="loading"
         :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange }"
@@ -575,6 +575,14 @@ export default {
       })
     }
   },
+  watch: {
+    dataSource: {
+      handler(val) {
+        this.$emit('dataSource', val)
+      },
+      deep: true
+    }
+  },
   methods: {
     init() {
       const ztbjId = window.localStorage.getItem('zttlBjdId')
@@ -714,7 +722,8 @@ export default {
       return JSON.parse(value)
     },
     handleChange() {
-      // this.dataSource = this.dataSource.map()
+      this.queryParam.state = this.currantType
+      this.loadData()
     },
     getDictList() {
       ajaxGetDictItems('bjzt').then(res => {
