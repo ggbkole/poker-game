@@ -306,6 +306,8 @@ third-app:
 zt:
   ollama:
     chat: http://192.168.3.56:1001/api/chat
+  ug:
+    url: http://127.0.0.1:8000/api/getStpData
   server:
     url: prj.gdzt.net.cn
   nginx:
