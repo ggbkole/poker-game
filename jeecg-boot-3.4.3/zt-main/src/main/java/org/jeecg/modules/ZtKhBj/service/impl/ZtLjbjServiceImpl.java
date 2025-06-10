@@ -144,30 +144,6 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         sbZipData(zipfile,id);
     }
     /**
-     *  异步 匹配识别的数据
-     * @param file
-     * @param id
-     */
-    @Override
-    public void sbZipDataAsync(MultipartFile file,String id){
-        String type="aiZipUpload";
-        Long time = 20L;
-        // 获取当前用户
-        LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
-        List<String> userIds = StrCommonUtil.split(sysUser.getId());
-        // 异步执行
-        CompletableFuture.runAsync(() -> {
-            this.sbZipData(file,id);
-        },executor).exceptionally(ex -> {
-            webSocketSendUtil.relayMessageSend("错误:"+ex.getMessage(),type,SocketLinkTypeEnum.HT,userIds,time);
-            return null;
-        }).thenRun(() -> {
-            // websocket 通知完成
-            webSocketSendUtil.relayMessageSend("成功",type,SocketLinkTypeEnum.HT,userIds,time);
-        });
-    }
-
-    /**
      * 识别的数据
      * @param zipFile
      * @param id

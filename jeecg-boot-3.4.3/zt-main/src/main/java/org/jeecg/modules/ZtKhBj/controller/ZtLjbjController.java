@@ -119,7 +119,13 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 		 MultipartHttpServletRequest multipartRequest = (MultipartHttpServletRequest) request;
 		 MultipartFile file = multipartRequest.getFile("file");
 //		 ztLjbjService.sbZipData(file,id);
-		 ztLjbjService.sbZipDataAsync(file,id);
+		 File zipfile = null;
+		 try {
+			 zipfile = ShpFileUtil.convert(file,id);
+		 } catch (IOException e) {
+			 throw new RuntimeException(e);
+		 }
+		 ztLjbjService.sbZipDataAsync(zipfile,id);
 		 return Result.ok();
 	 }
 
