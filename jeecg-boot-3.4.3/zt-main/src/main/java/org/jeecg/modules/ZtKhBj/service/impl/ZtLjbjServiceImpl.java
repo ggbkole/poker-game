@@ -4,7 +4,9 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.exception.JeecgBootException;
+import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.modules.GisSystem.util.ShpFileUtil;
 import org.jeecg.modules.ZtKhBj.Enums.BJStateEnum;
 import org.jeecg.modules.ZtKhBj.Enums.FyTypeEnum;
@@ -22,6 +24,8 @@ import org.jeecg.modules.bjConfig.rgcb.vo.Qtcb;
 import org.jeecg.modules.bjConfig.rgcb.vo.Rgcb;
 import org.jeecg.modules.bjConfig.util.CbMatchInterface;
 import org.jeecg.modules.bjConfig.util.CbMatchUtil;
+import org.jeecg.modules.enums.SocketLinkTypeEnum;
+import org.jeecg.modules.message.websocket.WebSocketSendUtil;
 import org.jeecg.modules.util.StrCommonUtil;
 import org.jeecg.modules.util.TableBeanUtil;
 import org.jeecg.modules.vlChat.annotation.BjNotBlank;
@@ -45,6 +49,9 @@ import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 
 /**
@@ -89,6 +96,14 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     @Value("${jeecg.path.upload}")
     private String upLoadPath;
 
+    /**
+     * 执行线程池
+     */
+    private final ExecutorService executor  = Executors.newFixedThreadPool(2);
+
+    @Autowired
+    private WebSocketSendUtil webSocketSendUtil;
+
     @Override
     public void removeByMainId(String id) {
         QueryWrapper<ZtLjbj> queryWrapper = new QueryWrapper<>();
@@ -127,6 +142,28 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
             throw new RuntimeException(e);
         }
         sbZipData(zipfile,id);
+    }
+    /**
+     *  异步 匹配识别的数据
+     * @param file
+     * @param id
+     */
+    @Override
+    public void sbZipDataAsync(MultipartFile file,String id){
+        String type="aiZipUpload";
+        // 获取当前用户
+        LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+        List<String> userIds = StrCommonUtil.split(sysUser.getId());
+        // 异步执行
+        CompletableFuture.runAsync(() -> {
+            this.sbZipData(file,id);
+        },executor).exceptionally(ex -> {
+            webSocketSendUtil.relayMessageSend("错误:"+ex.getMessage(),type,SocketLinkTypeEnum.HT,userIds);
+            return null;
+        }).thenRun(() -> {
+            // websocket 通知完成
+            webSocketSendUtil.relayMessageSend("成功",type,SocketLinkTypeEnum.HT,userIds);
+        });
     }
 
     /**
@@ -195,6 +232,24 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
             // 开始报价
             updateBjById(uid,BJStateEnum.ZDBJWC);
         }
+    }
+
+    @Override
+    public void sbZipDataAsync(File file, String id) {
+        String type="aiZipUpload";
+        // 获取当前用户
+        LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+        List<String> userIds = StrCommonUtil.split(sysUser.getId());
+        // 异步执行
+        CompletableFuture.runAsync(() -> {
+            this.sbZipData(file,id);
+        },executor).exceptionally(ex -> {
+            webSocketSendUtil.relayMessageSend("错误:"+ex.getMessage(),type,SocketLinkTypeEnum.HT,userIds);
+            return null;
+        }).thenRun(() -> {
+            // websocket 通知完成
+            webSocketSendUtil.relayMessageSend("成功",type,SocketLinkTypeEnum.HT,userIds);
+        });
     }
 
     /**

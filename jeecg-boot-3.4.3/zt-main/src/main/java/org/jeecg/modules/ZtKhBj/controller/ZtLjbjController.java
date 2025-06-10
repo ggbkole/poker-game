@@ -2,6 +2,7 @@ package org.jeecg.modules.ZtKhBj.controller;
 
 import java.io.File;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
@@ -117,7 +118,8 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 		 String id = request.getParameter("id");
 		 MultipartHttpServletRequest multipartRequest = (MultipartHttpServletRequest) request;
 		 MultipartFile file = multipartRequest.getFile("file");
-		 ztLjbjService.sbZipData(file,id);
+//		 ztLjbjService.sbZipData(file,id);
+		 ztLjbjService.sbZipDataAsync(file,id);
 		 return Result.ok();
 	 }
 
