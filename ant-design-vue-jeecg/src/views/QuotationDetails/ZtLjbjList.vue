@@ -21,7 +21,7 @@
         </div>
       </div>
 
-      <a-button @click="Examine(selectionRows[0])" type="primary" icon="" :disabled="true">审核</a-button>
+      <!-- <a-button @click="Examine(selectionRows[0])" type="primary" icon="" :disabled="true">审核</a-button> -->
       <!-- <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
           <a-button type="primary" icon="download" @click="handleExportXls('零件列表')">导出</a-button>
           <a-upload
@@ -100,20 +100,20 @@
           <div v-html="text"></div>
         </template>
         <template slot="state" slot-scope="text, record">
-          <a-tag :color="bjztColor[record.state]">
+          <a-tag :color="bjztColor[record.state]" style="padding: 0 4px;">
             {{ record.state_dictText }}
           </a-tag>
         </template>
         <template slot="file" slot-scope="text, record">
           <div style="display: flex;">
-            <div class="info" style="width: 8vw;">
+            <div class="info" style="">
               <!-- {{ text }} -->
               <div class="info-item">
                 <span class="info-label">名称</span>
-                <j-ellipsis :value="record.mc" :length="10"></j-ellipsis>
+                <j-ellipsis :value="record.name" :length="7"></j-ellipsis>
                 <!-- <a-icon type="edit" theme="twoTone" /> -->
               </div>
-              <div class="info-item">
+              <div class="info-item" v-if="false">
                 <span class="info-label">编号</span>
                 <j-ellipsis :value="record.bh" :length="10"></j-ellipsis>
               </div>
@@ -358,9 +358,9 @@
           <a-dropdown>
             <a class="ant-dropdown-link">更多 <a-icon type="down"/></a>
             <a-menu slot="overlay">
-              <a-menu-item>
+              <!-- <a-menu-item>
                 <a @click="handleEdit(record)">编辑</a>
-              </a-menu-item>
+              </a-menu-item> -->
               <a-menu-item>
                 <a @click="handleDetail(record)">详情</a>
               </a-menu-item>
@@ -390,7 +390,7 @@ import ZtLjbjDetails from './module/ZtLjbjDetails'
 import TooltipEllipsis from './modules/JEllipsis.vue'
 import { filterMultiDictText, filterDictTextByCache } from '@/components/dict/JDictSelectUtil'
 import { ajaxGetDictItems } from '@api/api'
-import { httpAction, getAction } from '@/api/manage'
+import { httpAction, getAction, downFile } from '@/api/manage'
 import { floor, divide } from 'lodash'
 
 export default {
@@ -422,12 +422,13 @@ export default {
           dataIndex: 'state_dictText',
           scopedSlots: { customRender: 'state' }
         },
-        // {
-        //   title: '文件',
-        //   align: 'center',
-        //   dataIndex: 'file',
-        //   scopedSlots: { customRender: 'file' }
-        // },
+        {
+          title: '文件',
+          align: 'center',
+          dataIndex: 'file',
+          width: 80,
+          scopedSlots: { customRender: 'file' }
+        },
         // {
         //   title: '文件列表',
         //   align: 'center',
@@ -566,6 +567,44 @@ export default {
       this.queryParam.mainId = this.zttlBjdId
       this.loadData(0)
       // this.getSuperFieldList()
+    },
+    handleExportXls(fileName) {
+      if (!fileName || typeof fileName != 'string') {
+        fileName = '导出文件'
+      }
+      let param = this.getQueryParams()
+      if (this.selectedRowKeys && this.selectedRowKeys.length > 0) {
+        param['selections'] = this.selectedRowKeys.join(',')
+      }
+      downFile(this.url.exportXlsUrl, param, 'get').then(data => {
+        if (!data) {
+          this.$message.warning('文件下载失败')
+          return
+        }
+        if (typeof window.navigator.msSaveBlob !== 'undefined') {
+          window.navigator.msSaveBlob(
+            new Blob([data], {
+              type: 'application/vnd.ms-excel'
+            }),
+            fileName + '.xls'
+          )
+        } else {
+          let url = window.URL.createObjectURL(
+            new Blob([data], {
+              type: 'application/vnd.ms-excel'
+            })
+          )
+          let link = document.createElement('a')
+          link.style.display = 'none'
+          link.href = url
+          link.setAttribute('download', fileName + '.xls')
+          document.body.appendChild(link)
+          link.click()
+          document.body.removeChild(link) //下载完成移除元素
+          window.URL.revokeObjectURL(url) //释放掉blob对象
+          delete this.queryParam['sszrq']
+        }
+      })
     },
     handleDetail(item) {
       this.$refs.ZtLjbjDetailsRef.title = '报价详情'

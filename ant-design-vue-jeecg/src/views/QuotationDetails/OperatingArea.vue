@@ -274,7 +274,14 @@
           <div class="price">
             <div class="cost-table">
               <div class="flex" style="justify-content: flex-end;">
-                <a-button type="primary" @click="submitForm(true)"> 计算价格</a-button>
+                <a-button
+                  type="primary"
+                  @click="submitForm(true)"
+                  style="margin-bottom: 6px;
+    margin-top: -9px;"
+                >
+                  计算价格</a-button
+                >
               </div>
               <!-- 总价 -->
               <!-- <div class="cost-row total-row">

@@ -8,7 +8,7 @@
               <a-descriptions title="" style="margin-top: 10px;">
                 <a-descriptions-item label="报价单号">
                   <!-- <span>{{ itemInfo.bjdh }} </span> -->
-                  <j-ellipsis :value="itemInfo.dh" :length="10"></j-ellipsis>
+                  <j-ellipsis :value="itemInfo.dh" :length="20"></j-ellipsis>
                 </a-descriptions-item>
                 <a-descriptions-item label="零件数量">
                   <j-ellipsis :value="itemInfo.ljNum" :length="10" v-if="itemInfo.ljNum"></j-ellipsis>
@@ -23,25 +23,15 @@
                   </template>
                 </a-descriptions-item>
                 <a-descriptions-item label="客户信息">
-                  <j-ellipsis :value="itemInfo.kh" :length="10"></j-ellipsis>
+                  <j-ellipsis :value="itemInfo.kh_dictText" :length="10"></j-ellipsis>
                 </a-descriptions-item>
                 <a-descriptions-item label="报价进度" class="test">
                   <div class="progress">
-                    <div class="progtrss-text">
-                      {{
-                        Number.isNaN(itemInfo.itemInfo / itemInfo.totalNum)
-                          ? '0'
-                          : (itemInfo.itemInfo / itemInfo.totalNum).toFixed(2)
-                      }}%
-                    </div>
+                    <div class="progtrss-text">{{ calculatePercentage(itemInfo.totalNum, itemInfo.ybjNum) }}%</div>
                     <div
                       class="progress-bar"
                       :style="{
-                        width: `${
-                          Number.isNaN(itemInfo.ybjNum / itemInfo.totalNum)
-                            ? '0'
-                            : (itemInfo.ybjNum / itemInfo.totalNum).toFixed(2)
-                        }%`
+                        width: `${calculatePercentage(itemInfo.totalNum, itemInfo.ybjNum)}%`
                       }"
                     ></div>
                   </div>
@@ -345,6 +335,20 @@ export default {
     // uploadData(val) {
     //   console.log('value', val)
     // },
+    calculatePercentage(totalPrice, itemPrice) {
+      if (typeof totalPrice !== 'number' || typeof itemPrice !== 'number' || totalPrice === 0) {
+        return 0
+      }
+      const percentage = (itemPrice / totalPrice) * 100
+      console.log('totalPrice', totalPrice)
+      console.log('itemPrice', itemPrice)
+      console.log('value', itemPrice / totalPrice)
+      console.log('percentage', percentage)
+      if (!isFinite(percentage)) {
+        return 0
+      }
+      return Math.round(percentage * 100) / 100
+    },
     getDetails() {
       const params = { id: this.itemInfo.id, pageNo: 1, pageSize: 10 }
       getAction('/ZtKhBj/ztKhBj/list', params).then(res => {
