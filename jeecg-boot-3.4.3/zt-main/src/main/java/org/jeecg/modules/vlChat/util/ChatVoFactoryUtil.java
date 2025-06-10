@@ -136,8 +136,14 @@ public class ChatVoFactoryUtil {
         }
         String path = imageUrls.get(0);
         File file = new File(path);
-        AiMsgBody imgData = getImgData(url,file, TuZhi.class);
-        TuZhi tuZhi = JSONObject.parseObject(imgData.getMessage().getContent(), TuZhi.class);
+        TuZhi tuZhi =null;
+        try {
+            AiMsgBody imgData = getImgData(url,file, TuZhi.class);
+            tuZhi = JSONObject.parseObject(imgData.getMessage().getContent(), TuZhi.class);
+        }catch (Exception e){
+            // Ai图纸识别错误
+             tuZhi = new TuZhi();
+        }
         tuzhiData.setTuZhi(tuZhi);
         tuzhiData.setFileImgPath(path);
         return tuzhiData;
@@ -211,6 +217,7 @@ public class ChatVoFactoryUtil {
 
     /**
      * 获取stp 解析的数据
+     * TODO 需实现端实现 加工时长 现在默认是966秒
      * @param url
      * @param file
      * @return
@@ -220,7 +227,9 @@ public class ChatVoFactoryUtil {
         jsonObject.put("path",file.getAbsolutePath());
         JSONObject data = RestUtil.get(url, jsonObject);
         JSONObject result = data.getJSONObject("result");
-        return result.toJavaObject(StpData.class);
+        StpData stpData = result.toJavaObject(StpData.class);
+        stpData.setTime(966);
+        return stpData;
     }
 
     /**

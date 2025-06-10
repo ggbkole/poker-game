@@ -4,7 +4,9 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.exception.JeecgBootException;
+import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.modules.GisSystem.util.ShpFileUtil;
 import org.jeecg.modules.ZtKhBj.Enums.BJStateEnum;
 import org.jeecg.modules.ZtKhBj.Enums.FyTypeEnum;
@@ -22,6 +24,8 @@ import org.jeecg.modules.bjConfig.rgcb.vo.Qtcb;
 import org.jeecg.modules.bjConfig.rgcb.vo.Rgcb;
 import org.jeecg.modules.bjConfig.util.CbMatchInterface;
 import org.jeecg.modules.bjConfig.util.CbMatchUtil;
+import org.jeecg.modules.enums.SocketLinkTypeEnum;
+import org.jeecg.modules.message.websocket.WebSocketSendUtil;
 import org.jeecg.modules.util.StrCommonUtil;
 import org.jeecg.modules.util.TableBeanUtil;
 import org.jeecg.modules.vlChat.annotation.BjNotBlank;
@@ -45,6 +49,9 @@ import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 
 /**
@@ -89,6 +96,14 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     @Value("${jeecg.path.upload}")
     private String upLoadPath;
 
+    /**
+     * 执行线程池
+     */
+    private final ExecutorService executor  = Executors.newFixedThreadPool(2);
+
+    @Autowired
+    private WebSocketSendUtil webSocketSendUtil;
+
     @Override
     public void removeByMainId(String id) {
         QueryWrapper<ZtLjbj> queryWrapper = new QueryWrapper<>();
@@ -122,11 +137,34 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     public void sbZipData(MultipartFile file,String id) {
         File zipfile = null;
         try {
-            zipfile = ShpFileUtil.convert(file);
+            zipfile = ShpFileUtil.convert(file,id);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
         sbZipData(zipfile,id);
+    }
+    /**
+     *  异步 匹配识别的数据
+     * @param file
+     * @param id
+     */
+    @Override
+    public void sbZipDataAsync(MultipartFile file,String id){
+        String type="aiZipUpload";
+        Long time = 20L;
+        // 获取当前用户
+        LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+        List<String> userIds = StrCommonUtil.split(sysUser.getId());
+        // 异步执行
+        CompletableFuture.runAsync(() -> {
+            this.sbZipData(file,id);
+        },executor).exceptionally(ex -> {
+            webSocketSendUtil.relayMessageSend("错误:"+ex.getMessage(),type,SocketLinkTypeEnum.HT,userIds,time);
+            return null;
+        }).thenRun(() -> {
+            // websocket 通知完成
+            webSocketSendUtil.relayMessageSend("成功",type,SocketLinkTypeEnum.HT,userIds,time);
+        });
     }
 
     /**
@@ -145,6 +183,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         TuzhiData tuzhiData = bjZipUtil.getTuzhiDataByZip(zipFile, uid);
         // 添加数据
         ZtLjbj ljbj = new ZtLjbj();
+        ljbj.setName(tuzhiData.getFileName());
         ljbj.setId(uid);
         ljbj.setMainId(id);
         StpData stpData = tuzhiData.getStpData();
@@ -152,15 +191,14 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         // 实际的体积
         ljbj.setSjtj(stpData.getSjTj());
         ljbj.setBmj(stpData.getSjBmj());
-        // 这个150时间得删除后续
-        ljbj.setJgTime(stpData.getTime()>0?stpData.getTime():150);
+        ljbj.setJgTime(stpData.getTime());
         List<Double> mpcc = stpData.getMpcc();
         // 使用 BigDecimal 进行精确四舍五入
         // 设置毛坯尺寸
-        Mpyl.Flyl flyl = mpylConfig.getFlyl();
+        Mpyl.Flyl flyl =  mpylConfig.getFlyl();
         Double c = BigDecimal.valueOf(mpcc.get(0)+flyl.getLength()).setScale(2, RoundingMode.HALF_UP).doubleValue();
         Double k = BigDecimal.valueOf(mpcc.get(1)+flyl.getWidth()).setScale(2, RoundingMode.HALF_UP).doubleValue();
-        Double g = BigDecimal.valueOf(mpcc.get(2)+flyl.getHeight()).setScale(2, RoundingMode.HALF_UP).doubleValue();
+        Double g = BigDecimal.valueOf(mpcc.get(2)).setScale(2, RoundingMode.HALF_UP).doubleValue()  ;
         ljbj.setMpcc(c+"x"+k+"x"+g);
         // 设置件数
         ljbj.setNum(tuZhi.getPcs());
@@ -194,6 +232,24 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
             // 开始报价
             updateBjById(uid,BJStateEnum.ZDBJWC);
         }
+    }
+
+    @Override
+    public void sbZipDataAsync(File file, String id) {
+        String type="aiZipUpload";
+        // 获取当前用户
+        LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+        List<String> userIds = StrCommonUtil.split(sysUser.getId());
+        // 异步执行
+        CompletableFuture.runAsync(() -> {
+            this.sbZipData(file,id);
+        },executor).exceptionally(ex -> {
+            webSocketSendUtil.relayMessageSend("错误:"+ex.getMessage(),type,SocketLinkTypeEnum.HT,userIds);
+            return null;
+        }).thenRun(() -> {
+            // websocket 通知完成
+            webSocketSendUtil.relayMessageSend("成功",type,SocketLinkTypeEnum.HT,userIds);
+        });
     }
 
     /**
@@ -308,22 +364,30 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         // 值机时间小时
         Double zjsj = tjf.getTjsj()/60;
         Double tjfNum =  tjf.getTjjg()*zjsj*num;
-
         Double fy = bcfNum+tjfNum;
-
-        // 保存数据
-        ZtFymx ztFymx = new ZtFymx();
-        ztFymx.setType(FyTypeEnum.RGF.getValue());
-        ztFymx.setFy(fy);
-        ztFymx.setJsgsInfo("编程费 × 编程系数 × 加工时长(小时) + 值机费×固定操作人员时长(小时) × 数量");
 
         jgTime = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(jgTime);
         zjsj = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(zjsj);
 
-        ztFymx.setJsgs(bcf.getBcf()+"*"+bcf.getBcxs()+"*"+jgTime+"+"+tjf.getTjjg()+"*"+zjsj+"*"+num);
+        String info ="编程费 × 编程系数 × 加工时长(小时) + 值机费×固定操作人员时长(小时) × 数量";
+        String jsgs = bcf.getBcf()+"*"+bcf.getBcxs()+"*"+jgTime+"+"+tjf.getTjjg()+"*"+zjsj+"*"+num;
+        String bz ="";
+        // 是否无需计算
+        if (true){
+            fy = 0.0;
+            bz ="设置关闭了人工费计算所以金额为0";
+        }
+        // 保存数据
+        ZtFymx ztFymx = new ZtFymx();
+        ztFymx.setType(FyTypeEnum.RGF.getValue());
+        ztFymx.setFy(fy);
+        ztFymx.setJsgsInfo(info);
+
+        ztFymx.setJsgs(jsgs);
         ztFymx.setPx(index);
         ztFymx.setBz("");
         ztFymx.setMainId(ljItem.getId());
+        ztFymx.setBz(bz);
         ztFymxService.save(ztFymx);
         fyMap.put(FyTypeEnum.RGF,ztFymx);
     }

@@ -1,9 +1,8 @@
 package org.jeecg.modules.ZtKhBj.controller;
 
 import java.io.File;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
@@ -16,7 +15,11 @@ import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.modules.GisSystem.entity.GeoJson;
 import org.jeecg.modules.GisSystem.util.ShpFileUtil;
 import org.jeecg.modules.ZtKhBj.Enums.BJStateEnum;
+import org.jeecg.modules.ZtKhBj.Enums.FyTypeEnum;
+import org.jeecg.modules.ZtKhBj.entity.ZtFymx;
+import org.jeecg.modules.ZtKhBj.entity.ZtKhBj;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
+import org.jeecg.modules.ZtKhBj.entity.ZtLjbjExport;
 import org.jeecg.modules.ZtKhBj.service.IZtLjbjService;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -26,9 +29,12 @@ import lombok.extern.slf4j.Slf4j;
 
 import org.jeecg.modules.aspect.annotation.ZtAutoDict;
 import org.jeecg.modules.aspect.annotation.ZtDict;
+import org.jeecg.modules.excel.util.ZtExcelExportUtil;
+import org.jeecg.modules.util.StrCommonUtil;
 import org.jeecg.modules.vlChat.util.BjZipUtil;
 import org.jeecg.modules.vlChat.vo.TuzhiData;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
+import org.jeecgframework.poi.excel.annotation.Excel;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
 import org.jeecgframework.poi.excel.entity.ExportParams;
 import org.jeecgframework.poi.excel.entity.ImportParams;
@@ -112,12 +118,12 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 		 String id = request.getParameter("id");
 		 MultipartHttpServletRequest multipartRequest = (MultipartHttpServletRequest) request;
 		 MultipartFile file = multipartRequest.getFile("file");
-		 ztLjbjService.sbZipData(file,id);
+//		 ztLjbjService.sbZipData(file,id);
+		 ztLjbjService.sbZipDataAsync(file,id);
 		 return Result.ok();
 	 }
 
-
-	/**
+	 /**
 	 *  编辑
 	 *
 	 * @param ztLjbj
@@ -220,8 +226,6 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 
 
 
-
-
     /**
     * 导出excel
     *
@@ -230,11 +234,93 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
     */
     //@RequiresPermissions("org.jeecg.modules:zt_ljbj:exportXls")
     @RequestMapping(value = "/exportXls")
-    public ModelAndView exportXls(HttpServletRequest request, ZtLjbj ztLjbj) {
-        return super.exportXls(request, ztLjbj, ZtLjbj.class, "零件报价附表");
+    public void exportXls(HttpServletRequest request, ZtLjbj ztLjbj,HttpServletResponse response) throws IOException {
+		// Step.1 组装查询条件查询数据
+		QueryWrapper<ZtLjbj> queryWrapper = new QueryWrapper<>();
+		queryWrapper.lambda().eq(ZtLjbj::getMainId,ztLjbj.getMainId());
+
+		//配置选中数据查询条件
+		String selections = request.getParameter("selections");
+		if (org.apache.commons.lang3.StringUtils.isNotEmpty(selections)) {
+			List<String> selectionList = Arrays.asList(selections.split(","));
+			queryWrapper.in("id", selectionList);
+		}
+		// Step.2 获取导出数据
+		List<ZtLjbj> list = Optional.ofNullable(service.list(queryWrapper)).orElse(new ArrayList<>());
+		ztLjbjService.setFymxList(list);
+		// 转化为  ZtLjbjExport
+		List<ZtLjbjExport> exportList = new ArrayList<>();
+		int index = 0;
+		for (ZtLjbj ljbj : list) {
+			ZtLjbjExport item = ljbjToExport(ljbj);
+			index++;
+			item.setXh(index);
+			exportList.add(item);
+		}
+		ZtExcelExportUtil.exportExcel(response,"零件报价单", ZtLjbjExport.class,exportList,null);
     }
 
-    /**
+	 /**
+	  * ljbj 转化为导出的格式实体类
+	  * @param ljbj
+	  * @return
+	  */
+	 private ZtLjbjExport ljbjToExport(ZtLjbj ljbj) {
+		 ZtLjbjExport item = new ZtLjbjExport();
+		 item.setName(ljbj.getName());
+		 item.setSjtj(ljbj.getSjtj());
+		 item.setBmj(ljbj.getBmj());
+		 item.setMpcc(ljbj.getMpcc());
+		 item.setMz(ljbj.getMz());
+		 item.setJz(ljbj.getJz());
+
+		 // 设置图片
+		 String files = ljbj.getFiles();
+		 String jpgPath ="";
+		 List<String> list = StrCommonUtil.split(files);
+		 for (String path : list) {
+			 boolean bool = path.contains(".jpg");
+			 if (bool){
+				 jpgPath = path;
+				 break;
+			 }
+		 }
+		 item.setMxPng(jpgPath);
+
+		 item.setCl(ljbj.getCl());
+		 item.setBmcl(ljbj.getBmcl());
+		 item.setRcl(ljbj.getRcl());
+		 item.setJc(ljbj.getJc());
+		 item.setJd(ljbj.getJd());
+		 item.setBmccd(ljbj.getBmccd());
+
+		 List<ZtFymx> fymxList = Optional.ofNullable(ljbj.getFymxList()).orElse(new ArrayList<>());
+		 StringBuilder fyInfo = new StringBuilder();
+
+		 Double zfy = 0.0;
+		 for (ZtFymx ztFymx : fymxList) {
+			 String name = FyTypeEnum.getTextByValue(ztFymx.getType());
+			 ztFymx.setName(name);
+			 zfy += ztFymx.getFy();
+
+			String temp = ztFymx.getName()+": "+ztFymx.getFy()+";\n";
+			fyInfo.append(temp);
+		 }
+		 item.setFyxq(fyInfo.toString());
+
+		 // 计算总费用
+		 item.setZfy(zfy);
+		 if (zfy>0){
+			 item.setDj(ljbj.getZfy()/ljbj.getNum());
+		 }else {
+			 item.setDj(0.0);
+		 }
+		 item.setNum(ljbj.getNum());
+		 item.setZfy(ljbj.getZfy());
+		 return item;
+	 }
+
+	 /**
       * 通过excel导入数据
     *
     * @param request

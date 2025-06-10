@@ -11,6 +11,7 @@ import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.modules.ZtKhBj.entity.ZtKhBj;
+import org.jeecg.modules.ZtKhBj.entity.ZtLjbjExport;
 import org.jeecg.modules.ZtKhBj.service.IZtKhBjService;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -18,6 +19,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 
+import org.jeecg.modules.excel.util.ZtExcelExportUtil;
 import org.jeecg.modules.validation.AddAction;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
@@ -157,6 +159,24 @@ public class ZtKhBjController extends JeecgController<ZtKhBj, IZtKhBjService> {
 		}
 		return Result.OK(ztKhBj);
 	}
+
+	 /**
+	  * 归档
+	  * @param id
+	  * @return
+	  */
+	 @ApiOperation(value="客户报价主表-归档", notes="客户报价主表-归档询")
+	 @GetMapping(value = "/gdById")
+	 public Result<?> gdById(@RequestParam(name="id",required=true) String id) {
+		 ZtKhBj ztKhBj = ztKhBjService.getById(id);
+		 if(ztKhBj==null) {
+			 return Result.error("未找到对应数据");
+		 }
+		 ztKhBj.setState("1");
+		 ztKhBjService.updateById(ztKhBj);
+		 return Result.OK("归档成功");
+	 }
+
 
     /**
     * 导出excel

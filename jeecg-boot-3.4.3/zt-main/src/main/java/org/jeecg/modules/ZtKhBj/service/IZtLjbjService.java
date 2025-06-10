@@ -36,10 +36,25 @@ public interface IZtLjbjService extends IService<ZtLjbj> {
     void sbZipData(MultipartFile file,String id);
 
     /**
+     * 异步识别数据
+     * @param file
+     * @param id
+     */
+    public void sbZipDataAsync(MultipartFile file,String id);
+
+    /**
      * 识别数据
      * @param file
      */
     void sbZipData(File file, String id);
+
+
+    /**
+     * 异步识别数据
+     * @param file
+     * @param id
+     */
+    public void sbZipDataAsync(File file,String id);
 
 
     /**

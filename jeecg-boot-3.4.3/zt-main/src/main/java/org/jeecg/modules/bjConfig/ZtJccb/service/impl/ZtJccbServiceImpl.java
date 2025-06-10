@@ -7,6 +7,7 @@ import org.jeecg.modules.ZtKhBj.entity.ZtFymx;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import org.jeecg.modules.ZtKhBj.service.IZtFymxService;
 import org.jeecg.modules.bjConfig.ZtCcd.entity.ZtCcd;
+import org.jeecg.modules.bjConfig.ZtClcb.entity.ZtClcb;
 import org.jeecg.modules.bjConfig.ZtClcb.service.IZtClcbService;
 import org.jeecg.modules.bjConfig.ZtJccb.entity.ZtJccb;
 import org.jeecg.modules.bjConfig.ZtJccb.mapper.ZtJccbMapper;
@@ -107,28 +108,32 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
         String bz="未匹配到对应的机床,无法计算机加费";
         ZtJdcb jdItem = (ZtJdcb)map.get(FyTypeEnum.JD);
         ZtCcd ccdItem = (ZtCcd)map.get(FyTypeEnum.CCD);
+        // 获取真实加工时长系数
+        ZtClcb ztClcb = (ZtClcb)map.get(FyTypeEnum.CLF);
+        Double zsjgccXs = ztClcb.getZsjgccXs() == null ? 1 : ztClcb.getZsjgccXs();
         Double  jcdj=0.0;
         // 如果匹配到机床
         if (jc!=null){
             jcdj = jc.getGsdj();
             bz = "";
         }
-        Double jdxs=0.0;
+        Double jdxs=1.0;
         if (jdItem!=null){
             jdxs = jdItem.getXs();
         }else {
-            bz ="未匹配到处理精度；";
+            bz ="未匹配到处理精度；默认值为1.0";
         }
-        Double ccdxs=0.0;
+        Double ccdxs=1.0;
         if (ccdItem!=null){
             ccdxs = ccdItem.getXs();
         }else {
-            bz ="未匹配到粗糙度；";
+            bz ="未匹配到粗糙度；；默认值为1.0";
         }
         Double time = Double.valueOf(item.getJgTime()) / 3600;
 
         // 总费用
-        Double fy = jcdj * time *(1+jdxs+ccdxs) * num;
+        // 最低单价机床(元/小时) × 加工时长（小时）× 真实加工时长系数 × (精度系数 × 粗糙度系数) × 数量
+        Double fy = jcdj * time * zsjgccXs  *(jdxs*ccdxs) * num;
 
         jcdj = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(jcdj);
         time = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(time);
@@ -137,8 +142,8 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
         ZtFymx ztFymx = new ZtFymx();
         ztFymx.setType(FyTypeEnum.JJF.getValue());
         ztFymx.setFy(fy);
-        ztFymx.setJsgsInfo("最低单价机床(元/小时) × 加工时长（小时） × (1 + 精度系数 + 粗糙度系数) × 数量");
-        ztFymx.setJsgs(jcdj+"*"+time+"*(1+"+jdxs+"+"+ccdxs+")"+"*"+num);
+        ztFymx.setJsgsInfo("最低单价机床(元/小时) × 加工时长（小时）× 真实加工时长系数  × (精度系数 × 粗糙度系数)  × 数量");
+        ztFymx.setJsgs(jcdj+"*"+time+"*"+zsjgccXs+"*("+jdxs+"*"+ccdxs+")"+"*"+num);
         ztFymx.setPx(px);
         ztFymx.setBz(bz);
         ztFymx.setMainId(item.getId());
