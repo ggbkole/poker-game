@@ -34,7 +34,7 @@ import java.util.stream.Collectors;
  */
 @Component
 @Slf4j
-@ServerEndpoint("/ZtWebsocket/{linkType}/{userId}")
+@ServerEndpoint("/websocket/{linkType}/{userId}")
 public class ZtWebSocket {
 
     /**线程安全Map*/
@@ -60,7 +60,7 @@ public class ZtWebSocket {
         try {
             LinkSocketVo linkSocket = new LinkSocketVo(linkType,userId,session);
             SESSION_POOL.put(linkSocket.getId(), linkSocket);
-            log.info("【系统 WebSocket】{}:有新的连接，总链接数为{}:",linkType,SESSION_POOL.size());
+            log.info("【系统 ZtWebSocket】{}:有新的连接，总链接数为{}:",linkType,SESSION_POOL.size());
             this.initSend(linkType,userId);
         } catch (Exception e) {
         }
@@ -116,7 +116,7 @@ public class ZtWebSocket {
             LinkSocketVo linkSocket= SESSION_POOL.get(session.getId());
             if (linkSocket!=null){
                 SESSION_POOL.remove(session.getId());
-                log.info("【系统 WebSocket】{}连接断开，总数为{}:", linkSocket.getLinkType() ,SESSION_POOL.size());
+                log.info("【系统 ZtWebSocket】{}连接断开，总数为{}:", linkSocket.getLinkType() ,SESSION_POOL.size());
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -131,7 +131,7 @@ public class ZtWebSocket {
      */
     @OnError
     public void onError(Session session, Throwable t) {
-        log.warn("【系统 WebSocket】消息出现错误");
+        log.warn("【系统 ZtWebSocket】消息出现错误{}",t.getStackTrace());
     }
 
     /**
@@ -147,7 +147,7 @@ public class ZtWebSocket {
     public void onMessage(String message, Session session,@PathParam(value = "userId") String userId) {
         // 心跳响应
         if(!"ping".equals(message) && !WebsocketConst.CMD_CHECK.equals(message)){
-            log.info("【系统 WebSocket】收到客户端消息:" + message);
+            log.info("【系统 ZtWebSocket】收到客户端消息:" + message);
         }
         //如果不是 JSON 格式就直接发送 这个是发送给自己
         if (!isJSONValid(message)){
@@ -265,7 +265,7 @@ public class ZtWebSocket {
      * @param message 消息
      */
     public SendMessageStatusVo pushMessage(SocketLinkTypeEnum linkTypeEnum, String userId, String message) {
-        log.info("【系统 WebSocket】推送消息给【{}】用户{}:{}",linkTypeEnum.getText(),userId,message);
+        log.info("【系统 ZtWebSocket】推送消息给【{}】用户{}:{}",linkTypeEnum.getText(),userId,message);
         SendMessageStatusVo  messageStatus = new SendMessageStatusVo();
         messageStatus.setToUserId(userId);
         messageStatus.setSuccess(false);
@@ -284,7 +284,7 @@ public class ZtWebSocket {
                 }
                 Session session = socketVo.getSession();
                 synchronized (session){
-                    log.info("【系统 WebSocket】推送单人消息:" + message);
+                    log.info("【系统 ZtWebSocket】推送单人消息:" + message);
                     session.getBasicRemote().sendText(message);
                     messageStatus.setLinkType(socketVo.getLinkType());
                     messageStatus.setSuccess(true);
@@ -333,16 +333,16 @@ public class ZtWebSocket {
 
 
     /**
-     * 定时任务，每 1 分钟检查一次是否有超过 2 分钟没有心跳的连接
+     * 定时任务，每 1 分钟检查一次是否有超过 3 分钟没有心跳的连接
      */
     public static void checkHeartbeat() {
         long now = System.currentTimeMillis();
-        long fiveMinutes = 2 * 60 * 1000;
+        long fiveMinutes = 3 * 60 * 1000;
         for (Map.Entry<String, LinkSocketVo> entry : SESSION_POOL.entrySet()) {
             LinkSocketVo linkSocket = entry.getValue();
             if (now - linkSocket.getLastHeartbeatTime() > fiveMinutes) {
                 SESSION_POOL.remove(entry.getKey());
-                log.info("【系统 WebSocket】{}连接因 2 分钟无心跳被清除，总数为{}:", linkSocket.getLinkType() ,SESSION_POOL.size());
+                log.info("【系统 ZtWebSocket】{}连接因 3 分钟无心跳被清除，总数为{}:", linkSocket.getLinkType() ,SESSION_POOL.size());
             }
         }
     }
