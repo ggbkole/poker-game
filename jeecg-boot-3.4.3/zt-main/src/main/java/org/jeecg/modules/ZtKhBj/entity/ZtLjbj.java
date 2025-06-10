@@ -139,9 +139,25 @@ public class ZtLjbj implements Serializable {
     @ApiModelProperty(value = "报价主表id")
     private java.lang.String mainId;
 
-	/**材料密度(g/ cm³)*/
-	@TableField(exist = false)
+	/**材料密度(g/ cm³)  (匹配出来的)*/
+	@Excel(name = "材料密度", width = 15)
+	@ApiModelProperty(value = "材料密度")
 	private java.lang.Double clMd;
+
+	/**
+	 * 毛重(算出来的)
+	 */
+	@Excel(name = "毛重", width = 15)
+	@ApiModelProperty(value = "毛重")
+	private Double  mz;
+
+	/**
+	 * 净重(算出来的)
+	 */
+	@Excel(name = "净重", width = 15)
+	@ApiModelProperty(value = "净重")
+	private Double  jz;
+
 
 
 	/**
@@ -155,6 +171,9 @@ public class ZtLjbj implements Serializable {
 	 */
 	@TableField(exist = false)
 	private Double  zfy;
+
+
+
 
 
 	/**

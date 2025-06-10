@@ -18,9 +18,9 @@ public class ChatVo {
 
 
     public ChatVo() {
-        this.model="qwen2.5vl:7b";
+//        this.model="qwen2.5vl:7b";
         this.model="mistral-small3.1:latest";
-//        this.model="PetrosStav/gemma3-tools:12b";
+        this.model="qwen2.5vl:32b";
         this.stream=false;
         this.format = new Format();
         Map<String,Object> optionsMap = new HashMap<>();
