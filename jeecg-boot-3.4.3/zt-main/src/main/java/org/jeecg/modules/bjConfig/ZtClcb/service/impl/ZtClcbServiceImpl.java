@@ -77,6 +77,9 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
         }
         // 毛重
         Double mz = item.gainMz();
+        item.setMz(mz);
+        // 设置净重
+        item.setJz(item.gainJz());
         Integer num = item.getNum();
         Double fy = mz * hsdj*num;
 
