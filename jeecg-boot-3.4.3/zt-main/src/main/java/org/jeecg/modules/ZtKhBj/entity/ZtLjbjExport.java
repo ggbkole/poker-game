@@ -20,7 +20,9 @@ public class ZtLjbjExport {
     @Excel(name = "名称", width = 15)
     private String name;
 
-
+    /**3d文件列表*/
+    @Excel(name = "3d模型",width = 50,height = 50,type = 2 )
+    private java.lang.String mxPng;
 
 
     @Excel(name = "实际体积（cm3）", width = 15,groupName = "参数")
@@ -31,7 +33,7 @@ public class ZtLjbjExport {
     private java.lang.Double bmj;
 
     /**毛坯尺寸(mm)*/
-    @Excel(name = "毛坯尺寸(mm)", width = 15 ,groupName = "参数")
+    @Excel(name = "毛坯尺寸(mm)", width = 20 ,groupName = "参数")
     private java.lang.String mpcc;
     /**
      * 毛重(算出来的)
@@ -43,14 +45,6 @@ public class ZtLjbjExport {
      */
     @Excel(name = "净重（kg）", width = 15 ,groupName = "参数")
     private Double  jz;
-
-
-
-
-    /**3d文件列表*/
-    @Excel(name = "3d模型", width=150,height = 150,type=2)
-    private java.lang.String mxPng;
-
 
     /**材料*/
     @Excel(name = "材料", width = 15, dictTable = "zt_clcb", dicText = "czmc", dicCode = "czmc" ,groupName = "加工要求")
