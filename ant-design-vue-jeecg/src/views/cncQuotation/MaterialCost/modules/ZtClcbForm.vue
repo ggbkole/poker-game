@@ -71,7 +71,13 @@ export default {
         sm: { span: 16 }
       },
       confirmLoading: false,
-      validatorRules: {},
+      validatorRules: {
+        czlx: [{ required: true, message: '请选择材质类型!', trigger: 'change' }],
+        czmc: [{ required: true, message: '请输入材质名称!', trigger: 'blur' }],
+        md: [{ required: true, message: '请输入密度(g/ cm³)!', trigger: 'blur' }],
+        hsdj: [{ required: true, message: '请输入含税单价 (元/kg)!', trigger: 'blur' }],
+        zsjgccXs: [{ required: true, message: '请输入真实加工时长系数!', trigger: 'blur' }]
+      },
       url: {
         add: '/ZtClcb/ztClcb/add',
         edit: '/ZtClcb/ztClcb/edit',

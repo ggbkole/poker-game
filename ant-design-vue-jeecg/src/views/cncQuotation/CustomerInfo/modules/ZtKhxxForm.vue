@@ -63,7 +63,12 @@ export default {
         sm: { span: 16 }
       },
       confirmLoading: false,
-      validatorRules: {},
+      validatorRules: {
+        name: [{ required: true, message: '请输入客户名称!', trigger: 'blur' }],
+        dw: [{ required: true, message: '请输入单位!', trigger: 'blur' }],
+        sjhm: [{ required: true, message: '请输入手机号码!', trigger: 'blur' }],
+        lrl: [{ required: true, message: '请输入利润率!', trigger: 'blur' }]
+      },
       url: {
         add: '/ZtKhxx/ztKhxx/add',
         edit: '/ZtKhxx/ztKhxx/edit',

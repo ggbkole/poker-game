@@ -11,13 +11,13 @@
       @close="close"
     >
       <!-- src="http://prj.gdzt.net.cn:7010/zt-bjtl/sys/common/static/ddadadq(1)_1747641603810.stl" -->
-      <a-spin :spinning="spinning">
-        <div class="container">
-          <!-- {{ url }} -->
-          <!-- <a-button style="position: absolute;top: 0;left: 0;" type="primary" @click="handleChange">
+      <div class="container">
+        <!-- {{ url }} -->
+        <!-- <a-button style="position: absolute;top: 0;left: 0;" type="primary" @click="handleChange">
             切换图纸
-          </a-button> -->
-          <div :class="{ content: true, content2: !preview }">
+        </a-button>-->
+        <div :class="{ content: true, content2: !preview }">
+          <a-spin :spinning="spinning">
             <model-stl
               v-if="visible2 && isShow"
               :scale="{ x: 0.65, y: 0.65, z: 0.65 }"
@@ -26,41 +26,39 @@
               @on-error="loadError"
               @on-progress="progress"
             />
-            <div class="tuzImg" v-if="!isShow">
-              <!-- @click="lookPdf(getImgView(model.mc))" -->
-              <img
-                style="width: 100%;height: 100%;"
-                class="img"
-                @click="showPreview"
-                :src="getImgView(model.mc)"
-                height="100%"
-                alt=""
-              />
-            </div>
-            <p v-if="errInfo">
-              {{ errInfo }}
-            </p>
-            <div class="flex-center">
-              <a-button type="primary" @click="handleChange"> 切换 {{ !isShow ? '模型' : '图纸' }} </a-button>
-            </div>
+          </a-spin>
+          <div class="tuzImg" v-if="!isShow">
+            <!-- @click="lookPdf(getImgView(model.mc))" -->
+            <img
+              style="width: 100%;height: 100%;"
+              class="img"
+              @click="showPreview"
+              :src="getImgView(model.mc)"
+              height="100%"
+              alt
+            />
           </div>
-          <template v-if="!preview">
-            <div class="right">
-              <!-- 插槽 -->
-              <slot></slot>
-            </div>
-          </template>
+          <p v-if="errInfo">{{ errInfo }}</p>
+          <div class="flex-center">
+            <a-button type="primary" @click="handleChange">切换 {{ !isShow ? '模型' : '图纸' }}</a-button>
+          </div>
         </div>
-      </a-spin>
+        <template v-if="!preview">
+          <div class="right">
+            <!-- 插槽 -->
+            <slot></slot>
+          </div>
+        </template>
+      </div>
       <!-- 预览弹窗 -->
-      <div v-if="previewVisible" class="preview-modal" @click="closePreview">
+      <!-- <div v-if="previewVisible" class="preview-modal" @click="closePreview">
         <img :src="getImgView(model.mc)" alt="预览图片" class="preview-img" />
         <a-icon
           type="close-circle"
           @click="closePreview"
           style="position: fixed; top: 2vh; right: 1vw; color: #fff;font-size: 20px;"
         />
-      </div>
+      </div> -->
     </a-drawer>
   </div>
 </template>
@@ -71,6 +69,7 @@ import { ModelStl } from 'vue-3d-model'
 import { getFileAccessHttpUrl } from '@/api/manage'
 import { mixinDevice } from '@/utils/mixin'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
+
 export default {
   name: 'PreviewFile',
   components: { ModelStl },
@@ -110,19 +109,30 @@ export default {
   methods: {
     handleChange() {
       this.isShow = !this.isShow
+      if (this.isShow) {
+        this.spinning = true
+      }
       console.log('this.isShow', this.isShow)
     },
+    show() {
+      this.$viewerApi({
+        images: [this.getImgView(this.model.mc)]
+      })
+    },
     showPreview() {
-      this.previewVisible = true
+      // this.previewVisible = true
+      this.show()
     },
-    closePreview() {
-      this.previewVisible = false
-    },
+    // closePreview() {
+    //   this.previewVisible = false
+    // },
     init(item) {
       this.model = item
       this.url = this.getImgView(item.threeDFile)
       this.visible2 = true
-      this.spinning = true
+      if (this.isShow) {
+        this.spinning = true
+      }
       console.log('item-----------------', item.threeDFile)
     },
     progress(val) {

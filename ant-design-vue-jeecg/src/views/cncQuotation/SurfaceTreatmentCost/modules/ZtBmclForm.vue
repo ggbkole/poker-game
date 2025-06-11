@@ -24,6 +24,7 @@
                 v-model="model.mjdj"
                 placeholder="请输入按面积核算的成本单价(元/dm²)"
                 style="width: 100%"
+                :min="0"
               />
             </a-form-model-item>
           </a-col>
@@ -38,6 +39,7 @@
                 v-model="model.zldj"
                 placeholder="请输入按重量核算的成本单价(元/kg)"
                 style="width: 100%"
+                :min="0"
               />
             </a-form-model-item>
           </a-col>
@@ -52,12 +54,13 @@
                 v-model="model.sldj"
                 placeholder="请输入按数量核算的成本单价(元/件）"
                 style="width: 100%"
+                :min="0"
               />
             </a-form-model-item>
           </a-col>
           <a-col :span="24">
             <a-form-model-item label="最低消费" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="zdxf">
-              <a-input-number v-model="model.zdxf" placeholder="请输入最低消费" style="width: 100%" />
+              <a-input-number v-model="model.zdxf" placeholder="请输入最低消费" style="width: 100%" :min="0" />
             </a-form-model-item>
           </a-col>
         </a-row>
@@ -93,7 +96,14 @@ export default {
         sm: { span: 16 }
       },
       confirmLoading: false,
-      validatorRules: {},
+      validatorRules: {
+        type: [{ required: true, message: '请输入表面处理类型!', trigger: 'blur' }],
+        name: [{ required: true, message: '请输入表面处理名称!', trigger: 'blur' }],
+        mjdj: [{ required: true, message: '请输入按面积核算的成本单价(元/dm²)!', trigger: 'blur' }],
+        zldj: [{ required: true, message: '请输入按重量核算的成本单价(元/kg)!', trigger: 'blur' }],
+        sldj: [{ required: true, message: '请输入按数量核算的成本单价(元/件）!', trigger: 'blur' }],
+        zdxf: [{ required: true, message: '请输入最低消费!', trigger: 'blur' }]
+      },
       url: {
         add: '/ZtBmcl/ztBmcl/add',
         edit: '/ZtBmcl/ztBmcl/edit',

@@ -515,7 +515,8 @@ export default {
     },
     downAllFile() {},
     handleClickExportXls() {
-      this.$refs.ZtLjbjListRef.handleExportXls('零件列表')
+      const { dh, kh_dictText } = this.itemInfo
+      this.$refs.ZtLjbjListRef.handleExportXls(`${dh}-${kh_dictText}零件列表`)
     },
     getCompData(value) {
       // console.log('getCompData', value)
@@ -544,7 +545,7 @@ export default {
     openExpense() {
       this.$refs.expense.init()
     },
-    handleEdit(item, preview) {
+    handleEdit(item, preview, twoFile) {
       // console.log('handleEdit----------', item, preview)
       item.threeDFile = item.files.split(',').filter(item => item.includes('.stl'))[0]
       console.log('handleEdit----------', item, preview)
@@ -552,9 +553,24 @@ export default {
         this.$message.warning('文件不存在')
         return
       }
+      this.previewType = preview // 是否预览模式
+      console.log('preview', preview)
+      console.log('twoFile,', twoFile)
+      if (twoFile) {
+        this.visible = true
+        this.$nextTick(() => {
+          this.EditInfo = item
+          if (!this.previewType) {
+            this.$refs.operatingAreaRef.init(item)
+          }
+          this.$refs.previewFileAndEditRef.handleChange() // 切换图纸
+          this.$refs.previewFileAndEditRef.init(item)
+        })
+        return
+      }
       const result = this.isThreeDModelFile(item.threeDFile)
-      this.previewType = preview
       if (result) {
+        // 查看模型
         this.visible = true
         this.$nextTick(() => {
           this.EditInfo = item
@@ -564,12 +580,22 @@ export default {
           this.$refs.previewFileAndEditRef.init(item)
         })
       } else {
-        this.pdfVisible = true
-        const url = this.getImgView(item.threeDFile)
-        this.urlArr = [url]
-        this.$nextTick(() => {
-          this.$refs.operatingAreaRef2.init(item)
-        })
+        // 查看图纸
+        // this.visible = true
+        // this.$nextTick(() => {
+        //   this.EditInfo = item
+        //   if (!this.previewType) {
+        //     this.$refs.operatingAreaRef.init(item)
+        //   }
+        //   this.$refs.previewFileAndEditRef.handleChange() // 切换图纸
+        //   this.$refs.previewFileAndEditRef.init(item)
+        // })
+        // this.pdfVisible = true
+        // const url = this.getImgView(item.threeDFile)
+        // this.urlArr = [url]
+        // this.$nextTick(() => {
+        //   this.$refs.operatingAreaRef2.init(item)
+        // })
       }
     },
     isThreeDModelFile(filename) {

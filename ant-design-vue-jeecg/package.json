@@ -43,6 +43,8 @@
     "shapefile": "^0.6.6",
     "spark-md5": "^3.0.2",
     "tinymce": "^5.10.7",
+    "v-viewer": "^1.7.4",
+    "viewerjs": "^1.11.7",
     "viser-vue": "^2.4.8",
     "vue": "^2.6.10",
     "vue-3d-model": "^1.4.1",

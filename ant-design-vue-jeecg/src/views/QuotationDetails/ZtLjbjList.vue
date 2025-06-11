@@ -145,8 +145,9 @@
             <div style="display: flex;align-items: center;">
               <div class="file_img">
                 <span v-if="!record && !record" style="font-size: 12px;font-style: italic;">无图片</span>
+                <!-- @click="lookPdf(getImgView(record.twoDFile))" -->
                 <img
-                  @click="lookPdf(getImgView(record.twoDFile))"
+                  @click="preview(record, true, true)"
                   class="img"
                   v-else
                   :src="getImgView(record.mc)"
@@ -158,7 +159,13 @@
 
               <div style="margin-left: 12px;" class="file_img">
                 <span v-if="!record && !record.threeDFileLst" style="font-size: 12px;font-style: italic;">无图片</span>
-                <img class="img" v-else @click="preview(record, true)" :src="getImgView(record.threeDFileLst)" alt="" />
+                <img
+                  class="img"
+                  v-else
+                  @click="preview(record, true, false)"
+                  :src="getImgView(record.threeDFileLst)"
+                  alt=""
+                />
               </div>
             </div>
             <div class="info info_file" style="width: 140px;">
@@ -669,8 +676,9 @@ export default {
       })
     },
     // 点击图片预览
-    preview(item) {
-      this.$emit('preview', item, true) // 预览
+    preview(item, previewShow, twoFile) {
+      console.log('111', item, true, twoFile)
+      this.$emit('preview', item, previewShow, twoFile) // 预览
     },
     // 数据处理
     filterData(item) {

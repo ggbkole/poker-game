@@ -196,15 +196,6 @@
         <a-button v-if="!disableSubmit" @click="handleOk" type="primary" style="margin-bottom: 0;">提交</a-button> -->
       </div>
     </div>
-    <!-- 预览弹窗 -->
-    <div v-if="previewVisible" class="preview-modal" @click="closePreview">
-      <img :src="imgUrl" alt="预览图片" class="preview-img" />
-      <a-icon
-        type="close-circle"
-        @click="closePreview"
-        style="position: fixed; top: 2vh; right: 1vw; color: #fff;font-size: 20px;"
-      />
-    </div>
     <!-- <zt-ljbj-form ref="realForm" @ok="submitCallback" :disabled="disableSubmit" normal></zt-ljbj-form> -->
   </a-drawer>
 </template>
@@ -246,11 +237,12 @@ export default {
   mounted() {},
   methods: {
     preview() {
-      this.$emit('preview', this.model)
+      this.$emit('preview', this.model, true)
     },
     showPreview(url) {
-      this.previewVisible = true
-      this.imgUrl = this.getImgView(url)
+      this.$viewerApi({
+        images: [this.getImgView(url)]
+      })
     },
     closePreview() {
       this.imgUrl = ''

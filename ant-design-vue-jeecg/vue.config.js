@@ -14,6 +14,7 @@ module.exports = {
    */
   // 如果你不需要生产环境的 source map，可以将其设置为 false 以加速生产环境构建。
   productionSourceMap: false,
+  outputDir: 'zt-bjtl',
   // 打包app时放开该配置
   // publicPath:'./',
   configureWebpack: config => {
@@ -90,7 +91,7 @@ module.exports = {
         target: '192.168.0.124:8083', // 请求本地 需要jeecg-boot后台项目
         ws: true,
         changeOrigin: true
-      },
+      }
       // // // 代理WebSocket请求
       // '/ws': {
       //   target: '192.168.0.124:8083', // WebSocket服务器地址
@@ -99,16 +100,15 @@ module.exports = {
       //   pathRewrite: {
       //     '^/ws': '' // 重写路径（可选）
       //   }
+    },
+    watchOptions: {
+      ignored: [
+        '**/hiberfil.sys',
+        '**/DumpStack.log.tmp',
+        '**/node_modules/**'
+      ]
     }
   },
-  watchOptions: {
-    ignored: [
-      '**/hiberfil.sys',
-      '**/DumpStack.log.tmp',
-      '**/node_modules/**'
-    ]
-  }
-},
 
   lintOnSave: undefined
 }
