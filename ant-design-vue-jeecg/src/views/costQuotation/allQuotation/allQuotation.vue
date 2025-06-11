@@ -198,11 +198,12 @@ export default {
     }
   },
   created() {
-    // this.queryParam.state = '0'
-    // this.loadData()
+    this.queryParam.state = '0'
+    this.loadData()
     this.getSuperFieldList()
   },
   activated() {
+    console.log('activated')
     this.queryParam.state = '0'
     this.loadData()
   },

@@ -215,10 +215,44 @@ export function uploadAction(url, parameter) {
     url: url,
     data: parameter,
     method: 'post',
+    timeout: 60 * 1000,
     headers: {
       'Content-Type': 'multipart/form-data',  // 文件上传
     },
   })
+}
+
+/**
+ * 文件上传 用于上传zip监控进度
+ * @param url
+ * @param parameter
+ * @returns {*}
+ */
+export function uploadZipAction(url, parameter, onProgress, msgId) {
+
+  return axios.post(url, parameter, {
+    timeout: 60 * 1000,
+    onUploadProgress: ({ total, loaded }) => {
+      // 更新进度（0~100）
+      console.log('{ percent: Math.round((loaded / total) * 100) }, file', { percent: Math.round((loaded / total) * 100) })
+      onProgress({ percent: Math.round((loaded / total) * 100), msgId });
+    },
+  })
+
+  // return axios({
+  //   url: url,
+  //   data: parameter,
+  //   method: 'post',
+  //   timeout: 60 * 1000,
+  //   headers: {
+  //     'Content-Type': 'multipart/form-data',  // 文件上传
+  //   },
+  //   onUploadProgress: ({ total, loaded }) => {
+  //     // 更新进度（0~100）
+  //     console.log('{ percent: Math.round((loaded / total) * 100) }, file', { percent: Math.round((loaded / total) * 100) }, file)
+  //     // onProgress({ percent: Math.round((loaded / total) * 100) }, file);
+  //   },
+  // })
 }
 
 /**

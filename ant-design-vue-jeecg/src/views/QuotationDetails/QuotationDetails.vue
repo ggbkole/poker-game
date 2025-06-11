@@ -1,6 +1,41 @@
 <template>
   <div>
     <a-card style="border: none;">
+      <a-card
+        style="position: fixed;top: 0;left: 0;width: 30vw;height: auto;background-color: #fff;z-index: 1000;"
+        class="box"
+      >
+        <a-button type="primary" @click="zipFileList = []">重置</a-button>
+        <div style="width: 50%;margin: 10px auto;">
+          <a-progress v-if="!!zipFileList.length" :percent="progressValue" size="small" />
+        </div>
+        <a-table ref="table" size="middle" :scroll="{ x: true }" rowKey="id" :columns="columns" :dataSource="dataList2">
+          <!-- <template slot="msgId" slot-scope="text,record"></template> -->
+          <!-- <template slot="name" slot-scope="text,record"></template> -->
+          <template slot="status" slot-scope="text, record">
+            <span>{{ record.statusText }}</span>
+            <!-- <span v-if="text === '0'">上传中</span>
+            <span v-if="text === '1'">识别中</span> -->
+          </template>
+          <template slot="percent" slot-scope="text, record">
+            <a-progress v-if="record.status === 3" :percent="text" size="small" />
+            <!--  -->
+            <template v-if="record.status === 2">
+              <a-icon type="pause-circle" />
+            </template>
+            <template v-if="record.status === 1">
+              <a-icon type="sync" spin />
+            </template>
+            <template v-if="record.status === 4">
+              <!-- <a-icon type="pause-circle" /> -->
+              <a-icon type="pause-circle" />
+            </template>
+            <template v-if="record.status === 5">
+              <a-icon type="check-circle" theme="twoTone" two-tone-color="#52c41a" />
+            </template>
+          </template>
+        </a-table>
+      </a-card>
       <a-spin :spinning="spinning">
         <div class="QuotationDetails">
           <div class="quotation-info">
@@ -133,6 +168,19 @@
                   style="height: 100px;"
                   name="file"
                   accept=".zip"
+                  :file-list="zipFileList"
+                  :multiple="true"
+                  :showUploadList="false"
+                  :headers="tokenHeader"
+                  :action="uploadAction"
+                  :customRequest="customRequest"
+                  :beforeUpload="beforeUpload"
+                  @change="handleChange2"
+                >
+                  <!-- <a-upload-dragger
+                  style="height: 100px;"
+                  name="file"
+                  accept=".zip"
                   :multiple="true"
                   :showUploadList="false"
                   :data="uploadData"
@@ -140,7 +188,7 @@
                   :action="uploadAction"
                   :beforeUpload="beforeUpload"
                   @change="handleChange"
-                >
+                > -->
                   <!-- :directory="true" -->
 
                   <!-- 原来 -->
@@ -153,6 +201,7 @@
                   :data="uploadData"
                   :headers="tokenHeader"
                   :action="uploadAction"
+                  :beforeUpload="beforeUpload"
                   @change="handleChange"
                 > -->
                   <a-icon style="font-size: 24px;color: #1890FF;" type="cloud-upload" />
@@ -238,12 +287,11 @@ import JEllipsis from '@/components/jeecg/JEllipsis'
 import ZttlLjlbList from './modules/ZttlLjlbList.vue'
 import ZtLjbjList from './ZtLjbjList.vue'
 import { columns, dataSource, statusList } from './setting'
-import { getAction, getLongAction, postAction, putAction, deleteAction } from '@api/manage'
+import { getAction, uploadZipAction, getLongAction, postAction, putAction, deleteAction } from '@api/manage'
 import store from '@/store/'
 import { ACCESS_TOKEN } from '@/store/mutation-types'
 
 import { v4 as uuidv4 } from 'uuid'
-
 import Vue from 'vue'
 
 export default {
@@ -254,10 +302,51 @@ export default {
     importExcelUrl: function() {
       return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
     }
+    // remainingPercentage() {
+    //   const totalFiles = this.zipFileList.length
+    //   if (totalFiles) {
+    //     return 0
+    //   }
+    //   console.log('this.zipFileList', this.zipFileList)
+    //   const recognizedFiles = this.zipFileList.filter(file => file.status === 5 && file.success).length
+    //   console.log('recognizedFiles', recognizedFiles)
+    //   const remainingFiles = totalFiles - recognizedFiles
+    //   console.log('remainingFiles', remainingFiles)
+
+    //   if (this.zipFileList.every(file => file.status === 5 && file.success)) {
+    //     this.zipFileList = []
+    //     this.fileIds = []
+    //     if (remainingFiles / totalFiles === 1) {
+    //       this.initList()
+    //       this.getDetails()
+    //     }
+    //   }
+    //   return isFinite(remainingFiles / totalFiles) ? (remainingFiles / totalFiles) * 100 : 0
+    // }
+  },
+  watch: {
+    zipFileList: {
+      handler(val) {
+        const totalFiles = val.length
+        const recognizedFiles = val.filter(file => file.status === 5 && file.success).length
+        console.log('计算', recognizedFiles, totalFiles)
+        if (recognizedFiles / totalFiles === 1) {
+          this.initList()
+          this.getDetails()
+        }
+        this.dataList2 = this.zipFileList.filter(item => item.status).sort((a, b) => a.status - b.status)
+        // this.dataList2 = this.zipFileList.sort((a, b) => a.status - b.status)
+        const value = isFinite(recognizedFiles / totalFiles) ? (recognizedFiles / totalFiles) * 100 : 0
+        console.log('value', value)
+        this.progressValue = Number(value.toFixed(2))
+      },
+      deep: true
+    }
   },
   data() {
     return {
       description: '报价详情',
+      dataList2: [],
       columns,
       dataSource,
       statusList,
@@ -267,6 +356,32 @@ export default {
       uploadData: {
         id: ''
       },
+      columns: [
+        {
+          title: '消息id',
+          align: 'center',
+          dataIndex: 'msgId',
+          scopedSlots: { customRender: 'msgId' }
+        },
+        {
+          title: '文件名',
+          align: 'center',
+          dataIndex: 'name',
+          scopedSlots: { customRender: 'name' }
+        },
+        {
+          title: '状态',
+          align: 'center',
+          dataIndex: 'status',
+          scopedSlots: { customRender: 'status' }
+        },
+        {
+          title: '进度',
+          align: 'center',
+          dataIndex: 'percent',
+          scopedSlots: { customRender: 'percent' }
+        }
+      ],
       previewType: false,
       spinning: true,
       uploadShow: false,
@@ -277,6 +392,9 @@ export default {
         kh: '',
         bjjd: ''
       },
+      zipFileList: [],
+      debounceTimer: null, // 用于防抖的定时器
+      debounceDuration: 300, // 防抖时间间隔（毫秒）
       fileIds: [],
       url: {
         // list: '/ztbj/zttlBmclcb/test',
@@ -296,6 +414,7 @@ export default {
       dataList: [],
       aiIdentifyTP: {},
       EditInfo: {},
+      progressValue: 0,
       // socket相关
       websock: null,
       lockReconnect: false,
@@ -319,20 +438,141 @@ export default {
   },
   mounted() {
     this.initWebSocket()
-
+    this.heartCheckFun()
     // setTimeout(() => {
     //   this.visible = true
     // }, 3000)
   },
   destroyed: function() {
+    // 在组件卸载前清除定时器
+    if (this.debounceTimer) {
+      clearTimeout(this.debounceTimer)
+    }
     // 离开页面生命周期函数
     this.websocketOnclose()
   },
   methods: {
     beforeUpload(file, fileList) {
-      this.uploadData.msgId = this.getUuid()
-      this.fileIds = [...this.fileIds, 'aiZipUpload-' + this.uploadData.msgId]
-      return true
+      console.log('file', file)
+      console.log('beforeUpload', fileList)
+      fileList.forEach(item => {
+        if (!item.msgId) {
+          const msgId = this.getUuid()
+          item.msgId = msgId
+          this.fileIds = [...this.fileIds, 'aiZipUpload-' + msgId]
+        }
+      })
+      // this.uploadData.msgId = this.getUuid()
+      // this.fileIds = [...this.fileIds, 'aiZipUpload-' + this.uploadData.msgId]
+      return false
+    },
+
+    customRequest({ file, onProgress, onSuccess, onError }) {
+      console.log('file', file)
+      const formData = new FormData()
+      formData.append('file', file)
+      formData.append('id', this.zttlBjdId)
+      // const msgId = this.getUuid()
+      formData.append('msgId', file.msgId)
+      // this.fileIds = [...this.fileIds, 'aiZipUpload-' + msgId]
+      return uploadZipAction(this.uploadAction, formData, onProgress, file)
+    },
+    handleChange2({ file, fileList, event }) {
+      // 清除之前的定时器
+      if (this.debounceTimer) {
+        clearTimeout(this.debounceTimer)
+      }
+      // 设置新的定时器，延迟执行处理逻辑
+      this.debounceTimer = setTimeout(() => {
+        console.log('handleChange2--------------------')
+        console.log('file', file)
+        console.log('fileList', fileList)
+        console.log('event', event)
+        // 更新 fileList
+
+        this.zipFileList = fileList.map(item => {
+          return {
+            ...item,
+            statusText: '等待上传',
+            status: '3'
+          }
+        })
+        // 判断是否为最后一次触发
+        console.log('this.zipFileList', this.zipFileList.length === fileList.length)
+        this.uploadZips(this.zipFileList)
+      }, this.debounceDuration)
+    },
+    // 逐个上传压缩包
+    async uploadZips(list) {
+      console.log('list', list)
+      const requestList = list.map(file => {
+        const obj = {
+          url: this.uploadAction,
+          formData: null,
+          msgId: file.msgId,
+          name: file.name
+        }
+        const formData = new FormData()
+        formData.append('file', file.originFileObj)
+        formData.append('id', this.zttlBjdId)
+        formData.append('msgId', file.msgId)
+        obj.formData = formData
+        // uploadZipAction(
+        //   this.uploadAction,
+        //   formData,
+        //   val => {
+        //     console.log('val', val)
+        //   },
+        //   file.msgId
+        // )
+        return obj
+      })
+      console.log('requestList', requestList)
+      // 按顺序执行多个请求（串行）
+      for (const item of requestList) {
+        try {
+          const res = await uploadZipAction(
+            this.uploadAction,
+            item.formData,
+            ({ percent, msgId }) => {
+              // console.log('percent', percent)
+              // console.log('msgId', msgId)
+              this.zipFileList.find(i => i.msgId === msgId).percent = percent // 更新进度
+              this.zipFileList.find(i => i.msgId === msgId).status = 3 //
+              this.zipFileList.find(i => i.msgId === msgId).statusText = '上传中' //
+              console.log('msgId-----进度', msgId)
+            },
+            item.msgId
+          )
+          if (res.code === 200) {
+            console.log('code2000', res)
+            // if (JSON.parse(res.result)) {
+            //   const info = JSON.parse(res.result)
+            //   console.log('http-----------------', info)
+            //   this.zipFileList.find(i => i.msgId === info.msgId).status = info.state
+            //   this.zipFileList.find(i => i.msgId === info.msgId).statusText = info.msg
+            // }
+          } else {
+            const info = JSON.parse(res.result)
+            console.log('http-----------------', info)
+            this.zipFileList.find(i => i.msgId === info.msgId).status = info.state
+            this.zipFileList.find(i => i.msgId === info.msgId).statusText = info.msg
+          }
+          // const msgId = item.msgId
+          // if (res.code === 200 && res.success) {
+          //   this.zipFileList.find(i => i.msgId === msgId).percent = 50 // 更新进度
+          //   this.zipFileList.find(i => i.msgId === msgId).status = '1' //
+          //   this.zipFileList.find(i => i.msgId === msgId).statusText = '识别中' //
+          // } else {
+          //   this.zipFileList.find(i => i.msgId === msgId).status = '5' //
+          //   this.zipFileList.find(i => i.msgId === msgId).statusText = '上传失败' //
+          //   this.zipFileList.find(i => i.msgId === msgId).percent = 0 //
+          // }
+        } catch (e) {
+          console.log(e)
+          this.$message.error(`${item.name}上传失败,${e}`)
+        }
+      }
     },
     initWebSocket: function() {
       // WebSocket与普通的请求所用协议有所不同，ws等同于http，wss等同于https
@@ -356,7 +596,7 @@ export default {
     websocketOnopen: function() {
       console.log('WebSocket连接成功')
       //心跳检测重置
-      // this.heartCheck.reset().start()
+      this.heartCheck.reset().start()
     },
     websocketOnerror: function(e) {
       console.log('WebSocket连接发生错误，第%s次', this.wsConnectErrorTime)
@@ -374,26 +614,30 @@ export default {
       console.log('-----接收消息-------', e.data)
       let data = eval('(' + e.data + ')') //解析对象
       console.log('websocketOnmessage', data)
-      console.log('fileIds', this.fileIds)
-      if (this.fileIds.includes(data.cmd)) {
-        this.spinning = false
-        if (data.msgTxt === '识别成功') {
-          this.$message.success(data.msgTxt)
-          this.getDetails()
-          this.initList()
-        } else {
-          this.$message.error(data.msgTxt)
+      // if (JSON.parse(data.msgTxt)) {
+      //   const info = JSON.parse(data.msgTxt)
+      //   this.zipFileList.find(i => 'aiZipUpload-' + i.msgId === data.cmd).status = info.state
+      //   // if(!info.success && info.state === 5){
+      //   // }
+      //   this.zipFileList.find(i => 'aiZipUpload-' + i.msgId === data.cmd).statusText = info.msg
+      //   this.zipFileList.find(i => 'aiZipUpload-' + i.msgId === data.cmd).percent = 100
+      // }
+      if (data.cmd === 'heartcheck') {
+      } else {
+        if (JSON.parse(data.msgTxt)) {
+          setTimeout(() => {
+            const info = JSON.parse(data.msgTxt)
+            console.log('websoket------------------', info)
+            this.zipFileList.find(i => i.msgId === info.msgId).status = info.state
+            this.zipFileList.find(i => i.msgId === info.msgId).statusText = info.msg
+            this.zipFileList.find(i => i.msgId === info.msgId).success = info.success
+            if (info.state === 5 && info.success) {
+              // this.getDetails()
+              // this.initList()
+            }
+          }, 20)
         }
       }
-
-      // this.voiceBroadcast(data.msgTxt)
-      // if (data.cmd == 'topic') {
-      //   //系统通知
-      //   this.loadData()
-      // } else if (data.cmd == 'user') {
-      //   //用户消息
-      //   this.loadData()
-      // }
       //心跳检测重置
       this.heartCheck.reset().start()
     },
@@ -404,6 +648,7 @@ export default {
       }
       // this.reconnect()
     },
+
     websocketSend(text) {
       // 数据发送
       try {
@@ -533,17 +778,21 @@ export default {
       this.dataList = value
       this.getDetails()
     },
+
     handleChange({ file, fileList, event }) {
       // console.log('file', file)
       // console.log('fileList', fileList)
       // console.log('event', event)
       console.log('file', file)
       console.log('file.response', file.response)
+      // 接口响应
       if (file.response && file.response.code === 500) {
         this.$message.error(file.response.message)
         this.spinning = false
         return
       }
+      // 进度
+      console.log('percent', file.percent)
       if (file.status === 'done') {
         this.spinning = true
         // console.log('file', file)
@@ -561,6 +810,7 @@ export default {
       }
       this.isShow = true
     },
+
     openExpense() {
       this.$refs.expense.init()
     },

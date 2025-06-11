@@ -124,7 +124,7 @@ import ZtKhBjModal from './modules/ZtKhBjModal'
 import { getAction, postAction, putAction } from '@/api/manage'
 
 export default {
-  name: 'ZtKhBjList',
+  name: 'historyQuotationBjList',
   mixins: [JeecgListMixin, mixinDevice],
   components: {
     ZtKhBjModal

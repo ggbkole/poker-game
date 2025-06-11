@@ -42,20 +42,17 @@
           </a-upload> -->
       <!-- 高级查询区域 -->
       <!-- <j-super-query
-            :fieldList="superFieldList"
-            ref="superQueryModal"
-            @handleSuperQuery="handleSuperQuery"
-          ></j-super-query>
-          <a-dropdown v-if="selectedRowKeys.length > 0">
-            <a-menu slot="overlay">
-              <a-menu-item key="1"><a-icon type="select" />批量选择采购方</a-menu-item>
-              <a-menu-item key="2"><a-icon type="edit" />批量编辑数量</a-menu-item>
-              <a-menu-item key="3"><a-icon type="download" />批量下载图纸</a-menu-item>
-              <a-menu-item key="4"><a-icon type="export" />批量导出报价单</a-menu-item>
-              <a-menu-item key="5" @click="batchDel"><a-icon type="delete" />批量删除</a-menu-item>
-            </a-menu>
-            <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down"/></a-button>
-          </a-dropdown> -->
+        :fieldList="superFieldList"
+        ref="superQueryModal"
+        @handleSuperQuery="handleSuperQuery"
+      ></j-super-query> -->
+
+      <a-dropdown v-if="selectedRowKeys.length > 0">
+        <a-menu slot="overlay">
+          <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />批量删除</a-menu-item>
+        </a-menu>
+        <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down"/></a-button>
+      </a-dropdown>
     </div>
 
     <!-- table区域-begin -->
