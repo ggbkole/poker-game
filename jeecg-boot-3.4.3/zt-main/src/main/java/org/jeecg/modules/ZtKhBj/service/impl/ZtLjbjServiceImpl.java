@@ -272,6 +272,10 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
             }
 
         }
+        if (ljbj.getNum()==null || ljbj.getNum()<=0){
+            return true;
+        }
+
         return false;
     }
 
@@ -288,7 +292,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         // 是否需要完善
         Boolean aBoolean = hasWs(ljItem);
         if (aBoolean){
-            throw new JeecgBootException("错误！请完善报价，再自动报价。");
+            throw new JeecgBootException("错误！请完善报价参数，再计算报价。");
         }
         // 如果存在历史报价明细，就将其删除
         ztFymxService.removeByMainId(id);
