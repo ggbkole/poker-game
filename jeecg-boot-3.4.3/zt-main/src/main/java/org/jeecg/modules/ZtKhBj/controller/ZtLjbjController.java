@@ -9,8 +9,12 @@ import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+
+import org.apache.commons.lang3.StringUtils;
+import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
+import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.modules.GisSystem.entity.GeoJson;
 import org.jeecg.modules.GisSystem.util.ShpFileUtil;
@@ -29,7 +33,9 @@ import lombok.extern.slf4j.Slf4j;
 
 import org.jeecg.modules.aspect.annotation.ZtAutoDict;
 import org.jeecg.modules.aspect.annotation.ZtDict;
+import org.jeecg.modules.enums.SocketLinkTypeEnum;
 import org.jeecg.modules.excel.util.ZtExcelExportUtil;
+import org.jeecg.modules.message.websocket.WebSocketSendUtil;
 import org.jeecg.modules.util.StrCommonUtil;
 import org.jeecg.modules.vlChat.util.BjZipUtil;
 import org.jeecg.modules.vlChat.vo.TuzhiData;
@@ -64,7 +70,8 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 	@Autowired
 	private IZtLjbjService ztLjbjService;
 
-
+	 @Autowired
+	 private WebSocketSendUtil webSocketSendUtil;
 
 	/**
 	 * 分页列表查询
@@ -114,10 +121,21 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 	 @PostMapping(value = "/aiZipUpload")
 	 @ApiOperation(value = "zip文件解析,并添加数据", notes = "")
 	 public Result<?> zipUpload(HttpServletRequest request, HttpServletResponse response) throws IOException {
+		 // 获取当前用户
+		 LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+		 List<String> userIds = StrCommonUtil.split(sysUser.getId());
 		 // 获取上传文件对象
 		 String id = request.getParameter("id");
+		 String msgId = request.getParameter("msgId");
+		 if (StringUtils.isBlank(id) || StringUtils.isBlank(msgId)){
+			 return Result.error("id 和 msgId 不能为空");
+		 }
+
 		 MultipartHttpServletRequest multipartRequest = (MultipartHttpServletRequest) request;
 		 MultipartFile file = multipartRequest.getFile("file");
+		 if (file == null){
+			 return Result.error("文件不能为空");
+		 }
 //		 ztLjbjService.sbZipData(file,id);
 		 File zipfile = null;
 		 try {
@@ -125,7 +143,16 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 		 } catch (IOException e) {
 			 throw new RuntimeException(e);
 		 }
-		 ztLjbjService.sbZipDataAsync(zipfile,id);
+		 String type="aiZipUpload-"+msgId;
+		 // 文件绝对路径
+		 String absolutePath = zipfile.getAbsolutePath();
+		 ztLjbjService.sbZipDataAsync(absolutePath,id,(bool,msg)->{
+			 if (bool){
+				 webSocketSendUtil.relayMessageSend("识别成功", type, SocketLinkTypeEnum.HT, userIds);
+			 }else {
+				 webSocketSendUtil.relayMessageSend("识别错误："+msg, type, SocketLinkTypeEnum.HT, userIds);
+			 }
+		 });
 		 return Result.ok();
 	 }
 

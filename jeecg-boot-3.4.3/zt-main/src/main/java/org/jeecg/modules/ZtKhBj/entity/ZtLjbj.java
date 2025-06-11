@@ -167,6 +167,14 @@ public class ZtLjbj implements Serializable {
 	private Double  jz;
 
 
+	/**
+	 * 识别的Json数据
+	 */
+	@Excel(name = "识别的Json数据", width = 15)
+	@ApiModelProperty(value = "识别的Json数据")
+	private String sbJson;
+
+
 
 	/**
 	 * 费用明细list
