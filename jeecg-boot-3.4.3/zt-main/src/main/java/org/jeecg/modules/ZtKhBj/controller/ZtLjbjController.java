@@ -10,6 +10,7 @@ import java.net.URLDecoder;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import com.alibaba.fastjson.JSONObject;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.api.vo.Result;
@@ -31,6 +32,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 
+import org.jeecg.modules.ZtKhBj.vo.MsgJson;
 import org.jeecg.modules.aspect.annotation.ZtAutoDict;
 import org.jeecg.modules.aspect.annotation.ZtDict;
 import org.jeecg.modules.enums.SocketLinkTypeEnum;
@@ -113,7 +115,7 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 	}
 
 	 /**
-	  * 文件解析
+	  * 文件解析  等待上传4 上传中3  等待识别2  识别中1  识别完成5
 	  * @param request
 	  * @param response
 	  * @return
@@ -121,36 +123,79 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 	 @PostMapping(value = "/aiZipUpload")
 	 @ApiOperation(value = "zip文件解析,并添加数据", notes = "")
 	 public Result<?> zipUpload(HttpServletRequest request, HttpServletResponse response) throws IOException {
+		 MsgJson msgJson = new MsgJson();
+		 msgJson.setSuccess(false);
 		 // 获取当前用户
 		 LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
 		 List<String> userIds = StrCommonUtil.split(sysUser.getId());
 		 // 获取上传文件对象
 		 String id = request.getParameter("id");
 		 String msgId = request.getParameter("msgId");
+		 msgJson.setMsgId(msgId);
 		 if (StringUtils.isBlank(id) || StringUtils.isBlank(msgId)){
-			 return Result.error("id 和 msgId 不能为空");
+			 msgJson.setMsg("id 和 msgId 不能为空");
+			 msgJson.setState(5);
+			 String jsonString = JSONObject.toJSONString(msgJson);
+			 return Result.error(jsonString);
 		 }
 
 		 MultipartHttpServletRequest multipartRequest = (MultipartHttpServletRequest) request;
 		 MultipartFile file = multipartRequest.getFile("file");
 		 if (file == null){
-			 return Result.error("文件不能为空");
+			 msgJson.setMsg("文件不能为空");
+			 msgJson.setState(5);
+			 String jsonString = JSONObject.toJSONString(msgJson);
+			 return Result.error(jsonString);
 		 }
 //		 ztLjbjService.sbZipData(file,id);
 		 File zipfile = null;
 		 try {
 			 zipfile = ShpFileUtil.convert(file,id);
 		 } catch (IOException e) {
-			 throw new RuntimeException(e);
+			 //throw new RuntimeException(e);
+			 e.printStackTrace();
+
+			 msgJson.setMsg("文件错误");
+			 msgJson.setState(5);
+			 String jsonString = JSONObject.toJSONString(msgJson);
+			 return Result.error(jsonString);
 		 }
-		 String type="aiZipUpload-"+msgId;
+		 String type="aiZipUpload";
 		 // 文件绝对路径
 		 String absolutePath = zipfile.getAbsolutePath();
-		 ztLjbjService.sbZipDataAsync(absolutePath,id,(bool,msg)->{
+		 Long time = 20L;
+
+		 msgJson.setSuccess(true);
+		 msgJson.setMsg("等待识别");
+		 msgJson.setState(2);
+		 String ddsbJson = JSONObject.toJSONString(msgJson);
+		 webSocketSendUtil.relayMessageSend(ddsbJson, type, SocketLinkTypeEnum.HT, userIds,time);
+
+		 ztLjbjService.sbZipDataAsync(absolutePath,id, ()->{
+			 MsgJson websocket = new MsgJson();
+			 websocket.setSuccess(true);
+			 websocket.setMsg("开始识别");
+			 websocket.setState(1);
+			 websocket.setMsgId(msgId);
+			 String jsonString = JSONObject.toJSONString(websocket);
+			 webSocketSendUtil.relayMessageSend(jsonString, type, SocketLinkTypeEnum.HT, userIds,time);
+		 },(bool,msg)->{
 			 if (bool){
-				 webSocketSendUtil.relayMessageSend("识别成功", type, SocketLinkTypeEnum.HT, userIds);
+				 MsgJson websocket = new MsgJson();
+				 websocket.setSuccess(true);
+				 websocket.setMsg("识别成功");
+				 websocket.setState(5);
+				 websocket.setMsgId(msgId);
+				 String jsonString = JSONObject.toJSONString(websocket);
+				 webSocketSendUtil.relayMessageSend(jsonString, type, SocketLinkTypeEnum.HT, userIds,time);
 			 }else {
-				 webSocketSendUtil.relayMessageSend("识别错误："+msg, type, SocketLinkTypeEnum.HT, userIds);
+				 MsgJson websocket = new MsgJson();
+				 websocket.setSuccess(false);
+				 websocket.setMsg("识别错误"+msg);
+				 websocket.setState(5);
+				 websocket.setMsgId(msgId);
+				 String jsonString = JSONObject.toJSONString(websocket);
+				 webSocketSendUtil.relayMessageSend(jsonString, type, SocketLinkTypeEnum.HT, userIds,time);
 			 }
 		 });
 		 return Result.ok();

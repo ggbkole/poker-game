@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.FileUtils;
 import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.exception.JeecgBootException;
 import org.jeecg.common.system.vo.LoginUser;
@@ -215,9 +216,10 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     }
 
     @Override
-    public void sbZipDataAsync(File file, String id, BiConsumer<Boolean, String> resultHandler) {
+    public void sbZipDataAsync(File file, String id,Runnable startHandler,BiConsumer<Boolean, String> resultHandler) {
         // 异步执行
         CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
+            startHandler.run();
             this.sbZipData(file, id);
         }, executor);
 
@@ -233,9 +235,9 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     }
 
     @Override
-    public void sbZipDataAsync(String filePath, String id, BiConsumer<Boolean, String> resultHandler) {
+    public void sbZipDataAsync(String filePath, String id,Runnable startHandler,BiConsumer<Boolean, String> resultHandler) {
         File file = new File(filePath);
-        this.sbZipDataAsync(file,id,resultHandler);
+        this.sbZipDataAsync(file,id,startHandler,resultHandler);
     }
 
     /**
@@ -271,6 +273,10 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
             }
 
         }
+        if (ljbj.getNum()==null || ljbj.getNum()<=0){
+            return true;
+        }
+
         return false;
     }
 
@@ -287,7 +293,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         // 是否需要完善
         Boolean aBoolean = hasWs(ljItem);
         if (aBoolean){
-            throw new JeecgBootException("错误！请完善报价，再自动报价。");
+            throw new JeecgBootException("错误！请完善报价参数，再计算报价。");
         }
         // 如果存在历史报价明细，就将其删除
         ztFymxService.removeByMainId(id);
@@ -505,12 +511,25 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     public void myRemoveById(String id) {
         ztFymxService.removeByMainId(id);
         this.removeById(id);
+        // 文件夹路径
+        String dirPath = upLoadPath + File.separator+id;
+        File directory = new File(dirPath);
+        try {
+            // 使用 Apache Commons IO 删除目录（推荐）
+            FileUtils.deleteDirectory(directory);
+        } catch (IOException e) {
+            log.error("删除文件夹失败: " + dirPath, e);
+        }
     }
 
     @Override
     public void myRemoveByIds(List<String> ids) {
-        ztFymxService.removeByMainIds(ids);
-        this.removeByIds(ids);
+        if (ids==null){
+            return;
+        }
+        for (String id : ids) {
+            myRemoveById(id);
+        }
     }
 
     /**

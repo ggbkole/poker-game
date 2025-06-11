@@ -1,6 +1,7 @@
 package org.jeecg.modules.vlChat.util;
 
 import com.alibaba.fastjson.JSONObject;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.jeecg.common.exception.JeecgBootException;
@@ -24,6 +25,7 @@ import java.util.regex.Pattern;
  * 获取ChatVo 工厂类
  * @author 13603
  */
+@Slf4j
 public class ChatVoFactoryUtil {
 
 
@@ -143,6 +145,11 @@ public class ChatVoFactoryUtil {
         }catch (Exception e){
             // Ai图纸识别错误
              tuZhi = new TuZhi();
+            log.error("ai图纸识别错误：{}", e.getMessage());
+             e.getStackTrace();
+        }
+        if (tuZhi.getPcs()==null || tuZhi.getPcs()<=0){
+            tuZhi.setPcs(1);
         }
         tuzhiData.setTuZhi(tuZhi);
         tuzhiData.setFileImgPath(path);

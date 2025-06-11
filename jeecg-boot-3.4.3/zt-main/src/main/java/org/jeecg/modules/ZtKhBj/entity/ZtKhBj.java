@@ -77,6 +77,14 @@ public class ZtKhBj implements Serializable {
     @Dict(dicCode = "bjzbzt")
     private String state;
 
+
+    /**
+     * zdbjNUm  自动报价数量
+     */
+    @TableField(exist = false)
+    private Integer zdbjNum;
+
+
     /**
      * 已报价数量
      */
@@ -103,6 +111,7 @@ public class ZtKhBj implements Serializable {
      */
     @TableField(exist = false)
     private Double fyTotal;
+
 
 
 }
