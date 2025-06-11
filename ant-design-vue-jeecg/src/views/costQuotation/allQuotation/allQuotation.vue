@@ -198,9 +198,13 @@ export default {
     }
   },
   created() {
+    // this.queryParam.state = '0'
+    // this.loadData()
+    this.getSuperFieldList()
+  },
+  activated() {
     this.queryParam.state = '0'
     this.loadData()
-    this.getSuperFieldList()
   },
   computed: {
     importExcelUrl: function() {

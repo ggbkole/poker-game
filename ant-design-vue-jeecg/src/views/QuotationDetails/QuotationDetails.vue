@@ -128,21 +128,7 @@
             </div>
             <div class="quotation-right">
               <div class="upload upload_box">
-                <!-- <a-upload-dragger
-                  style="height: 100px;"
-                  name="file"
-                  accept=".zip"
-                  :multiple="true"
-                  :showUploadList="false"
-                  :data="uploadData"
-                  :directory="true"
-                  :headers="tokenHeader"
-                  :action="uploadAction"
-                  :beforeUpload="beforeUpload"
-                  @change="handleChange"
-                > 
-                批量--
-                -->
+                <!-- 批量-- -->
                 <a-upload-dragger
                   style="height: 100px;"
                   name="file"
@@ -152,19 +138,34 @@
                   :data="uploadData"
                   :headers="tokenHeader"
                   :action="uploadAction"
+                  :beforeUpload="beforeUpload"
                   @change="handleChange"
                 >
+                  <!-- :directory="true" -->
+
+                  <!-- 原来 -->
+                  <!-- <a-upload-dragger
+                  style="height: 100px;"
+                  name="file"
+                  accept=".zip"
+                  :multiple="true"
+                  :showUploadList="false"
+                  :data="uploadData"
+                  :headers="tokenHeader"
+                  :action="uploadAction"
+                  @change="handleChange"
+                > -->
                   <a-icon style="font-size: 24px;color: #1890FF;" type="cloud-upload" />
                   <p style="font-size: 14px;">将文件拖到此处，或点击上传</p>
                   <p>
-                    <!-- 支持3D格式：<span style="">.stp, .step, .sldprt, .prt, .ipt, .par, .catpart, .igs，.x_t </span>
-                    支持2D格式：<span class="upload_label">.pdf, .dwg, .dxf, .slddrw, .png, </span> -->
+                    <!--    支持3D格式：<span style="">.stp, .step, .sldprt, .prt, .ipt, .par, .catpart, .igs，.x_t </span>
+                    支持2D格式：<span class="upload_label">.pdf, .dwg, .dxf, .slddrw, .png, </span>  -->
                     支持压缩包格式：<span class="upload_label">.zip</span>
                   </p>
                 </a-upload-dragger>
               </div>
               <div class="upload" v-if="false">
-                <a-upload-dragger
+                <!-- <a-upload-dragger
                   style="height: 100px;"
                   name="file"
                   accept=".pdf,.jpg,.png,.stp,.step,.sldprt,.prt,.ipt,.par,.catpart,.igs,.x_t"
@@ -178,7 +179,7 @@
                   <div class="">
                     添加图纸
                   </div>
-                </a-upload-dragger>
+                </a-upload-dragger> -->
               </div>
               <div class="btn" @click="handleClickExportXls">
                 <div><a-icon type="export" /></div>
@@ -241,6 +242,8 @@ import { getAction, getLongAction, postAction, putAction, deleteAction } from '@
 import store from '@/store/'
 import { ACCESS_TOKEN } from '@/store/mutation-types'
 
+import { v4 as uuidv4 } from 'uuid'
+
 import Vue from 'vue'
 
 export default {
@@ -274,6 +277,7 @@ export default {
         kh: '',
         bjjd: ''
       },
+      fileIds: [],
       url: {
         // list: '/ztbj/zttlBmclcb/test',
         // delete: '/ztbj/zttlBmclcb/delete',
@@ -326,11 +330,9 @@ export default {
   },
   methods: {
     beforeUpload(file, fileList) {
-      console.log('file', file)
-
-      console.log('fileList', fileList)
-
-      this.writeOffbuttonDisable = !!this.notLastThreeType.length
+      this.uploadData.msgId = this.getUuid()
+      this.fileIds = [...this.fileIds, 'aiZipUpload-' + this.uploadData.msgId]
+      return true
     },
     initWebSocket: function() {
       // WebSocket与普通的请求所用协议有所不同，ws等同于http，wss等同于https
@@ -372,9 +374,10 @@ export default {
       console.log('-----接收消息-------', e.data)
       let data = eval('(' + e.data + ')') //解析对象
       console.log('websocketOnmessage', data)
-      if (data.cmd === 'aiZipUpload') {
+      console.log('fileIds', this.fileIds)
+      if (this.fileIds.includes(data.cmd)) {
         this.spinning = false
-        if (data.msgTxt === '成功') {
+        if (data.msgTxt === '识别成功') {
           this.$message.success(data.msgTxt)
           this.getDetails()
           this.initList()
@@ -454,10 +457,6 @@ export default {
         return 0
       }
       const percentage = (itemPrice / totalPrice) * 100
-      console.log('totalPrice', totalPrice)
-      console.log('itemPrice', itemPrice)
-      console.log('value', itemPrice / totalPrice)
-      console.log('percentage', percentage)
       if (!isFinite(percentage)) {
         return 0
       }
@@ -513,6 +512,17 @@ export default {
         this.itemInfo = item
       }
     },
+    getUuid() {
+      // return (
+      //   Date.now().toString(36) +
+      //   Math.random()
+      //     .toString(36)
+      //     .substring(2, 5)
+      // )
+      return uuidv4()
+        .replace(/-/g, '')
+        .substring(0, 8) // 取前8位
+    },
     downAllFile() {},
     handleClickExportXls() {
       const { dh, kh_dictText } = this.itemInfo
@@ -524,10 +534,19 @@ export default {
       this.getDetails()
     },
     handleChange({ file, fileList, event }) {
-      this.spinning = true
+      // console.log('file', file)
+      // console.log('fileList', fileList)
+      // console.log('event', event)
       console.log('file', file)
+      console.log('file.response', file.response)
+      if (file.response && file.response.code === 500) {
+        this.$message.error(file.response.message)
+        this.spinning = false
+        return
+      }
       if (file.status === 'done') {
-        console.log('file', file)
+        this.spinning = true
+        // console.log('file', file)
         // this.spinning = false
         // this.$message.success('上传成功')
         // this.initList()

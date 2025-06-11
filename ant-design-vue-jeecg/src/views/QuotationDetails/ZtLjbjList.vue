@@ -573,7 +573,6 @@ export default {
       return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
     },
     dataList() {
-      console.log('currantType', this.currantType)
       return this.dataSource.filter(item => {
         if (!this.currantType) {
           return true
@@ -677,12 +676,10 @@ export default {
     },
     // 点击图片预览
     preview(item, previewShow, twoFile) {
-      console.log('111', item, true, twoFile)
       this.$emit('preview', item, previewShow, twoFile) // 预览
     },
     // 数据处理
     filterData(item) {
-      console.log('filterData------------------', item)
       if (item.tuzFile) {
         item.mc = item.tuzFile.split(',').filter(item => item.includes('.png') || item.includes('.jpg'))[0]
         item.twoDFile = item.tuzFile.split(',').filter(item => item.includes('.png') || item.includes('.jpg'))[0]
@@ -690,7 +687,6 @@ export default {
       if (item.files) {
         item.threeDFileLst = item.files.split(',').filter(item => item.includes('.png') || item.includes('.jpg'))[0]
       }
-      console.log('item', item)
     },
     // calculatePercentage(fy, dj) {
     //   // 单价
@@ -738,14 +734,12 @@ export default {
         if (res.success) {
           this.statusList = res.result
           this.statusList.unshift({ label: '全部状态', value: '', title: '全部状态' })
-          console.log('statusList', this.statusList)
         } else {
           this.$message.warning(res.message)
         }
       })
     },
     handleModelEdit(item) {
-      console.log('item------------------', item)
       this.$emit('handleModelEdit', item)
     },
     initDictConfig() {},
