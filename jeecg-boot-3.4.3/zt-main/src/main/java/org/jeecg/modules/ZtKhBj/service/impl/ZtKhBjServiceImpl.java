@@ -74,6 +74,7 @@ public class ZtKhBjServiceImpl extends ServiceImpl<ZtKhBjMapper, ZtKhBj> impleme
         List<ZtLjbj> ljList = ztLjbjService.getInfoListByMainId(record.getId());
         // 计算数据状态
         Integer ybjNum =0;
+        Integer zdbjNum =0;
         Integer totalNum =0;
         Integer ljNum =0;
         Double fyTotal =0.0;
@@ -83,11 +84,15 @@ public class ZtKhBjServiceImpl extends ServiceImpl<ZtKhBjMapper, ZtKhBj> impleme
             if (BJStateEnum.RGSHWC.getValue().equals(ljbj.getState())){
                 ybjNum++;
             }
+            if (BJStateEnum.ZDBJWC.getValue().equals(ljbj.getState())){
+                zdbjNum++;
+            }
             totalNum++;
         }
         // 保留2位小数
         fyTotal = ChatVoFactoryUtil.roundHalfUpDecimals(fyTotal,2);
         record.setYbjNum(ybjNum);
+        record.setZdbjNum(zdbjNum);
         record.setTotalNum(totalNum);
         record.setLjNum(ljNum);
         record.setFyTotal(fyTotal);
