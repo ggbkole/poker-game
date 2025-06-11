@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.FileUtils;
 import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.exception.JeecgBootException;
 import org.jeecg.common.system.vo.LoginUser;
@@ -505,12 +506,25 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     public void myRemoveById(String id) {
         ztFymxService.removeByMainId(id);
         this.removeById(id);
+        // 文件夹路径
+        String dirPath = upLoadPath + File.separator+id;
+        File directory = new File(dirPath);
+        try {
+            // 使用 Apache Commons IO 删除目录（推荐）
+            FileUtils.deleteDirectory(directory);
+        } catch (IOException e) {
+            log.error("删除文件夹失败: " + dirPath, e);
+        }
     }
 
     @Override
     public void myRemoveByIds(List<String> ids) {
-        ztFymxService.removeByMainIds(ids);
-        this.removeByIds(ids);
+        if (ids==null){
+            return;
+        }
+        for (String id : ids) {
+            myRemoveById(id);
+        }
     }
 
     /**

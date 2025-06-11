@@ -141,7 +141,9 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 		 try {
 			 zipfile = ShpFileUtil.convert(file,id);
 		 } catch (IOException e) {
-			 throw new RuntimeException(e);
+			 //throw new RuntimeException(e);
+			 e.printStackTrace();
+			 return Result.error("文件错误");
 		 }
 		 String type="aiZipUpload-"+msgId;
 		 // 文件绝对路径
