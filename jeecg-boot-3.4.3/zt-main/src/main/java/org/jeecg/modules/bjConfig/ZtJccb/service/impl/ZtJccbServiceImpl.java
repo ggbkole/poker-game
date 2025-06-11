@@ -121,13 +121,13 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
         if (jdItem!=null){
             jdxs = jdItem.getXs();
         }else {
-            bz ="未匹配到处理精度；默认值为1.0";
+            bz ="未匹配到处理精度(默认值为1.0)";
         }
         Double ccdxs=1.0;
         if (ccdItem!=null){
             ccdxs = ccdItem.getXs();
         }else {
-            bz ="未匹配到粗糙度；；默认值为1.0";
+            bz ="未匹配到粗糙度（默认值为1.0）;";
         }
         Double time = Double.valueOf(item.getJgTime()) / 3600;
 
