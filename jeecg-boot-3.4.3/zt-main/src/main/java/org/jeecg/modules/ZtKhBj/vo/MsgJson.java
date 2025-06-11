@@ -16,6 +16,11 @@ public class MsgJson {
     private String msg;
 
     /**
+     * 消息id
+     */
+    private String msgId;
+
+    /**
      * 1 识别中  5 识别完成
      */
     private Integer state;

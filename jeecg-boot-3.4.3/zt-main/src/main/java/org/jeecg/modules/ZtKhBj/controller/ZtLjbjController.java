@@ -115,7 +115,7 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 	}
 
 	 /**
-	  * 文件解析
+	  * 文件解析  等待上传4 上传中3  等待识别2  识别中1  识别完成5
 	  * @param request
 	  * @param response
 	  * @return
@@ -123,20 +123,29 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 	 @PostMapping(value = "/aiZipUpload")
 	 @ApiOperation(value = "zip文件解析,并添加数据", notes = "")
 	 public Result<?> zipUpload(HttpServletRequest request, HttpServletResponse response) throws IOException {
+		 MsgJson msgJson = new MsgJson();
+		 msgJson.setSuccess(false);
 		 // 获取当前用户
 		 LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
 		 List<String> userIds = StrCommonUtil.split(sysUser.getId());
 		 // 获取上传文件对象
 		 String id = request.getParameter("id");
 		 String msgId = request.getParameter("msgId");
+		 msgJson.setMsgId(msgId);
 		 if (StringUtils.isBlank(id) || StringUtils.isBlank(msgId)){
-			 return Result.error("id 和 msgId 不能为空");
+			 msgJson.setMsg("id 和 msgId 不能为空");
+			 msgJson.setState(5);
+			 String jsonString = JSONObject.toJSONString(msgJson);
+			 return Result.error(jsonString);
 		 }
 
 		 MultipartHttpServletRequest multipartRequest = (MultipartHttpServletRequest) request;
 		 MultipartFile file = multipartRequest.getFile("file");
 		 if (file == null){
-			 return Result.error("文件不能为空");
+			 msgJson.setMsg("文件不能为空");
+			 msgJson.setState(5);
+			 String jsonString = JSONObject.toJSONString(msgJson);
+			 return Result.error(jsonString);
 		 }
 //		 ztLjbjService.sbZipData(file,id);
 		 File zipfile = null;
@@ -145,13 +154,15 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 		 } catch (IOException e) {
 			 //throw new RuntimeException(e);
 			 e.printStackTrace();
-			 return Result.error("文件错误");
+
+			 msgJson.setMsg("文件错误");
+			 msgJson.setState(5);
+			 String jsonString = JSONObject.toJSONString(msgJson);
+			 return Result.error(jsonString);
 		 }
-		 String type="aiZipUpload-"+msgId;
+		 String type="aiZipUpload";
 		 // 文件绝对路径
 		 String absolutePath = zipfile.getAbsolutePath();
-
-		 MsgJson msgJson = new MsgJson();
 
 		 ztLjbjService.sbZipDataAsync(absolutePath,id, ()->{
 			 msgJson.setSuccess(true);
@@ -174,7 +185,11 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 				 webSocketSendUtil.relayMessageSend(jsonString, type, SocketLinkTypeEnum.HT, userIds);
 			 }
 		 });
-		 return Result.ok();
+		 msgJson.setSuccess(true);
+		 msgJson.setMsg("等待识别");
+		 msgJson.setState(2);
+		 String jsonString = JSONObject.toJSONString(msgJson);
+		 return Result.ok(jsonString);
 	 }
 
 	 /**
