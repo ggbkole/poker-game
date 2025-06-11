@@ -163,33 +163,42 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 		 String type="aiZipUpload";
 		 // 文件绝对路径
 		 String absolutePath = zipfile.getAbsolutePath();
+		 Long time = 20L;
 
-		 ztLjbjService.sbZipDataAsync(absolutePath,id, ()->{
-			 msgJson.setSuccess(true);
-			 msgJson.setMsg("开始识别");
-			 msgJson.setState(1);
-			 String jsonString = JSONObject.toJSONString(msgJson);
-			 webSocketSendUtil.relayMessageSend(jsonString, type, SocketLinkTypeEnum.HT, userIds);
-		 },(bool,msg)->{
-			 if (bool){
-				 msgJson.setSuccess(true);
-				 msgJson.setMsg("识别成功");
-				 msgJson.setState(5);
-				 String jsonString = JSONObject.toJSONString(msgJson);
-				 webSocketSendUtil.relayMessageSend(jsonString, type, SocketLinkTypeEnum.HT, userIds);
-			 }else {
-				 msgJson.setSuccess(false);
-				 msgJson.setMsg("识别错误"+msg);
-				 msgJson.setState(5);
-				 String jsonString = JSONObject.toJSONString(msgJson);
-				 webSocketSendUtil.relayMessageSend(jsonString, type, SocketLinkTypeEnum.HT, userIds);
-			 }
-		 });
 		 msgJson.setSuccess(true);
 		 msgJson.setMsg("等待识别");
 		 msgJson.setState(2);
-		 String jsonString = JSONObject.toJSONString(msgJson);
-		 return Result.ok(jsonString);
+		 String ddsbJson = JSONObject.toJSONString(msgJson);
+		 webSocketSendUtil.relayMessageSend(ddsbJson, type, SocketLinkTypeEnum.HT, userIds,time);
+
+		 ztLjbjService.sbZipDataAsync(absolutePath,id, ()->{
+			 MsgJson websocket = new MsgJson();
+			 websocket.setSuccess(true);
+			 websocket.setMsg("开始识别");
+			 websocket.setState(1);
+			 websocket.setMsgId(msgId);
+			 String jsonString = JSONObject.toJSONString(websocket);
+			 webSocketSendUtil.relayMessageSend(jsonString, type, SocketLinkTypeEnum.HT, userIds,time);
+		 },(bool,msg)->{
+			 if (bool){
+				 MsgJson websocket = new MsgJson();
+				 websocket.setSuccess(true);
+				 websocket.setMsg("识别成功");
+				 websocket.setState(5);
+				 websocket.setMsgId(msgId);
+				 String jsonString = JSONObject.toJSONString(websocket);
+				 webSocketSendUtil.relayMessageSend(jsonString, type, SocketLinkTypeEnum.HT, userIds,time);
+			 }else {
+				 MsgJson websocket = new MsgJson();
+				 websocket.setSuccess(false);
+				 websocket.setMsg("识别错误"+msg);
+				 websocket.setState(5);
+				 websocket.setMsgId(msgId);
+				 String jsonString = JSONObject.toJSONString(websocket);
+				 webSocketSendUtil.relayMessageSend(jsonString, type, SocketLinkTypeEnum.HT, userIds,time);
+			 }
+		 });
+		 return Result.ok();
 	 }
 
 	 /**
