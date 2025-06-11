@@ -48,15 +48,20 @@ public interface IZtLjbjService extends IService<ZtLjbj> {
      * 异步识别数据
      * @param file
      * @param id
+     * @param startHandler
+     * @param resultHandler
      */
-    public  void sbZipDataAsync(File file, String id, BiConsumer<Boolean, String> resultHandler);
+    public  void sbZipDataAsync(File file, String id,Runnable startHandler,BiConsumer<Boolean, String> resultHandler);
+
 
     /**
      * 异步识别数据
-     * @param filePath 文件路径
+     * @param filePath
      * @param id
+     * @param startHandler
+     * @param resultHandler
      */
-    public  void sbZipDataAsync(String filePath, String id, BiConsumer<Boolean, String> resultHandler);
+    public void sbZipDataAsync(String filePath, String id,Runnable startHandler,BiConsumer<Boolean, String> resultHandler);
 
 
     /**

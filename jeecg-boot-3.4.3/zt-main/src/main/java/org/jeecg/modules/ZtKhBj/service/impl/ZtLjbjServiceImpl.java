@@ -216,9 +216,10 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     }
 
     @Override
-    public void sbZipDataAsync(File file, String id, BiConsumer<Boolean, String> resultHandler) {
+    public void sbZipDataAsync(File file, String id,Runnable startHandler,BiConsumer<Boolean, String> resultHandler) {
         // 异步执行
         CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
+            startHandler.run();
             this.sbZipData(file, id);
         }, executor);
 
@@ -234,9 +235,9 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     }
 
     @Override
-    public void sbZipDataAsync(String filePath, String id, BiConsumer<Boolean, String> resultHandler) {
+    public void sbZipDataAsync(String filePath, String id,Runnable startHandler,BiConsumer<Boolean, String> resultHandler) {
         File file = new File(filePath);
-        this.sbZipDataAsync(file,id,resultHandler);
+        this.sbZipDataAsync(file,id,startHandler,resultHandler);
     }
 
     /**

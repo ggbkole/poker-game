@@ -10,6 +10,7 @@ import java.net.URLDecoder;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import com.alibaba.fastjson.JSONObject;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.api.vo.Result;
@@ -31,6 +32,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 
+import org.jeecg.modules.ZtKhBj.vo.MsgJson;
 import org.jeecg.modules.aspect.annotation.ZtAutoDict;
 import org.jeecg.modules.aspect.annotation.ZtDict;
 import org.jeecg.modules.enums.SocketLinkTypeEnum;
@@ -148,11 +150,28 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 		 String type="aiZipUpload-"+msgId;
 		 // 文件绝对路径
 		 String absolutePath = zipfile.getAbsolutePath();
-		 ztLjbjService.sbZipDataAsync(absolutePath,id,(bool,msg)->{
+
+		 MsgJson msgJson = new MsgJson();
+
+		 ztLjbjService.sbZipDataAsync(absolutePath,id, ()->{
+			 msgJson.setSuccess(true);
+			 msgJson.setMsg("开始识别");
+			 msgJson.setState(1);
+			 String jsonString = JSONObject.toJSONString(msgJson);
+			 webSocketSendUtil.relayMessageSend(jsonString, type, SocketLinkTypeEnum.HT, userIds);
+		 },(bool,msg)->{
 			 if (bool){
-				 webSocketSendUtil.relayMessageSend("识别成功", type, SocketLinkTypeEnum.HT, userIds);
+				 msgJson.setSuccess(true);
+				 msgJson.setMsg("识别成功");
+				 msgJson.setState(5);
+				 String jsonString = JSONObject.toJSONString(msgJson);
+				 webSocketSendUtil.relayMessageSend(jsonString, type, SocketLinkTypeEnum.HT, userIds);
 			 }else {
-				 webSocketSendUtil.relayMessageSend("识别错误："+msg, type, SocketLinkTypeEnum.HT, userIds);
+				 msgJson.setSuccess(false);
+				 msgJson.setMsg("识别错误"+msg);
+				 msgJson.setState(5);
+				 String jsonString = JSONObject.toJSONString(msgJson);
+				 webSocketSendUtil.relayMessageSend(jsonString, type, SocketLinkTypeEnum.HT, userIds);
 			 }
 		 });
 		 return Result.ok();
