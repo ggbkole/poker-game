@@ -7,6 +7,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.util.List;
+import java.util.function.BiConsumer;
 
 /**
  * @Description: 零件报价附表
@@ -48,7 +49,14 @@ public interface IZtLjbjService extends IService<ZtLjbj> {
      * @param file
      * @param id
      */
-    public void sbZipDataAsync(File file,String id);
+    public  void sbZipDataAsync(File file, String id, BiConsumer<Boolean, String> resultHandler);
+
+    /**
+     * 异步识别数据
+     * @param filePath 文件路径
+     * @param id
+     */
+    public  void sbZipDataAsync(String filePath, String id, BiConsumer<Boolean, String> resultHandler);
 
 
     /**

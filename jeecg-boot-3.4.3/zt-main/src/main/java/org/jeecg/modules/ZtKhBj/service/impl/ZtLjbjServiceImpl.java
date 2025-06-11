@@ -1,5 +1,6 @@
 package org.jeecg.modules.ZtKhBj.service.impl;
 
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
@@ -52,6 +53,8 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 /**
@@ -101,8 +104,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
      */
     private final ExecutorService executor  = Executors.newFixedThreadPool(2);
 
-    @Autowired
-    private WebSocketSendUtil webSocketSendUtil;
+
 
     @Override
     public void removeByMainId(String id) {
@@ -201,6 +203,8 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
 //        ljbj.setSjtj()
         log.info("识别的图纸数据：{}",tuzhiData.toString());
         ljbj.setState(BJStateEnum.WBJ.getValue());
+        String tuzhiJson = JSONObject.toJSONString(tuzhiData);
+        ljbj.setSbJson(tuzhiJson);
         this.save(ljbj);
         // 判断是否 可以进行自动报价
         Boolean flag = hasWs(ljbj);
@@ -211,21 +215,27 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     }
 
     @Override
-    public void sbZipDataAsync(File file, String id) {
-        String type="aiZipUpload";
-        // 获取当前用户
-        LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
-        List<String> userIds = StrCommonUtil.split(sysUser.getId());
+    public void sbZipDataAsync(File file, String id, BiConsumer<Boolean, String> resultHandler) {
         // 异步执行
-        CompletableFuture.runAsync(() -> {
-            this.sbZipData(file,id);
-        },executor).exceptionally(ex -> {
-            webSocketSendUtil.relayMessageSend("错误:"+ex.getMessage(),type,SocketLinkTypeEnum.HT,userIds);
+        CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
+            this.sbZipData(file, id);
+        }, executor);
+
+        // 异常处理
+        future.exceptionally(ex -> {
+            resultHandler.accept(false,ex.getMessage());
             return null;
-        }).thenRun(() -> {
-            // websocket 通知完成
-            webSocketSendUtil.relayMessageSend("成功",type,SocketLinkTypeEnum.HT,userIds);
         });
+        // 仅在成功时执行的操作
+        future.thenAccept((v) -> {
+            resultHandler.accept(true,"");
+        });
+    }
+
+    @Override
+    public void sbZipDataAsync(String filePath, String id, BiConsumer<Boolean, String> resultHandler) {
+        File file = new File(filePath);
+        this.sbZipDataAsync(file,id,resultHandler);
     }
 
     /**
