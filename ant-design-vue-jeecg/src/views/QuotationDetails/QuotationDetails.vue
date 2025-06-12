@@ -386,7 +386,7 @@ export default {
       // this.fileIds = [...this.fileIds, 'aiZipUpload-' + msgId]
       return uploadZipAction(this.uploadAction, formData, onProgress, file)
     },
-    handleChange2({ file, fileList, event }) {
+    async handleChange2({ file, fileList, event }) {
       // 清除之前的定时器
       if (this.debounceTimer) {
         clearTimeout(this.debounceTimer)
@@ -397,6 +397,13 @@ export default {
         console.log('file', file)
         console.log('fileList', fileList)
         console.log('event', event)
+
+        console.log('websocket', this.websock)
+        if (this.websock && this.websock.readyState !== 1) {
+          // this.$message.error('websocket未连接')
+          this.reconnect()
+        }
+
         // 更新 fileList
         this.startTime = performance.now()
         this.openModal(true)

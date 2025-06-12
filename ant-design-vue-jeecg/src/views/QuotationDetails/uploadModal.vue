@@ -15,7 +15,9 @@
 
     <a-modal title="文件列表" :visible="fileIsShow" @cancel="onClose" :footer="null" :closeIcon="render">
       <a-card class="box">
-        <div>总数: {{ fileList.length }}个， 完成： {{ fileList.filter(item => item.status === 5).length }}个</div>
+        <div style="margin-bottom: 10px;">
+          总数: {{ fileList.length }}个， 完成： {{ fileList.filter(item => item.status === 5).length }}个
+        </div>
         <!-- <a-button type="primary" @click="sortArray">重置</a-button>
         <a-button type="primary" @click="resizeArray">重置</a-button>
         <a-button type="primary" @click="handleDetail">详情</a-button> -->

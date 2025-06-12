@@ -16,7 +16,7 @@
         <!-- <a-button style="position: absolute;top: 0;left: 0;" type="primary" @click="handleChange">
             切换图纸
         </a-button>-->
-        <div :class="{ content: true, content2: !preview }">
+        <div :class="{ content_file: true, content_file_2: !preview }">
           <a-spin :spinning="spinning">
             <model-stl
               v-if="visible2 && isShow"
@@ -188,10 +188,10 @@ export default {
 /deep/ .ant-form-item {
   margin-bottom: 10px;
 }
-.content {
+.content_file {
   width: 80vw;
 }
-.content2 {
+.content_file_2 {
   /* width: 48vw; */
   /* width: 30vw; */
   /* width: 40vw; */

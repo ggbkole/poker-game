@@ -1,7 +1,7 @@
 <template>
   <div class="home">
     <div class="container">
-      <div class="right">
+      <div class="right_box_operation">
         <!-- 操作区域 -->
         <div class="form">
           <div class="form_content">
@@ -440,7 +440,7 @@ export default {
   margin-bottom: 10px;
 }
 
-.right {
+.right_box_operation {
   width: 450px;
   /* width: 30vw; */
   width: 45vw;
