@@ -9,6 +9,7 @@ import online from './modules/online'
 import getters from './getters'
 import AllPreviewX from './modules/AllPreviewX'
 import Export from './modules/Export'
+import uploadState from './modules/uploadFileStatus'
 
 
 Vue.use(Vuex)
@@ -21,7 +22,8 @@ export default new Vuex.Store({
     AllPreviewX,
     Export,
     enhance,
-    online
+    online,
+    uploadState
   },
   state: {
 

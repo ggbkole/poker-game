@@ -1,7 +1,389 @@
-<template> </template>
+<template>
+  <div>
+    <div class="tips">
+      <a-progress
+        @click="openModal2"
+        size="small"
+        :width="50"
+        v-show="!fileIsShow && !!fileList.length"
+        type="circle"
+        :style="{ left: position.x + 'px', top: position.y + 'px' }"
+        :percent="total"
+      >
+      </a-progress>
+    </div>
+
+    <a-modal title="文件列表" :visible="fileIsShow" @cancel="onClose" :footer="null" :closeIcon="render">
+      <a-card class="box">
+        <div>总数: {{ fileList.length }}个， 完成： {{ fileList.filter(item => item.status === 5).length }}个</div>
+        <!-- <a-button type="primary" @click="sortArray">重置</a-button>
+        <a-button type="primary" @click="resizeArray">重置</a-button>
+        <a-button type="primary" @click="handleDetail">详情</a-button> -->
+        <a-table ref="table" size="middle" :scroll="{ x: true }" rowKey="id" :columns="columns" :dataSource="fileList">
+          <template slot="status" slot-scope="text, record">
+            <!-- <span>{{ record.statusText }}</span> -->
+            <span>{{ status[text] }}</span>
+          </template>
+          <!-- <template slot="beizhu" slot-scope="text, record">
+            <span>{{ text }}</span>
+          </template> -->
+          <template slot="percent" slot-scope="text, record">
+            <a-progress v-if="record.status === 3" :percent="text" size="small" />
+            <template v-if="record.status === 2">
+              <a-icon type="pause-circle" />
+            </template>
+            <template v-if="record.status === 1">
+              <a-icon type="sync" spin />
+            </template>
+            <template v-if="record.status === 4">
+              <a-icon type="pause-circle" />
+            </template>
+            <template v-if="record.status === 5 && record.success">
+              <a-icon type="check-circle" theme="twoTone" two-tone-color="#52c41a" />
+            </template>
+            <!-- <template v-if="record.status === 5 && !record.success"> -->
+            <template v-if="record.status === 5 && !record.success">
+              <!-- <a-icon type="check-circle" /> -->
+              <a-icon type="close-circle" theme="twoTone" two-tone-color="#fe1010bd" />
+            </template>
+          </template>
+        </a-table>
+        <!-- {{ zipFileList.map((item = item.percent)) }} -->
+        <transition-group name="flip-list" tag="ul" v-if="false">
+          <li v-for="item in fileList" :key="item.uid" class="list-item">
+            <!-- <li v-for="item in zipFileList" :key="item.uid" class="list-item"> -->
+            <div class="content" style="padding-left: 20px;">
+              {{ item.statusText }}
+              <template v-if="item.status === 2">
+                <a-icon type="pause-circle" />
+              </template>
+              <template v-if="item.status === 1">
+                <a-icon type="sync" spin />
+              </template>
+              <template v-if="item.status === 4">
+                <a-icon type="pause-circle" />
+              </template>
+              <template v-if="item.status === 5 && item.success">
+                <a-icon type="check-circle" theme="twoTone" two-tone-color="#52c41a" />
+              </template>
+              识别进度
+              {{ `${item.percent}%`, }}
+              文件进度
+              {{ `${item.fileProgress}%`, }}
+            </div>
+            <div class="progress">
+              <div
+                class="progress-bar"
+                :style="{
+                  width: `${item.percent}%`,
+                  backgroundColor: getProgressColor(item.percent)
+                }"
+              ></div>
+            </div>
+          </li>
+        </transition-group>
+      </a-card>
+    </a-modal>
+
+    <a-drawer
+      v-if="false"
+      title=""
+      width="40vw"
+      placement="right"
+      :closable="false"
+      :visible="visible"
+      @close="onClose"
+    >
+    </a-drawer>
+  </div>
+</template>
 
 <script>
-export default {}
+import { shuffle } from 'lodash'
+import { mapState, mapActions } from 'vuex'
+import demo from './demo.vue'
+
+export default {
+  name: 'uploadModal',
+  components: { demo },
+  computed: {
+    ...mapState('uploadState', ['fileList', 'progressValue', 'fileIsShow']),
+    total() {
+      const value = this.fileList.filter(item => item.status === 5).length
+      const total = value / this.fileList.length
+      if (isFinite(total)) {
+        return Number((total * 100).toFixed(2))
+      } else {
+        return 0
+      }
+    }
+  },
+  mounted() {},
+
+  // 离开页面生命周期函数
+  destroyed() {
+    // 离开页面生命周期函数
+    // this.websocketOnclose()
+  },
+  //   beforeDestroy() {
+  //     // 清除所有定时器
+  //     Object.values(this.timers).forEach(timer => clearInterval(timer))
+  //   },
+  watch: {
+    fileList(val) {
+      this.timer
+      console.log('watch------------------', val)
+      this.zipFileList = val
+
+      //   val.forEach(item => {
+      //     item.fileProgress = item.percent
+      //     item.start()
+      //   })
+      // 为40-99%之间的文件启动定时器
+      //   this.zipFileList.forEach(item => {
+      //     item.fileProgress = item.percent
+      //     item.start()
+      //     // if (item.fileProgress === 100) {
+      //     //   item.percent = 30
+      //     //   this.startProgressTimer(item.msgId)
+      //     // }
+      //     // if (item.percent >= 40 && item.percent < 99) {
+      //     //   this.startProgressTimer(item.msgId)
+      //     // }
+      //   })
+    }
+  },
+
+  data() {
+    return {
+      visible: false,
+      columns: [
+        {
+          title: '消息id',
+          align: 'center',
+          dataIndex: 'msgId',
+          scopedSlots: { customRender: 'msgId' }
+        },
+        {
+          title: '文件名',
+          align: 'center',
+          dataIndex: 'name',
+          scopedSlots: { customRender: 'name' }
+        },
+        {
+          title: '状态',
+          align: 'center',
+          dataIndex: 'status',
+          scopedSlots: { customRender: 'status' }
+        },
+        {
+          title: '进度',
+          align: 'center',
+          dataIndex: 'percent',
+          scopedSlots: { customRender: 'percent' }
+        }
+      ],
+      array: [5, 3, 8, 4, 2, 7, 1, 6],
+      zipFileList: [],
+      debounceTimer: null, // 用于防抖的定时器
+      debounceDuration: 300, // 防抖时间间隔（毫秒）
+      // socket相关
+      websock: null,
+      lockReconnect: false,
+      //websocket错误连接次数
+      wsConnectErrorTime: 1,
+      heartCheck: null,
+      timeoutObj: null,
+      //   拖动相关
+      position: { x: 0, y: 0 },
+      isDragging: false,
+      dragOffset: { x: 0, y: 0 },
+      //   颜色数组
+      timers: null,
+      status: {
+        1: '识别中',
+        2: '等待识别',
+        3: '上传中',
+        4: '等待上传',
+        5: '识别完成'
+      }
+    }
+  },
+
+  methods: {
+    ...mapActions('uploadState', ['updateList', 'openModal']),
+
+    render() {
+      return <a-icon type="minus" />
+    },
+    onClose() {
+      this.openModal(false)
+    },
+    openModal2() {
+      this.openModal(true)
+    },
+    getProgressColor(percent) {
+      if (percent === 0) return '#e0e0e0'
+      if (percent <= 30) return '#ff5252'
+      if (percent <= 40) return '#ffb142'
+      if (percent < 100) return '#2e86de'
+      return '#1dd1a1'
+    },
+
+    startProgressTimer(msgId) {
+      // 如果已经存在定时器，先清除
+      if (this.timers[msgId]) {
+        clearInterval(this.timers[msgId])
+      }
+
+      // 设置新的定时器
+      this.timers[msgId] = setInterval(() => {
+        const fileIndex = this.zipFileList.findIndex(f => f.msgId === msgId)
+        if (fileIndex !== -1) {
+          const file = this.zipFileList[fileIndex]
+          if (file.percent < 95) {
+            // 增加到95%停止
+            file.percent += 1
+
+            // 更新文件状态文本
+            if (file.percent === 100) {
+              file.statusText = '上传完成'
+              file.status = 3
+            }
+          } else {
+            clearInterval(this.timers[msgId])
+            delete this.timers[msgId]
+          }
+        } else {
+          clearInterval(this.timers[msgId])
+          delete this.timers[msgId]
+        }
+      }, 1000)
+    },
+    resizeArray() {
+      this.updateList([])
+    },
+
+    handleDetail() {
+      this.updateList([])
+      this.$router.push({ name: 'QuotationDetails' })
+    },
+    sortArray() {
+      this.updateList(shuffle(this.fileList))
+    },
+    // 拖动相关
+    startDrag(event) {
+      console.log(1111)
+      //   this.isDragging = true
+      this.dragOffset = {
+        x: event.clientX - this.position.x,
+        y: event.clientY - this.position.y
+      }
+      console.log('dragOffset', this.dragOffset)
+      //   document.addEventListener('mousemove', this.drag)
+      //   document.addEventListener('mouseup', this.stopDrag)
+    },
+    drag(event) {
+      if (this.isDragging) {
+        this.position = {
+          x: event.clientX - this.dragOffset.x,
+          y: event.clientY - this.dragOffset.y
+        }
+      }
+    },
+    stopDrag() {
+      this.isDragging = false
+      document.removeEventListener('mousemove', this.drag)
+      document.removeEventListener('mouseup', this.stopDrag)
+    }
+    // updateProgressSegments(item) {
+    //   if (item.percent <= 30) {
+    //     item.progressSegments[0].width = item.percent
+    //   } else if (item.progress <= 40) {
+    //     item.progressSegments.forEach(item => {
+    //       item.width = 0
+    //       item.transition = 'all'
+    //     })
+    //     item.progressSegments[1].width = item.percent
+    //   } else if (item.progress <= 99) {
+    //     item.progressSegments.forEach(item => {
+    //       item.width = 0
+    //       item.transition = 'all'
+    //     })
+    //     item.progressSegments[3].width = item.percent
+    //   } else if (item.progress === 100) {
+    //     item.progressSegments.forEach(item => {
+    //       item.width = 0
+    //       item.transition = 'all'
+    //     })
+    //     item.progressSegments[4].width = item.percent
+    //   }
+    // }
+  }
+}
 </script>
 
-<style></style>
+<style>
+.tips {
+  position: fixed;
+  right: 0;
+  top: 55%;
+  border-radius: 50%;
+  background-color: #1890ff52;
+  z-index: 1111;
+}
+/deep/ .ant-progress-inner {
+  width: 50px !important;
+  height: 50px !important;
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 400px;
+}
+
+.list-item {
+  display: flex;
+  align-items: center;
+  position: relative;
+  background: white;
+  border-radius: 10px;
+  padding: 15px 20px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+  /* cursor: grab; */
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+  margin: 10px 0;
+}
+.list-move {
+  transition: transform 0.5s ease;
+}
+
+.flip-list-move {
+  transition: transform 1s;
+}
+.progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
+  background: #ccc;
+  z-index: 1;
+  display: flex;
+}
+.progress-bar {
+  height: 100%;
+}
+.content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
+  z-index: 2;
+  color: #fff;
+}
+</style>

@@ -1,41 +1,6 @@
 <template>
   <div>
     <a-card style="border: none;">
-      <a-card
-        style="position: fixed;top: 0;left: 0;width: 30vw;height: auto;background-color: #fff;z-index: 1000;"
-        class="box"
-      >
-        <a-button type="primary" @click="zipFileList = []">重置</a-button>
-        <div style="width: 50%;margin: 10px auto;">
-          <a-progress v-if="!!zipFileList.length" :percent="progressValue" size="small" />
-        </div>
-        <a-table ref="table" size="middle" :scroll="{ x: true }" rowKey="id" :columns="columns" :dataSource="dataList2">
-          <!-- <template slot="msgId" slot-scope="text,record"></template> -->
-          <!-- <template slot="name" slot-scope="text,record"></template> -->
-          <template slot="status" slot-scope="text, record">
-            <span>{{ record.statusText }}</span>
-            <!-- <span v-if="text === '0'">上传中</span>
-            <span v-if="text === '1'">识别中</span> -->
-          </template>
-          <template slot="percent" slot-scope="text, record">
-            <a-progress v-if="record.status === 3" :percent="text" size="small" />
-            <!--  -->
-            <template v-if="record.status === 2">
-              <a-icon type="pause-circle" />
-            </template>
-            <template v-if="record.status === 1">
-              <a-icon type="sync" spin />
-            </template>
-            <template v-if="record.status === 4">
-              <!-- <a-icon type="pause-circle" /> -->
-              <a-icon type="pause-circle" />
-            </template>
-            <template v-if="record.status === 5">
-              <a-icon type="check-circle" theme="twoTone" two-tone-color="#52c41a" />
-            </template>
-          </template>
-        </a-table>
-      </a-card>
       <a-spin :spinning="spinning">
         <div class="QuotationDetails">
           <div class="quotation-info">
@@ -72,38 +37,6 @@
                   </div>
                 </a-descriptions-item>
               </a-descriptions>
-              <!-- <div class="item">
-                <div>
-                  <span>报价单号 </span> <span>{{ itemInfo.bjdh }} </span>
-                </div>
-                <div>
-                  <span>客户信息 </span>
-                  <span>
-                    <j-ellipsis :value="itemInfo.khxx" :length="10"></j-ellipsis>
-                  </span>
-                </div>
-              </div>
-              <div class="item">
-                <div>
-                  <span>零件数量 </span>
-                  <span>
-                    <j-ellipsis :value="itemInfo.ljsl" :length="10"></j-ellipsis>
-                  </span>
-                </div>
-                <div class="progress_box">
-                  <div style="width: 100px;">报价进度</div>
-                  <a-progress :percent="100" size="small" />
-                </div>
-              </div>
-
-              <div class="item">
-                <div>
-                  <span>已报价数量 </span>
-                  <span>
-                    <j-ellipsis :value="itemInfo.ybjsl" :length="10"></j-ellipsis>
-                  </span>
-                </div>
-              </div> -->
               <div
                 class="item"
                 style="text-align: center;min-width: 125px;
@@ -213,23 +146,6 @@
                   </p>
                 </a-upload-dragger>
               </div>
-              <div class="upload" v-if="false">
-                <!-- <a-upload-dragger
-                  style="height: 100px;"
-                  name="file"
-                  accept=".pdf,.jpg,.png,.stp,.step,.sldprt,.prt,.ipt,.par,.catpart,.igs,.x_t"
-                  :multiple="true"
-                  :showUploadList="false"
-                  :headers="tokenHeader"
-                  :action="uploadAction"
-                  @change="handleChange"
-                >
-                  <a-icon :type="'plus'" />
-                  <div class="">
-                    添加图纸
-                  </div>
-                </a-upload-dragger> -->
-              </div>
               <div class="btn" @click="handleClickExportXls">
                 <div><a-icon type="export" /></div>
                 导出全部报价单
@@ -237,13 +153,6 @@
             </div>
           </div>
         </div>
-        <ZttlLjlbList
-          v-if="false"
-          ref="ZttlLjlbListRef"
-          @handleModelEdit="handleEdit"
-          @itemInfo="getDetails"
-          @preview="handleEdit"
-        ></ZttlLjlbList>
         <ZtLjbjList
           ref="ZtLjbjListRef"
           @dataSource="getCompData"
@@ -253,10 +162,6 @@
         ></ZtLjbjList>
       </a-spin>
     </a-card>
-    <!-- <AllPreview
-      :visible="visible"
-      :urlArr="['https://minio.mymooo.com/fbprod/250507/250507095223852_d5dabcf6-fce5-4fc3-a77d-3010148891e6.stl']"
-    ></AllPreview> -->
 
     <!-- 3D文件编辑 / 文件预览 -->
     <PreviewFileAndEdit ref="previewFileAndEditRef" :visible="visible" :preview="previewType" @close="closePreviewFile">
@@ -290,6 +195,7 @@ import { columns, dataSource, statusList } from './setting'
 import { getAction, uploadZipAction, getLongAction, postAction, putAction, deleteAction } from '@api/manage'
 import store from '@/store/'
 import { ACCESS_TOKEN } from '@/store/mutation-types'
+import { mapActions, mapState } from 'vuex'
 
 import { v4 as uuidv4 } from 'uuid'
 import Vue from 'vue'
@@ -302,43 +208,40 @@ export default {
     importExcelUrl: function() {
       return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
     }
-    // remainingPercentage() {
-    //   const totalFiles = this.zipFileList.length
-    //   if (totalFiles) {
-    //     return 0
-    //   }
-    //   console.log('this.zipFileList', this.zipFileList)
-    //   const recognizedFiles = this.zipFileList.filter(file => file.status === 5 && file.success).length
-    //   console.log('recognizedFiles', recognizedFiles)
-    //   const remainingFiles = totalFiles - recognizedFiles
-    //   console.log('remainingFiles', remainingFiles)
-
-    //   if (this.zipFileList.every(file => file.status === 5 && file.success)) {
-    //     this.zipFileList = []
-    //     this.fileIds = []
-    //     if (remainingFiles / totalFiles === 1) {
-    //       this.initList()
-    //       this.getDetails()
-    //     }
-    //   }
-    //   return isFinite(remainingFiles / totalFiles) ? (remainingFiles / totalFiles) * 100 : 0
-    // }
   },
   watch: {
     zipFileList: {
       handler(val) {
+        if (val.length === 0) return
         const totalFiles = val.length
-        const recognizedFiles = val.filter(file => file.status === 5 && file.success).length
+        const recognizedFiles = val.filter(file => file.status === 5).length
         console.log('计算', recognizedFiles, totalFiles)
         if (recognizedFiles / totalFiles === 1) {
+          this.endTime = performance.now()
+          const total = (this.endTime - this.startTime) / 1000
+          this.$message.success(`识别成功 总耗时 ${total.toFixed(2)} ,预计单个 耗时 ${(total / totalFiles).toFixed(2)}`)
+          console.log('endTime', this.endTime)
+          console.log('startTime', this.startTime)
+          console.log('result', this.endTime - this.startTime)
+          this.zipFileList = []
+          this.updateList([], 100) //更新vuex数据
+          this.openModal(false)
           this.initList()
           this.getDetails()
+          this.endTime = 0
+          this.startTime = 0
         }
+        // 排序
         this.dataList2 = this.zipFileList.filter(item => item.status).sort((a, b) => a.status - b.status)
-        // this.dataList2 = this.zipFileList.sort((a, b) => a.status - b.status)
         const value = isFinite(recognizedFiles / totalFiles) ? (recognizedFiles / totalFiles) * 100 : 0
         console.log('value', value)
-        this.progressValue = Number(value.toFixed(2))
+        const progressValue = Number(value.toFixed(2))
+
+        // this.updateList(this.dataList2) //更新vuex数据
+
+        this.updateList(this.dataList2, progressValue) //更新vuex数据
+
+        // this.updateList(this.zipFileList, this.progressValue)
       },
       deep: true
     }
@@ -356,6 +259,8 @@ export default {
       uploadData: {
         id: ''
       },
+      startTime: 0,
+      endTime: 0,
       columns: [
         {
           title: '消息id',
@@ -452,6 +357,10 @@ export default {
     this.websocketOnclose()
   },
   methods: {
+    ...mapActions('uploadState', ['updateList', 'openModal']),
+    test() {
+      console.log(`Execution Time: ${this.endTime - this.startTime} milliseconds.`)
+    },
     beforeUpload(file, fileList) {
       console.log('file', file)
       console.log('beforeUpload', fileList)
@@ -489,16 +398,47 @@ export default {
         console.log('fileList', fileList)
         console.log('event', event)
         // 更新 fileList
-
-        this.zipFileList = fileList.map(item => {
+        this.startTime = performance.now()
+        this.openModal(true)
+        this.zipFileList = fileList.map((item, index) => {
+          var that = this
           return {
             ...item,
             statusText: '等待上传',
-            status: '3'
+            status: '3',
+            timer: null,
+            percent: 0,
+            start: function() {
+              console.log('item.msgId', item.msgId)
+              if (item.timer) {
+                clearInterval(item.timer)
+              }
+              item.timer = setInterval(() => {
+                console.log('this', this)
+                console.log(`${item.msgId}定时器`, item)
+                console.log(++item.percent)
+                console.log('item', item.percent)
+                console.log('index', index)
+                console.log('that.zipFileList[index].percent', that.zipFileList[index].percent)
+
+                if (item.percent < 100) {
+                  item.percent++
+                } else {
+                  clearInterval(item.timer)
+                }
+                that.zipFileList[index].percent = item.percent
+              }, 1000)
+            }
           }
         })
+        // 测试
+        // this.zipFileList.forEach(item => {
+        //   item.start()
+        // })
+        // return
         // 判断是否为最后一次触发
         console.log('this.zipFileList', this.zipFileList.length === fileList.length)
+        this.zipFileList
         this.uploadZips(this.zipFileList)
       }, this.debounceDuration)
     },
@@ -517,14 +457,6 @@ export default {
         formData.append('id', this.zttlBjdId)
         formData.append('msgId', file.msgId)
         obj.formData = formData
-        // uploadZipAction(
-        //   this.uploadAction,
-        //   formData,
-        //   val => {
-        //     console.log('val', val)
-        //   },
-        //   file.msgId
-        // )
         return obj
       })
       console.log('requestList', requestList)
@@ -535,8 +467,6 @@ export default {
             this.uploadAction,
             item.formData,
             ({ percent, msgId }) => {
-              // console.log('percent', percent)
-              // console.log('msgId', msgId)
               this.zipFileList.find(i => i.msgId === msgId).percent = percent // 更新进度
               this.zipFileList.find(i => i.msgId === msgId).status = 3 //
               this.zipFileList.find(i => i.msgId === msgId).statusText = '上传中' //
@@ -546,28 +476,12 @@ export default {
           )
           if (res.code === 200) {
             console.log('code2000', res)
-            // if (JSON.parse(res.result)) {
-            //   const info = JSON.parse(res.result)
-            //   console.log('http-----------------', info)
-            //   this.zipFileList.find(i => i.msgId === info.msgId).status = info.state
-            //   this.zipFileList.find(i => i.msgId === info.msgId).statusText = info.msg
-            // }
           } else {
             const info = JSON.parse(res.result)
             console.log('http-----------------', info)
             this.zipFileList.find(i => i.msgId === info.msgId).status = info.state
             this.zipFileList.find(i => i.msgId === info.msgId).statusText = info.msg
           }
-          // const msgId = item.msgId
-          // if (res.code === 200 && res.success) {
-          //   this.zipFileList.find(i => i.msgId === msgId).percent = 50 // 更新进度
-          //   this.zipFileList.find(i => i.msgId === msgId).status = '1' //
-          //   this.zipFileList.find(i => i.msgId === msgId).statusText = '识别中' //
-          // } else {
-          //   this.zipFileList.find(i => i.msgId === msgId).status = '5' //
-          //   this.zipFileList.find(i => i.msgId === msgId).statusText = '上传失败' //
-          //   this.zipFileList.find(i => i.msgId === msgId).percent = 0 //
-          // }
         } catch (e) {
           console.log(e)
           this.$message.error(`${item.name}上传失败,${e}`)
@@ -614,20 +528,14 @@ export default {
       console.log('-----接收消息-------', e.data)
       let data = eval('(' + e.data + ')') //解析对象
       console.log('websocketOnmessage', data)
-      // if (JSON.parse(data.msgTxt)) {
-      //   const info = JSON.parse(data.msgTxt)
-      //   this.zipFileList.find(i => 'aiZipUpload-' + i.msgId === data.cmd).status = info.state
-      //   // if(!info.success && info.state === 5){
-      //   // }
-      //   this.zipFileList.find(i => 'aiZipUpload-' + i.msgId === data.cmd).statusText = info.msg
-      //   this.zipFileList.find(i => 'aiZipUpload-' + i.msgId === data.cmd).percent = 100
-      // }
       if (data.cmd === 'heartcheck') {
       } else {
         if (JSON.parse(data.msgTxt)) {
           setTimeout(() => {
             const info = JSON.parse(data.msgTxt)
             console.log('websoket------------------', info)
+            const obj = this.zipFileList.find(i => i.msgId === info.msgId)
+            if (!obj) return
             this.zipFileList.find(i => i.msgId === info.msgId).status = info.state
             this.zipFileList.find(i => i.msgId === info.msgId).statusText = info.msg
             this.zipFileList.find(i => i.msgId === info.msgId).success = info.success
@@ -635,7 +543,7 @@ export default {
               // this.getDetails()
               // this.initList()
             }
-          }, 20)
+          }, 100)
         }
       }
       //心跳检测重置
@@ -687,16 +595,10 @@ export default {
             //onmessage拿到返回的心跳就说明连接正常
             that.websocketSend('HeartBeat')
             console.info('客户端发送心跳')
-            //self.serverTimeoutObj = setTimeout(function(){//如果超过一定时间还没重置，说明后端主动断开了
-            //  that.websock.close();//如果onclose会执行reconnect，我们执行ws.close()就行了.如果直接执行reconnect 会触发onclose导致重连两次
-            //}, self.timeout)
           }, this.timeout)
         }
       }
     },
-    // uploadData(val) {
-    //   console.log('value', val)
-    // },
     calculatePercentage(totalPrice, itemPrice) {
       if (typeof totalPrice !== 'number' || typeof itemPrice !== 'number' || totalPrice === 0) {
         return 0
@@ -758,12 +660,6 @@ export default {
       }
     },
     getUuid() {
-      // return (
-      //   Date.now().toString(36) +
-      //   Math.random()
-      //     .toString(36)
-      //     .substring(2, 5)
-      // )
       return uuidv4()
         .replace(/-/g, '')
         .substring(0, 8) // 取前8位
@@ -780,11 +676,6 @@ export default {
     },
 
     handleChange({ file, fileList, event }) {
-      // console.log('file', file)
-      // console.log('fileList', fileList)
-      // console.log('event', event)
-      console.log('file', file)
-      console.log('file.response', file.response)
       // 接口响应
       if (file.response && file.response.code === 500) {
         this.$message.error(file.response.message)
@@ -795,15 +686,6 @@ export default {
       console.log('percent', file.percent)
       if (file.status === 'done') {
         this.spinning = true
-        // console.log('file', file)
-        // this.spinning = false
-        // this.$message.success('上传成功')
-        // this.initList()
-        // if (file.response.code === 0) {
-        //   this.isThreeDModelFile(file.response.message)
-        //     ? this.getThereDIdentify(file.response.message)
-        //     : this.getAiIdentifyTP(file.response.message)
-        // }
       } else if (file.status === 'error') {
         this.$message.error('上传失败')
         this.spinning = false
