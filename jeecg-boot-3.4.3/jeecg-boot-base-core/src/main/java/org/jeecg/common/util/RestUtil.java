@@ -110,8 +110,8 @@ public class RestUtil {
         requestFactory.setHttpClient(httpClient);
 
         // 6. 设置超时时间（可选）
-        requestFactory.setConnectTimeout(5*60*1000);
-        requestFactory.setReadTimeout(5*60*1000);
+        requestFactory.setConnectTimeout(2*60*1000);
+        requestFactory.setReadTimeout(2*60*1000);
 
         // 7. 创建RestTemplate
         RT = new RestTemplate(requestFactory);

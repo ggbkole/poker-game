@@ -103,7 +103,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     /**
      * 执行线程池
      */
-    private final ExecutorService executor  = Executors.newFixedThreadPool(2);
+    private final ExecutorService executor  = Executors.newFixedThreadPool(4);
 
 
 
