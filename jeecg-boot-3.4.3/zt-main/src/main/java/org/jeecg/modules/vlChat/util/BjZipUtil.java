@@ -41,7 +41,7 @@ public class BjZipUtil {
         List<String> fileList = ZipUtil.unZipFiles(file, dirPath);
         // 校验并提取文件路径
         Optional<String> pdfFileOpt = fileList.stream().filter(path -> path.toLowerCase().endsWith(".pdf")).findFirst();
-        Optional<String> stpFileOpt = fileList.stream().filter(path -> path.toLowerCase().endsWith(".stp") || path.toLowerCase().endsWith(".step")).findFirst();
+        Optional<String> stpFileOpt = fileList.stream().filter(path -> path.toLowerCase().endsWith(".stp") || path.toLowerCase().endsWith(".step") || path.toLowerCase().endsWith(".prt") ).findFirst() ;
         // 验证必要文件是否存在
         String pdfFilePath = pdfFileOpt.orElseThrow(() ->
                 new IllegalArgumentException("解压结果中未找到PDF文件")

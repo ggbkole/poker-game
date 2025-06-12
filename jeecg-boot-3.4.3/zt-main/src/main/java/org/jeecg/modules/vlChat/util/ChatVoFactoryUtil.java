@@ -46,7 +46,7 @@ public class ChatVoFactoryUtil {
     }
 
     /**
-     * 获取请求体
+     * 根据配置的实体类结构 获取请求体
      * @param clazz
      * @return
      */
@@ -102,12 +102,11 @@ public class ChatVoFactoryUtil {
     }
 
 
-
-
     /**
      * 获取识别的数据
-     * @param file
-     * @param clazz
+     * @param url ollama 识别的地址
+     * @param file 文件
+     * @param clazz 入参的实体类结构，决定这请求的提示词与结构
      * @return
      */
     private static AiMsgBody getImgData(String url,File file,Class<?> clazz){
@@ -123,9 +122,9 @@ public class ChatVoFactoryUtil {
 
     /**
      * 根据图片识别参数
-     * @param url
-     * @param pdfPath
-     * @param outDir
+     * @param url  ollama ai 请求地址
+     * @param pdfPath pdf 图片地址
+     * @param outDir 输出的文件夹
      * @return
      */
     public static TuzhiData getImgData(String url, String pdfPath, String outDir) {
@@ -139,14 +138,17 @@ public class ChatVoFactoryUtil {
         String path = imageUrls.get(0);
         File file = new File(path);
         TuZhi tuZhi =null;
+        AiMsgBody imgData =null;
         try {
-            AiMsgBody imgData = getImgData(url,file, TuZhi.class);
+            imgData = getImgData(url,file, TuZhi.class);
             tuZhi = JSONObject.parseObject(imgData.getMessage().getContent(), TuZhi.class);
         }catch (Exception e){
             // Ai图纸识别错误
              tuZhi = new TuZhi();
-            log.error("ai图纸识别错误：{}", e.getMessage());
-             e.getStackTrace();
+            log.error("AI图纸识别-JSON解析错误（格式无效）: {},错误：{}", imgData,e.getMessage());
+            // 3. 打印有问题的JSON内容（调试级别）
+            log.error("有问题的JSON内容: {}", imgData != null && imgData.getMessage() != null ?
+                    imgData.getMessage().getContent() : "null");
         }
         if (tuZhi.getPcs()==null || tuZhi.getPcs()<=0){
             tuZhi.setPcs(1);
