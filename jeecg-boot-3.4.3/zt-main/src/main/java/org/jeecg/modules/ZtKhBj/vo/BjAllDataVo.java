@@ -3,9 +3,12 @@ package org.jeecg.modules.ZtKhBj.vo;
 import lombok.Data;
 import org.jeecg.modules.ZtKhBj.Enums.FyTypeEnum;
 import org.jeecg.modules.ZtKhBj.entity.ZtFymx;
+import org.jeecg.modules.bjConfig.bjzcfy.entity.BjftType;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 计算报价时需要传递的 数据在这里声明
@@ -46,6 +49,19 @@ public class BjAllDataVo {
         }
         this.index = 0;
     }
+
+    public BjAllDataVo(List<BjftType> list) {
+        this.fyTypeMap = new HashMap<>();
+        Map<String, Boolean> map = list.stream().collect(Collectors.toMap(BjftType::getType, BjftType::getOpen));
+        for (FyTypeEnum fyTypeEnum : FyTypeEnum.values()) {
+            FyTypeData fyTypeData = new FyTypeData();
+            fyTypeData.setOpen(map.get(fyTypeEnum.getValue()));
+            fyTypeMap.put(fyTypeEnum,fyTypeData);
+        }
+        this.index = 0;
+    }
+
+
 
     /**
      * 获取匹配的数据

@@ -22,6 +22,8 @@ import org.jeecg.modules.ZtKhBj.service.IZtLjbjService;
 import org.jeecg.modules.ZtKhBj.vo.BjAllDataVo;
 import org.jeecg.modules.bjConfig.ZtKhxx.entity.ZtKhxx;
 import org.jeecg.modules.bjConfig.ZtKhxx.service.IZtKhxxService;
+import org.jeecg.modules.bjConfig.bjzcfy.entity.BjftType;
+import org.jeecg.modules.bjConfig.bjzcfy.service.BjftTypeServiceImpl;
 import org.jeecg.modules.bjConfig.rgcb.vo.Mpyl;
 import org.jeecg.modules.bjConfig.rgcb.vo.Qtcb;
 import org.jeecg.modules.bjConfig.rgcb.vo.Rgcb;
@@ -85,6 +87,9 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
 
     @Autowired
     private IZtKhxxService ztKhxxService;
+
+    @Autowired
+    private BjftTypeServiceImpl bjftTypeService;
 
     /**
      * 人工成本配置
@@ -299,8 +304,10 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         // 如果存在历史报价明细，就将其删除
         ztFymxService.removeByMainId(id);
         List<CbMatchInterface> cbMatchInterfaceList = cbMatchUtil.getSortedByCustomPriority();
-        BjAllDataVo bjAllDataVo = new BjAllDataVo();
 
+        List<BjftType> list = bjftTypeService.getList();
+        BjAllDataVo bjAllDataVo = new BjAllDataVo(list);
+        // 获取配置的
         for (CbMatchInterface item : cbMatchInterfaceList) {
             item.computeBj(ljItem,bjAllDataVo);
         }
