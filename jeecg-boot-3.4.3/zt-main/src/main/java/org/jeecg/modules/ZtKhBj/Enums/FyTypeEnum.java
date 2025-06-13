@@ -50,6 +50,17 @@ public enum FyTypeEnum {
         return "";
     }
 
+
+    public static FyTypeEnum getFyTypeEnumByValue(String value) {
+        for (FyTypeEnum status : FyTypeEnum.values()) {
+            if (status.getValue().equals(value)) {
+                return status;
+            }
+        }
+        return null;
+    }
+
+
     /**
      * 检查 值是否存在
      * @param value
