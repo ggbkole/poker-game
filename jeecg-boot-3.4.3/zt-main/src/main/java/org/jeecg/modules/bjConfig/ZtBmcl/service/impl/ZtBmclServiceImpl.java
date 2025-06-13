@@ -6,6 +6,7 @@ import org.jeecg.modules.ZtKhBj.Enums.FyTypeEnum;
 import org.jeecg.modules.ZtKhBj.entity.ZtFymx;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import org.jeecg.modules.ZtKhBj.service.IZtFymxService;
+import org.jeecg.modules.ZtKhBj.vo.BjAllDataVo;
 import org.jeecg.modules.bjConfig.ZtBmcl.entity.ZtBmcl;
 import org.jeecg.modules.bjConfig.ZtBmcl.mapper.ZtBmclMapper;
 import org.jeecg.modules.bjConfig.ZtBmcl.service.IZtBmclService;
@@ -58,11 +59,12 @@ public class ZtBmclServiceImpl extends ServiceImpl<ZtBmclMapper, ZtBmcl> impleme
     /**
      * 计算表面处理成本
      * @param item
-     * @param map
-     * @param px
+     * @param bjAllDataVo
      */
     @Override
-    public void computeBj(ZtLjbj item, Map<FyTypeEnum, Object> map,Map<FyTypeEnum, ZtFymx> fyMap,int px) {
+    public void computeBj(ZtLjbj item,BjAllDataVo bjAllDataVo) {
+        int px = bjAllDataVo.getIndex();
+        bjAllDataVo.setIndex(px+1);
         // bmclConfig
         String bmcl = item.getBmcl();
         Integer num = item.getNum();
@@ -74,7 +76,7 @@ public class ZtBmclServiceImpl extends ServiceImpl<ZtBmclMapper, ZtBmcl> impleme
             queryWrapper.lambda().eq(ZtBmcl::getName,bmcl);
             bmclItem = this.getOne(queryWrapper);
         }
-        map.put(FyTypeEnum.BCF,bmclItem);
+        bjAllDataVo.setTableData(FyTypeEnum.BCF,bmclItem);
         // 总费用
         Double fy = 0.0;
         String bz="";
@@ -127,6 +129,6 @@ public class ZtBmclServiceImpl extends ServiceImpl<ZtBmclMapper, ZtBmcl> impleme
         ztFymx.setMainId(item.getId());
         ztFymxService.save(ztFymx);
         // 表面处理费用
-        fyMap.put(FyTypeEnum.BCF,ztFymx);
+        bjAllDataVo.setFymx(FyTypeEnum.BCF,ztFymx);
     }
 }

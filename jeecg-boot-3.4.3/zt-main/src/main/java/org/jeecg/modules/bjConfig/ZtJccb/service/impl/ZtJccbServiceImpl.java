@@ -6,6 +6,7 @@ import org.jeecg.modules.ZtKhBj.Enums.FyTypeEnum;
 import org.jeecg.modules.ZtKhBj.entity.ZtFymx;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import org.jeecg.modules.ZtKhBj.service.IZtFymxService;
+import org.jeecg.modules.ZtKhBj.vo.BjAllDataVo;
 import org.jeecg.modules.bjConfig.ZtCcd.entity.ZtCcd;
 import org.jeecg.modules.bjConfig.ZtClcb.entity.ZtClcb;
 import org.jeecg.modules.bjConfig.ZtClcb.service.IZtClcbService;
@@ -90,11 +91,13 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
     /**
      * 计算机床成本  机加费 = 机床单价(元/小时) × 加工时长（小时）× 真实加工时长系数 × (精度系数 × 粗糙度系数) × 数量
      * @param item
-     * @param map
-     * @param px
+     * @param bjAllDataVo
      */
     @Override
-    public void computeBj(ZtLjbj item, Map<FyTypeEnum, Object> map, Map<FyTypeEnum, ZtFymx> fyMap,int px) {
+    public void computeBj(ZtLjbj item, BjAllDataVo bjAllDataVo) {
+        int px = bjAllDataVo.getIndex();
+        bjAllDataVo.setIndex(px+1);
+
         String jcxh = item.getJc();
         Integer num = item.getNum();
         ZtJccb jc = null;
@@ -103,13 +106,13 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
             queryWrapper.lambda().eq(ZtJccb::getXh,jcxh);
             jc = this.getOne(queryWrapper);
         }
-        map.put(FyTypeEnum.JJF,jc);
+        bjAllDataVo.setTableData(FyTypeEnum.JJF,jc);
         // 机床单价(元/小时) × 加工时长（小时）× 真实加工时长系数 × (精度系数 × 粗糙度系数) × 数量
         String bz="未匹配到对应的机床,无法计算机加费";
-        ZtJdcb jdItem = (ZtJdcb)map.get(FyTypeEnum.JD);
-        ZtCcd ccdItem = (ZtCcd)map.get(FyTypeEnum.CCD);
+        ZtJdcb jdItem = bjAllDataVo.getTableData(FyTypeEnum.JD,ZtJdcb.class);
+        ZtCcd ccdItem = bjAllDataVo.getTableData(FyTypeEnum.CCD,ZtCcd.class);
         // 获取真实加工时长系数
-        ZtClcb ztClcb = (ZtClcb)map.get(FyTypeEnum.CLF);
+        ZtClcb ztClcb = bjAllDataVo.getTableData(FyTypeEnum.CLF,ZtClcb.class);
         Double zsjgccXs = ztClcb.getZsjgccXs() == null ? 1 : ztClcb.getZsjgccXs();
         Double  jcdj=0.0;
         // 如果匹配到机床
@@ -149,7 +152,7 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
         ztFymx.setMainId(item.getId());
         ztFymxService.save(ztFymx);
 
-        fyMap.put(FyTypeEnum.JJF,ztFymx);
+        bjAllDataVo.setFymx(FyTypeEnum.JJF,ztFymx);
 
     }
 

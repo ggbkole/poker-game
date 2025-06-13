@@ -6,6 +6,7 @@ import org.jeecg.modules.ZtKhBj.Enums.FyTypeEnum;
 import org.jeecg.modules.ZtKhBj.entity.ZtFymx;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import org.jeecg.modules.ZtKhBj.service.IZtFymxService;
+import org.jeecg.modules.ZtKhBj.vo.BjAllDataVo;
 import org.jeecg.modules.bjConfig.ZtClcb.entity.ZtClcb;
 import org.jeecg.modules.bjConfig.ZtClcb.mapper.ZtClcbMapper;
 import org.jeecg.modules.bjConfig.ZtClcb.service.IZtClcbService;
@@ -53,20 +54,21 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
     }
 
     /**
-     * 计算材料成本  毛重(kg) × 含税单价(元/kg)
+     *  计算材料成本  毛重(kg) × 含税单价(元/kg)
      * @param item
-     * @param map
-     * @param px
+     * @param bjAllDataVo
      */
     @Override
-    public void computeBj(ZtLjbj item, Map<FyTypeEnum, Object> map,Map<FyTypeEnum,ZtFymx> fyMap,int px) {
+    public void computeBj(ZtLjbj item, BjAllDataVo bjAllDataVo) {
         ZtClcb clItem = null;
+        int px = bjAllDataVo.getIndex();
+        bjAllDataVo.setIndex(px+1);
         if (StringUtils.isNotBlank(item.getCl()) ){
             QueryWrapper<ZtClcb> queryWrapper = new QueryWrapper<>();
             queryWrapper.lambda().eq(ZtClcb::getCzmc,item.getCl());
             clItem = this.getOne(queryWrapper);
         }
-        map.put(FyTypeEnum.CLF,clItem);
+        bjAllDataVo.setTableData(FyTypeEnum.CLF,clItem);
         // 材料费 = 毛重(kg) × 含税单价(元/kg)
         Double hsdj = 0.0;
         String bz ="未匹配到对应的材料,无法计算材料成本！";
@@ -98,7 +100,7 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
         ztFymx.setMainId(item.getId());
         ztFymxService.save(ztFymx);
         // 材料费
-        fyMap.put(FyTypeEnum.CLF,ztFymx);
+        bjAllDataVo.setFymx(FyTypeEnum.CLF,ztFymx);
     }
 
     @Override

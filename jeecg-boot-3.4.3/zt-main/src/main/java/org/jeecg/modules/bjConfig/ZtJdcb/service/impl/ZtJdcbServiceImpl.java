@@ -5,6 +5,7 @@ import org.apache.commons.lang.StringUtils;
 import org.jeecg.modules.ZtKhBj.Enums.FyTypeEnum;
 import org.jeecg.modules.ZtKhBj.entity.ZtFymx;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
+import org.jeecg.modules.ZtKhBj.vo.BjAllDataVo;
 import org.jeecg.modules.bjConfig.ZtCcd.entity.ZtCcd;
 import org.jeecg.modules.bjConfig.ZtJdcb.entity.ZtJdcb;
 import org.jeecg.modules.bjConfig.ZtJdcb.mapper.ZtJdcbMapper;
@@ -71,14 +72,14 @@ public class ZtJdcbServiceImpl extends ServiceImpl<ZtJdcbMapper, ZtJdcb> impleme
         item.setJd(one.getType()+"");
     }
 
+
     /**
      * 匹配精度系数
      * @param item
-     * @param map
-     * @param px
+     * @param bjAllDataVo
      */
     @Override
-    public void computeBj(ZtLjbj item, Map<FyTypeEnum, Object> map, Map<FyTypeEnum, ZtFymx> fyMap, int px) {
+    public void computeBj(ZtLjbj item, BjAllDataVo bjAllDataVo) {
         String jd = item.getJd();
         ZtJdcb jdItem = null;
         if (StringUtils.isNotBlank(jd) ){
@@ -87,7 +88,7 @@ public class ZtJdcbServiceImpl extends ServiceImpl<ZtJdcbMapper, ZtJdcb> impleme
             queryWrapper.lambda().eq(ZtJdcb::getType,jdD);
             jdItem = this.getOne(queryWrapper);
         }
-        map.put(FyTypeEnum.JD,jdItem);
+        bjAllDataVo.setTableData(FyTypeEnum.JD,jdItem);
     }
 
 
