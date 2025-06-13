@@ -19,8 +19,11 @@ import org.jeecg.modules.ZtKhBj.mapper.ZtLjbjMapper;
 import org.jeecg.modules.ZtKhBj.service.IZtFymxService;
 import org.jeecg.modules.ZtKhBj.service.IZtKhBjService;
 import org.jeecg.modules.ZtKhBj.service.IZtLjbjService;
+import org.jeecg.modules.ZtKhBj.vo.BjAllDataVo;
 import org.jeecg.modules.bjConfig.ZtKhxx.entity.ZtKhxx;
 import org.jeecg.modules.bjConfig.ZtKhxx.service.IZtKhxxService;
+import org.jeecg.modules.bjConfig.bjzcfy.entity.BjftType;
+import org.jeecg.modules.bjConfig.bjzcfy.service.BjftTypeServiceImpl;
 import org.jeecg.modules.bjConfig.rgcb.vo.Mpyl;
 import org.jeecg.modules.bjConfig.rgcb.vo.Qtcb;
 import org.jeecg.modules.bjConfig.rgcb.vo.Rgcb;
@@ -84,6 +87,9 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
 
     @Autowired
     private IZtKhxxService ztKhxxService;
+
+    @Autowired
+    private BjftTypeServiceImpl bjftTypeService;
 
     /**
      * 人工成本配置
@@ -298,17 +304,17 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         // 如果存在历史报价明细，就将其删除
         ztFymxService.removeByMainId(id);
         List<CbMatchInterface> cbMatchInterfaceList = cbMatchUtil.getSortedByCustomPriority();
-        Map<FyTypeEnum,Object> map = new HashMap<>();
-        Map<FyTypeEnum,ZtFymx> fyMap = new HashMap<>();
-        int index = 0;
+
+        List<BjftType> list = bjftTypeService.getList();
+        BjAllDataVo bjAllDataVo = new BjAllDataVo(list);
+        // 获取配置的
         for (CbMatchInterface item : cbMatchInterfaceList) {
-            index++;
-            item.computeBj(ljItem,map,fyMap,index);
+            item.computeBj(ljItem,bjAllDataVo);
         }
         // 计算人工成本  和 其他费用  、 管理费和利润费
-        computeRgfBj(ljItem,map,fyMap,++index);
-        computeQtfBj(ljItem,map,fyMap,++index);
-        computeGllrBj(ljItem,map,fyMap,++index);
+        computeRgfBj(ljItem,bjAllDataVo);
+        computeQtfBj(ljItem,bjAllDataVo);
+        computeGllrBj(ljItem,bjAllDataVo);
         ljItem.setState(type.getValue());
         this.updateById(ljItem);
     }
@@ -342,10 +348,12 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     /**
      * 计算人工费
      * @param ljItem
-     * @param map
-     * @param index
+     * @param bjAllDataVo
      */
-    private void computeRgfBj(ZtLjbj ljItem,Map<FyTypeEnum,Object> map,Map<FyTypeEnum,ZtFymx> fyMap,Integer index){
+    private void computeRgfBj(ZtLjbj ljItem,BjAllDataVo bjAllDataVo){
+        Integer px = bjAllDataVo.getIndex();
+        bjAllDataVo.setIndex(px+1);
+
         Rgcb.Bcf bcf = rgcbConfig.getBcf();
         Rgcb.Tjf tjf = rgcbConfig.getTjf();
 
@@ -376,27 +384,28 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         ztFymx.setJsgsInfo(info);
 
         ztFymx.setJsgs(jsgs);
-        ztFymx.setPx(index);
+        ztFymx.setPx(px);
         ztFymx.setBz("");
         ztFymx.setMainId(ljItem.getId());
         ztFymx.setBz(bz);
         ztFymxService.save(ztFymx);
-        fyMap.put(FyTypeEnum.RGF,ztFymx);
+        bjAllDataVo.setFymx(FyTypeEnum.RGF,ztFymx);
     }
 
     /**
-     * TODO 计算其他费
+     * 计算其他费
      * @param ljItem
-     * @param map
-     * @param index
+     * @param bjAllDataVo
      */
-    private void computeQtfBj(ZtLjbj ljItem,Map<FyTypeEnum,Object> map,Map<FyTypeEnum,ZtFymx> fyMap,Integer index){
+    private void computeQtfBj(ZtLjbj ljItem,BjAllDataVo bjAllDataVo){
+        Integer px = bjAllDataVo.getIndex();
+        bjAllDataVo.setIndex(px+1);
         // 其他费 =（材料费+热处理费+机加费+表处费+人工费）×税率
-        Double clf = fyMap.get(FyTypeEnum.CLF).getFy();
-        Double rclf = fyMap.get(FyTypeEnum.RCLF).getFy();
-        Double jjf = fyMap.get(FyTypeEnum.JJF).getFy();
-        Double bcf = fyMap.get(FyTypeEnum.BCF).getFy();
-        Double rgf = fyMap.get(FyTypeEnum.RGF).getFy();
+        Double clf = bjAllDataVo.getFymx(FyTypeEnum.CLF).getFy();
+        Double rclf = bjAllDataVo.getFymx(FyTypeEnum.RCLF).getFy();
+        Double jjf = bjAllDataVo.getFymx(FyTypeEnum.JJF).getFy();
+        Double bcf = bjAllDataVo.getFymx(FyTypeEnum.BCF).getFy();
+        Double rgf = bjAllDataVo.getFymx(FyTypeEnum.RGF).getFy();
         //  其他费
         double sl = qtcbConfig.getSl()/100.0;
 
@@ -415,28 +424,30 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         ztFymx.setFy(fy);
         ztFymx.setJsgsInfo("(材料费+热处理费+机加费+表处费+人工费)×税率");
         ztFymx.setJsgs("("+clf+"+"+rclf+"+"+jjf+"+"+bcf+"+"+rgf+")*"+sl);
-        ztFymx.setPx(index);
+        ztFymx.setPx(px);
         ztFymx.setBz("");
         ztFymx.setMainId(ljItem.getId());
         ztFymxService.save(ztFymx);
         // 其他费用
-        fyMap.put(FyTypeEnum.QTF,ztFymx);
+        bjAllDataVo.setFymx(FyTypeEnum.QTF,ztFymx);
     }
 
     /**
-     *  TODO 计算管理利润费
+     * 计算管理利润费
      * @param ljItem
-     * @param map
-     * @param index
+     * @param bjAllDataVo
      */
-    private void computeGllrBj(ZtLjbj ljItem,Map<FyTypeEnum,Object> map,Map<FyTypeEnum,ZtFymx> fyMap,Integer index){
+    private void computeGllrBj(ZtLjbj ljItem,BjAllDataVo bjAllDataVo){
+        Integer px = bjAllDataVo.getIndex();
+        bjAllDataVo.setIndex(px+1);
+
         // 管理利润费 =(材料费+热处理费+机加费+表处费+人工费+其他费)×管理费系数&利润;
-        Double clf = fyMap.get(FyTypeEnum.CLF).getFy();
-        Double rclf = fyMap.get(FyTypeEnum.RCLF).getFy();
-        Double jjf = fyMap.get(FyTypeEnum.JJF).getFy();
-        Double bcf = fyMap.get(FyTypeEnum.BCF).getFy();
-        Double rgf = fyMap.get(FyTypeEnum.RGF).getFy();
-        Double qtf = fyMap.get(FyTypeEnum.QTF).getFy();
+        Double clf = bjAllDataVo.getFymx(FyTypeEnum.CLF).getFy();
+        Double rclf = bjAllDataVo.getFymx(FyTypeEnum.RCLF).getFy();
+        Double jjf = bjAllDataVo.getFymx(FyTypeEnum.JJF).getFy();
+        Double bcf = bjAllDataVo.getFymx(FyTypeEnum.BCF).getFy();
+        Double rgf = bjAllDataVo.getFymx(FyTypeEnum.RGF).getFy();
+        Double qtf = bjAllDataVo.getFymx(FyTypeEnum.QTF).getFy();
          // 根据客户 获取 管理费系数&利润
         ZtKhxx khxx = getKhxxByMainId(ljItem.getMainId());
         // 利润率
@@ -460,12 +471,12 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         ztFymx.setFy(fy);
         ztFymx.setJsgsInfo("(材料费+热处理费+机加费+表处费+人工费+其他费)×管理费系数&利润");
         ztFymx.setJsgs("("+clf+"+"+rclf+"+"+jjf+"+"+bcf+"+"+rgf+"+"+qtf+")*"+lrl);
-        ztFymx.setPx(index);
+        ztFymx.setPx(px);
         ztFymx.setBz("");
         ztFymx.setMainId(ljItem.getId());
         ztFymxService.save(ztFymx);
         // 其他费用
-        fyMap.put(FyTypeEnum.GLLRF,ztFymx);
+        bjAllDataVo.setFymx(FyTypeEnum.GLLRF,ztFymx);
     }
 
     /**

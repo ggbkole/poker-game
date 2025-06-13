@@ -6,6 +6,7 @@ import org.jeecg.modules.ZtKhBj.Enums.FyTypeEnum;
 import org.jeecg.modules.ZtKhBj.entity.ZtFymx;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import org.jeecg.modules.ZtKhBj.service.IZtFymxService;
+import org.jeecg.modules.ZtKhBj.vo.BjAllDataVo;
 import org.jeecg.modules.bjConfig.ZtRcl.entity.ZtRcl;
 import org.jeecg.modules.bjConfig.ZtRcl.mapper.ZtRclMapper;
 import org.jeecg.modules.bjConfig.ZtRcl.service.IZtRclService;
@@ -52,14 +53,16 @@ public class ZtRclServiceImpl extends ServiceImpl<ZtRclMapper, ZtRcl> implements
         item.setRcl(type);
     }
 
+
     /**
      * 计算热处理成本
      * @param item
-     * @param map
-     * @param px
+     * @param bjAllDataVo
      */
     @Override
-    public void computeBj(ZtLjbj item, Map<FyTypeEnum, Object> map,Map<FyTypeEnum,ZtFymx> fyMap, int px) {
+    public void computeBj(ZtLjbj item, BjAllDataVo bjAllDataVo) {
+        int px = bjAllDataVo.getIndex();
+        bjAllDataVo.setIndex(px+1);
         String rcl = item.getRcl();
         ZtRcl rclItem=null;
         if (StringUtils.isNotBlank(rcl) ){
@@ -67,7 +70,7 @@ public class ZtRclServiceImpl extends ServiceImpl<ZtRclMapper, ZtRcl> implements
             queryWrapper.lambda().eq(ZtRcl::getType,rcl);
             rclItem = this.getOne(queryWrapper);
         }
-        map.put(FyTypeEnum.RCLF,rclItem);
+        bjAllDataVo.setTableData(FyTypeEnum.RCLF,rclItem);
         // 热处理费 = 毛重(kg) × 成本（元/kg） × 数量
         Double mz = item.gainMz();
         Integer num = item.getNum();
@@ -92,6 +95,6 @@ public class ZtRclServiceImpl extends ServiceImpl<ZtRclMapper, ZtRcl> implements
         ztFymx.setMainId(item.getId());
         ztFymxService.save(ztFymx);
         // 热处理费
-        fyMap.put(FyTypeEnum.RCLF,ztFymx);
+        bjAllDataVo.setFymx(FyTypeEnum.RCLF,ztFymx);
     }
 }

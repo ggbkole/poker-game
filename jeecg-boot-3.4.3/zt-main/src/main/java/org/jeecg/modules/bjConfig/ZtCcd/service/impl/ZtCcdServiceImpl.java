@@ -6,6 +6,7 @@ import org.jeecg.modules.ZtKhBj.Enums.FyTypeEnum;
 import org.jeecg.modules.ZtKhBj.entity.ZtFymx;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import org.jeecg.modules.ZtKhBj.service.IZtFymxService;
+import org.jeecg.modules.ZtKhBj.vo.BjAllDataVo;
 import org.jeecg.modules.bjConfig.ZtCcd.entity.ZtCcd;
 import org.jeecg.modules.bjConfig.ZtCcd.mapper.ZtCcdMapper;
 import org.jeecg.modules.bjConfig.ZtCcd.service.IZtCcdService;
@@ -53,14 +54,14 @@ public class ZtCcdServiceImpl extends ServiceImpl<ZtCcdMapper, ZtCcd> implements
         item.setBmccd(one.getType());
     }
 
+
     /**
      * 计算粗糙度系数
      * @param item
-     * @param map
-     * @param px
+     * @param bjAllDataVo
      */
     @Override
-    public void computeBj(ZtLjbj item, Map<FyTypeEnum, Object> map, Map<FyTypeEnum, ZtFymx> fyMap, int px) {
+    public void computeBj(ZtLjbj item, BjAllDataVo bjAllDataVo) {
         String bmccd = item.getBmccd();
         ZtCcd ccd = null;
         if (StringUtils.isNotBlank(bmccd) ){
@@ -68,7 +69,7 @@ public class ZtCcdServiceImpl extends ServiceImpl<ZtCcdMapper, ZtCcd> implements
             queryWrapper.lambda().eq(ZtCcd::getType,bmccd);
             ccd = this.getOne(queryWrapper);
         }
-        map.put(FyTypeEnum.CCD,ccd);
+        bjAllDataVo.setTableData(FyTypeEnum.CCD,ccd);
     }
 
 
