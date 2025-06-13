@@ -61,6 +61,16 @@ public class BjAllDataVo {
     }
 
     /**
+     * 设置匹配的数据
+     * @param type
+     * @param data
+     */
+    public void setTableData(FyTypeEnum type,Object data){
+        FyTypeData fyTypeData = this.fyTypeMap.get(type);
+        fyTypeData.setTableData(data);
+    }
+
+    /**
      * 获取费用明细
      * @param type
      * @return
@@ -71,6 +81,17 @@ public class BjAllDataVo {
     }
 
     /**
+     * 设置费用明细
+     * @param type
+     * @param fymx
+     */
+    public void setFymx(FyTypeEnum type,ZtFymx fymx){
+        FyTypeData fyTypeData = this.fyTypeMap.get(type);
+        fyTypeData.setFymx(fymx);
+    }
+
+
+    /**
      * 获取是否纳入计算
      * @param type
      * @return
@@ -78,6 +99,16 @@ public class BjAllDataVo {
     public Boolean getOpen(FyTypeEnum type){
         FyTypeData fyTypeData = this.fyTypeMap.get(type);
         return fyTypeData.getOpen();
+    }
+
+    /**
+     * 设置是否纳入计算
+     * @param type
+     * @param bool
+     */
+    public void setOpen(FyTypeEnum type,Boolean bool){
+        FyTypeData fyTypeData = this.fyTypeMap.get(type);
+        fyTypeData.setOpen(bool);
     }
 
 }
