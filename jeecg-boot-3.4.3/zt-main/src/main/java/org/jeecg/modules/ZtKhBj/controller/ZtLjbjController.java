@@ -163,7 +163,7 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 		 String type="aiZipUpload";
 		 // 文件绝对路径
 		 String absolutePath = zipfile.getAbsolutePath();
-		 Long time = 20L;
+		 Long time = 30L;
 
 		 msgJson.setSuccess(true);
 		 msgJson.setMsg("等待识别");
@@ -191,7 +191,7 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 			 }else {
 				 MsgJson websocket = new MsgJson();
 				 websocket.setSuccess(false);
-				 websocket.setMsg("识别错误"+msg);
+				 websocket.setMsg("识别错误");
 				 websocket.setState(5);
 				 websocket.setMsgId(msgId);
 				 String jsonString = JSONObject.toJSONString(websocket);
