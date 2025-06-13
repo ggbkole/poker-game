@@ -16,21 +16,25 @@
         <!-- <a-button style="position: absolute;top: 0;left: 0;" type="primary" @click="handleChange">
             切换图纸
         </a-button>-->
-        <div :class="{ content_file: true, content_file_2: !preview }">
+        <div :class="{ content_file: preview, content_file_2: !preview }">
           <a-spin :spinning="spinning">
-            <model-stl
-              v-if="visible2 && isShow"
-              :scale="{ x: 0.65, y: 0.65, z: 0.65 }"
-              :src="url"
-              @on-load="loadDone"
-              @on-error="loadError"
-              @on-progress="progress"
-            />
+            <!-- v-if="visible2 && isShow" -->
+            <div class="modelHeight" v-if="visible2 && isShow">
+              <model-stl
+                v-if="visible2 && isShow"
+                :scale="{ x: 0.65, y: 0.65, z: 0.65 }"
+                :src="url"
+                @on-load="loadDone"
+                @on-error="loadError"
+                @on-progress="progress"
+              />
+            </div>
           </a-spin>
+
           <div class="tuzImg" v-if="!isShow">
             <!-- @click="lookPdf(getImgView(model.mc))" -->
             <img
-              style="width: 100%;height: 100%;"
+              style="width: 100%;height: 100%;cursor: pointer;"
               class="img"
               @click="showPreview"
               :src="getImgView(model.mc)"
@@ -69,6 +73,7 @@ import { ModelStl } from 'vue-3d-model'
 import { getFileAccessHttpUrl } from '@/api/manage'
 import { mixinDevice } from '@/utils/mixin'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
+import { simpleDebounce } from '@/utils/util'
 
 export default {
   name: 'PreviewFile',
@@ -107,13 +112,14 @@ export default {
     }
   },
   methods: {
-    handleChange() {
+    handleChange: simpleDebounce(function() {
+      this.spinning = false
       this.isShow = !this.isShow
       if (this.isShow) {
         this.spinning = true
       }
       console.log('this.isShow', this.isShow)
-    },
+    }, 300),
     show() {
       this.$viewerApi({
         images: [this.getImgView(this.model.mc)]
@@ -201,9 +207,19 @@ export default {
   margin-right: 2vw;
   margin-left: 2vw;
 }
-.tuzImg {
-  width: 100%;
+.content_file .modelHeight {
   height: 100%;
+}
+.content_file_2 .modelHeight {
+  height: 270px;
+}
+.content_file .tuzImg {
+  width: 100%;
+  height: calc(100% - 40px);
+}
+.content_file_2 .tuzImg {
+  /* height: calc(100% - 40px); */
+  height: calc(100%);
 }
 .right {
   /* width: 200px; */

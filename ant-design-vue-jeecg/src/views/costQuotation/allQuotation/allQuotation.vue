@@ -82,12 +82,18 @@
           </a-button>
         </template>
         <template slot="progress" slot-scope="text, record">
-          <!-- {{ record.ybjNum }} -->
-          <!-- {{ record.totalNum }} -->
-
+          <!-- 审核 {{ record.ybjNum }}
+          <br />
+          总 {{ record.totalNum }}
+          <br />
+          自动报价{{ record.zdbjNum }}
+          <br />
+          自动报价{{ record.zdbjNum * 0.5 }}
+          <br />
+          进度 {{ record.zdbjNum * 0.5 + record.ybjNum }} -->
           <a-progress
             style="width: 110px;"
-            :percent="calculatePercentage(record.totalNum, record.ybjNum)"
+            :percent="calculatePercentage(record.totalNum, record.zdbjNum * 0.5 + record.ybjNum)"
             size="small"
           />
         </template>
@@ -156,7 +162,7 @@ export default {
           dataIndex: 'kh_dictText'
         },
         {
-          title: '已报价数量',
+          title: '已审核报价数量',
           align: 'center',
           dataIndex: 'ybjNum'
         },

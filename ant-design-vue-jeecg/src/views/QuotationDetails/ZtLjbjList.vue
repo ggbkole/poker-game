@@ -26,6 +26,7 @@
           </a-radio-group>
         </div>
       </div>
+      <a-button @click="init" type="primary" icon="">刷新</a-button>
 
       <!-- <a-button @click="Examine(selectionRows[0])" type="primary" icon="" :disabled="true">审核</a-button> -->
       <!-- <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
@@ -113,9 +114,8 @@
             <div class="info" style="">
               <!-- {{ text }} -->
               <div class="info-item">
-                <span class="info-label">名称</span>
+                <!-- <span class="info-label">名称</span> -->
                 <j-ellipsis :value="record.name" :length="7"></j-ellipsis>
-                <!-- <a-icon type="edit" theme="twoTone" /> -->
               </div>
               <div class="info-item" v-if="false">
                 <span class="info-label">编号</span>
@@ -261,7 +261,7 @@
             <div class="info-item">
               <div class="info-icon"></div>
               <span class="info-label"> 单价(元)</span>
-              <j-ellipsis :value="(record.zfy / record.num).toFixed(2)" :length="10"></j-ellipsis>
+              <j-ellipsis :value="NumberToFixed(record.zfy / record.num)" :length="10"></j-ellipsis>
             </div>
             <div class="info-item">
               <div class="info-icon"></div>
@@ -398,7 +398,6 @@ import { mixinDevice } from '@/utils/mixin'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 import ZtLjbjModal from './module/ZtLjbjModal'
 import ZtLjbjDetails from './module/ZtLjbjDetails'
-import TooltipEllipsis from './modules/JEllipsis.vue'
 import { filterMultiDictText, filterDictTextByCache } from '@/components/dict/JDictSelectUtil'
 import { ajaxGetDictItems } from '@api/api'
 import { httpAction, getAction, downFile } from '@/api/manage'
@@ -409,8 +408,7 @@ export default {
   mixins: [JeecgListMixin, mixinDevice],
   components: {
     ZtLjbjModal,
-    ZtLjbjDetails,
-    TooltipEllipsis
+    ZtLjbjDetails
   },
   data() {
     return {
@@ -434,7 +432,7 @@ export default {
           scopedSlots: { customRender: 'state' }
         },
         {
-          title: '文件',
+          title: '文件名',
           align: 'center',
           dataIndex: 'file',
           width: 80,
@@ -595,6 +593,13 @@ export default {
       this.queryParam.mainId = this.zttlBjdId
       this.loadData(0)
       // this.getSuperFieldList()
+    },
+    NumberToFixed(value) {
+      if (isFinite(value)) {
+        return value.toFixed(2)
+      } else {
+        return 0
+      }
     },
     handleExportXls(fileName) {
       if (!fileName || typeof fileName != 'string') {

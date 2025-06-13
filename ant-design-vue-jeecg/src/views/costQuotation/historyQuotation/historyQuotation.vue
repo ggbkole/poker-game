@@ -28,7 +28,7 @@
         ref="superQueryModal"
         @handleSuperQuery="handleSuperQuery"
       ></j-super-query>
-      <a-button type="primary" icon="switcher" :disabled="!filterDisabled" @click="handleArchiving">归档</a-button>
+      <!-- <a-button type="primary" icon="switcher" :disabled="!filterDisabled" @click="handleArchiving">归档</a-button> -->
       <a-dropdown v-if="selectedRowKeys.length > 0">
         <a-menu slot="overlay">
           <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />删除</a-menu-item>
@@ -82,12 +82,18 @@
           </a-button>
         </template>
         <template slot="progress" slot-scope="text, record">
-          <!-- {{ record.ybjNum }} -->
-          <!-- {{ record.totalNum }} -->
-
+          <!-- 审核 {{ record.ybjNum }}
+          <br />
+          总 {{ record.totalNum }}
+          <br />
+          自动报价{{ record.zdbjNum }}
+          <br />
+          自动报价{{ record.zdbjNum * 0.5 }}
+          <br />
+          进度 {{ record.zdbjNum * 0.5 + record.ybjNum }} -->
           <a-progress
             style="width: 110px;"
-            :percent="calculatePercentage(record.totalNum, record.ybjNum)"
+            :percent="calculatePercentage(record.totalNum, record.zdbjNum * 0.5 + record.ybjNum)"
             size="small"
           />
         </template>
@@ -156,7 +162,7 @@ export default {
           dataIndex: 'kh_dictText'
         },
         {
-          title: '已报价数量',
+          title: '已审核报价数量',
           align: 'center',
           dataIndex: 'ybjNum'
         },
@@ -201,6 +207,9 @@ export default {
     this.queryParam.state = '1'
     this.loadData()
     this.getSuperFieldList()
+  },
+  activated() {
+    console.log('activated')
   },
   computed: {
     importExcelUrl: function() {

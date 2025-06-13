@@ -13,7 +13,7 @@
       </a-progress>
     </div>
 
-    <a-modal title="文件列表" :visible="fileIsShow" @cancel="onClose" :footer="null" :closeIcon="render">
+    <a-modal title="文件列表" width="40vw" :visible="fileIsShow" @cancel="onClose" :footer="null" :closeIcon="render">
       <a-card class="box">
         <div style="margin-bottom: 10px;">
           总数: {{ fileList.length }}个， 完成： {{ fileList.filter(item => item.status === 5).length }}个
@@ -26,6 +26,10 @@
             <!-- <span>{{ record.statusText }}</span> -->
             <span>{{ status[text] }}</span>
           </template>
+          <template slot="name" slot-scope="text, record">
+            <j-ellipsis :value="text" :length="32"></j-ellipsis>
+          </template>
+
           <!-- <template slot="beizhu" slot-scope="text, record">
             <span>{{ text }}</span>
           </template> -->
@@ -63,7 +67,7 @@
                 <a-icon type="sync" spin />
               </template>
               <template v-if="item.status === 4">
-                <a-icon type="pause-circle" />
+                <a-icon type="upload" />
               </template>
               <template v-if="item.status === 5 && item.success">
                 <a-icon type="check-circle" theme="twoTone" two-tone-color="#52c41a" />
@@ -120,6 +124,30 @@ export default {
       }
     }
   },
+  watch: {
+    // fileList: {
+    //   handler(val) {
+    //     console.log('val', val)
+    //     console.log('数组变化了！')
+    //     const arr = val.filter(item => {
+    //       const threeMinutes = 1 * 60 * 1000
+    //       if (item.status === 1) {
+    //         if (Math.abs(item.timestamp - new Date().getTime()) > threeMinutes) {
+    //           console.log('超过三分钟了！')
+    //           return true
+    //         } else {
+    //           console.log('还没有超过三分钟！')
+    //         }
+    //       }
+    //       // if ((item, (item = new Date().getTime() > 3 * 60 * 1000))) {
+    //       //   return true
+    //       // }
+    //     })
+    //     console.log('超arr', arr)
+    //   },
+    //   deep: true
+    // }
+  },
   mounted() {},
 
   // 离开页面生命周期函数
@@ -131,37 +159,12 @@ export default {
   //     // 清除所有定时器
   //     Object.values(this.timers).forEach(timer => clearInterval(timer))
   //   },
-  watch: {
-    fileList(val) {
-      this.timer
-      console.log('watch------------------', val)
-      this.zipFileList = val
-
-      //   val.forEach(item => {
-      //     item.fileProgress = item.percent
-      //     item.start()
-      //   })
-      // 为40-99%之间的文件启动定时器
-      //   this.zipFileList.forEach(item => {
-      //     item.fileProgress = item.percent
-      //     item.start()
-      //     // if (item.fileProgress === 100) {
-      //     //   item.percent = 30
-      //     //   this.startProgressTimer(item.msgId)
-      //     // }
-      //     // if (item.percent >= 40 && item.percent < 99) {
-      //     //   this.startProgressTimer(item.msgId)
-      //     // }
-      //   })
-    }
-  },
-
   data() {
     return {
       visible: false,
       columns: [
         {
-          title: '消息id',
+          title: '消息Id',
           align: 'center',
           dataIndex: 'msgId',
           scopedSlots: { customRender: 'msgId' }
@@ -170,7 +173,8 @@ export default {
           title: '文件名',
           align: 'center',
           dataIndex: 'name',
-          scopedSlots: { customRender: 'name' }
+          scopedSlots: { customRender: 'name' },
+          width: 120
         },
         {
           title: '状态',
@@ -182,7 +186,8 @@ export default {
           title: '进度',
           align: 'center',
           dataIndex: 'percent',
-          scopedSlots: { customRender: 'percent' }
+          scopedSlots: { customRender: 'percent' },
+          width: 120
         }
       ],
       array: [5, 3, 8, 4, 2, 7, 1, 6],

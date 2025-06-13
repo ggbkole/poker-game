@@ -16,7 +16,7 @@
                     {{ itemInfo.ljNum }}
                   </template>
                 </a-descriptions-item>
-                <a-descriptions-item label="已报价数量">
+                <a-descriptions-item label="已审核报价数量">
                   <j-ellipsis :value="itemInfo.ybjNum" :length="10" v-if="itemInfo.ybjNum"></j-ellipsis>
                   <template v-else>
                     {{ itemInfo.ybjNum }}
@@ -27,11 +27,13 @@
                 </a-descriptions-item>
                 <a-descriptions-item label="报价进度" class="test">
                   <div class="progress">
-                    <div class="progtrss-text">{{ calculatePercentage(itemInfo.totalNum, itemInfo.ybjNum) }}%</div>
+                    <div class="progtrss-text">
+                      {{ calculatePercentage(itemInfo.totalNum, itemInfo.zdbjNum * 0.5 + itemInfo.ybjNum) }}%
+                    </div>
                     <div
                       class="progress-bar"
                       :style="{
-                        width: `${calculatePercentage(itemInfo.totalNum, itemInfo.ybjNum)}%`
+                        width: `${calculatePercentage(itemInfo.totalNum, itemInfo.zdbjNum * 0.5 + itemInfo.ybjNum)}%`
                       }"
                     ></div>
                   </div>
@@ -101,6 +103,7 @@
                   style="height: 100px;"
                   name="file"
                   accept=".zip"
+                  :disabled="!!zipFileList.length"
                   :file-list="zipFileList"
                   :multiple="true"
                   :showUploadList="false"
@@ -189,7 +192,6 @@ import AllPreview from '@/components/common/AllPreview.vue'
 import OperatingArea from './OperatingArea.vue'
 import Expense from './Expense.vue'
 import JEllipsis from '@/components/jeecg/JEllipsis'
-import ZttlLjlbList from './modules/ZttlLjlbList.vue'
 import ZtLjbjList from './ZtLjbjList.vue'
 import { columns, dataSource, statusList } from './setting'
 import { getAction, uploadZipAction, getLongAction, postAction, putAction, deleteAction } from '@api/manage'
@@ -203,7 +205,7 @@ import Vue from 'vue'
 export default {
   name: 'QuotationDetails',
   mixins: [JeecgListMixin, JEllipsis, mixinDevice],
-  components: { ModelStl, AllPreview, PreviewFileAndEdit, OperatingArea, Expense, ZttlLjlbList, ZtLjbjList },
+  components: { ModelStl, AllPreview, PreviewFileAndEdit, OperatingArea, Expense, ZtLjbjList },
   computed: {
     importExcelUrl: function() {
       return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
@@ -219,7 +221,9 @@ export default {
         if (recognizedFiles / totalFiles === 1) {
           this.endTime = performance.now()
           const total = (this.endTime - this.startTime) / 1000
-          this.$message.success(`识别成功 总耗时 ${total.toFixed(2)} ,预计单个 耗时 ${(total / totalFiles).toFixed(2)}`)
+          this.$message.success(
+            `识别成功 总耗时 ${total.toFixed(2)}s ,预计单个 耗时 ${(total / totalFiles).toFixed(2)}s`
+          )
           console.log('endTime', this.endTime)
           console.log('startTime', this.startTime)
           console.log('result', this.endTime - this.startTime)
@@ -344,6 +348,27 @@ export default {
   mounted() {
     this.initWebSocket()
     this.heartCheckFun()
+    // 20秒检查一次
+    this.timer = setInterval(() => {
+      console.log('this.zipFileList', this.zipFileList)
+      if (this.zipFileList.length > 0) {
+        // 判断有没有超时识别
+        const arr = this.zipFileList.forEach(item => {
+          const threeMinutes = 3 * 60 * 1000
+          // const threeMinutes = 10 * 1000
+          if (item.status === 1) {
+            if (Math.abs(item.timestamp - new Date().getTime()) > threeMinutes) {
+              item.status = 5
+              console.log('超过三分钟了！')
+              return true
+            } else {
+              console.log('还没有超过三分钟！')
+            }
+          }
+        })
+        console.log('超arr', arr)
+      }
+    }, 20 * 1000)
     // setTimeout(() => {
     //   this.visible = true
     // }, 3000)
@@ -352,6 +377,9 @@ export default {
     // 在组件卸载前清除定时器
     if (this.debounceTimer) {
       clearTimeout(this.debounceTimer)
+    }
+    if (this.timer) {
+      clearTimeout(this.timer)
     }
     // 离开页面生命周期函数
     this.websocketOnclose()
@@ -412,7 +440,7 @@ export default {
           return {
             ...item,
             statusText: '等待上传',
-            status: '3',
+            status: 4,
             timer: null,
             percent: 0,
             start: function() {
@@ -550,6 +578,21 @@ export default {
               // this.getDetails()
               // this.initList()
             }
+            if (info.state === 1) {
+              this.zipFileList.find(i => i.msgId === info.msgId).timestamp = new Date().getTime()
+            }
+
+            // const now = new Date().getTime()
+            // const threeMinutesAgo = now - 3 * 60 * 1000
+
+            // arr.forEach(item => {
+            //   const timestamp = item.timestamp || threeMinutesAgo
+            //   const isExpired = now - timestamp > 3 * 60 * 1000
+            //   item.isExpired = isExpired
+            //   item.timestamp = now
+            // })
+
+            // console.log(arr)
           }, 100)
         }
       }
@@ -561,7 +604,7 @@ export default {
       if (e) {
         console.log('connection closed (' + e.code + ')')
       }
-      // this.reconnect()
+      this.reconnect()
     },
 
     websocketSend(text) {
@@ -674,7 +717,7 @@ export default {
     downAllFile() {},
     handleClickExportXls() {
       const { dh, kh_dictText } = this.itemInfo
-      this.$refs.ZtLjbjListRef.handleExportXls(`${dh}-${kh_dictText}零件列表`)
+      this.$refs.ZtLjbjListRef.handleExportXls(`${dh}-${kh_dictText}-零件报价单`)
     },
     getCompData(value) {
       // console.log('getCompData', value)

@@ -9,35 +9,63 @@
     <!-- 查询区域-END -->
 
     <!-- 操作按钮区域 -->
-    <div class="table-operator">
-      <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
-      <a-button type="primary" icon="download" @click="handleExportXls('表面处理成本')">导出</a-button>
-      <a-upload
-        name="file"
-        :showUploadList="false"
-        :multiple="false"
-        :headers="tokenHeader"
-        :action="importExcelUrl"
-        @change="handleImportExcel"
-      >
-        <a-button type="primary" icon="import">导入</a-button>
-      </a-upload>
-      <!-- 高级查询区域 -->
-      <j-super-query
-        :fieldList="superFieldList"
-        ref="superQueryModal"
-        @handleSuperQuery="handleSuperQuery"
-      ></j-super-query>
-      <a-dropdown v-if="selectedRowKeys.length > 0">
-        <a-menu slot="overlay">
-          <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />删除</a-menu-item>
-        </a-menu>
-        <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down"/></a-button>
-      </a-dropdown>
+    <div class="operator">
+      <div class="table-operator">
+        <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
+        <a-button type="primary" icon="download" @click="handleExportXls('表面处理成本')">导出</a-button>
+        <a-upload
+          name="file"
+          :showUploadList="false"
+          :multiple="false"
+          :headers="tokenHeader"
+          :action="importExcelUrl"
+          @change="handleImportExcel"
+        >
+          <a-button type="primary" icon="import">导入</a-button>
+        </a-upload>
+        <!-- 高级查询区域 -->
+        <j-super-query
+          :fieldList="superFieldList"
+          ref="superQueryModal"
+          @handleSuperQuery="handleSuperQuery"
+        ></j-super-query>
+        <a-dropdown v-if="selectedRowKeys.length > 0">
+          <a-menu slot="overlay">
+            <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />删除</a-menu-item>
+          </a-menu>
+          <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down"/></a-button>
+        </a-dropdown>
+      </div>
+      <div class="right">
+        <a-button type="primary" @click="handleSetting">配置</a-button>
+      </div>
     </div>
 
     <!-- table区域-begin -->
     <div>
+      <div class="ant-alert ant-alert-warning" style="margin-bottom: 16px;">
+        <div class="Cost_tips">
+          <p>规则：</p>
+          <p style="padding-left: 10px;">
+            <span class="Cost_label">优先：</span>
+            <span class="Cost_bold"> 按面积核算的成本单价(元/dm²)</span> 有值按照这个算
+          </p>
+          <p style="padding-left: 10px;">
+            <span class="Cost_label">其次：</span>
+            毛重 > 配置的重量按 <span class="Cost_bold">按重量核算的成本单价(元/kg)</span>
+          </p>
+          <p style="padding-left: 10px;">
+            <span class="Cost_label">否则：</span>
+            按照
+            <span class="Cost_bold">按数量核算的成本单价（元/件）</span>算
+          </p>
+        </div>
+        <!-- <i class="anticon anticon-warning-circle ant-alert-icon"></i> 已选择
+        <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
+        >项
+        <a style="margin-left: 24px" @click="onClearSelected">清空</a> -->
+      </div>
+
       <div class="ant-alert ant-alert-info" style="margin-bottom: 16px;">
         <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
         <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
@@ -102,6 +130,14 @@
     </div>
 
     <zt-bmcl-modal ref="modalForm" @ok="modalFormOk"></zt-bmcl-modal>
+    <!-- 配置页面 -->
+    <a-modal v-model="visible" title="编辑" @ok="submit">
+      <div class="input-group">
+        重量
+        <a-input-number size="large" :step="1" style="width: 100px;" id="inputNumber" v-model="formData.zl" :min="0" />
+        (kg)， 按照重量计算
+      </div>
+    </a-modal>
   </a-card>
 </template>
 
@@ -110,6 +146,7 @@ import '@/assets/less/TableExpand.less'
 import { mixinDevice } from '@/utils/mixin'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 import ZtBmclModal from './modules/ZtBmclModal'
+import { getAction, putAction } from '@api/manage'
 
 export default {
   name: 'ZtBmclList',
@@ -179,10 +216,17 @@ export default {
         importExcelUrl: 'ZtBmcl/ztBmcl/importExcel'
       },
       dictOptions: {},
-      superFieldList: []
+      superFieldList: [],
+      visible: false,
+      defaultForm: {},
+      formData: {
+        zl: ''
+      }
     }
   },
   created() {
+    this.loadCodeData()
+    this.searchCode()
     this.getSuperFieldList()
   },
   computed: {
@@ -191,6 +235,54 @@ export default {
     }
   },
   methods: {
+    loadCodeData() {
+      let getUrl = '/variableRescord/sysVariableRecord/queryByCode?code=bmcl'
+      getAction(getUrl).then(res => {
+        if (res.success && res.result) {
+          console.log('res-----------------', res)
+          let data = res.result
+          let obj = JSON.parse(data.json)
+          this.formData = obj
+          console.log('this.formData', this.formData)
+        }
+      })
+    },
+    searchCode() {
+      // 携带参数查询
+      let getUrl =
+        '/variableRescord/sysVariableRecord/list?_t=1749786690&superQueryParams=%255B%257B%2522rule%2522:%2522eq%2522,%2522type%2522:%2522string%2522,%2522dictCode%2522:%2522%2522,%2522extendOption%2522:%255B%2522Y%2522,%2522N%2522%255D,%2522val%2522:%2522bmcl%2522,%2522field%2522:%2522code%2522%257D%255D&superQueryMatchType=and&column=createTime&order=desc&field=id,,,model,type_dictText,code,json,remarks,action&pageNo=1&pageSize=10'
+      getAction(getUrl).then(res => {
+        if (res.success && res.result) {
+          if (res.result.records.length) {
+            this.defaultForm = res.result.records[0]
+          }
+        }
+      })
+    },
+    handleChange(value) {
+      this.formData.zlxy = value
+    },
+    submit() {
+      console.log('formData', this.formData)
+      const data = {
+        ...this.defaultForm,
+        json: JSON.stringify(this.formData)
+      }
+      console.log('data------', data)
+      putAction('/variableRescord/sysVariableRecord/edit', data).then(res => {
+        if (res.success) {
+          this.visible = false
+          this.$message.success('保存成功')
+          this.loadData()
+        } else {
+          this.$message.error('保存失败')
+        }
+      })
+    },
+
+    handleSetting() {
+      this.visible = true
+    },
     initDictConfig() {},
     getSuperFieldList() {
       let fieldList = []
@@ -207,4 +299,22 @@ export default {
 </script>
 <style scoped>
 @import '~@assets/less/common.less';
+.operator {
+  display: flex;
+  justify-content: space-between;
+}
+
+.Cost_label {
+  color: #e96900;
+}
+.Cost_bold {
+  font-weight: 700;
+}
+.input-group {
+  text-align: center;
+}
+.input-group:nth-child(2) {
+  text-align: center;
+  margin: 25px 0;
+}
 </style>

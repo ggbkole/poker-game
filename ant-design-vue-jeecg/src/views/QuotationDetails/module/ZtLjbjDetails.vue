@@ -65,12 +65,14 @@
               <span class="value">
                 <j-ellipsis class="value" :value="String(model.bmj || '')" :length="20"></j-ellipsis>
               </span>
+              (dm3)
             </div>
             <div class="items_content_item">
               <span class="label">毛重：</span>
               <span class="value">
                 <j-ellipsis class="value" :value="String(model.mz || '')" :length="20"></j-ellipsis>
               </span>
+              (kg)
             </div>
 
             <div class="items_content_item">
@@ -78,12 +80,14 @@
               <span class="value">
                 <j-ellipsis class="value" :value="String(model.jz || '')" :length="20"></j-ellipsis>
               </span>
+              (kg)
             </div>
             <div class="items_content_item">
-              <span class="label">毛坯尺寸(mm)：</span>
+              <span class="label">毛坯尺寸：</span>
               <span class="value">
                 <j-ellipsis class="value" :value="String(model.mpcc || '')" :length="30"></j-ellipsis>
               </span>
+              (mm)
             </div>
           </div>
           <div class="right" @click="showPreview(model.threeDFileLst)">
@@ -116,9 +120,11 @@
             </div>
             <div class="items_content_item">
               <span class="label">精度：</span>
+              ±
               <span class="value">
                 <j-ellipsis class="value" :value="String(model.jd || '')" :length="20"></j-ellipsis>
               </span>
+              mm
             </div>
             <div class="items_content_item">
               <span class="label">热处理：</span>
@@ -146,13 +152,13 @@
       </div>
       <!-- 费用明细 -->
       <div class="items" style="">
-        <div class="items_title">费用明细</div>
+        <div class="items_title">费用明细 (元)</div>
         <div class="items_content" style="position: relative;">
           <div class="left" style="flex: 1;">
             <div class="items_content_item" v-for="item in model.fymxList" :key="item.id">
               <span class="label">{{ item.name }}</span>
               <!-- <span class="value">_model1(1)</span> -->
-              <j-ellipsis class="value" :value="String(item.fy || '')" :length="24"></j-ellipsis>
+              <j-ellipsis class="value" :value="String(item.fy || 0)" :length="24"></j-ellipsis>
             </div>
             <!-- <div class="items_content_item">
               <span class="label">名称：</span>
@@ -188,7 +194,7 @@
         <div>
           <span class="cost-label">总价(元)：</span>
           <span class="cost-value" style="color: #1890ff;font-weight: 700;font-size: 16px;">{{
-            this.model.zfy.toFixed(2)
+            NumberToFixed(this.model.zfy)
           }}</span>
         </div>
 
@@ -204,7 +210,6 @@
 import ZtLjbjForm from './ZtLjbjForm'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 import * as echarts from 'echarts'
-import { get } from 'xe-utils/methods'
 
 export default {
   name: 'ZtLjbjDetails',
@@ -238,6 +243,9 @@ export default {
   methods: {
     preview() {
       this.$emit('preview', this.model, true)
+    },
+    NumberToFixed(value) {
+      return isFinite(value) ? value.toFixed(2) : 0
     },
     showPreview(url) {
       this.$viewerApi({
@@ -343,7 +351,7 @@ export default {
     edit(record) {
       this.visible = true
       this.model = record
-      this.model.dj = (this.model.zfy / this.model.num).toFixed(2)
+      this.model.dj = this.NumberToFixed(this.model.zfy / this.model.num)
       this.renderBarChart()
 
       // this.$nextTick(() => {

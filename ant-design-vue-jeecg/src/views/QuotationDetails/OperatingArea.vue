@@ -85,7 +85,7 @@
                 </a-col>
                 <a-col :span="12">
                   <a-form-model-item label="数量" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="num">
-                    <a-input-number v-model="model.num" placeholder="请输入数量" style="width: 100%" />
+                    <a-input-number :min="1" v-model="model.num" placeholder="请输入数量" style="width: 100%" />
                   </a-form-model-item>
                 </a-col>
                 <!-- <a-col :span="12">
@@ -209,7 +209,8 @@
               </div>
               <div>
                 <span class="cost-label">总价(元)</span>
-                <span class="cost-value highlight">{{ this.model.zfy.toFixed(2) }}</span>
+
+                <span class="cost-value highlight">{{ NumberToFixed(this.model.zfy) }}</span>
               </div>
               <!-- <a-button type="primary"> 保存并上一件</a-button>
               <a-button type="primary"> 保存并下一件</a-button> -->
@@ -321,9 +322,16 @@ export default {
     }
   },
   methods: {
+    NumberToFixed(value) {
+      if (isFinite(value)) {
+        return value.toFixed(2)
+      } else {
+        return 0
+      }
+    },
     init(item) {
       this.model = { ...item }
-      this.model.dj = (this.model.zfy / this.model.num).toFixed(2)
+      this.model.dj = this.NumberToFixed(this.model.zfy / this.model.num)
       console.log('this.model', this.model)
     },
     changeTu() {
@@ -355,7 +363,7 @@ export default {
                   this.model = {}
                 } else {
                   this.model = res.result
-                  this.model.dj = (this.model.zfy / this.model.num).toFixed(2)
+                  this.model.dj = this.NumberToFixed(this.model.zfy / this.model.num)
                 }
               } else {
                 that.$message.warning(res.message)
@@ -509,6 +517,7 @@ export default {
   border-radius: 8px;
   padding: 15px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  height: 53.5vh;
 }
 
 .cost-row {
