@@ -23,7 +23,7 @@ public class BjAllDataVo {
     /**
      * 对应的下标
      */
-    private Integer index=0;
+    private Integer index;
 
     @Data
     public static class FyTypeData{
@@ -46,4 +46,38 @@ public class BjAllDataVo {
         }
         this.index = 0;
     }
+
+    /**
+     * 获取匹配的数据
+     * @param type
+     * @param clazz
+     * @return
+     * @param <T>
+     */
+    public<T> T getTableData(FyTypeEnum type,Class<T> clazz){
+        FyTypeData fyTypeData = this.fyTypeMap.get(type);
+        T tableData = (T)fyTypeData.getTableData();
+        return tableData;
+    }
+
+    /**
+     * 获取费用明细
+     * @param type
+     * @return
+     */
+    public ZtFymx getFymx(FyTypeEnum type){
+        FyTypeData fyTypeData = this.fyTypeMap.get(type);
+        return fyTypeData.getFymx();
+    }
+
+    /**
+     * 获取是否纳入计算
+     * @param type
+     * @return
+     */
+    public Boolean getOpen(FyTypeEnum type){
+        FyTypeData fyTypeData = this.fyTypeMap.get(type);
+        return fyTypeData.getOpen();
+    }
+
 }
