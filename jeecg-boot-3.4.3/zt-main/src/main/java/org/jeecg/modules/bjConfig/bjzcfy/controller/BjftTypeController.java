@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.modules.bjConfig.ZtRcl.entity.ZtRcl;
@@ -52,7 +53,16 @@ public class BjftTypeController {
             bjftType.setId(sysDictItem.getId());
             bjftType.setType(sysDictItem.getItemValue());
             bjftType.setName(sysDictItem.getItemText());
-            bjftType.setOpen(true);
+
+            String dataJson = sysDictItem.getDataJson();
+            if (StringUtils.isBlank(dataJson)){
+                bjftType.setOpen(true);
+            }else {
+                JSONObject jsonObject = JSONObject.parseObject(dataJson);
+                Boolean isJs = (Boolean)jsonObject.get("isJs");
+                bjftType.setOpen(isJs);
+            }
+
             list.add(bjftType);
         }
         return  Result.OK(list);
