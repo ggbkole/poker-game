@@ -200,7 +200,7 @@
                 <a-icon type="trophy" theme="twoTone" />
               </div>
               <span class="info-label"> 材料</span>
-              <j-ellipsis :value="record.cl" :length="10"></j-ellipsis>
+              <j-ellipsis :value="record.cl_dictText" :length="10"></j-ellipsis>
             </div>
             <div class="info-item">
               <div class="info-icon">
@@ -208,32 +208,32 @@
               </div>
 
               <span class="info-label"> 表面处理</span>
-              <j-ellipsis :value="record.bmcl" :length="10"></j-ellipsis>
+              <j-ellipsis :value="record.bmcl_dictText" :length="10"></j-ellipsis>
             </div>
             <div class="info-item">
               <div class="info-icon">
                 <a-icon type="trophy" theme="twoTone" />
               </div>
               <span class="info-label"> 热处理</span>
-              <j-ellipsis :value="record.rcl" :length="10"></j-ellipsis>
+              <j-ellipsis :value="record.rcl_dictText" :length="10"></j-ellipsis>
             </div>
             <div class="info-item">
               <div class="info-icon">
                 <a-icon type="trophy" theme="twoTone" />
               </div>
               <span class="info-label"> 机床</span>
-              <j-ellipsis :value="record.jc" :length="10"></j-ellipsis>
+              <j-ellipsis :value="record.jc_dictText" :length="10"></j-ellipsis>
             </div>
             <div class="info-item">
               <div class="info-icon"></div>
               <span class="info-label"> 精度</span>
-              <j-ellipsis :value="record.jd" :length="10"></j-ellipsis>
+              <j-ellipsis :value="record.jd_dictText" :length="10"></j-ellipsis>
               <!-- <tooltip-ellipsis :value="arrayifiedData(record.jd)" :length="10"></tooltip-ellipsis> -->
             </div>
             <div class="info-item">
               <div class="info-icon"></div>
               <span class="info-label"> 表面粗糙度</span>
-              <j-ellipsis :value="record.bmccd" :length="10"></j-ellipsis>
+              <j-ellipsis :value="record.bmccd_dictText" :length="10"></j-ellipsis>
             </div>
             <div class="info-item">
               <div class="info-icon"></div>
