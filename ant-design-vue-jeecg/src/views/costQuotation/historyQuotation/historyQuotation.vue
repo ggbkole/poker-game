@@ -98,15 +98,16 @@
           />
         </template>
         <span slot="action" slot-scope="text, record">
-          <a @click="handleEdit(record)">编辑</a>
+          <!-- <a @click="handleEdit(record)">编辑</a> -->
+          <a @click="handleDetail(record)">详情</a>
 
           <a-divider type="vertical" />
           <a-dropdown>
             <a class="ant-dropdown-link">更多 <a-icon type="down"/></a>
             <a-menu slot="overlay">
-              <a-menu-item>
+              <!-- <a-menu-item>
                 <a @click="handleDetail(record)">详情</a>
-              </a-menu-item>
+              </a-menu-item> -->
               <a-menu-item>
                 <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
                   <a>删除</a>
@@ -274,8 +275,9 @@ export default {
       }
     },
     handleDetail(item) {
-      window.localStorage.setItem('itemInfo', JSON.stringify(item))
-      this.$router.push({ name: 'QuotationDetails', params: { id: item.id } })
+      window.localStorage.setItem('historyItemInfo', JSON.stringify(item))
+      this.$router.push({ name: 'historyDetails', params: { id: item.id } })
+      // this.$router.push({ name: 'historyDetails', params: { id: item.id } })
     },
     initDictConfig() {},
     getSuperFieldList() {

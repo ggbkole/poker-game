@@ -28,7 +28,7 @@
                     <j-dict-select-tag
                       type="list"
                       v-model="model.cl"
-                      dictCode="zt_clcb,czmc,czmc"
+                      dictCode="zt_clcb,czmc,id"
                       placeholder="请选择材料"
                     />
                   </a-form-model-item>
@@ -38,7 +38,7 @@
                     <j-dict-select-tag
                       type="list"
                       v-model="model.bmcl"
-                      dictCode="zt_bmcl,name,name"
+                      dictCode="zt_bmcl,name,id"
                       placeholder="请选择表面处理"
                     />
                   </a-form-model-item>
@@ -48,7 +48,7 @@
                     <j-dict-select-tag
                       type="list"
                       v-model="model.rcl"
-                      dictCode="zt_rcl,type,type"
+                      dictCode="zt_rcl,type,id"
                       placeholder="请选择热处理"
                     />
                   </a-form-model-item>
@@ -58,7 +58,7 @@
                     <j-dict-select-tag
                       type="list"
                       v-model="model.jc"
-                      dictCode="zt_jccb,xh,xh"
+                      dictCode="zt_jccb,xh,id"
                       placeholder="请选择机床"
                     />
                   </a-form-model-item>
@@ -68,7 +68,7 @@
                     <j-dict-select-tag
                       type="list"
                       v-model="model.jd"
-                      dictCode="zt_jdcb,type,type"
+                      dictCode="zt_jdcb,type,id"
                       placeholder="请选择精度"
                     />
                   </a-form-model-item>
@@ -78,7 +78,7 @@
                     <j-dict-select-tag
                       type="list"
                       v-model="model.bmccd"
-                      dictCode="zt_ccd,type,type"
+                      dictCode="zt_ccd,type,id"
                       placeholder="请选择表面粗糙度"
                     />
                   </a-form-model-item>

@@ -729,6 +729,8 @@ export default {
     },
     handleChange() {
       this.queryParam.state = this.currantType
+      this.selectedRowKeys = []
+      this.selectionRows = []
       this.loadData()
     },
     getDictList() {

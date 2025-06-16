@@ -13,7 +13,15 @@
       </a-progress>
     </div>
 
-    <a-modal title="文件列表" width="40vw" :visible="fileIsShow" @cancel="onClose" :footer="null" :closeIcon="render">
+    <a-modal
+      title="文件列表"
+      width="40vw"
+      :zIndex="1500"
+      :visible="fileIsShow"
+      @cancel="onClose"
+      :footer="null"
+      :closeIcon="render"
+    >
       <a-card class="box">
         <div style="margin-bottom: 10px;">
           总数: {{ fileList.length }}个， 完成： {{ fileList.filter(item => item.status === 5).length }}个
@@ -21,7 +29,14 @@
         <!-- <a-button type="primary" @click="sortArray">重置</a-button>
         <a-button type="primary" @click="resizeArray">重置</a-button>
         <a-button type="primary" @click="handleDetail">详情</a-button> -->
-        <a-table ref="table" size="middle" :scroll="{ x: true }" rowKey="id" :columns="columns" :dataSource="fileList">
+        <a-table
+          ref="table"
+          size="middle"
+          :scroll="{ x: true }"
+          rowKey="msgId"
+          :columns="columns"
+          :dataSource="fileList"
+        >
           <template slot="status" slot-scope="text, record">
             <!-- <span>{{ record.statusText }}</span> -->
             <span>{{ status[text] }}</span>
@@ -108,6 +123,7 @@
 import { shuffle } from 'lodash'
 import { mapState, mapActions } from 'vuex'
 import demo from './demo.vue'
+import { h, TransitionGroup } from 'vue'
 
 export default {
   name: 'uploadModal',
@@ -190,6 +206,23 @@ export default {
           width: 120
         }
       ],
+      // components: {
+      //   body: {
+      //     wrapper: (props, val) => {
+      //       console.log('props', props)
+      //       console.log('val', val)
+      //       return h(
+      //         TransitionGroup,
+      //         {
+      //           name: 'sort',
+      //           tag: 'tbody',
+      //           class: 'ant-table-tbody'
+      //         },
+      //         slots.default && slots.default()
+      //       )
+      //     }
+      //   }
+      // },
       array: [5, 3, 8, 4, 2, 7, 1, 6],
       zipFileList: [],
       debounceTimer: null, // 用于防抖的定时器
@@ -392,5 +425,42 @@ export default {
   height: 100%;
   z-index: 2;
   color: #fff;
+}
+
+/* 排序动画 */
+/* 排序过渡动画 */
+.sort-move {
+  transition: transform 0.5s ease;
+}
+.sort-enter-active,
+.sort-leave-active {
+  transition: all 0.5s;
+  position: absolute;
+  width: 100%;
+}
+.sort-enter-from {
+  opacity: 0;
+  transform: translateY(-30px);
+}
+.sort-leave-to {
+  opacity: 0;
+  transform: translateY(30px);
+}
+
+/* 表头样式 */
+.sort-header {
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.3s;
+}
+.sort-header:hover {
+  color: #1890ff;
+}
+.sort-indicator {
+  display: inline-block;
+  margin-left: 4px;
+  font-weight: bold;
+  color: #1890ff;
+  transition: transform 0.3s;
 }
 </style>

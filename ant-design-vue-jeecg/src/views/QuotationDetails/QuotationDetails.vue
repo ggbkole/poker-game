@@ -228,7 +228,7 @@ export default {
           console.log('startTime', this.startTime)
           console.log('result', this.endTime - this.startTime)
           this.zipFileList = []
-          this.updateList([], 100) //更新vuex数据
+          this.updateList([]) //更新vuex数据
           this.openModal(false)
           this.initList()
           this.getDetails()
@@ -333,7 +333,10 @@ export default {
       timeoutObj: null
     }
   },
-  created() {},
+  created() {
+    console.log('created', this.$router)
+    console.log('route', this.$route)
+  },
   activated() {
     this.getZttlBjdId()
     this.getDetails()
@@ -346,6 +349,7 @@ export default {
     // this.$refs.ZttlLjlbListRef.dataSource = []
   },
   mounted() {
+    console.log('mounted')
     this.initWebSocket()
     this.heartCheckFun()
     // 20秒检查一次
