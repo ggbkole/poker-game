@@ -369,6 +369,16 @@ export default {
             }
           }
         })
+        const result = this.zipFileList.every(item => item.status === 5)
+        if (result) {
+          this.zipFileList = []
+          this.updateList([]) //更新vuex数据
+          this.openModal(false)
+          this.initList()
+          // this.getDetails()
+          this.endTime = 0
+          this.startTime = 0
+        }
         console.log('超arr', arr)
       }
     }, 20 * 1000)

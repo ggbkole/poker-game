@@ -231,6 +231,7 @@ export default {
     handleArchiving() {
       const ids = this.selectionRows.map(item => item.id)
       console.log('ids', ids)
+
       this.processIds(ids)
     },
     async processIds(ids) {
@@ -242,6 +243,8 @@ export default {
         console.log('Result:', result)
         if (result.every(item => item.success)) {
           this.$message.success(result[0].message)
+          this.selectedRowKeys = []
+          this.selectionRows = []
           this.loadData(0)
         } else {
           this.$message.error('操作失败！')

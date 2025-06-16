@@ -26,6 +26,7 @@
                 <a-col :span="12">
                   <a-form-model-item label="材料" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="cl">
                     <j-dict-select-tag
+                      @change="getDictCode"
                       type="list"
                       v-model="model.cl"
                       dictCode="zt_clcb,czmc,id"
@@ -55,12 +56,11 @@
                 </a-col>
                 <a-col :span="12">
                   <a-form-model-item label="机床" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="jc">
-                    <j-dict-select-tag
-                      type="list"
-                      v-model="model.jc"
-                      dictCode="zt_jccb,xh,id"
-                      placeholder="请选择机床"
-                    />
+                    <a-select v-model="model.jc" placeholder="请选择机床">
+                      <a-select-option :value="item.id" v-for="item in selectList" :key="item.id">
+                        {{ item.xh }}
+                      </a-select-option>
+                    </a-select>
                   </a-form-model-item>
                 </a-col>
                 <a-col :span="12">
@@ -315,7 +315,8 @@ export default {
         count: '/ZtKhBj/ztLjbj/updateBj',
         edit: '/ZtKhBj/ztLjbj/edit',
         queryById: '/ZtKhBj/ztLjbj/queryById'
-      }
+      },
+      selectList: []
       // formItemLayout,
       // formTailLayout,
       // form: this.$form.createForm(this, { name: 'dynamic_rule' })
@@ -333,6 +334,32 @@ export default {
       this.model = { ...item }
       this.model.dj = this.NumberToFixed(this.model.zfy / this.model.num)
       console.log('this.model', this.model)
+      this.getDictCode()
+    },
+    getDictCode() {
+      if (this.model.mpcc && this.model.cl) {
+        const params = { mpcc: this.model.mpcc, clId: null }
+        getAction('/ZtJccb/ztJccb/matchJcList', params)
+          .then(res => {
+            console.log('selectList', res)
+            if (res.code === 200) {
+              this.selectList = res.result
+              if (this.selectList.length > 0) {
+                this.model.jc = this.selectList[0].id
+              } else {
+                this.model.jc = ''
+              }
+            } else {
+              this.model.jc = ''
+              this.selectList = []
+            }
+          })
+          .catch(err => {
+            console.log('err', err)
+            this.model.jc = ''
+            this.selectList = []
+          })
+      }
     },
     changeTu() {
       this.$emit('changeTu')
