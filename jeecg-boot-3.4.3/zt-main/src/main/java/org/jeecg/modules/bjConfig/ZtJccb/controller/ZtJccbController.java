@@ -9,6 +9,8 @@ import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+
+import org.apache.commons.lang3.StringUtils;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
@@ -71,6 +73,24 @@ public class ZtJccbController extends JeecgController<ZtJccb, IZtJccbService> {
 		IPage<ZtJccb> pageList = ztJccbService.page(page, queryWrapper);
 		return Result.OK(pageList);
 	}
+
+	 /**
+	  * 根据尺寸和材料获取可以加工的机床
+	  * @param mpcc
+	  * @param clId
+	  * @return
+	  */
+	 @ApiOperation(value="机床成本表-根据尺寸和材料获取可以加工的机床", notes="机床成本表-根据尺寸和材料获取可以加工的机床")
+	 @GetMapping(value = "/matchJcList")
+	 public Result<?> matchJcList(@RequestParam(name="mpcc") String mpcc, @RequestParam(name="clId") String clId) {
+		 if (StringUtils.isBlank(mpcc) || StringUtils.isBlank(clId)){
+			 return Result.error("错误参数！");
+		 }
+		 List<ZtJccb> ztJccbs = ztJccbService.matchJcList(mpcc, clId);
+		 return Result.OK(ztJccbs);
+	 }
+
+
 
 	/**
 	 *   添加
