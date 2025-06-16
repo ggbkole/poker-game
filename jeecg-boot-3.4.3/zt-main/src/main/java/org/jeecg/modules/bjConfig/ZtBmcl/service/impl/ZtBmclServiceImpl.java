@@ -60,7 +60,7 @@ public class ZtBmclServiceImpl extends ServiceImpl<ZtBmclMapper, ZtBmcl> impleme
             return;
         }
         // 设置匹配到的表面处理类型
-        item.setBmcl(one.getName());
+        item.setBmcl(one.getId());
     }
 
     /**
@@ -79,9 +79,7 @@ public class ZtBmclServiceImpl extends ServiceImpl<ZtBmclMapper, ZtBmcl> impleme
         Double mz = item.gainMz();
         ZtBmcl bmclItem = null;
         if (StringUtils.isNotBlank(bmcl) ){
-            QueryWrapper<ZtBmcl> queryWrapper = new QueryWrapper<>();
-            queryWrapper.lambda().eq(ZtBmcl::getName,bmcl);
-            bmclItem = this.getOne(queryWrapper);
+            bmclItem = this.getById(bmcl);
         }
         bjAllDataVo.setTableData(FyTypeEnum.BCF,bmclItem);
         // 总费用

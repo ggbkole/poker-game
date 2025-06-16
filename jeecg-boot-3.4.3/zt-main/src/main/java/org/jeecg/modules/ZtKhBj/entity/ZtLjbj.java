@@ -85,35 +85,35 @@ public class ZtLjbj implements Serializable {
 
 
 	/**材料*/
-	@Excel(name = "材料", width = 15, dictTable = "zt_clcb", dicText = "czmc", dicCode = "czmc")
-	@Dict(dictTable = "zt_clcb", dicText = "czmc", dicCode = "czmc")
+	@Excel(name = "材料", width = 15, dictTable = "zt_clcb", dicText = "czmc", dicCode = "id")
+	@Dict(dictTable = "zt_clcb", dicText = "czmc", dicCode = "id")
     @ApiModelProperty(value = "材料")
 	@BjNotBlank
     private java.lang.String cl;
 	/**表面处理*/
-	@Excel(name = "表面处理", width = 15, dictTable = "zt_bmcl", dicText = "name", dicCode = "name")
-	@Dict(dictTable = "zt_bmcl", dicText = "name", dicCode = "name")
+	@Excel(name = "表面处理", width = 15, dictTable = "zt_bmcl", dicText = "name", dicCode = "id")
+	@Dict(dictTable = "zt_bmcl", dicText = "name", dicCode = "id")
     @ApiModelProperty(value = "表面处理")
     private java.lang.String bmcl;
 	/**热处理*/
-	@Excel(name = "热处理", width = 15, dictTable = "zt_rcl", dicText = "type", dicCode = "type")
-	@Dict(dictTable = "zt_rcl", dicText = "type", dicCode = "type")
+	@Excel(name = "热处理", width = 15, dictTable = "zt_rcl", dicText = "type", dicCode = "id")
+	@Dict(dictTable = "zt_rcl", dicText = "type", dicCode = "id")
     @ApiModelProperty(value = "热处理")
     private java.lang.String rcl;
 	/**机床*/
-	@Excel(name = "机床", width = 15, dictTable = "zt_jccb", dicText = "xh", dicCode = "xh")
-	@Dict(dictTable = "zt_jccb", dicText = "xh", dicCode = "xh")
+	@Excel(name = "机床", width = 15, dictTable = "zt_jccb", dicText = "xh", dicCode = "id")
+	@Dict(dictTable = "zt_jccb", dicText = "xh", dicCode = "id")
     @ApiModelProperty(value = "机床")
 	@BjNotBlank
     private java.lang.String jc;
 	/**精度*/
-	@Excel(name = "精度", width = 15, dictTable = "zt_jdcb", dicText = "type", dicCode = "type")
-	@Dict(dictTable = "zt_jdcb", dicText = "type", dicCode = "type")
+	@Excel(name = "精度", width = 15, dictTable = "zt_jdcb", dicText = "type", dicCode = "id")
+	@Dict(dictTable = "zt_jdcb", dicText = "type", dicCode = "id")
     @ApiModelProperty(value = "精度")
     private java.lang.String jd;
 	/**表面粗糙度*/
-	@Excel(name = "表面粗糙度", width = 15, dictTable = "zt_ccd", dicText = "type", dicCode = "type")
-	@Dict(dictTable = "zt_ccd", dicText = "type", dicCode = "type")
+	@Excel(name = "表面粗糙度", width = 15, dictTable = "zt_ccd", dicText = "type", dicCode = "id")
+	@Dict(dictTable = "zt_ccd", dicText = "type", dicCode = "id")
     @ApiModelProperty(value = "表面粗糙度")
     private java.lang.String bmccd;
 	/**数量*/

@@ -69,7 +69,7 @@ public class ZtJdcbServiceImpl extends ServiceImpl<ZtJdcbMapper, ZtJdcb> impleme
         if (one==null){
             return;
         }
-        item.setJd(one.getType()+"");
+        item.setJd(one.getId());
     }
 
 
@@ -83,10 +83,7 @@ public class ZtJdcbServiceImpl extends ServiceImpl<ZtJdcbMapper, ZtJdcb> impleme
         String jd = item.getJd();
         ZtJdcb jdItem = null;
         if (StringUtils.isNotBlank(jd) ){
-            QueryWrapper<ZtJdcb> queryWrapper =new QueryWrapper<>();
-            double jdD = Double.parseDouble(jd);
-            queryWrapper.lambda().eq(ZtJdcb::getType,jdD);
-            jdItem = this.getOne(queryWrapper);
+            jdItem = this.getById(jd);
         }
         bjAllDataVo.setTableData(FyTypeEnum.JD,jdItem);
     }

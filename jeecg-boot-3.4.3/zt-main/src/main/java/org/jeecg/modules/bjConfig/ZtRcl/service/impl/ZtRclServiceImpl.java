@@ -56,8 +56,7 @@ public class ZtRclServiceImpl extends ServiceImpl<ZtRclMapper, ZtRcl> implements
             return;
         }
         // 热处理
-        String type = one.getType();
-        item.setRcl(type);
+        item.setRcl(one.getId());
     }
 
 
@@ -73,9 +72,7 @@ public class ZtRclServiceImpl extends ServiceImpl<ZtRclMapper, ZtRcl> implements
         String rcl = item.getRcl();
         ZtRcl rclItem=null;
         if (StringUtils.isNotBlank(rcl) ){
-            QueryWrapper<ZtRcl> queryWrapper = new QueryWrapper<>();
-            queryWrapper.lambda().eq(ZtRcl::getType,rcl);
-            rclItem = this.getOne(queryWrapper);
+            rclItem = this.getById(rcl);
         }
         bjAllDataVo.setTableData(FyTypeEnum.RCLF,rclItem);
         // 热处理费 = 毛重(kg) × 成本（元/kg） × 数量

@@ -56,7 +56,7 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
         if (clItem==null){
             return;
         }
-        item.setCl(clItem.getCzmc());
+        item.setCl(clItem.getId());
         item.setClMd(clItem.getMd());
     }
 
@@ -71,9 +71,7 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
         int px = bjAllDataVo.getIndex();
         bjAllDataVo.setIndex(px+1);
         if (StringUtils.isNotBlank(item.getCl()) ){
-            QueryWrapper<ZtClcb> queryWrapper = new QueryWrapper<>();
-            queryWrapper.lambda().eq(ZtClcb::getCzmc,item.getCl());
-            clItem = this.getOne(queryWrapper);
+            clItem = this.getById(item.getCl());
         }
         bjAllDataVo.setTableData(FyTypeEnum.CLF,clItem);
         // 材料费 = 毛重(kg) × 含税单价(元/kg)

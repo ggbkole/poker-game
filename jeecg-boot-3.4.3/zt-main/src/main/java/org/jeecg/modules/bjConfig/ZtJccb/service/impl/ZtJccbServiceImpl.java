@@ -93,7 +93,7 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
             return;
         }
         // 设置匹配到的机床
-        item.setJc(ztJccb.getXh());
+        item.setJc(ztJccb.getId());
     }
 
     /**
@@ -110,9 +110,7 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
         Integer num = item.getNum();
         ZtJccb jc = null;
         if (StringUtils.isNotBlank(jcxh) ){
-            QueryWrapper<ZtJccb> queryWrapper = new QueryWrapper<>();
-            queryWrapper.lambda().eq(ZtJccb::getXh,jcxh);
-            jc = this.getOne(queryWrapper);
+            jc = this.getById(jcxh);
         }
         bjAllDataVo.setTableData(FyTypeEnum.JJF,jc);
         // 机床单价(元/小时) × 加工时长（小时）× 真实加工时长系数 × (精度系数 × 粗糙度系数) × 数量
