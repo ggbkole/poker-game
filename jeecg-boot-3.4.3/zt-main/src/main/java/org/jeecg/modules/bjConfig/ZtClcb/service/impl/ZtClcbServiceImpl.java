@@ -10,6 +10,7 @@ import org.jeecg.modules.ZtKhBj.vo.BjAllDataVo;
 import org.jeecg.modules.bjConfig.ZtClcb.entity.ZtClcb;
 import org.jeecg.modules.bjConfig.ZtClcb.mapper.ZtClcbMapper;
 import org.jeecg.modules.bjConfig.ZtClcb.service.IZtClcbService;
+import org.jeecg.modules.bjConfig.bjzcfy.service.BjftTypeServiceImpl;
 import org.jeecg.modules.bjConfig.util.MatchPriority;
 import org.jeecg.modules.vlChat.util.ChatVoFactoryUtil;
 import org.jeecg.modules.vlChat.vo.TuzhiData;
@@ -33,6 +34,12 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
 
     @Autowired
     private IZtFymxService ztFymxService;
+
+    /**
+     * 报价组成 配置
+     */
+    @Autowired
+    private BjftTypeServiceImpl bjftTypeService;
 
     /**
      * 匹配材料成本 需要设置 材料 和密度
@@ -89,6 +96,12 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
         mz = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(mz);
         hsdj = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(hsdj);
 
+        // 检查报价组成中材料费是否开启
+        Boolean flag = bjftTypeService.check(FyTypeEnum.CLF);
+        if (!flag){
+            fy = 0.0;
+            bz += ";材料费组成被关闭";
+        }
 
         ZtFymx ztFymx = new ZtFymx();
         ztFymx.setType(FyTypeEnum.CLF.getValue());

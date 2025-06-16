@@ -10,6 +10,7 @@ import org.jeecg.modules.ZtKhBj.vo.BjAllDataVo;
 import org.jeecg.modules.bjConfig.ZtRcl.entity.ZtRcl;
 import org.jeecg.modules.bjConfig.ZtRcl.mapper.ZtRclMapper;
 import org.jeecg.modules.bjConfig.ZtRcl.service.IZtRclService;
+import org.jeecg.modules.bjConfig.bjzcfy.service.BjftTypeServiceImpl;
 import org.jeecg.modules.bjConfig.util.MatchPriority;
 import org.jeecg.modules.vlChat.util.ChatVoFactoryUtil;
 import org.jeecg.modules.vlChat.vo.TuzhiData;
@@ -32,6 +33,12 @@ public class ZtRclServiceImpl extends ServiceImpl<ZtRclMapper, ZtRcl> implements
 
     @Autowired
     private IZtFymxService ztFymxService;
+
+    /**
+     * 报价组成 配置
+     */
+    @Autowired
+    private BjftTypeServiceImpl bjftTypeService;
 
     /**
      * 热处理匹配
@@ -83,6 +90,15 @@ public class ZtRclServiceImpl extends ServiceImpl<ZtRclMapper, ZtRcl> implements
 
         mz = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(mz);
         cbdj = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(cbdj);
+
+
+        // 检查报价组成中材料费是否开启
+        Boolean flag = bjftTypeService.check(FyTypeEnum.RCLF);
+        if (!flag){
+            fy = 0.0;
+            bz += ";"+FyTypeEnum.RCLF.getText()+"组成被关闭";
+        }
+
 
         // 保存数据
         ZtFymx ztFymx = new ZtFymx();

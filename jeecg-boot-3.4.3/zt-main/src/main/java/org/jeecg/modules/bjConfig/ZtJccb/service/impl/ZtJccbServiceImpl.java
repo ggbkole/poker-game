@@ -14,6 +14,7 @@ import org.jeecg.modules.bjConfig.ZtJccb.entity.ZtJccb;
 import org.jeecg.modules.bjConfig.ZtJccb.mapper.ZtJccbMapper;
 import org.jeecg.modules.bjConfig.ZtJccb.service.IZtJccbService;
 import org.jeecg.modules.bjConfig.ZtJdcb.entity.ZtJdcb;
+import org.jeecg.modules.bjConfig.bjzcfy.service.BjftTypeServiceImpl;
 import org.jeecg.modules.bjConfig.util.MatchPriority;
 import org.jeecg.modules.vlChat.util.ChatVoFactoryUtil;
 import org.jeecg.modules.vlChat.vo.TuzhiData;
@@ -46,6 +47,13 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
 
     @Autowired
     private IZtFymxService ztFymxService;
+
+
+    /**
+     * 报价组成 配置
+     */
+    @Autowired
+    private BjftTypeServiceImpl bjftTypeService;
 
     /**
      * 匹配机床
@@ -140,6 +148,16 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
 
         jcdj = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(jcdj);
         time = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(time);
+
+
+        // 检查报价组成中材料费是否开启
+        Boolean flag = bjftTypeService.check(FyTypeEnum.JJF);
+        if (!flag){
+            fy = 0.0;
+            bz += ";"+FyTypeEnum.JJF.getText()+"组成被关闭";
+        }
+
+
 
         // 保存数据
         ZtFymx ztFymx = new ZtFymx();
