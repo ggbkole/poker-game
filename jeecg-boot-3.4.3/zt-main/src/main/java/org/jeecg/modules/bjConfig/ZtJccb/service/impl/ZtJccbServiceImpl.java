@@ -69,12 +69,12 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
         if (StringUtils.isBlank(mpcc)){
             return;
         }
-        String clName = item.getCl();
-        if (StringUtils.isBlank(clName)){
+        String clId = item.getCl();
+        if (StringUtils.isBlank(clId)){
             return;
         }
         // 根据材料名 获取材料分类
-        String czlx = ztClcbService.getCzlxByczmc(clName);
+        String czlx = ztClcbService.getCzlxByczmc(clId);
         if (StringUtils.isBlank(czlx)){
             return;
         }
