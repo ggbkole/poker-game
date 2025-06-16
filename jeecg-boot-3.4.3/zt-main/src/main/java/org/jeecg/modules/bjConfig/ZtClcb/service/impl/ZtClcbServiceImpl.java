@@ -115,10 +115,8 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
     }
 
     @Override
-    public String getCzlxByczmc(String clName) {
-        QueryWrapper<ZtClcb> queryWrapper = new QueryWrapper<>();
-        queryWrapper.lambda().eq(ZtClcb::getCzmc,clName);
-        ZtClcb clItem = this.getOne(queryWrapper);
+    public String getCzlxByczmc(String clId) {
+        ZtClcb clItem = this.getById(clId);
         if (clItem==null){
             return null;
         }

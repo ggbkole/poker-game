@@ -69,24 +69,11 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
         if (StringUtils.isBlank(mpcc)){
             return;
         }
-        String clName = item.getCl();
-        if (StringUtils.isBlank(clName)){
+        String clId = item.getCl();
+        if (StringUtils.isBlank(clId)){
             return;
         }
-        // 根据材料名 获取材料分类
-        String czlx = ztClcbService.getCzlxByczmc(clName);
-        if (StringUtils.isBlank(czlx)){
-            return;
-        }
-        // 获取可以加工该材料的所有数据
-        QueryWrapper<ZtJccb> queryWrapper = new QueryWrapper<>();
-        queryWrapper.lambda().eq(ZtJccb::getYxcl,czlx);
-        List<ZtJccb> list = this.list(queryWrapper);
-        if (list==null || list.size()==0){
-            return;
-        }
-        // 开始安装尺寸匹配 可以加工的机床
-        List<ZtJccb> hgJcList = getHgJcList(mpcc, list);
+        List<ZtJccb> hgJcList = matchJcList(mpcc, clId);
         // 获取最低单价的 机床
         ZtJccb ztJccb = hgJcList.stream().min(Comparator.comparingDouble(ZtJccb::getGsdj)).orElse(null);
         if (ztJccb==null){
@@ -95,6 +82,34 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
         // 设置匹配到的机床
         item.setJc(ztJccb.getId());
     }
+
+    /**
+     * 根据尺寸和材质类型 匹配可以加工的机床列表 用单价升序排序
+     * @param mpcc
+     * @param
+     * @return
+     */
+    @Override
+    public List<ZtJccb> matchJcList(String mpcc,String clId){
+        // 根据材料名 获取材料分类
+        String czlx = ztClcbService.getCzlxByczmc(clId);
+        if (StringUtils.isBlank(czlx)){
+            return new ArrayList<>();
+        }
+        // 获取可以加工该材料的所有数据
+        QueryWrapper<ZtJccb> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().eq(ZtJccb::getYxcl,czlx);
+        List<ZtJccb> list = this.list(queryWrapper);
+        if (list==null || list.size()==0){
+            return new ArrayList<>();
+        }
+        // 开始安装尺寸匹配 可以加工的机床
+        List<ZtJccb> hgJcList = getHgJcList(mpcc, list);
+        hgJcList.sort(Comparator.comparingDouble(ZtJccb::getGsdj));
+        return hgJcList;
+    }
+
+
 
     /**
      * 计算机床成本  机加费 = 机床单价(元/小时) × 加工时长（小时）× 真实加工时长系数 × (精度系数 × 粗糙度系数) × 数量

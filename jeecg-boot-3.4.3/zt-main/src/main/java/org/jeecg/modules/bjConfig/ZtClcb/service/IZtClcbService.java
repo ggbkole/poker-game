@@ -17,5 +17,5 @@ public interface IZtClcbService extends IService<ZtClcb>,CbMatchInterface {
      * @param clName
      * @return
      */
-    String getCzlxByczmc(String clName);
+    String getCzlxByczmc(String clId);
 }
