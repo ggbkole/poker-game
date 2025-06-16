@@ -160,7 +160,6 @@
           ref="ZtLjbjListRef"
           @dataSource="getCompData"
           @handleModelEdit="handleEdit"
-          @itemInfo="getDetails"
           @preview="handleEdit"
         ></ZtLjbjList>
       </a-spin>
@@ -231,7 +230,7 @@ export default {
           this.updateList([]) //更新vuex数据
           this.openModal(false)
           this.initList()
-          this.getDetails()
+          // this.getDetails()
           this.endTime = 0
           this.startTime = 0
         }
@@ -339,7 +338,7 @@ export default {
   },
   activated() {
     this.getZttlBjdId()
-    this.getDetails()
+    // this.getDetails()
     this.initList()
     console.log('activated')
   },
@@ -690,7 +689,7 @@ export default {
       this.$refs.previewFileAndEditRef.close2()
       this.visible = false
       if (load) {
-        this.getDetails()
+        // this.getDetails()
         this.initList(false)
       }
     },

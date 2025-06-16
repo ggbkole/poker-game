@@ -103,39 +103,39 @@
             <div class="items_content_item">
               <span class="label">材料：</span>
               <span class="value">
-                <j-ellipsis class="value" :value="String(model.cl || '')" :length="20"></j-ellipsis>
+                <j-ellipsis class="value" :value="String(model.cl_dictText || '')" :length="20"></j-ellipsis>
               </span>
             </div>
             <div class="items_content_item">
               <span class="label">机床：</span>
               <span class="value">
-                <j-ellipsis class="value" :value="String(model.jc || '')" :length="20"></j-ellipsis>
+                <j-ellipsis class="value" :value="String(model.jc_dictText || '')" :length="20"></j-ellipsis>
               </span>
             </div>
             <div class="items_content_item">
               <span class="label">表面处理：</span>
               <span class="value">
-                <j-ellipsis class="value" :value="String(model.bmcl || '')" :length="20"></j-ellipsis>
+                <j-ellipsis class="value" :value="String(model.bmcl_dictText || '')" :length="20"></j-ellipsis>
               </span>
             </div>
             <div class="items_content_item">
               <span class="label">精度：</span>
               ±
               <span class="value">
-                <j-ellipsis class="value" :value="String(model.jd || '')" :length="20"></j-ellipsis>
+                <j-ellipsis class="value" :value="String(model.jd_dictText || '')" :length="20"></j-ellipsis>
               </span>
               mm
             </div>
             <div class="items_content_item">
               <span class="label">热处理：</span>
               <span class="value">
-                <j-ellipsis class="value" :value="String(model.rcl || '')" :length="20"></j-ellipsis>
+                <j-ellipsis class="value" :value="String(model.rcl_dictText || '')" :length="20"></j-ellipsis>
               </span>
             </div>
             <div class="items_content_item">
               <span class="label">表面粗糙度：</span>
               <span class="value">
-                <j-ellipsis class="value" :value="String(model.bmccd || '')" :length="20"></j-ellipsis>
+                <j-ellipsis class="value" :value="String(model.bmccd_dictText || '')" :length="20"></j-ellipsis>
               </span>
             </div>
             <div class="items_content_item">
