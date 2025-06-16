@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.apache.commons.lang3.StringUtils;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.exception.JeecgBootException;
+import org.jeecg.modules.ZtKhBj.Enums.FyTypeEnum;
 import org.jeecg.modules.bjConfig.bjzcfy.entity.BjftType;
 import org.jeecg.modules.system.entity.SysDict;
 import org.jeecg.modules.system.entity.SysDictItem;
@@ -111,5 +112,21 @@ public class BjftTypeServiceImpl {
 
         // 更新数据
         BjftTypeServiceImpl.bjftTypeList = this.queryList();
+    }
+
+    /**
+     * 检查某个报价组成是否开启
+     * @param clf
+     * @return
+     */
+    public Boolean check(FyTypeEnum clf) {
+        List<BjftType> list = this.getList();
+        for (BjftType bjftType : list) {
+            boolean equals = clf.getValue().equals(bjftType.getType());
+            if (equals){
+                return bjftType.getOpen();
+            }
+        }
+        return false;
     }
 }

@@ -88,8 +88,12 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     @Autowired
     private IZtKhxxService ztKhxxService;
 
+    /**
+     * 报价组成 配置
+     */
     @Autowired
     private BjftTypeServiceImpl bjftTypeService;
+
 
     /**
      * 人工成本配置
@@ -372,11 +376,16 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         String info ="编程费 × 编程系数 × 加工时长(小时) + 值机费×固定操作人员时长(小时) × 数量";
         String jsgs = bcf.getBcf()+"*"+bcf.getBcxs()+"*"+jgTime+"+"+tjf.getTjjg()+"*"+zjsj+"*"+num;
         String bz ="";
-        // 是否无需计算
-        if (true){
+
+
+
+        // 检查报价组成中材料费是否开启
+        Boolean flag = bjftTypeService.check(FyTypeEnum.RGF);
+        if (!flag){
             fy = 0.0;
-            bz ="设置关闭了人工费计算所以金额为0";
+            bz += ";"+FyTypeEnum.RGF.getText()+"组成被关闭";
         }
+
         // 保存数据
         ZtFymx ztFymx = new ZtFymx();
         ztFymx.setType(FyTypeEnum.RGF.getValue());
@@ -418,6 +427,15 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         bcf = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(bcf);
         rgf = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(rgf);
 
+        String bz="";
+        // 检查报价组成中材料费是否开启
+        Boolean flag = bjftTypeService.check(FyTypeEnum.QTF);
+        if (!flag){
+            fy = 0.0;
+            bz += ";"+FyTypeEnum.QTF.getText()+"组成被关闭";
+        }
+
+
         // 保存数据
         ZtFymx ztFymx = new ZtFymx();
         ztFymx.setType(FyTypeEnum.QTF.getValue());
@@ -425,7 +443,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         ztFymx.setJsgsInfo("(材料费+热处理费+机加费+表处费+人工费)×税率");
         ztFymx.setJsgs("("+clf+"+"+rclf+"+"+jjf+"+"+bcf+"+"+rgf+")*"+sl);
         ztFymx.setPx(px);
-        ztFymx.setBz("");
+        ztFymx.setBz(bz);
         ztFymx.setMainId(ljItem.getId());
         ztFymxService.save(ztFymx);
         // 其他费用
@@ -465,6 +483,15 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         rgf = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(rgf);
         qtf = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(qtf);
 
+        String bz="";
+        // 检查报价组成中材料费是否开启
+        Boolean flag = bjftTypeService.check(FyTypeEnum.GLLRF);
+        if (!flag){
+            fy = 0.0;
+            bz += ";"+FyTypeEnum.GLLRF.getText()+"组成被关闭";
+        }
+
+
         // 保存数据
         ZtFymx ztFymx = new ZtFymx();
         ztFymx.setType(FyTypeEnum.GLLRF.getValue());
@@ -472,7 +499,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         ztFymx.setJsgsInfo("(材料费+热处理费+机加费+表处费+人工费+其他费)×管理费系数&利润");
         ztFymx.setJsgs("("+clf+"+"+rclf+"+"+jjf+"+"+bcf+"+"+rgf+"+"+qtf+")*"+lrl);
         ztFymx.setPx(px);
-        ztFymx.setBz("");
+        ztFymx.setBz(bz);
         ztFymx.setMainId(ljItem.getId());
         ztFymxService.save(ztFymx);
         // 其他费用

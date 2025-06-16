@@ -10,6 +10,7 @@ import org.jeecg.modules.ZtKhBj.vo.BjAllDataVo;
 import org.jeecg.modules.bjConfig.ZtBmcl.entity.ZtBmcl;
 import org.jeecg.modules.bjConfig.ZtBmcl.mapper.ZtBmclMapper;
 import org.jeecg.modules.bjConfig.ZtBmcl.service.IZtBmclService;
+import org.jeecg.modules.bjConfig.bjzcfy.service.BjftTypeServiceImpl;
 import org.jeecg.modules.bjConfig.rgcb.vo.Bmcl;
 import org.jeecg.modules.bjConfig.util.MatchPriority;
 import org.jeecg.modules.vlChat.util.ChatVoFactoryUtil;
@@ -38,6 +39,12 @@ public class ZtBmclServiceImpl extends ServiceImpl<ZtBmclMapper, ZtBmcl> impleme
     private Bmcl bmclConfig;
 
     /**
+     * 报价组成 配置
+     */
+    @Autowired
+    private BjftTypeServiceImpl bjftTypeService;
+
+    /**
      * 表面处理类型
      * @param item
      * @param tuzhiData
@@ -53,7 +60,7 @@ public class ZtBmclServiceImpl extends ServiceImpl<ZtBmclMapper, ZtBmcl> impleme
             return;
         }
         // 设置匹配到的表面处理类型
-        item.setBmcl(one.getName());
+        item.setBmcl(one.getId());
     }
 
     /**
@@ -72,9 +79,7 @@ public class ZtBmclServiceImpl extends ServiceImpl<ZtBmclMapper, ZtBmcl> impleme
         Double mz = item.gainMz();
         ZtBmcl bmclItem = null;
         if (StringUtils.isNotBlank(bmcl) ){
-            QueryWrapper<ZtBmcl> queryWrapper = new QueryWrapper<>();
-            queryWrapper.lambda().eq(ZtBmcl::getName,bmcl);
-            bmclItem = this.getOne(queryWrapper);
+            bmclItem = this.getById(bmcl);
         }
         bjAllDataVo.setTableData(FyTypeEnum.BCF,bmclItem);
         // 总费用
@@ -117,6 +122,15 @@ public class ZtBmclServiceImpl extends ServiceImpl<ZtBmclMapper, ZtBmcl> impleme
                 fy = bmclItem.getZdxf();
             }
         }
+
+
+        // 检查报价组成中材料费是否开启
+        Boolean flag = bjftTypeService.check(FyTypeEnum.BCF);
+        if (!flag){
+            fy = 0.0;
+            bz += ";"+FyTypeEnum.BCF.getText()+"组成被关闭";
+        }
+
 
         // 保存数据
         ZtFymx ztFymx = new ZtFymx();

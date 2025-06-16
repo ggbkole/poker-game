@@ -51,7 +51,7 @@ public class ZtCcdServiceImpl extends ServiceImpl<ZtCcdMapper, ZtCcd> implements
         if (one == null){
             return;
         }
-        item.setBmccd(one.getType());
+        item.setBmccd(one.getId());
     }
 
 
@@ -65,9 +65,7 @@ public class ZtCcdServiceImpl extends ServiceImpl<ZtCcdMapper, ZtCcd> implements
         String bmccd = item.getBmccd();
         ZtCcd ccd = null;
         if (StringUtils.isNotBlank(bmccd) ){
-            QueryWrapper<ZtCcd> queryWrapper = new QueryWrapper<>();
-            queryWrapper.lambda().eq(ZtCcd::getType,bmccd);
-            ccd = this.getOne(queryWrapper);
+            ccd = this.getById(bmccd);
         }
         bjAllDataVo.setTableData(FyTypeEnum.CCD,ccd);
     }

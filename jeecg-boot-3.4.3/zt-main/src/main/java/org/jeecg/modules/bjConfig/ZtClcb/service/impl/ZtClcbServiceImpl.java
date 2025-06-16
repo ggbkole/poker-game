@@ -10,6 +10,7 @@ import org.jeecg.modules.ZtKhBj.vo.BjAllDataVo;
 import org.jeecg.modules.bjConfig.ZtClcb.entity.ZtClcb;
 import org.jeecg.modules.bjConfig.ZtClcb.mapper.ZtClcbMapper;
 import org.jeecg.modules.bjConfig.ZtClcb.service.IZtClcbService;
+import org.jeecg.modules.bjConfig.bjzcfy.service.BjftTypeServiceImpl;
 import org.jeecg.modules.bjConfig.util.MatchPriority;
 import org.jeecg.modules.vlChat.util.ChatVoFactoryUtil;
 import org.jeecg.modules.vlChat.vo.TuzhiData;
@@ -35,6 +36,12 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
     private IZtFymxService ztFymxService;
 
     /**
+     * 报价组成 配置
+     */
+    @Autowired
+    private BjftTypeServiceImpl bjftTypeService;
+
+    /**
      * 匹配材料成本 需要设置 材料 和密度
      * @param item
      * @param tuzhiData
@@ -49,7 +56,7 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
         if (clItem==null){
             return;
         }
-        item.setCl(clItem.getCzmc());
+        item.setCl(clItem.getId());
         item.setClMd(clItem.getMd());
     }
 
@@ -64,9 +71,7 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
         int px = bjAllDataVo.getIndex();
         bjAllDataVo.setIndex(px+1);
         if (StringUtils.isNotBlank(item.getCl()) ){
-            QueryWrapper<ZtClcb> queryWrapper = new QueryWrapper<>();
-            queryWrapper.lambda().eq(ZtClcb::getCzmc,item.getCl());
-            clItem = this.getOne(queryWrapper);
+            clItem = this.getById(item.getCl());
         }
         bjAllDataVo.setTableData(FyTypeEnum.CLF,clItem);
         // 材料费 = 毛重(kg) × 含税单价(元/kg)
@@ -89,6 +94,12 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
         mz = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(mz);
         hsdj = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(hsdj);
 
+        // 检查报价组成中材料费是否开启
+        Boolean flag = bjftTypeService.check(FyTypeEnum.CLF);
+        if (!flag){
+            fy = 0.0;
+            bz += ";材料费组成被关闭";
+        }
 
         ZtFymx ztFymx = new ZtFymx();
         ztFymx.setType(FyTypeEnum.CLF.getValue());
