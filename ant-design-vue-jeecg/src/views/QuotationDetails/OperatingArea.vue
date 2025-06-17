@@ -338,7 +338,7 @@ export default {
     },
     getDictCode() {
       if (this.model.mpcc && this.model.cl) {
-        const params = { mpcc: this.model.mpcc, clId: null }
+        const params = { mpcc: this.model.mpcc, clId: this.model.cl }
         getAction('/ZtJccb/ztJccb/matchJcList', params)
           .then(res => {
             console.log('selectList', res)
@@ -353,6 +353,9 @@ export default {
               this.model.jc = ''
               this.selectList = []
             }
+            this.$nextTick(() => {
+              this.$refs.form.validate()
+            })
           })
           .catch(err => {
             console.log('err', err)
