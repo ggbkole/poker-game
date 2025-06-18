@@ -30,8 +30,8 @@ public class TuZhi {
 //    @ApiChat(value = "机床",type = "string",description = "提取图纸标题栏或技术要求中提及的加工机床型号")
 //    private String jc;
 
-    @ApiChat(value = "精度",type = "object",description = "图纸中所有尺寸的公差要求")
-    private Map<String,Object> jd;
+    @ApiChat(value = "精度",type = "number",description = "图纸中所有尺寸的公差要求,并提取出最小的精度")
+    private Double jd;
 
     @ApiChat(value = "表面粗糙度",type = "string",description = "[重要]提取图纸右上角：【其余】对应隔壁的数字，对应的 Ra 值（如 Ra 1.6），[注意]识别是否有小数点")
     private String bmccd;
