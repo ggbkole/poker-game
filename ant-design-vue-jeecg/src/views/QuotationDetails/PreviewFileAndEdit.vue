@@ -119,7 +119,7 @@ export default {
         this.spinning = true
       }
       console.log('this.isShow', this.isShow)
-    }, 300),
+    }, 100),
     show() {
       this.$viewerApi({
         images: [this.getImgView(this.model.mc)]

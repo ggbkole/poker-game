@@ -171,11 +171,11 @@
     </PreviewFileAndEdit>
 
     <!-- pdf预览 编辑操作区-->
-    <AllPreview width="80vw" :urlArr="urlArr" :visible="pdfVisible">
+    <!-- <AllPreview width="80vw" :urlArr="urlArr" :visible="pdfVisible">
       <div style="height: 80vh;width: 30vw;margin-left: 10px;">
         <OperatingArea ref="operatingAreaRef2" @close="pdfVisible = false"> </OperatingArea>
       </div>
-    </AllPreview>
+    </AllPreview> -->
     <!-- 费用信息 -->
     <Expense ref="expense"></Expense>
   </div>

@@ -354,7 +354,7 @@ export default {
               this.selectList = []
             }
             this.$nextTick(() => {
-              this.$refs.form.validate()
+              this.$refs.form.validateField('jc')
             })
           })
           .catch(err => {

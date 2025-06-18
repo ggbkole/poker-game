@@ -722,6 +722,7 @@ export default {
       this.queryParam.state = this.currantType
       this.selectedRowKeys = []
       this.selectionRows = []
+      this.ipagination.current = 1
       this.loadData()
     },
     getDictList() {
