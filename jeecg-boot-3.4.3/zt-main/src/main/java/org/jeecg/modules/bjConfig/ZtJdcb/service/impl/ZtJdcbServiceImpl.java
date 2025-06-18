@@ -38,29 +38,31 @@ public class ZtJdcbServiceImpl extends ServiceImpl<ZtJdcbMapper, ZtJdcb> impleme
      */
     @Override
     public void matchExecute(ZtLjbj item, TuzhiData tuzhiData) {
-        Map<String, Object> jdMap = tuzhiData.getTuZhi().getJd();
-        if (jdMap==null){
-            return;
-        }
-        List<Double> list = new ArrayList<>();
-        for (String key : jdMap.keySet()) {
-            Object value = jdMap.get(key);
-            if (!(value instanceof String)) {
-                continue;
-            }
-            // 是字符串
-            Double aDouble = parseTolerance((String)value);
-            if (aDouble==null){
-                continue;
-            }
-            //
-            list.add(aDouble);
-        }
-        if (list.size()==0){
-            return;
-        }
-        // list 找到最小的
-        double min = Collections.min(list);
+//        Map<String, Object> jdMap = tuzhiData.getTuZhi().getJd();
+//        if (jdMap==null){
+//            return;
+//        }
+//        List<Double> list = new ArrayList<>();
+//        for (String key : jdMap.keySet()) {
+//            Object value = jdMap.get(key);
+//            if (!(value instanceof String)) {
+//                continue;
+//            }
+//            // 是字符串
+//            Double aDouble = parseTolerance((String)value);
+//            if (aDouble==null){
+//                continue;
+//            }
+//            //
+//            list.add(aDouble);
+//        }
+//        if (list.size()==0){
+//            return;
+//        }
+//        // list 找到最小的
+//        double min = Collections.min(list);
+
+        double min = tuzhiData.getTuZhi().getJd();
         // 查询最小的精度匹配
 
         QueryWrapper<ZtJdcb> queryWrapper =new QueryWrapper<>();
