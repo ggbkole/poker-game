@@ -19,7 +19,7 @@
             </a-select-option>
           </a-select> -->
 
-          <a-radio-group default-value="" button-style="solid" v-model="currantType" @change="handleChange">
+          <a-radio-group button-style="solid" v-model="currantType" @change="handleChange">
             <a-radio-button :value="item.value" v-for="item in statusList" :key="item.value">
               {{ item.title }}
             </a-radio-button>
@@ -64,7 +64,6 @@
         >项
         <a style="margin-left: 24px" @click="onClearSelected">清空</a>
       </div>
-      <!-- dataList -->
       <!-- dataSource -->
       <a-table
         ref="table"
@@ -566,14 +565,6 @@ export default {
   computed: {
     importExcelUrl: function() {
       return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
-    },
-    dataList() {
-      return this.dataSource.filter(item => {
-        if (!this.currantType) {
-          return true
-        }
-        return item.state === this.currantType
-      })
     }
   },
   watch: {

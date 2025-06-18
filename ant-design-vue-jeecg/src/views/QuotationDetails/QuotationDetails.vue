@@ -690,7 +690,7 @@ export default {
         this.$refs.ZtLjbjListRef.dataSource = []
       }
       this.$refs.ZtLjbjListRef.init()
-      this.$refs.ZtLjbjListRef.currantType = ''
+      // this.$refs.ZtLjbjListRef.currantType = ''
     },
     changeTu() {
       this.$refs.previewFileAndEditRef.handleChange()
