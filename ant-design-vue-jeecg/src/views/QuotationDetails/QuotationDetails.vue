@@ -113,33 +113,6 @@
                   :beforeUpload="beforeUpload"
                   @change="handleChange2"
                 >
-                  <!-- <a-upload-dragger
-                  style="height: 100px;"
-                  name="file"
-                  accept=".zip"
-                  :multiple="true"
-                  :showUploadList="false"
-                  :data="uploadData"
-                  :headers="tokenHeader"
-                  :action="uploadAction"
-                  :beforeUpload="beforeUpload"
-                  @change="handleChange"
-                > -->
-                  <!-- :directory="true" -->
-
-                  <!-- 原来 -->
-                  <!-- <a-upload-dragger
-                  style="height: 100px;"
-                  name="file"
-                  accept=".zip"
-                  :multiple="true"
-                  :showUploadList="false"
-                  :data="uploadData"
-                  :headers="tokenHeader"
-                  :action="uploadAction"
-                  :beforeUpload="beforeUpload"
-                  @change="handleChange"
-                > -->
                   <a-icon style="font-size: 24px;color: #1890FF;" type="cloud-upload" />
                   <p style="font-size: 14px;">将文件拖到此处，或点击上传</p>
                   <p>
@@ -216,16 +189,12 @@ export default {
         if (val.length === 0) return
         const totalFiles = val.length
         const recognizedFiles = val.filter(file => file.status === 5).length
-        console.log('计算', recognizedFiles, totalFiles)
         if (recognizedFiles / totalFiles === 1) {
           this.endTime = performance.now()
           const total = (this.endTime - this.startTime) / 1000
           this.$message.success(
             `识别成功 总耗时 ${total.toFixed(2)}s ,预计单个 耗时 ${(total / totalFiles).toFixed(2)}s`
           )
-          console.log('endTime', this.endTime)
-          console.log('startTime', this.startTime)
-          console.log('result', this.endTime - this.startTime)
           this.zipFileList = []
           this.updateList([]) //更新vuex数据
           this.openModal(false)
@@ -239,12 +208,7 @@ export default {
         const value = isFinite(recognizedFiles / totalFiles) ? (recognizedFiles / totalFiles) * 100 : 0
         console.log('value', value)
         const progressValue = Number(value.toFixed(2))
-
-        // this.updateList(this.dataList2) //更新vuex数据
-
         this.updateList(this.dataList2, progressValue) //更新vuex数据
-
-        // this.updateList(this.zipFileList, this.progressValue)
       },
       deep: true
     }
@@ -305,10 +269,6 @@ export default {
       debounceDuration: 300, // 防抖时间间隔（毫秒）
       fileIds: [],
       url: {
-        // list: '/ztbj/zttlBmclcb/test',
-        // delete: '/ztbj/zttlBmclcb/delete',
-        // deleteBatch: '/ztbj/zttlBmclcb/deleteBatch',
-        // exportXlsUrl: '/ztbj/zttlBmclcb/exportXls',
         importExcelUrl: 'ztbj/zttlLjlb/importExcel'
       },
       threeFileType: ['.stp', '.step', '.sldprt', '.prt', '.ipt', '.par', '.catpart', '.igs', '.x_t', '.stl'],
@@ -382,9 +342,6 @@ export default {
         console.log('超arr', arr)
       }
     }, 20 * 1000)
-    // setTimeout(() => {
-    //   this.visible = true
-    // }, 3000)
   },
   destroyed: function() {
     // 在组件卸载前清除定时器
@@ -412,8 +369,6 @@ export default {
           this.fileIds = [...this.fileIds, 'aiZipUpload-' + msgId]
         }
       })
-      // this.uploadData.msgId = this.getUuid()
-      // this.fileIds = [...this.fileIds, 'aiZipUpload-' + this.uploadData.msgId]
       return false
     },
 
@@ -479,11 +434,6 @@ export default {
             }
           }
         })
-        // 测试
-        // this.zipFileList.forEach(item => {
-        //   item.start()
-        // })
-        // return
         // 判断是否为最后一次触发
         console.log('this.zipFileList', this.zipFileList.length === fileList.length)
         this.zipFileList
@@ -594,18 +544,6 @@ export default {
             if (info.state === 1) {
               this.zipFileList.find(i => i.msgId === info.msgId).timestamp = new Date().getTime()
             }
-
-            // const now = new Date().getTime()
-            // const threeMinutesAgo = now - 3 * 60 * 1000
-
-            // arr.forEach(item => {
-            //   const timestamp = item.timestamp || threeMinutesAgo
-            //   const isExpired = now - timestamp > 3 * 60 * 1000
-            //   item.isExpired = isExpired
-            //   item.timestamp = now
-            // })
-
-            // console.log(arr)
           }, 100)
         }
       }
