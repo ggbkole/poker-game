@@ -102,7 +102,7 @@
                 <a-upload-dragger
                   style="height: 100px;"
                   name="file"
-                  accept=".zip"
+                  :accept="acceptFileTypes"
                   :disabled="!!zipFileList.length"
                   :file-list="zipFileList"
                   :multiple="true"
@@ -116,9 +116,7 @@
                   <a-icon style="font-size: 24px;color: #1890FF;" type="cloud-upload" />
                   <p style="font-size: 14px;">将文件拖到此处，或点击上传</p>
                   <p>
-                    <!--    支持3D格式：<span style="">.stp, .step, .sldprt, .prt, .ipt, .par, .catpart, .igs，.x_t </span>
-                    支持2D格式：<span class="upload_label">.pdf, .dwg, .dxf, .slddrw, .png, </span>  -->
-                    支持压缩包格式：<span class="upload_label">.zip</span>
+                    支持格式：<span class="upload_label">{{ supportedFormatsText }}</span>
                   </p>
                 </a-upload-dragger>
               </div>
@@ -173,6 +171,17 @@ import { mapActions, mapState } from 'vuex'
 
 import { v4 as uuidv4 } from 'uuid'
 import Vue from 'vue'
+import JSZip from 'jszip'
+import {
+  SUPPORTED_FILE_TYPES,
+  CASE_SENSITIVE,
+  getSupportedFormatsText,
+  getAcceptFileTypes,
+  isValidFileType,
+  getFileExtension,
+  getFileNameWithoutExtension,
+  isZipFile
+} from './upload-config'
 
 export default {
   name: 'QuotationDetails',
@@ -181,6 +190,19 @@ export default {
   computed: {
     importExcelUrl: function() {
       return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
+    },
+    tokenHeader() {
+      return {
+        'X-Access-Token': Vue.ls.get(ACCESS_TOKEN)
+      }
+    },
+    // 动态生成accept属性
+    acceptFileTypes() {
+      return getAcceptFileTypes()
+    },
+    // 支持格式的显示文本
+    supportedFormatsText() {
+      return getSupportedFormatsText()
     }
   },
   watch: {
@@ -217,6 +239,9 @@ export default {
     return {
       description: '报价详情',
       dataList2: [],
+      // 从配置文件导入的常量
+      SUPPORTED_FILE_TYPES,
+      CASE_SENSITIVE,
       columns,
       dataSource,
       statusList,
@@ -362,6 +387,14 @@ export default {
     beforeUpload(file, fileList) {
       console.log('file', file)
       console.log('beforeUpload', fileList)
+
+      // 检查文件类型是否支持
+      const isValidType = isValidFileType(file.name)
+      if (!isValidType) {
+        this.$message.error(`不支持的文件格式: ${getFileExtension(file.name)}`)
+        return false
+      }
+
       fileList.forEach(item => {
         if (!item.msgId) {
           const msgId = this.getUuid()
@@ -388,7 +421,7 @@ export default {
         clearTimeout(this.debounceTimer)
       }
       // 设置新的定时器，延迟执行处理逻辑
-      this.debounceTimer = setTimeout(() => {
+      this.debounceTimer = setTimeout(async () => {
         console.log('handleChange2--------------------')
         console.log('file', file)
         console.log('fileList', fileList)
@@ -400,10 +433,13 @@ export default {
           this.reconnect()
         }
 
+        // 处理文件分组和打包
+        const processedFiles = await this.processFiles(fileList)
+
         // 更新 fileList
         this.startTime = performance.now()
         this.openModal(true)
-        this.zipFileList = fileList.map((item, index) => {
+        this.zipFileList = processedFiles.map((item, index) => {
           var that = this
           return {
             ...item,
@@ -435,7 +471,7 @@ export default {
           }
         })
         // 判断是否为最后一次触发
-        console.log('this.zipFileList', this.zipFileList.length === fileList.length)
+        console.log('this.zipFileList', this.zipFileList.length === processedFiles.length)
         this.zipFileList
         this.uploadZips(this.zipFileList)
       }, this.debounceDuration)
@@ -664,6 +700,111 @@ export default {
       return uuidv4()
         .replace(/-/g, '')
         .substring(0, 8) // 取前8位
+    },
+
+    // 处理文件列表：分组并打包非zip文件
+    async processFiles(fileList) {
+      const zipFiles = []
+      const nonZipFiles = []
+
+      // 分离zip文件和非zip文件
+      fileList.forEach(file => {
+        if (isZipFile(file.name)) {
+          zipFiles.push(file)
+        } else {
+          nonZipFiles.push(file)
+        }
+      })
+
+      // 按文件名分组非zip文件
+      const groupedFiles = this.groupFilesByName(nonZipFiles)
+
+      // 为每个分组创建zip文件
+      const createdZipFiles = await this.createZipFilesFromGroups(groupedFiles)
+
+      // 合并原有的zip文件和新创建的zip文件
+      return [...zipFiles, ...createdZipFiles]
+    },
+
+    // 按文件名（不包含扩展名）分组文件（根据配置决定是否区分大小写）
+    groupFilesByName(files) {
+      const groups = {}
+
+      files.forEach(file => {
+        let baseName = getFileNameWithoutExtension(file.name)
+        // 根据配置决定是否转换为小写
+        if (!CASE_SENSITIVE) {
+          baseName = baseName.toLowerCase()
+        }
+        if (!groups[baseName]) {
+          groups[baseName] = []
+        }
+        groups[baseName].push(file)
+      })
+
+      return groups
+    },
+
+    // 从文件分组创建zip文件
+    async createZipFilesFromGroups(groups) {
+      const zipFiles = []
+
+      for (const [baseName, files] of Object.entries(groups)) {
+        if (files.length === 1) {
+          // 如果只有一个文件，检查是否为zip文件
+          const file = files[0]
+          if (isZipFile(file.name)) {
+            zipFiles.push(file)
+          } else {
+            // 单个非zip文件也需要打包
+            const zipFile = await this.createZipFromFiles(files, `${baseName}.zip`)
+            zipFiles.push(zipFile)
+          }
+        } else {
+          // 多个文件，打包成zip
+          const zipFile = await this.createZipFromFiles(files, `${baseName}.zip`)
+          zipFiles.push(zipFile)
+        }
+      }
+
+      return zipFiles
+    },
+
+    // 创建zip文件
+    async createZipFromFiles(files, zipFileName) {
+      const zip = new JSZip()
+
+      // 添加文件到zip
+      for (const file of files) {
+        const fileData = await this.readFileAsArrayBuffer(file.originFileObj || file)
+        zip.file(file.name, fileData)
+      }
+
+      // 生成zip文件
+      const zipBlob = await zip.generateAsync({ type: 'blob' })
+
+      // 创建新的File对象
+      const zipFile = new File([zipBlob], zipFileName, { type: 'application/zip' })
+
+      // 复制原始文件的属性
+      const originalFile = files[0]
+      return {
+        ...originalFile,
+        name: zipFileName,
+        originFileObj: zipFile,
+        size: zipFile.size,
+        type: 'application/zip'
+      }
+    },
+
+    // 读取文件为ArrayBuffer
+    readFileAsArrayBuffer(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(reader.result)
+        reader.onerror = reject
+        reader.readAsArrayBuffer(file)
+      })
     },
     downAllFile() {},
     handleClickExportXls() {
