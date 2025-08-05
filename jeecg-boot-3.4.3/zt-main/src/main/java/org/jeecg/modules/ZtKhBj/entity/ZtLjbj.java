@@ -189,6 +189,12 @@ public class ZtLjbj implements Serializable {
 	private Double  zfy;
 
 
+	/**
+	 * 修改的最终单价
+	 */
+	private Double  zdDj;
+
+
 
 
 
