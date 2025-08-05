@@ -180,7 +180,9 @@ import {
   isValidFileType,
   getFileExtension,
   getFileNameWithoutExtension,
-  isZipFile
+  isZipFile,
+  isPdfFile,
+  is3DFile
 } from './upload-config'
 
 export default {
@@ -380,7 +382,7 @@ export default {
     this.websocketOnclose()
   },
   methods: {
-    ...mapActions('uploadState', ['updateList', 'openModal']),
+    ...mapActions('uploadState', ['updateList', 'openModal', 'addErrorMessage', 'clearErrorMessages']),
     test() {
       console.log(`Execution Time: ${this.endTime - this.startTime} milliseconds.`)
     },
@@ -472,7 +474,6 @@ export default {
         })
         // 判断是否为最后一次触发
         console.log('this.zipFileList', this.zipFileList.length === processedFiles.length)
-        this.zipFileList
         this.uploadZips(this.zipFileList)
       }, this.debounceDuration)
     },
@@ -704,6 +705,9 @@ export default {
 
     // 处理文件列表：分组并打包非zip文件
     async processFiles(fileList) {
+      // 清空之前的错误信息
+      this.clearErrorMessages()
+
       const zipFiles = []
       const nonZipFiles = []
 
@@ -718,31 +722,46 @@ export default {
 
       // 按文件名分组非zip文件
       const groupedFiles = this.groupFilesByName(nonZipFiles)
+      console.log('groupedFiles', groupedFiles)
 
       // 为每个分组创建zip文件
       const createdZipFiles = await this.createZipFilesFromGroups(groupedFiles)
-
       // 合并原有的zip文件和新创建的zip文件
       return [...zipFiles, ...createdZipFiles]
     },
 
-    // 按文件名（不包含扩展名）分组文件（根据配置决定是否区分大小写）
+    // 按文件名分组文件，支持 _prt 后缀匹配（根据配置决定是否区分大小写）
     groupFilesByName(files) {
       const groups = {}
 
       files.forEach(file => {
         let baseName = getFileNameWithoutExtension(file.name)
+
         // 根据配置决定是否转换为小写
         if (!CASE_SENSITIVE) {
           baseName = baseName.toLowerCase()
         }
-        if (!groups[baseName]) {
-          groups[baseName] = []
+
+        // 获取匹配的基础名称（处理 _prt 后缀）
+        const matchKey = this.getMatchKey(baseName)
+
+        if (!groups[matchKey]) {
+          groups[matchKey] = []
         }
-        groups[baseName].push(file)
+        groups[matchKey].push(file)
       })
 
       return groups
+    },
+
+    // 获取文件匹配的键值，支持 _prt 后缀匹配
+    getMatchKey(baseName) {
+      // 如果文件名以 _prt 结尾，则去掉 _prt 后缀作为匹配键
+      if (baseName.endsWith('_prt')) {
+        return baseName.substring(0, baseName.length - 4) // 去掉 '_prt'
+      }
+      // 否则直接使用原文件名作为匹配键
+      return baseName
     },
 
     // 从文件分组创建zip文件
@@ -750,6 +769,24 @@ export default {
       const zipFiles = []
 
       for (const [baseName, files] of Object.entries(groups)) {
+        // 检查文件组是否同时包含PDF和3D文件
+        const hasPdf = files.some(file => isPdfFile(file.name))
+        const has3D = files.some(file => is3DFile(file.name))
+
+        if (!hasPdf || !has3D) {
+          console.log('files---------', files)
+          // 如果不同时包含PDF和3D文件，则记录错误信息
+          const fileNames = files.map(f => f.name).join(', ')
+          const missingType = !hasPdf ? 'PDF文件' : '3D文件'
+          const errorMessage = `文件组 "${baseName}" 缺少${missingType}，无法组合打包。包含文件: ${fileNames}`
+
+          console.warn(errorMessage)
+          this.addErrorMessage(errorMessage)
+
+          // 跳过这个文件组，不进行任何处理
+          continue
+        }
+
         if (files.length === 1) {
           // 如果只有一个文件，检查是否为zip文件
           const file = files[0]
@@ -761,7 +798,7 @@ export default {
             zipFiles.push(zipFile)
           }
         } else {
-          // 多个文件，打包成zip
+          // 多个文件，且满足打包条件，打包成zip
           const zipFile = await this.createZipFromFiles(files, `${baseName}.zip`)
           zipFiles.push(zipFile)
         }

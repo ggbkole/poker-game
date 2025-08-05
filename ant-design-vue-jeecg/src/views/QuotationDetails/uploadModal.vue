@@ -26,6 +26,36 @@
         <div style="margin-bottom: 10px;">
           总数: {{ fileList.length }}个， 完成： {{ fileList.filter(item => item.status === 5).length }}个
         </div>
+
+        <!-- 错误信息显示区域 -->
+        <div v-if="errorMessages.length > 0" class="error-messages-section" style="margin-bottom: 15px;">
+          <div class="error-header">
+            <a-icon type="exclamation-circle" style="color: #faad14; margin-right: 8px;" />
+            <span style="font-weight: bold; color: #faad14;">文件匹配警告 ({{ errorMessages.length }})</span>
+            <a-button type="link" size="small" @click="clearAllErrors" style="float: right; padding: 0;">
+              清空全部
+            </a-button>
+          </div>
+          <div class="error-list">
+            <div v-for="error in errorMessages" :key="error.id" class="error-item">
+              <div class="error-content">
+                <a-icon type="warning" style="color: #faad14; margin-right: 8px;" />
+                <span>{{ error.message }}</span>
+                <a-button
+                  type="link"
+                  size="small"
+                  @click="removeError(error.id)"
+                  style="float: right; padding: 0; color: #999;"
+                >
+                  <a-icon type="close" />
+                </a-button>
+              </div>
+              <div class="error-time">
+                {{ formatTime(error.timestamp) }}
+              </div>
+            </div>
+          </div>
+        </div>
         <!-- <a-button type="primary" @click="sortArray">重置</a-button>
         <a-button type="primary" @click="resizeArray">重置</a-button>
         <a-button type="primary" @click="handleDetail">详情</a-button> -->
@@ -129,7 +159,7 @@ export default {
   name: 'uploadModal',
   components: { demo },
   computed: {
-    ...mapState('uploadState', ['fileList', 'progressValue', 'fileIsShow']),
+    ...mapState('uploadState', ['fileList', 'progressValue', 'fileIsShow', 'errorMessages']),
     total() {
       const value = this.fileList.filter(item => item.status === 5).length
       const total = value / this.fileList.length
@@ -251,7 +281,7 @@ export default {
   },
 
   methods: {
-    ...mapActions('uploadState', ['updateList', 'openModal']),
+    ...mapActions('uploadState', ['updateList', 'openModal', 'clearErrorMessages', 'removeErrorMessage']),
 
     render() {
       return <a-icon type="minus" />
@@ -335,6 +365,24 @@ export default {
       this.isDragging = false
       document.removeEventListener('mousemove', this.drag)
       document.removeEventListener('mouseup', this.stopDrag)
+    },
+
+    // 错误信息处理方法
+    clearAllErrors() {
+      this.clearErrorMessages()
+    },
+
+    removeError(messageId) {
+      this.removeErrorMessage(messageId)
+    },
+
+    formatTime(timestamp) {
+      const date = new Date(timestamp)
+      return date.toLocaleTimeString('zh-CN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      })
     }
     // updateProgressSegments(item) {
     //   if (item.percent <= 30) {
@@ -462,5 +510,57 @@ export default {
   font-weight: bold;
   color: #1890ff;
   transition: transform 0.3s;
+}
+
+/* 错误信息样式 */
+.error-messages-section {
+  border: 1px solid #faad14;
+  border-radius: 6px;
+  background-color: #fffbe6;
+  padding: 12px;
+}
+
+.error-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #ffe58f;
+}
+
+.error-list {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.error-item {
+  margin-bottom: 8px;
+  padding: 8px;
+  background-color: #fff;
+  border-radius: 4px;
+  border-left: 3px solid #faad14;
+}
+
+.error-item:last-child {
+  margin-bottom: 0;
+}
+
+.error-content {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 4px;
+  line-height: 1.4;
+}
+
+.error-content span {
+  flex: 1;
+  word-break: break-word;
+}
+
+.error-time {
+  font-size: 12px;
+  color: #999;
+  text-align: right;
 }
 </style>

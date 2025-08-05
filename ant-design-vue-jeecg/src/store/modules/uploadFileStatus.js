@@ -13,7 +13,9 @@ const uploadState = {
       { width: 0, color: '#1f87ff', transition: 'width 0.5s ease' }, // 99-100%
       { width: 0, color: '#3ec156', transition: 'width 0.5s ease' } // 100%
     ],
-    fileList: []
+    fileList: [],
+    // 错误信息列表
+    errorMessages: []
     // fileList: []
   },
   mutations: {
@@ -50,6 +52,20 @@ const uploadState = {
     },
     SET_Modal(state, show) {
       state.fileIsShow = show
+    },
+    ADD_ERROR_MESSAGE(state, errorMessage) {
+      state.errorMessages.push({
+        id: Date.now() + Math.random(),
+        message: errorMessage,
+        timestamp: new Date(),
+        type: 'warning'
+      })
+    },
+    CLEAR_ERROR_MESSAGES(state) {
+      state.errorMessages = []
+    },
+    REMOVE_ERROR_MESSAGE(state, messageId) {
+      state.errorMessages = state.errorMessages.filter(msg => msg.id !== messageId)
     }
   },
   actions: {
@@ -66,6 +82,29 @@ const uploadState = {
     },
     openModal({ commit }, show) {
       commit('SET_Modal', show)
+    },
+    /**
+     * @description: 添加错误信息
+     * @param {String} errorMessage 错误信息
+     * @return {void}
+     */
+    addErrorMessage({ commit }, errorMessage) {
+      commit('ADD_ERROR_MESSAGE', errorMessage)
+    },
+    /**
+     * @description: 清空所有错误信息
+     * @return {void}
+     */
+    clearErrorMessages({ commit }) {
+      commit('CLEAR_ERROR_MESSAGES')
+    },
+    /**
+     * @description: 移除指定错误信息
+     * @param {String} messageId 错误信息ID
+     * @return {void}
+     */
+    removeErrorMessage({ commit }, messageId) {
+      commit('REMOVE_ERROR_MESSAGE', messageId)
     }
   },
   getters: {

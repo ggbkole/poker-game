@@ -19,6 +19,20 @@ export const SUPPORTED_FILE_TYPES = [
   // '.x_t'    // Parasolid 3D模型文件
 ]
 
+// 3D文件格式常量
+export const THREE_D_FILE_TYPES = [
+  '.stp',     // STEP 3D模型文件
+  '.step',    // STEP 3D模型文件（完整扩展名）
+  '.prt',     // Pro/E零件文件
+  // '.sldprt',  // SolidWorks零件文件
+  // '.ipt',     // Inventor零件文件
+  // '.par',     // Solid Edge零件文件
+  // '.catpart', // CATIA零件文件
+  // '.igs',     // IGES 3D模型文件
+  // '.x_t',     // Parasolid 3D模型文件
+  // '.stl'      // STL 3D模型文件
+]
+
 /**
  * 文件名比较配置
  * 
@@ -110,5 +124,35 @@ export function isZipFile(fileName) {
     return extension === '.zip'
   } else {
     return extension.toLowerCase() === '.zip'
+  }
+}
+
+/**
+ * 检查是否为PDF文件
+ * @param {string} fileName - 文件名
+ * @returns {boolean} 是否为PDF文件
+ */
+export function isPdfFile(fileName) {
+  const extension = getFileExtension(fileName)
+  if (CASE_SENSITIVE) {
+    return extension === '.pdf'
+  } else {
+    return extension.toLowerCase() === '.pdf'
+  }
+}
+
+/**
+ * 检查是否为3D文件
+ * @param {string} fileName - 文件名
+ * @returns {boolean} 是否为3D文件
+ */
+export function is3DFile(fileName) {
+  const extension = getFileExtension(fileName)
+  if (CASE_SENSITIVE) {
+    return THREE_D_FILE_TYPES.includes(extension)
+  } else {
+    return THREE_D_FILE_TYPES.some(type =>
+      type.toLowerCase() === extension.toLowerCase()
+    )
   }
 }
