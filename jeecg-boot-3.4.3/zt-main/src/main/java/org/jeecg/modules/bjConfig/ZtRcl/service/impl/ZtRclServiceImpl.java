@@ -49,10 +49,17 @@ public class ZtRclServiceImpl extends ServiceImpl<ZtRclMapper, ZtRcl> implements
     public void matchExecute(ZtLjbj item, TuzhiData tuzhiData) {
         // 热处理
         String rcl = tuzhiData.getTuZhi().getRcl();
+        if (StringUtils.isBlank(rcl)){
+            return;
+        }
         QueryWrapper<ZtRcl> queryWrapper = new QueryWrapper<>();
         queryWrapper.lambda().eq(ZtRcl::getType,rcl);
         ZtRcl one = this.getOne(queryWrapper);
         if (one==null){
+            // 这里没有证明 成本热处理库不存在
+            one = new ZtRcl();
+            one.setType(rcl);
+            this.save(one);
             return;
         }
         // 热处理

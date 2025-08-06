@@ -53,10 +53,17 @@ public class ZtBmclServiceImpl extends ServiceImpl<ZtBmclMapper, ZtBmcl> impleme
     public void matchExecute(ZtLjbj item, TuzhiData tuzhiData) {
         // 获取表面处理类型
         String finish = tuzhiData.getTuZhi().getFinish();
+        if (StringUtils.isBlank(finish)){
+            return;
+        }
         QueryWrapper<ZtBmcl> queryWrapper = new QueryWrapper<>();
         queryWrapper.lambda().eq(ZtBmcl::getName,finish);
         ZtBmcl one = this.getOne(queryWrapper);
         if (one==null){
+            // 这里没有证明库里面没有
+            one = new ZtBmcl();
+            one.setName(finish);
+            this.save(one);
             return;
         }
         // 设置匹配到的表面处理类型

@@ -50,10 +50,18 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
     public void matchExecute(ZtLjbj item, TuzhiData tuzhiData) {
         // 匹配材料
         String cl = tuzhiData.getTuZhi().getMat();
+        if (StringUtils.isBlank(cl)){
+            return;
+        }
+        // 不为空
         QueryWrapper<ZtClcb> queryWrapper = new QueryWrapper<>();
         queryWrapper.lambda().eq(ZtClcb::getCzmc,cl);
         ZtClcb clItem = this.getOne(queryWrapper);
         if (clItem==null){
+            // 如果这里为空 证明材料库不存在 对应的数据
+            clItem = new ZtClcb();
+            clItem.setCzmc(cl);
+            this.save(clItem);
             return;
         }
         item.setCl(clItem.getId());

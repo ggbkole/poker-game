@@ -192,6 +192,7 @@ public class ZtLjbj implements Serializable {
 	/**
 	 * 修改的最终单价
 	 */
+	@TableField(exist = false)
 	private Double  zdDj;
 
 
