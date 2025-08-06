@@ -53,6 +53,7 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
         if (StringUtils.isBlank(cl)){
             return;
         }
+        cl = cl.replaceAll("\\s", "");
         // 不为空
         QueryWrapper<ZtClcb> queryWrapper = new QueryWrapper<>();
         queryWrapper.lambda().eq(ZtClcb::getCzmc,cl);

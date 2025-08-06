@@ -52,6 +52,7 @@ public class ZtRclServiceImpl extends ServiceImpl<ZtRclMapper, ZtRcl> implements
         if (StringUtils.isBlank(rcl)){
             return;
         }
+        rcl = rcl.replaceAll("\\s", "");
         QueryWrapper<ZtRcl> queryWrapper = new QueryWrapper<>();
         queryWrapper.lambda().eq(ZtRcl::getType,rcl);
         ZtRcl one = this.getOne(queryWrapper);

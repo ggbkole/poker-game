@@ -56,6 +56,7 @@ public class ZtBmclServiceImpl extends ServiceImpl<ZtBmclMapper, ZtBmcl> impleme
         if (StringUtils.isBlank(finish)){
             return;
         }
+        finish = finish.replaceAll("\\s", "");
         QueryWrapper<ZtBmcl> queryWrapper = new QueryWrapper<>();
         queryWrapper.lambda().eq(ZtBmcl::getName,finish);
         ZtBmcl one = this.getOne(queryWrapper);
