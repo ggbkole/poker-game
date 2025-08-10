@@ -278,6 +278,12 @@ export default {
             this.$message.success(res.message)
             // 重新加载列表
             this.fetchAliasList(1).then(() => {
+              let newRecord = null
+              // 如果没找到，则取第一条（通常新增的记录会排在前面）
+              if (!newRecord) {
+                newRecord = this.aliasData[0]
+              }
+
               // 新增成功后，找到新记录并自动进入编辑模式
               if (this.aliasData && this.aliasData.length > 0) {
                 this.$nextTick(() => {
@@ -364,7 +370,7 @@ export default {
         this.aliasData = []
         this.aliasPagination = { ...this.aliasPagination, total: 0 }
         this.aliasLoading = false
-        return
+        return Promise.resolve()
       }
       this.aliasLoading = true
       const params = {
@@ -372,7 +378,7 @@ export default {
         pageSize: Number(this.aliasPagination.pageSize || 10),
         mainId: this.aliasMainId
       }
-      getAction('/ZtLxbm/ztLxbm/list', params)
+      return getAction('/ZtLxbm/ztLxbm/list?column=createTime&order=desc', params)
         .then(res => {
           if (res && res.success) {
             const result = res.result || {}
@@ -414,7 +420,7 @@ export default {
 
     // 保存名称编辑
     saveNameEdit(record) {
-      if (this.editingName.trim() === '') {
+      if (this.editingName && this.editingName.trim() === '') {
         this.$message.warning('名称不能为空')
         this.editingName = record.name
         this.editingRecord = null

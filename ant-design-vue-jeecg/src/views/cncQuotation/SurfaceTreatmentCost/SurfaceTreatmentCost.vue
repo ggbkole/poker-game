@@ -338,9 +338,17 @@ export default {
             this.fetchAliasList(1).then(() => {
               // 新增成功后，找到新记录并自动进入编辑模式
               if (this.aliasData && this.aliasData.length > 0) {
-                this.$nextTick(() => {
-                  this.startNameEdit(newRecord)
-                })
+                let newRecord = null
+                // 如果没找到，则取第一条（通常新增的记录会排在前面）
+                if (!newRecord) {
+                  newRecord = this.aliasData[0]
+                }
+
+                if (newRecord) {
+                  this.$nextTick(() => {
+                    this.startNameEdit(newRecord)
+                  })
+                }
               }
             })
           } else {
@@ -430,7 +438,7 @@ export default {
         pageSize: Number(this.aliasPagination.pageSize || 10),
         mainId: this.aliasMainId
       }
-      return getAction('/ZtLxbm/ztLxbm/list', params)
+      return getAction('/ZtLxbm/ztLxbm/list?column=createTime&order=desc', params)
         .then(res => {
           if (res && res.success) {
             const result = res.result || {}

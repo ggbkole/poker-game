@@ -306,6 +306,12 @@ export default {
             // 重新加载列表
             this.fetchAliasList(1).then(() => {
               // 新增成功后，找到新记录并自动进入编辑模式
+              let newRecord = null
+              // 如果没找到，则取第一条（通常新增的记录会排在前面）
+              if (!newRecord) {
+                newRecord = this.aliasData[0]
+              }
+
               if (this.aliasData && this.aliasData.length > 0) {
                 this.$nextTick(() => {
                   this.startNameEdit(newRecord)
@@ -391,7 +397,7 @@ export default {
         this.aliasData = []
         this.aliasPagination = { ...this.aliasPagination, total: 0 }
         this.aliasLoading = false
-        return
+        return Promise.resolve()
       }
       this.aliasLoading = true
       const params = {
@@ -399,7 +405,7 @@ export default {
         pageSize: Number(this.aliasPagination.pageSize || 10),
         mainId: this.aliasMainId
       }
-      getAction('/ZtLxbm/ztLxbm/list', params)
+      return getAction('/ZtLxbm/ztLxbm/list?column=createTime&order=desc', params)
         .then(res => {
           if (res && res.success) {
             const result = res.result || {}
