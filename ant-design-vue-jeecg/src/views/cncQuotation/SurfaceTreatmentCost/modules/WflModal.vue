@@ -91,6 +91,7 @@ export default {
   computed: {
     rowSelection() {
       return {
+        type: 'radio',
         selectedRowKeys: this.selectedRowKeys,
         onChange: keys => {
           this.selectedRowKeys = keys
