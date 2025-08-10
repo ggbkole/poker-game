@@ -37,7 +37,7 @@
         </a-dropdown>
       </div>
       <div class="right">
-        <a-button type="primary">未分类别名数据</a-button>
+        <a-button type="primary" @click="handleUnClassified">未分类别名数据</a-button>
 
         <a-button type="primary" @click="handleSetting">配置</a-button>
       </div>
@@ -135,6 +135,7 @@
     </div>
 
     <zt-bmcl-modal ref="modalForm" @ok="modalFormOk"></zt-bmcl-modal>
+    <WflModal :listUrl="url.list" type="bmcl" ref="wflModalRef"></WflModal>
     <!-- 配置页面 -->
     <a-modal v-model="visible" title="编辑" @ok="submit">
       <div class="input-group">
@@ -154,15 +155,35 @@
       @close="aliasVisible = false"
       destroyOnClose
     >
+      <a-button type="primary" @click="handleAddAlias" style="margin-bottom: 10px;">新增</a-button>
       <a-table
         :columns="aliasColumns"
         :dataSource="aliasData"
         :loading="aliasLoading"
         rowKey="id"
         size="small"
-        :pagination="false"
+        :pagination="aliasPagination"
         bordered
-      />
+        @change="handleAliasTableChange"
+      >
+        <template slot="name" slot-scope="text, record">
+          <div v-if="editingRecord && editingRecord.id === record.id">
+            <a-input
+              v-model="editingName"
+              @blur="saveNameEdit(record)"
+              @pressEnter="saveNameEdit(record)"
+              ref="nameInput"
+              size="small"
+            />
+          </div>
+          <div v-else @click="startNameEdit(record)" style="cursor: pointer; padding: 4px;">
+            {{ record.name }}
+          </div>
+        </template>
+        <template slot="aliasAction" slot-scope="text, record">
+          <a @click="removeAlias(record)">删除</a>
+        </template>
+      </a-table>
     </a-drawer>
   </a-card>
 </template>
@@ -172,13 +193,15 @@ import '@/assets/less/TableExpand.less'
 import { mixinDevice } from '@/utils/mixin'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 import ZtBmclModal from './modules/ZtBmclModal'
-import { getAction, putAction } from '@api/manage'
+import WflModal from './modules/WflModal'
+import { getAction, putAction, httpAction, deleteAction } from '@api/manage'
 
 export default {
   name: 'ZtBmclList',
   mixins: [JeecgListMixin, mixinDevice],
   components: {
-    ZtBmclModal
+    ZtBmclModal,
+    WflModal
   },
   data() {
     return {
@@ -256,6 +279,21 @@ export default {
       aliasVisible: false,
       aliasLoading: false,
       aliasData: [],
+      aliasMainId: '',
+      // 编辑名称相关状态
+      editingRecord: null,
+      editingName: '',
+      aliasPagination: {
+        current: 1,
+        pageSize: 10,
+        pageSizeOptions: ['10', '20', '30'],
+        showTotal: (total, range) => {
+          return range[0] + '-' + range[1] + ' 共' + total + '条'
+        },
+        showQuickJumper: true,
+        showSizeChanger: true,
+        total: 0
+      },
       aliasColumns: [
         {
           title: '#',
@@ -267,9 +305,10 @@ export default {
             return parseInt(index) + 1
           }
         },
-        { title: '类型', align: 'center', dataIndex: 'type_dictText' },
-        { title: '名称', align: 'center', dataIndex: 'name' }
-        // { title: '图片地址', align: 'center', dataIndex: 'tp' }
+        // { title: '类型', align: 'center', dataIndex: 'type_dictText' },
+        { title: '名称', align: 'center', dataIndex: 'name', scopedSlots: { customRender: 'name' } },
+
+        { title: '操作', align: 'center', dataIndex: 'aliasAction', scopedSlots: { customRender: 'aliasAction' } }
       ]
     }
   },
@@ -284,33 +323,192 @@ export default {
     }
   },
   methods: {
-    review(record) {
-      // 参考 TypeAlias: /ZtLxbm/ztLxbm/list
-      this.aliasVisible = true
-      this.aliasLoading = true
+    handleAddAlias() {
+      httpAction(
+        '/ZtLxbm/ztLxbm/add',
+        {
+          mainId: this.aliasMainId
+        },
+        'post'
+      )
+        .then(res => {
+          if (res.success) {
+            this.$message.success(res.message)
+            // 重新加载列表
+            this.fetchAliasList(1).then(() => {
+              // 新增成功后，找到新记录并自动进入编辑模式
+              if (this.aliasData && this.aliasData.length > 0) {
+                this.$nextTick(() => {
+                  this.startNameEdit(newRecord)
+                })
+              }
+            })
+          } else {
+            this.$message.warning(res.message)
+          }
+        })
+        .finally(() => {})
+    },
+    removeAlias(row) {
+      const that = this
+      this.$confirm({
+        title: '确认删除',
+        content: '是否删除选中数据?',
+        onOk: function() {
+          deleteAction('/ZtLxbm/ztLxbm/deleteBatch', { ids: row.id })
+            .then(res => {
+              if (res.success) {
+                //重新计算分页问题
+                that.fetchAliasList(1)
+              } else {
+                that.$message.warning(res.message)
+              }
+            })
+            .finally(() => {})
+        }
+      })
+    },
+
+    // 打开未分类弹窗并加载数据
+    handleUnClassified() {
+      this.$refs.wflModalRef.init()
+    },
+    // 获取未分类列表
+    fetchWflList(pageNo) {
+      this.wflLoading = true
       const params = {
-        mainId: record && record.id,
-        pageNo: 1,
-        pageSize: 999
+        pageNo: Number(pageNo || this.wflPagination.current || 1),
+        pageSize: Number(this.wflPagination.pageSize || 10),
+        type: 'bmcl'
       }
-      getAction('/ZtLxbm/ztLxbm/list', params)
+      getAction('/ZtLxbm/ztLxbm/wflList', params)
         .then(res => {
           if (res && res.success) {
-            console.log('res-----------------', res)
-            const list = (res.result && (res.result.records || res.result)) || []
-            this.aliasData = list
+            const result = res.result || {}
+            const list = result.records || result || []
+            this.wflData = Array.isArray(list) ? list : []
+            // 设置分页
+            this.wflPagination = {
+              ...this.wflPagination,
+              current: result.current,
+              total: result.total || this.wflData.length || 0
+            }
+            console.log('wflPagination', this.wflPagination)
+          } else {
+            this.wflData = []
+            if (res && res.message) this.$message.warning(res.message)
+          }
+        })
+        .finally(() => {
+          this.wflLoading = false
+        })
+    },
+    // 未分类表格分页、排序切换
+    handleWflTableChange(pagination) {
+      const cur = Number((pagination && pagination.current) || this.wflPagination.current || 1)
+      const size = Number((pagination && pagination.pageSize) || this.wflPagination.pageSize || 10)
+      this.wflPagination = { ...this.wflPagination, current: cur, pageSize: size }
+      this.fetchWflList(cur)
+    },
+    review(record) {
+      this.aliasVisible = true
+      this.aliasLoading = true
+      this.aliasMainId = record && record.id
+      this.aliasPagination.current = 1
+      this.fetchAliasList(1)
+    },
+    fetchAliasList(pageNo) {
+      if (!this.aliasMainId) {
+        this.aliasData = []
+        this.aliasPagination = { ...this.aliasPagination, total: 0 }
+        this.aliasLoading = false
+        return Promise.resolve()
+      }
+      this.aliasLoading = true
+      const params = {
+        pageNo: Number(pageNo || this.aliasPagination.current || 1),
+        pageSize: Number(this.aliasPagination.pageSize || 10),
+        mainId: this.aliasMainId
+      }
+      return getAction('/ZtLxbm/ztLxbm/list', params)
+        .then(res => {
+          if (res && res.success) {
+            const result = res.result || {}
+            const list = result.records || result || []
+            this.aliasData = Array.isArray(list) ? list : []
+            this.aliasPagination = {
+              ...this.aliasPagination,
+              current: result.current,
+              total: result.total || this.aliasData.length || 0
+            }
           } else {
             this.aliasData = []
             if (res && res.message) this.$message.warning(res.message)
           }
         })
-        .catch(() => {
-          this.aliasData = []
-        })
         .finally(() => {
           this.aliasLoading = false
         })
     },
+
+    // 别名表格分页、排序切换
+    handleAliasTableChange(pagination) {
+      const cur = Number((pagination && pagination.current) || this.aliasPagination.current || 1)
+      const size = Number((pagination && pagination.pageSize) || this.aliasPagination.pageSize || 10)
+      this.aliasPagination = { ...this.aliasPagination, current: cur, pageSize: size }
+      this.fetchAliasList(cur)
+    },
+
+    // 开始编辑名称
+    startNameEdit(record) {
+      this.editingRecord = record
+      this.editingName = record.name
+      this.$nextTick(() => {
+        if (this.$refs.nameInput) {
+          this.$refs.nameInput.focus()
+        }
+      })
+    },
+
+    // 保存名称编辑
+    saveNameEdit(record) {
+      if (this.editingName.trim() === '') {
+        this.$message.warning('名称不能为空')
+        this.editingName = record.name
+        this.editingRecord = null
+        return
+      }
+
+      if (this.editingName === record.name) {
+        this.editingRecord = null
+        return
+      }
+
+      const payload = {
+        id: record.id,
+        name: this.editingName.trim()
+      }
+
+      putAction('/ZtLxbm/ztLxbm/edit', payload)
+        .then(res => {
+          if (res && res.success) {
+            this.$message.success('名称修改成功')
+            // 更新本地数据
+            record.name = this.editingName.trim()
+            this.editingRecord = null
+          } else {
+            this.$message.warning((res && res.message) || '修改失败')
+            this.editingName = record.name
+            this.editingRecord = null
+          }
+        })
+        .catch(() => {
+          this.$message.error('请求失败')
+          this.editingName = record.name
+          this.editingRecord = null
+        })
+    },
+
     loadCodeData() {
       let getUrl = '/variableRescord/sysVariableRecord/queryByCode?code=bmcl'
       getAction(getUrl).then(res => {
