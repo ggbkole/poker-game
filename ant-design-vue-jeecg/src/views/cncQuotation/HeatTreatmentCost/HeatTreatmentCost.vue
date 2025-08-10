@@ -139,6 +139,11 @@ export default {
           dataIndex: 'type_dictText'
         },
         {
+          title: '关键词',
+          align: 'center',
+          dataIndex: 'keyWord'
+        },
+        {
           title: '成本（元/kg）',
           align: 'center',
           dataIndex: 'cbdj'

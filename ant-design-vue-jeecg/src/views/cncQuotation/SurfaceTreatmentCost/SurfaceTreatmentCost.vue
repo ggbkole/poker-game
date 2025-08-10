@@ -37,6 +37,8 @@
         </a-dropdown>
       </div>
       <div class="right">
+        <a-button type="primary">未分类别名数据</a-button>
+
         <a-button type="primary" @click="handleSetting">配置</a-button>
       </div>
     </div>
@@ -116,6 +118,9 @@
             <a class="ant-dropdown-link">更多 <a-icon type="down"/></a>
             <a-menu slot="overlay">
               <a-menu-item>
+                <a @click="review(record)">查看别名</a>
+              </a-menu-item>
+              <a-menu-item>
                 <a @click="handleDetail(record)">详情</a>
               </a-menu-item>
               <a-menu-item>
@@ -138,6 +143,27 @@
         (kg)， 按照重量计算
       </div>
     </a-modal>
+
+    <!-- 查看别名列表（抽屉） -->
+    <a-drawer
+      title="别名列表"
+      placement="right"
+      :width="800"
+      :closable="true"
+      :visible="aliasVisible"
+      @close="aliasVisible = false"
+      destroyOnClose
+    >
+      <a-table
+        :columns="aliasColumns"
+        :dataSource="aliasData"
+        :loading="aliasLoading"
+        rowKey="id"
+        size="small"
+        :pagination="false"
+        bordered
+      />
+    </a-drawer>
   </a-card>
 </template>
 
@@ -178,6 +204,11 @@ export default {
           title: '表面处理名称',
           align: 'center',
           dataIndex: 'name'
+        },
+        {
+          title: '关键词',
+          align: 'center',
+          dataIndex: 'keyWord'
         },
         {
           title: '按面积核算的成本单价(元/dm²)',
@@ -221,7 +252,25 @@ export default {
       defaultForm: {},
       formData: {
         zl: ''
-      }
+      },
+      aliasVisible: false,
+      aliasLoading: false,
+      aliasData: [],
+      aliasColumns: [
+        {
+          title: '#',
+          dataIndex: '',
+          key: 'rowIndex',
+          width: 60,
+          align: 'center',
+          customRender: function(t, r, index) {
+            return parseInt(index) + 1
+          }
+        },
+        { title: '类型', align: 'center', dataIndex: 'type_dictText' },
+        { title: '名称', align: 'center', dataIndex: 'name' }
+        // { title: '图片地址', align: 'center', dataIndex: 'tp' }
+      ]
     }
   },
   created() {
@@ -235,6 +284,33 @@ export default {
     }
   },
   methods: {
+    review(record) {
+      // 参考 TypeAlias: /ZtLxbm/ztLxbm/list
+      this.aliasVisible = true
+      this.aliasLoading = true
+      const params = {
+        mainId: record && record.id,
+        pageNo: 1,
+        pageSize: 999
+      }
+      getAction('/ZtLxbm/ztLxbm/list', params)
+        .then(res => {
+          if (res && res.success) {
+            console.log('res-----------------', res)
+            const list = (res.result && (res.result.records || res.result)) || []
+            this.aliasData = list
+          } else {
+            this.aliasData = []
+            if (res && res.message) this.$message.warning(res.message)
+          }
+        })
+        .catch(() => {
+          this.aliasData = []
+        })
+        .finally(() => {
+          this.aliasLoading = false
+        })
+    },
     loadCodeData() {
       let getUrl = '/variableRescord/sysVariableRecord/queryByCode?code=bmcl'
       getAction(getUrl).then(res => {
@@ -303,7 +379,14 @@ export default {
   display: flex;
   justify-content: space-between;
 }
-
+.table-operator {
+  flex: 1;
+}
+.right {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+}
 .Cost_label {
   color: #e96900;
 }

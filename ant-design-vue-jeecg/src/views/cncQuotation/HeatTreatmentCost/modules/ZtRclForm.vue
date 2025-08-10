@@ -9,6 +9,11 @@
             </a-form-model-item>
           </a-col>
           <a-col :span="24">
+            <a-form-model-item label="关键词" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="">
+              <a-input v-model="model.keyWord" placeholder="请输入关键词"></a-input>
+            </a-form-model-item>
+          </a-col>
+          <a-col :span="24">
             <a-form-model-item label="成本（元/kg）" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="cbdj">
               <a-input v-model="model.cbdj" placeholder="请输入成本（元/kg）"></a-input>
             </a-form-model-item>

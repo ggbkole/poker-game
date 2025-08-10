@@ -14,6 +14,11 @@
             </a-form-model-item>
           </a-col>
           <a-col :span="24">
+            <a-form-model-item label="关键词" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="">
+              <a-input v-model="model.keyWord" placeholder="请输入关键词"></a-input>
+            </a-form-model-item>
+          </a-col>
+          <a-col :span="24">
             <a-form-model-item label="密度(g/ cm³)" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="md">
               <a-input-number v-model="model.md" placeholder="请输入密度(g/ cm³)" style="width: 100%" />
             </a-form-model-item>

@@ -150,6 +150,11 @@ export default {
           dataIndex: 'czmc'
         },
         {
+          title: '关键词',
+          align: 'center',
+          dataIndex: 'keyWord'
+        },
+        {
           title: '密度(g/ cm³)',
           align: 'center',
           dataIndex: 'md'
