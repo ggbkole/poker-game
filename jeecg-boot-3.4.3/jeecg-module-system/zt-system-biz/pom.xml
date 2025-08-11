@@ -124,6 +124,13 @@
             <version>${geotools.version}</version>
         </dependency>
 
+
+        <dependency>
+            <groupId>javax.media</groupId>
+            <artifactId>jai_imageio</artifactId>
+            <version>1.1</version> <!-- 可选，增强图片格式支持 -->
+        </dependency>
+
     </dependencies>
 
 

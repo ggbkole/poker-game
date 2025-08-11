@@ -190,10 +190,9 @@ public class ZtLjbj implements Serializable {
 
 
 	/**
-	 * 修改的最终单价
+	 * 最终价格
 	 */
-	@TableField(exist = false)
-	private Double  zdDj;
+	private Double  zzJg;
 
 
 

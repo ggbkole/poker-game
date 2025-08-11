@@ -113,7 +113,7 @@ public class ZtRclController extends JeecgController<ZtRcl, IZtRclService> {
 	//@RequiresPermissions("org.jeecg.modules:zt_rcl:delete")
 	@DeleteMapping(value = "/delete")
 	public Result<String> delete(@RequestParam(name="id",required=true) String id) {
-		ztRclService.removeById(id);
+		ztRclService.myRemoveById(id);
 		return Result.OK("删除成功!");
 	}
 
@@ -128,7 +128,7 @@ public class ZtRclController extends JeecgController<ZtRcl, IZtRclService> {
 	//@RequiresPermissions("org.jeecg.modules:zt_rcl:deleteBatch")
 	@DeleteMapping(value = "/deleteBatch")
 	public Result<String> deleteBatch(@RequestParam(name="ids",required=true) String ids) {
-		this.ztRclService.removeByIds(Arrays.asList(ids.split(",")));
+		this.ztRclService.myRemoveByIds(Arrays.asList(ids.split(",")));
 		return Result.OK("批量删除成功!");
 	}
 

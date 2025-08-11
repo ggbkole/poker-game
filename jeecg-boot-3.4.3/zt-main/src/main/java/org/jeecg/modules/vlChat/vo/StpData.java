@@ -19,7 +19,7 @@ public class StpData {
     private Double sjBmj;
 
     /**
-     * 加工时长
+     * 加工时长（秒）
      */
     private Integer time;
 

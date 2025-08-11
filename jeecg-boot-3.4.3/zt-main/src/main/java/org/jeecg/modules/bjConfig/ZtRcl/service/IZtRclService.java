@@ -4,6 +4,8 @@ import org.jeecg.modules.bjConfig.ZtRcl.entity.ZtRcl;
 import com.baomidou.mybatisplus.extension.service.IService;
 import org.jeecg.modules.bjConfig.util.CbMatchInterface;
 
+import java.util.List;
+
 /**
  * @Description: 热处理成本
  * @Author: jeecg-boot
@@ -12,4 +14,13 @@ import org.jeecg.modules.bjConfig.util.CbMatchInterface;
  */
 public interface IZtRclService extends IService<ZtRcl> , CbMatchInterface {
 
+    /**
+     * 获取热处理和其别名的列表
+     * @return
+     */
+    List<ZtRcl> getRclList();
+
+    void myRemoveByIds(List<String> ids);
+
+    void myRemoveById(String id);
 }
