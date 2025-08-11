@@ -35,7 +35,7 @@
                   </a-form-model-item>
                 </a-col>
                 <a-col :span="12">
-                  <a-form-model-item label="表面处理" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="bmcl">
+                  <a-form-model-item label="表面处理" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="">
                     <j-dict-select-tag
                       type="list"
                       v-model="model.bmcl"

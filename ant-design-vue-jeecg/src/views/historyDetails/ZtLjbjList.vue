@@ -186,9 +186,9 @@
                 <j-ellipsis :value="record.jz" :length="10"></j-ellipsis>
               </div>
               <div class="info-item">
-                <span class="info-label">加工时长（s）</span>
+                <span class="info-label">加工时长（分钟）</span>
                 <!-- <span>{{ record.gs }}</span> -->
-                <j-ellipsis :value="record.jgTime" :length="10"></j-ellipsis>
+                <j-ellipsis :value="(record.jgTime / 60).toFixed(2)" :length="10"></j-ellipsis>
               </div>
             </div>
           </div>
@@ -436,13 +436,13 @@ export default {
           dataIndex: 'bjxx',
           scopedSlots: { customRender: 'bjxx' }
         },
-        {
-          title: '文件名',
-          align: 'center',
-          dataIndex: 'file',
-          width: 80,
-          scopedSlots: { customRender: 'file' }
-        },
+        // {
+        //   title: '文件名',
+        //   align: 'center',
+        //   dataIndex: 'file',
+        //   width: 80,
+        //   scopedSlots: { customRender: 'file' }
+        // },
         // {
         //   title: '文件列表',
         //   align: 'center',

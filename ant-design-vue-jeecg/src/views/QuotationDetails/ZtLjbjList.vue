@@ -182,8 +182,8 @@
                 <j-ellipsis :value="record.jz" :length="10"></j-ellipsis>
               </div>
               <div class="info-item">
-                <span class="info-label">加工时长（s）</span>
-                <j-ellipsis :value="record.jgTime" :length="10"></j-ellipsis>
+                <span class="info-label">加工时长（分钟）</span>
+                <j-ellipsis :value="(record.jgTime / 60).toFixed(2)" :length="10"></j-ellipsis>
               </div>
             </div>
           </div>
@@ -280,46 +280,6 @@
               <span class="info-label">{{ item.name }}(元)</span>
               <j-ellipsis :value="String(item.fy)" :length="10"></j-ellipsis>
             </div>
-            <!-- <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 材料费(元)</span>
-              <j-ellipsis :value="record.clf" :length="10"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 表处费(元)</span>
-              <j-ellipsis :value="record.bcf" :length="10"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 热处费(元)</span>
-              <j-ellipsis :value="record.rcf" :length="10"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 机加费(元)</span>
-              <j-ellipsis :value="record.jjf" :length="10"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 人工费(元)</span>
-              <span>{{ record.rgf }}</span>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 其他费(元)</span>
-              <j-ellipsis :value="record.qtf" :length="10"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 折扣&调价费用(元)</span>
-              <j-ellipsis :value="record.zk" :length="10"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 管理&利润(元)</span>
-              <j-ellipsis :value="record.glf" :length="10"></j-ellipsis>
-            </div> -->
           </div>
         </template>
         <!-- 占比 -->
