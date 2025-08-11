@@ -21,14 +21,10 @@ public class TuZhi {
     @ApiChat(value = "件数",type = "integer",description = "确认图纸标题栏或技术要求中的零件数量")
     private Integer pcs;
 
-//    @ApiChat(value = "单位",type = "string",description = "确认图纸中标注的尺寸单位（如 mm、inch 等）")
-//    private String unit;
 
     @ApiChat(value = "热处理",type = "string",description = "识别图纸中关于热处理工艺")
     private String rcl;
 
-//    @ApiChat(value = "机床",type = "string",description = "提取图纸标题栏或技术要求中提及的加工机床型号")
-//    private String jc;
 
     @ApiChat(value = "精度",type = "number",description = "图纸中所有尺寸的公差要求,并提取出最小的精度")
     private Double jd;

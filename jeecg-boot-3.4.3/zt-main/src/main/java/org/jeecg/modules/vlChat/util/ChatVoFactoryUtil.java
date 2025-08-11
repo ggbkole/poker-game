@@ -6,6 +6,8 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.jeecg.common.exception.JeecgBootException;
 import org.jeecg.common.util.RestUtil;
+import org.jeecg.modules.util.ImageCropperUtil;
+import org.jeecg.modules.util.StrCommonUtil;
 import org.jeecg.modules.vlChat.annotation.ApiChat;
 import org.jeecg.modules.vlChat.vo.*;
 
@@ -120,6 +122,15 @@ public class ChatVoFactoryUtil {
         return aiMsgBody;
     }
 
+    private static AiMsgBody getImgData(String url,String base64,Class<?> clazz){
+        ChatVo item = getBy(base64, clazz);
+        String jsonString = JSONObject.toJSONString(item);
+        JSONObject jsonObject = JSONObject.parseObject(jsonString);
+        JSONObject post = RestUtil.post(url, null, jsonObject);
+        AiMsgBody aiMsgBody = post.toJavaObject(AiMsgBody.class);
+        return aiMsgBody;
+    }
+
     /**
      * 根据图片识别参数
      * @param url  ollama ai 请求地址
@@ -136,26 +147,63 @@ public class ChatVoFactoryUtil {
             throw new JeecgBootException(e.getMessage());
         }
         String path = imageUrls.get(0);
-        File file = new File(path);
-        TuZhi tuZhi =null;
-        AiMsgBody imgData =null;
-        try {
-            imgData = getImgData(url,file, TuZhi.class);
-            tuZhi = JSONObject.parseObject(imgData.getMessage().getContent(), TuZhi.class);
-        }catch (Exception e){
-            // Ai图纸识别错误
-             tuZhi = new TuZhi();
-            log.error("AI图纸识别-JSON解析错误（格式无效）: {},错误：{}", imgData,e.getMessage());
-            // 3. 打印有问题的JSON内容（调试级别）
-            log.error("有问题的JSON内容: {}", imgData != null && imgData.getMessage() != null ?
-                    imgData.getMessage().getContent() : "null");
+
+        TuZhi tuZhi = getTuzhi(url, path, TuZhi.class);
+        if (tuZhi==null){
+            tuZhi = new TuZhi();
         }
         if (tuZhi.getPcs()==null || tuZhi.getPcs()<=0){
             tuZhi.setPcs(1);
         }
         tuzhiData.setTuZhi(tuZhi);
         tuzhiData.setFileImgPath(path);
+
+        // 再次提取
+        String base64 = ImageCropperUtil.imageCropperLowerRight(path);
+        ClBmcl clBmclItem = getTuData(url, base64, ClBmcl.class);
+        assert clBmclItem != null;
+
+        String finish = StrCommonUtil.stringSplitAdd(tuZhi.getFinish(), clBmclItem.getFinish());
+        tuZhi.setFinish(finish);
+        String mat = StrCommonUtil.stringSplitAdd(tuZhi.getMat(), clBmclItem.getMat());
+        tuZhi.setMat(mat);
         return tuzhiData;
+    }
+
+    public static <T> T getTuzhi(String url,String path, Class<T> clazz){
+        File file = new File(path);
+        T tuZhi =null;
+        AiMsgBody imgData =null;
+        try {
+            imgData = getImgData(url,file, clazz);
+            tuZhi = JSONObject.parseObject(imgData.getMessage().getContent(),clazz);
+        }catch (Exception e){
+            // Ai图纸识别错误
+            log.error("AI图纸识别-JSON解析错误（格式无效）: {},错误：{}", imgData,e.getMessage());
+            // 3. 打印有问题的JSON内容（调试级别）
+            log.error("有问题的JSON内容: {}", imgData != null && imgData.getMessage() != null ?
+                    imgData.getMessage().getContent() : "null");
+            return null;
+        }
+        return tuZhi;
+    }
+
+
+    public static <T> T getTuData(String url,String base64, Class<T> clazz){
+        T tuZhi =null;
+        AiMsgBody imgData =null;
+        try {
+            imgData = getImgData(url,base64, clazz);
+            tuZhi = JSONObject.parseObject(imgData.getMessage().getContent(),clazz);
+        }catch (Exception e){
+            // Ai图纸识别错误
+            log.error("AI图纸识别-JSON解析错误（格式无效）: {},错误：{}", imgData,e.getMessage());
+            // 3. 打印有问题的JSON内容（调试级别）
+            log.error("有问题的JSON内容: {}", imgData != null && imgData.getMessage() != null ?
+                    imgData.getMessage().getContent() : "null");
+            return null;
+        }
+        return tuZhi;
     }
 
 

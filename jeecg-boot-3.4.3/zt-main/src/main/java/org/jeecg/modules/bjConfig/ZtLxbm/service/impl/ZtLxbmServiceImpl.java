@@ -11,6 +11,7 @@ import org.jeecg.modules.bjConfig.ZtLxbm.service.IZtLxbmService;
 import org.jeecg.modules.bjConfig.ZtRcl.entity.ZtRcl;
 import org.jeecg.modules.bjConfig.ZtRcl.service.IZtRclService;
 import org.jeecg.modules.bjConfig.util.StrSimilarityUtil;
+import org.jeecg.modules.util.StrCommonUtil;
 import org.jeecg.modules.vlChat.vo.TuzhiData;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -88,7 +89,8 @@ public class ZtLxbmServiceImpl extends ServiceImpl<ZtLxbmMapper, ZtLxbm> impleme
      * @return
      */
     @Override
-    public ZtClcb getSimilarityCl(String cl, List<ZtClcb> clbmList, TuzhiData tuzhiData) {
+    public ZtClcb getSimilarityCl(String names, List<ZtClcb> clbmList, TuzhiData tuzhiData) {
+        List<String> nameList = StrCommonUtil.split(names);
         Double max = 0.0;
         ZtClcb clItem = null;
         for (ZtClcb ztClcb : clbmList) {
@@ -97,16 +99,22 @@ public class ZtLxbmServiceImpl extends ServiceImpl<ZtLxbmMapper, ZtLxbm> impleme
             List<String> bmList = ztClcb.getLxbmList().stream().map(ZtLxbm::getName).collect(Collectors.toList());
             bmList.add(czmc);
             for (String bm : bmList) {
-                double fs = StrSimilarityUtil.calculateCombinedSimilarity(cl, bm,keyWord);
-                if (fs > max){
-                    clItem = ztClcb;
-                    max = fs;
+                for (String name : nameList) {
+                    double fs = StrSimilarityUtil.calculateCombinedSimilarity(name, bm,keyWord);
+                    if (fs > max){
+                        clItem = ztClcb;
+                        max = fs;
+                    }
                 }
+            }
+            if (max == 1.0){
+                break;
             }
         }
         // 小于0.5 不认为匹配上了
         if (max < maxDouble){
-            Boolean aBoolean = this.checkClAdd(cl, tuzhiData);
+            String name = nameList.get(nameList.size() - 1);
+            Boolean aBoolean = this.checkClAdd(name, tuzhiData);
             if (!aBoolean){
                 return null;
             }
@@ -114,7 +122,7 @@ public class ZtLxbmServiceImpl extends ServiceImpl<ZtLxbmMapper, ZtLxbm> impleme
             // 记录新增一个类型
             ZtLxbm item = new ZtLxbm();
             item.setType(BjlxEnum.CL.getValue());
-            item.setName(cl);
+            item.setName(name);
             String imgPath = getPathStr(tuzhiData.getFileImgPath());
             item.setTp(imgPath);
             this.save(item);
@@ -131,7 +139,8 @@ public class ZtLxbmServiceImpl extends ServiceImpl<ZtLxbmMapper, ZtLxbm> impleme
      * @return
      */
     @Override
-    public ZtBmcl getSimilarityBmcl(String name, List<ZtBmcl> bmclList, TuzhiData tuzhiData) {
+    public ZtBmcl getSimilarityBmcl(String names, List<ZtBmcl> bmclList, TuzhiData tuzhiData) {
+        List<String> nameList = StrCommonUtil.split(names);
         Double max = 0.0;
         ZtBmcl bmItem = null;
         for (ZtBmcl bmcl : bmclList) {
@@ -140,15 +149,22 @@ public class ZtLxbmServiceImpl extends ServiceImpl<ZtLxbmMapper, ZtLxbm> impleme
             List<String> bmList = bmcl.getLxbmList().stream().map(ZtLxbm::getName).collect(Collectors.toList());
             bmList.add(bmclName);
             for (String bm : bmList) {
-                double fs = StrSimilarityUtil.calculateCombinedSimilarity(name, bm,keyWord);
-                if (fs > max){
-                    bmItem = bmcl;
-                    max = fs;
+
+                for (String name : nameList) {
+                    double fs = StrSimilarityUtil.calculateCombinedSimilarity(name, bm,keyWord);
+                    if (fs > max){
+                        bmItem = bmcl;
+                        max = fs;
+                    }
                 }
+            }
+            if (max == 1.0){
+                break;
             }
         }
         // 小于0.5 不认为匹配上了
         if (max < maxDouble){
+            String name = nameList.get(nameList.size() - 1);
             Boolean aBoolean = this.checkBmclAdd(name, tuzhiData);
             if (!aBoolean){
                 return null;
@@ -167,7 +183,8 @@ public class ZtLxbmServiceImpl extends ServiceImpl<ZtLxbmMapper, ZtLxbm> impleme
 
 
     @Override
-    public ZtBmcl getSimilarityBmcl2(String name, List<ZtBmcl> bmclList, TuzhiData tuzhiData) {
+    public ZtBmcl getSimilarityBmcl2(String names, List<ZtBmcl> bmclList, TuzhiData tuzhiData) {
+        List<String> nameList = StrCommonUtil.split(names);
         Double max = 0.0;
         ZtBmcl bmItem = null;
         for (ZtBmcl bmcl : bmclList) {
@@ -176,11 +193,16 @@ public class ZtLxbmServiceImpl extends ServiceImpl<ZtLxbmMapper, ZtLxbm> impleme
             List<String> bmList = bmcl.getLxbmList().stream().map(ZtLxbm::getName).collect(Collectors.toList());
             bmList.add(bmclName);
             for (String bm : bmList) {
-                double fs = StrSimilarityUtil.calculateCombinedSimilarity(name, bm,keyWord);
-                if (fs > max){
-                    bmItem = bmcl;
-                    max = fs;
+                for (String name : nameList) {
+                    double fs = StrSimilarityUtil.calculateCombinedSimilarity(name, bm,keyWord);
+                    if (fs > max){
+                        bmItem = bmcl;
+                        max = fs;
+                    }
                 }
+            }
+            if (max == 1.0){
+                break;
             }
         }
         // 小于0.5 不认为匹配上了
@@ -214,6 +236,9 @@ public class ZtLxbmServiceImpl extends ServiceImpl<ZtLxbmMapper, ZtLxbm> impleme
                     rclItem = rcl;
                     max = fs;
                 }
+            }
+            if (max == 1.0){
+                break;
             }
         }
         // 小于0.5 不认为匹配上了
