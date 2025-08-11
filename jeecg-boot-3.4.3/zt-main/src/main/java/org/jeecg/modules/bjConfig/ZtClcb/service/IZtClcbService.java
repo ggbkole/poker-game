@@ -32,4 +32,8 @@ public interface IZtClcbService extends IService<ZtClcb>,CbMatchInterface {
      * @return
      */
     List<ZtClcb> getClbmList();
+
+    void myRemoveByIds(List<String> ids);
+
+    void myRemoveById(String id);
 }

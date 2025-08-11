@@ -64,4 +64,9 @@ public interface IZtLxbmService extends IService<ZtLxbm> {
     ZtRcl getSimilarityRcl(String name, List<ZtRcl> rclList, TuzhiData tuzhiData);
 
 
+    /**
+     * 主表删除 别名表也跟着删除
+     * @param id
+     */
+    void removeByMainId(String id);
 }

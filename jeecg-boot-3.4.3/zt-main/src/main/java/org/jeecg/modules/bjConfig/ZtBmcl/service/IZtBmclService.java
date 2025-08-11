@@ -22,4 +22,15 @@ public interface IZtBmclService extends IService<ZtBmcl> , CbMatchInterface {
      */
     List<ZtBmcl> getBmclList();
 
+    /**
+     * 批量删除 并且删除 别名列表
+     * @param ids
+     */
+    void myRemoveByIds(List<String> ids);
+
+    /**
+     * 级联删除
+     * @param id
+     */
+    void myRemoveById(String id);
 }

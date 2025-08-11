@@ -107,7 +107,7 @@ public class ZtClcbController extends JeecgController<ZtClcb, IZtClcbService> {
 	//@RequiresPermissions("org.jeecg.modules:zt_clcb:delete")
 	@DeleteMapping(value = "/delete")
 	public Result<String> delete(@RequestParam(name="id",required=true) String id) {
-		ztClcbService.removeById(id);
+		ztClcbService.myRemoveById(id);
 		return Result.OK("删除成功!");
 	}
 
@@ -122,7 +122,7 @@ public class ZtClcbController extends JeecgController<ZtClcb, IZtClcbService> {
 	//@RequiresPermissions("org.jeecg.modules:zt_clcb:deleteBatch")
 	@DeleteMapping(value = "/deleteBatch")
 	public Result<String> deleteBatch(@RequestParam(name="ids",required=true) String ids) {
-		this.ztClcbService.removeByIds(Arrays.asList(ids.split(",")));
+		this.ztClcbService.myRemoveByIds(Arrays.asList(ids.split(",")));
 		return Result.OK("批量删除成功!");
 	}
 

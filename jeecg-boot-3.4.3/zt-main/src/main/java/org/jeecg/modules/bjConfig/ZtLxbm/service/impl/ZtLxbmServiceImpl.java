@@ -255,7 +255,12 @@ public class ZtLxbmServiceImpl extends ServiceImpl<ZtLxbmMapper, ZtLxbm> impleme
         return rclItem;
     }
 
-
+    @Override
+    public void removeByMainId(String id) {
+        QueryWrapper<ZtLxbm> deleteWrapper = new QueryWrapper<>();
+        deleteWrapper.lambda().eq(ZtLxbm::getMainId,id);
+        this.remove(deleteWrapper);
+    }
 
 
     /**

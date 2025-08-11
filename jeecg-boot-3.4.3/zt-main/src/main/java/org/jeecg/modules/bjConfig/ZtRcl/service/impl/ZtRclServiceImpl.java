@@ -159,4 +159,17 @@ public class ZtRclServiceImpl extends ServiceImpl<ZtRclMapper, ZtRcl> implements
         }
         return list;
     }
+
+    @Override
+    public void myRemoveByIds(List<String> ids) {
+        for (String id : ids) {
+            this.myRemoveById(id);
+        }
+    }
+
+    @Override
+    public void myRemoveById(String id) {
+        this.removeById(id);
+        ztLxbmService.removeByMainId(id);
+    }
 }

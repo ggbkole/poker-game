@@ -208,4 +208,26 @@ public class ZtBmclServiceImpl extends ServiceImpl<ZtBmclMapper, ZtBmcl> impleme
         }
         return list;
     }
+
+
+    /**
+     * 批量删除
+     * @param ids
+     */
+    @Override
+    public void myRemoveByIds(List<String> ids) {
+        for (String id : ids) {
+            this.myRemoveById(id);
+        }
+    }
+
+    /**
+     * 级联删除
+     * @param id
+     */
+    @Override
+    public void myRemoveById(String id) {
+        this.removeById(id);
+        ztLxbmService.removeByMainId(id);
+    }
 }

@@ -19,4 +19,8 @@ public interface IZtRclService extends IService<ZtRcl> , CbMatchInterface {
      * @return
      */
     List<ZtRcl> getRclList();
+
+    void myRemoveByIds(List<String> ids);
+
+    void myRemoveById(String id);
 }
