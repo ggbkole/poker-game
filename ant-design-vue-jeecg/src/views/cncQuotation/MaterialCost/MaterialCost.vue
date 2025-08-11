@@ -348,43 +348,6 @@ export default {
     handleUnClassified() {
       this.$refs.wflModalRef.init()
     },
-    // 获取未分类列表
-    fetchWflList(pageNo) {
-      this.wflLoading = true
-      const params = {
-        pageNo: Number(pageNo || this.wflPagination.current || 1),
-        pageSize: Number(this.wflPagination.pageSize || 10),
-        type: 'bmcl'
-      }
-      getAction('/ZtLxbm/ztLxbm/wflList', params)
-        .then(res => {
-          if (res && res.success) {
-            const result = res.result || {}
-            const list = result.records || result || []
-            this.wflData = Array.isArray(list) ? list : []
-            // 设置分页
-            this.wflPagination = {
-              ...this.wflPagination,
-              current: result.current,
-              total: result.total || this.wflData.length || 0
-            }
-            console.log('wflPagination', this.wflPagination)
-          } else {
-            this.wflData = []
-            if (res && res.message) this.$message.warning(res.message)
-          }
-        })
-        .finally(() => {
-          this.wflLoading = false
-        })
-    },
-    // 未分类表格分页、排序切换
-    handleWflTableChange(pagination) {
-      const cur = Number((pagination && pagination.current) || this.wflPagination.current || 1)
-      const size = Number((pagination && pagination.pageSize) || this.wflPagination.pageSize || 10)
-      this.wflPagination = { ...this.wflPagination, current: cur, pageSize: size }
-      this.fetchWflList(cur)
-    },
     review(record) {
       this.aliasVisible = true
       this.aliasLoading = true
@@ -447,7 +410,7 @@ export default {
 
     // 保存名称编辑
     saveNameEdit(record) {
-      if (this.editingName.trim() === '') {
+      if (this.editingName && this.editingName.trim() === '') {
         this.$message.warning('名称不能为空')
         this.editingName = record.name
         this.editingRecord = null

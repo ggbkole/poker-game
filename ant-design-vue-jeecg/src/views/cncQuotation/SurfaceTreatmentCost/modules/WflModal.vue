@@ -4,14 +4,22 @@
     :width="width"
     :visible="visible"
     switchFullscreen
+    :bodyStyle="{
+      height: 'calc(100vh - 100px)',
+      overflowY: 'auto',
+      padding: '0 24px'
+    }"
+    :dialog-style="{ top: '20px' }"
     @ok="handleOk"
     :okButtonProps="{ class: { 'jee-hidden': disableSubmit } }"
     @cancel="handleCancel"
     cancelText="关闭"
+    :footer="null"
   >
     <div style="display: flex;justify-content: space-between;">
       <!-- :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange }" -->
       <a-table
+        style="margin-top: 72px;"
         ref="table"
         size="middle"
         :scroll="{ x: true }"
@@ -28,42 +36,66 @@
         :customRow="customRowHandler"
       >
       </a-table>
-      <div style="width: 50%;">
-        <a-table
-          ref="table"
-          size="middle"
-          :scroll="{ x: true }"
-          bordered
-          rowKey="id"
-          :columns="aliasColumns"
-          :dataSource="wflData"
-          :pagination="wflPagination"
-          :loading="aliasLoading"
-          class="j-table-force-nowrap"
-        >
-          <div style="display: flex;justify-content: center;" slot="tp" slot-scope="text, record">
-            <div class="file_img">
-              <span v-if="!record && !record" style="font-size: 12px;font-style: italic;">无图片</span>
-              <!-- @click="lookPdf(getImgView(record.twoDFile))" -->
-              <img
-                class="img"
-                @click="
-                  $viewerApi({
-                    images: [getImgView(record.tp)]
-                  })
-                "
-                v-else
-                :src="getImgView(record.tp)"
-                height="100%"
-                alt=""
-                style=""
-              />
+      <div class="right-panel">
+        <a-tabs :default-active-key="activeTabKey" @change="handleTabChange">
+          <a-tab-pane key="1">
+            <span slot="tab">
+              未分类数据
+              <!-- <a-badge :count="unclassifiedCount" :offset="[8, -2]" /> -->
+            </span>
+          </a-tab-pane>
+          <a-tab-pane key="0">
+            <span slot="tab">
+              不识别
+              <!-- <a-badge :count="unrecognizedCount" :offset="[8, -2]" /> -->
+            </span>
+          </a-tab-pane>
+        </a-tabs>
+        <div class="table-container">
+          <a-table
+            ref="table"
+            size="middle"
+            :scroll="{ x: true }"
+            bordered
+            rowKey="id"
+            :columns="aliasColumns"
+            :dataSource="wflData"
+            :pagination="wflPagination"
+            :loading="aliasLoading"
+            class="j-table-force-nowrap"
+            @change="handleTableChange2"
+          >
+            <div style="display: flex;justify-content: center;" slot="tp" slot-scope="text, record">
+              <div class="file_img">
+                <span v-if="!record && !record" style="font-size: 12px;font-style: italic;">无图片</span>
+                <!-- @click="lookPdf(getImgView(record.twoDFile))" -->
+                <img
+                  class="img"
+                  @click="
+                    $viewerApi({
+                      images: [getImgView(record.tp)]
+                    })
+                  "
+                  v-else
+                  :src="getImgView(record.tp)"
+                  height="100%"
+                  alt=""
+                  style=""
+                />
+              </div>
             </div>
-          </div>
-          <span slot="action" slot-scope="text, record">
-            <a @click="addWflToSelectedBmcl(record)">添加到选中分类</a>
-          </span>
-        </a-table>
+            <span slot="hasSb" slot-scope="text, record">
+              {{ text === '1' ? '是' : '否' }}
+            </span>
+            <span slot="action" slot-scope="text, record">
+              <a @click="addWflToSelectedBmcl(record)">添加到选中分类</a>
+              <a-divider type="vertical" />
+              <a-popconfirm title="是否添加到不识别?" ok-text="Yes" cancel-text="No" @confirm="confirm(record)">
+                <a>不识别</a>
+              </a-popconfirm>
+            </span>
+          </a-table>
+        </div>
       </div>
     </div>
   </j-modal>
@@ -156,6 +188,53 @@ export default {
           }
         ]
       }
+    },
+    // 根据不同tab显示不同的右侧表格列配置
+    aliasColumns() {
+      if (this.activeTabKey === '0') {
+        // 不识别tab - 使用aliasColumns2配置（无操作列）
+        return [
+          {
+            title: '#',
+            dataIndex: '',
+            key: 'rowIndex',
+            width: 60,
+            align: 'center',
+            customRender: function(t, r, index) {
+              return parseInt(index) + 1
+            }
+          },
+          { title: '名称', width: 200, align: 'center', dataIndex: 'name' },
+          { title: '图片地址', width: 100, align: 'center', dataIndex: 'tp', scopedSlots: { customRender: 'tp' } },
+          { title: '是否识别', width: 50, align: 'center', dataIndex: 'hasSb', scopedSlots: { customRender: 'hasSb' } }
+        ]
+      } else {
+        // 未分类数据tab - 使用原aliasColumns配置（有操作列）
+        return [
+          {
+            title: '#',
+            dataIndex: '',
+            key: 'rowIndex',
+            width: 60,
+            align: 'center',
+            customRender: function(t, r, index) {
+              return parseInt(index) + 1
+            }
+          },
+          // { title: '类型', align: 'center', dataIndex: 'type_dictText' },
+          { title: '名称', width: 200, align: 'center', dataIndex: 'name' },
+          { title: '图片地址', width: 100, align: 'center', dataIndex: 'tp', scopedSlots: { customRender: 'tp' } },
+          { title: '是否识别', width: 50, align: 'center', dataIndex: 'hasSb', scopedSlots: { customRender: 'hasSb' } },
+          {
+            title: '操作',
+            dataIndex: 'action',
+            align: 'center',
+            // fixed: 'right',
+            width: 140,
+            scopedSlots: { customRender: 'action' }
+          }
+        ]
+      }
     }
   },
   data() {
@@ -175,6 +254,10 @@ export default {
       visible: false,
       disableSubmit: false,
       disableMixinCreated: true,
+      // Tab相关状态
+      activeTabKey: '1',
+      // unclassifiedCount: 0,
+      // unrecognizedCount: 0,
       // columns: [
       //   {
       //     title: '#',
@@ -202,31 +285,10 @@ export default {
       //     dataIndex: 'keyWord'
       //   }
       // ],
-      aliasColumns: [
-        {
-          title: '#',
-          dataIndex: '',
-          key: 'rowIndex',
-          width: 60,
-          align: 'center',
-          customRender: function(t, r, index) {
-            return parseInt(index) + 1
-          }
-        },
-        // { title: '类型', align: 'center', dataIndex: 'type_dictText' },
-        { title: '名称', align: 'center', dataIndex: 'name' },
-        { title: '图片地址', align: 'center', dataIndex: 'tp', scopedSlots: { customRender: 'tp' } },
-        {
-          title: '操作',
-          dataIndex: 'action',
-          align: 'center',
-          //   fixed: 'right',
-          //   width: 147,
-          scopedSlots: { customRender: 'action' }
-        }
-      ],
       url: {
-        list: this.listUrl
+        list: this.listUrl,
+        // 不识别接口
+        list2: '/ZtLxbm/ztLxbm/list'
       },
       // 别名相关状态（用于根据表格行拉取并驱动右侧穿梭框）
       aliasMainId: null,
@@ -254,6 +316,36 @@ export default {
     }
   },
   methods: {
+    confirm(record) {
+      console.log('record', record)
+      const payload = { ...record, hasSb: '0' }
+      httpAction('/ZtLxbm/ztLxbm/edit', payload, 'put')
+        .then(res => {
+          if (res && res.success) {
+            this.$message.success('添加成功')
+            // 重新获取当前tab的数据
+            this.getWflList(1)
+          } else {
+            this.$message.warning((res && res.message) || '添加失败')
+          }
+        })
+        .catch(() => this.$message.error('请求失败'))
+    },
+    // Tab切换处理
+    handleTabChange(activeKey) {
+      this.activeTabKey = activeKey
+      // 重置分页到第一页
+      this.wflPagination.current = 1
+      // 根据tab重新加载数据
+      this.getWflList(1)
+    },
+
+    handleTableChange2(pagination) {
+      const cur = Number((pagination && pagination.current) || this.wflPagination.current || 1)
+      const size = Number((pagination && pagination.pageSize) || this.wflPagination.pageSize || 10)
+      this.wflPagination = { ...this.wflPagination, current: cur, pageSize: size }
+      this.getWflList(cur)
+    },
     addWflToSelectedBmcl(aliasRecord) {
       if (!aliasRecord || !aliasRecord.id) {
         this.$message.warning('无效的别名记录')
@@ -274,6 +366,7 @@ export default {
         .then(res => {
           if (res && res.success) {
             this.$message.success('添加成功')
+            // 重新获取当前tab的数据
             this.getWflList(1)
           } else {
             this.$message.warning((res && res.message) || '添加失败')
@@ -286,22 +379,9 @@ export default {
     },
     handleChange(nextTargetKeys, direction, moveKeys) {
       this.targetKeys = nextTargetKeys
-      console.log(1111111111111111111)
-      console.log('targetKeys: ', nextTargetKeys)
-      console.log('direction: ', direction)
-      console.log('moveKeys: ', moveKeys)
     },
     handleSelectChange(sourceSelectedKeys, targetSelectedKeys) {
       this.selectedKeys = [...sourceSelectedKeys, ...targetSelectedKeys]
-      console.log('sourceSelectedKeys: ', sourceSelectedKeys)
-      console.log('targetSelectedKeys: ', targetSelectedKeys)
-    },
-    handleScroll(direction, e) {
-      console.log('direction:', direction)
-      console.log('target:', e.target)
-    },
-    handleDisable(disabled) {
-      this.disabled = disabled
     },
     // 表格行事件：点击行 -> 触发 review
     customRowHandler(record) {
@@ -320,8 +400,8 @@ export default {
     init() {
       this.selectionRows = []
       this.selectedRowKeys = []
+      this.activeTabKey = '1' // 重置到第一个tab
       this.loadData()
-      //   this.fetchAliasList(1)
       this.getWflList(1)
       this.visible = true
     },
@@ -330,29 +410,49 @@ export default {
         pageNo: Number(pageNo || this.wflPagination.current || 1),
         pageSize: Number(this.wflPagination.pageSize || 10),
         type: this.type
-        // type: 'rcl'
-        // type: 'cl'
       }
-      getAction('/ZtLxbm/ztLxbm/wflList', params)
+
+      // 根据当前选中的tab选择不同的接口
+      let apiUrl = '/ZtLxbm/ztLxbm/wflList' // 默认接口（未分类数据）
+      if (this.activeTabKey === '0') {
+        // 不识别数据使用 list2 接口
+        apiUrl = this.url.list2
+        params.hasSb = '0'
+      } else {
+        // 未分类数据添加过滤条件
+        params.hasSb = '1'
+      }
+
+      this.aliasLoading = true
+      getAction(apiUrl, params)
         .then(res => {
           if (res && res.success) {
             const result = res.result || {}
             const list = result.records || result || []
             this.wflData = Array.isArray(list) ? list : []
+
             // 设置分页
             this.wflPagination = {
               ...this.wflPagination,
-              current: result.current,
+              current: result.current || pageNo,
               total: result.total || this.wflData.length || 0
             }
             console.log('wflPagination', this.wflPagination)
             console.log('wflData', this.wflData)
+            console.log('activeTabKey', this.activeTabKey)
           } else {
             this.wflData = []
             if (res && res.message) this.$message.warning(res.message)
           }
         })
-        .finally(() => {})
+        .catch(err => {
+          console.error('获取数据失败:', err)
+          this.wflData = []
+          this.$message.error('获取数据失败')
+        })
+        .finally(() => {
+          this.aliasLoading = false
+        })
     },
     add() {
       this.visible = true
@@ -384,12 +484,41 @@ export default {
   background-color: #e6f7ff !important;
 }
 .file_img {
-  width: 8vw;
-  height: 8vw;
+  width: 2vw;
+  height: 2vw;
 }
 .file_img > img {
   width: 100%;
   height: 100%;
-  border-radius: 10px;
+  /* border-radius: 10px; */
+}
+
+/* Tab相关样式 */
+.ant-tabs-tab {
+  position: relative;
+}
+
+.ant-badge {
+  margin-left: 8px;
+}
+
+/* 右侧表格区域样式 */
+.right-panel {
+  width: 60%;
+  padding-left: 16px;
+}
+
+/* 表格容器样式 */
+.table-container {
+  /* margin-top: 8px;
+  border: 1px solid #f0f0f0;
+  border-radius: 6px; */
+}
+
+/* 加载状态样式 */
+.loading-container {
+  /* text-align: center;
+  padding: 20px;
+  color: #999; */
 }
 </style>
