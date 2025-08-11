@@ -111,7 +111,14 @@
     </div>
 
     <zt-rcl-modal ref="modalForm" @ok="modalFormOk"></zt-rcl-modal>
-    <WflModal :listUrl="url.list" type="rcl" ref="wflModalRef"></WflModal>
+    <WflModal
+      :listUrl="url.list"
+      type="rcl"
+      keyWord="type_dictText"
+      dictCodeValue=""
+      dictCodeName=""
+      ref="wflModalRef"
+    ></WflModal>
 
     <!-- 查看别名列表（抽屉） -->
     <a-drawer
@@ -269,6 +276,7 @@ export default {
       httpAction(
         '/ZtLxbm/ztLxbm/add',
         {
+          type: 'rcl',
           mainId: this.aliasMainId
         },
         'post'

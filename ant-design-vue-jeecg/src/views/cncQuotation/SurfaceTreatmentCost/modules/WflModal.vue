@@ -18,36 +18,51 @@
   >
     <div style="display: flex;justify-content: space-between;">
       <!-- :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange }" -->
-      <a-table
-        style="margin-top: 72px;"
-        ref="table"
-        size="middle"
-        :scroll="{ x: true }"
-        bordered
-        rowKey="id"
-        :columns="columns"
-        :row-selection="rowSelection"
-        :dataSource="dataSource"
-        :pagination="ipagination"
-        :loading="loading"
-        :rowClassName="rowClassName"
-        class="j-table-force-nowrap"
-        @change="handleTableChange"
-        :customRow="customRowHandler"
-      >
-      </a-table>
+      <div style="padding-top: 20px;width: 43%;">
+        <div style="display: flex;justify-content: space-between;gap:12px;">
+          <j-dict-select-tag
+            v-if="dictCodeName"
+            style="flex: 1;"
+            type="list"
+            v-model="queryParam[dictCodeValue]"
+            :dictCode="dictCodeName"
+            placeholder="请选择类型"
+          />
+          <j-input style="flex: 1;" placeholder="输入关键词模糊查询" v-model="queryParam[keyWord]"></j-input>
+          <a-button icon="search" @click="loadData()">
+            搜索
+          </a-button>
+        </div>
+        <a-table
+          style="margin-top: 18px;"
+          ref="table"
+          size="middle"
+          :scroll="{ x: true }"
+          bordered
+          rowKey="id"
+          :columns="columns"
+          :row-selection="rowSelection"
+          :dataSource="dataSource"
+          :pagination="ipagination"
+          :loading="loading"
+          :rowClassName="rowClassName"
+          class="j-table-force-nowrap"
+          @change="handleTableChange"
+          :customRow="customRowHandler"
+        >
+        </a-table>
+      </div>
       <div class="right-panel">
-        <a-tabs :default-active-key="activeTabKey" @change="handleTabChange">
+        <!-- :key="activeTabKey" -->
+        <a-tabs :animated="false" :default-active-key="activeTabKey" @change="handleTabChange">
           <a-tab-pane key="1">
             <span slot="tab">
               未分类数据
-              <!-- <a-badge :count="unclassifiedCount" :offset="[8, -2]" /> -->
             </span>
           </a-tab-pane>
           <a-tab-pane key="0">
             <span slot="tab">
               不识别
-              <!-- <a-badge :count="unrecognizedCount" :offset="[8, -2]" /> -->
             </span>
           </a-tab-pane>
         </a-tabs>
@@ -84,14 +99,22 @@
                 />
               </div>
             </div>
+            <!-- <j-ellipsis :value="text" :length="textMaxLength"></j-ellipsis> -->
+            <template slot="name" slot-scope="text, record">
+              <j-ellipsis :value="text" :length="10"></j-ellipsis>
+            </template>
             <span slot="hasSb" slot-scope="text, record">
               {{ text === '1' ? '是' : '否' }}
             </span>
             <span slot="action" slot-scope="text, record">
               <a @click="addWflToSelectedBmcl(record)">添加到选中分类</a>
               <a-divider type="vertical" />
-              <a-popconfirm title="是否添加到不识别?" ok-text="Yes" cancel-text="No" @confirm="confirm(record)">
+              <a-popconfirm title="是否添加到不识别?" ok-text="是" cancel-text="否" @confirm="confirm(record)">
                 <a>不识别</a>
+              </a-popconfirm>
+              <a-divider type="vertical" />
+              <a-popconfirm title="是否删除该数据?" ok-text="是" cancel-text="否" @confirm="deleteItem(record)">
+                <a>删除</a>
               </a-popconfirm>
             </span>
           </a-table>
@@ -104,8 +127,7 @@
 <script>
 import { mixinDevice } from '@/utils/mixin'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
-import { getAction, putAction, httpAction } from '@api/manage'
-
+import { getAction, putAction, httpAction, deleteAction } from '@api/manage'
 export default {
   name: 'WflModal',
   mixins: [JeecgListMixin, mixinDevice],
@@ -116,6 +138,18 @@ export default {
       default: () => 'bmcl'
     },
     listUrl: {
+      type: String,
+      default: () => ''
+    },
+    keyWord: {
+      type: String,
+      default: () => 'name'
+    },
+    dictCodeName: {
+      type: String,
+      default: () => ''
+    },
+    dictCodeValue: {
       type: String,
       default: () => ''
     }
@@ -131,63 +165,7 @@ export default {
       }
     },
     columns() {
-      if (this.type === 'cl') {
-        return [
-          {
-            title: '#',
-            dataIndex: '',
-            key: 'rowIndex',
-            width: 60,
-            align: 'center',
-            customRender: function(t, r, index) {
-              return parseInt(index) + 1
-            }
-          },
-          {
-            title: '材质类型',
-            align: 'center',
-            dataIndex: 'czlx'
-          },
-          {
-            title: '材质名称',
-            align: 'center',
-            dataIndex: 'czmc'
-          },
-          {
-            title: '关键词',
-            align: 'center',
-            dataIndex: 'keyWord'
-          }
-        ]
-      } else {
-        return [
-          {
-            title: '#',
-            dataIndex: '',
-            key: 'rowIndex',
-            width: 60,
-            align: 'center',
-            customRender: function(t, r, index) {
-              return parseInt(index) + 1
-            }
-          },
-          {
-            title: '表面处理类型',
-            align: 'center',
-            dataIndex: 'type'
-          },
-          {
-            title: '表面处理名称',
-            align: 'center',
-            dataIndex: 'name'
-          },
-          {
-            title: '关键词',
-            align: 'center',
-            dataIndex: 'keyWord'
-          }
-        ]
-      }
+      return this.columnsMap[this.type]
     },
     // 根据不同tab显示不同的右侧表格列配置
     aliasColumns() {
@@ -204,8 +182,8 @@ export default {
               return parseInt(index) + 1
             }
           },
-          { title: '名称', width: 200, align: 'center', dataIndex: 'name' },
-          { title: '图片地址', width: 100, align: 'center', dataIndex: 'tp', scopedSlots: { customRender: 'tp' } },
+          { title: '名称', width: 170, align: 'center', dataIndex: 'name', scopedSlots: { customRender: 'name' } },
+          { title: '图纸', width: 80, align: 'center', dataIndex: 'tp', scopedSlots: { customRender: 'tp' } },
           { title: '是否识别', width: 50, align: 'center', dataIndex: 'hasSb', scopedSlots: { customRender: 'hasSb' } }
         ]
       } else {
@@ -222,8 +200,8 @@ export default {
             }
           },
           // { title: '类型', align: 'center', dataIndex: 'type_dictText' },
-          { title: '名称', width: 200, align: 'center', dataIndex: 'name' },
-          { title: '图片地址', width: 100, align: 'center', dataIndex: 'tp', scopedSlots: { customRender: 'tp' } },
+          { title: '名称', width: 200, align: 'center', dataIndex: 'name', scopedSlots: { customRender: 'name' } },
+          { title: '图纸', width: 100, align: 'center', dataIndex: 'tp', scopedSlots: { customRender: 'tp' } },
           { title: '是否识别', width: 50, align: 'center', dataIndex: 'hasSb', scopedSlots: { customRender: 'hasSb' } },
           {
             title: '操作',
@@ -238,53 +216,119 @@ export default {
     }
   },
   data() {
-    const mockData = []
-    for (let i = 0; i < 20; i++) {
-      mockData.push({
-        key: i.toString(),
-        title: `content${i + 1}`,
-        description: `description of content${i + 1}`,
-        disabled: false
-      })
-    }
-    const oriTargetKeys = mockData.filter(item => +item.key % 3 > 1).map(item => item.key)
     return {
       title: '未分类数据',
-      width: 1200,
+      width: 1300,
       visible: false,
       disableSubmit: false,
       disableMixinCreated: true,
+      columnsMap: {
+        cl: [
+          {
+            title: '#',
+            dataIndex: '',
+            key: 'rowIndex',
+            width: 60,
+            align: 'center',
+            customRender: function(t, r, index) {
+              return parseInt(index) + 1
+            }
+          },
+          {
+            title: '材质类型',
+            align: 'center',
+            dataIndex: 'czlx',
+            customRender: text => {
+              return <JEllipsis value={text} length={10} />
+            }
+          },
+          {
+            title: '材质名称',
+            align: 'center',
+            dataIndex: 'czmc',
+            customRender: text => {
+              return <JEllipsis value={text} length={10} />
+            }
+          }
+          // {
+          //   title: '关键词',
+          //   align: 'center',
+          //   dataIndex: 'keyWord',
+          //   customRender: text => {
+          //     return <JEllipsis value={text} length={10} />
+          //   }
+          // }
+        ],
+        bmcl: [
+          {
+            title: '#',
+            dataIndex: '',
+            key: 'rowIndex',
+            width: 60,
+            align: 'center',
+            customRender: function(t, r, index) {
+              return parseInt(index) + 1
+            }
+          },
+          {
+            title: '表面处理类型',
+            align: 'center',
+            dataIndex: 'type',
+            customRender: text => {
+              return <JEllipsis value={text} length={10} />
+            }
+          },
+          {
+            title: '表面处理名称',
+            align: 'center',
+            dataIndex: 'name',
+            customRender: text => {
+              return <JEllipsis value={text} length={10} />
+            }
+          }
+          // {
+          //   title: '关键词',
+          //   align: 'center',
+          //   dataIndex: 'keyWord'
+          // }
+        ],
+        rcl: [
+          {
+            title: '#',
+            dataIndex: '',
+            key: 'rowIndex',
+            width: 60,
+            align: 'center',
+            customRender: function(t, r, index) {
+              return parseInt(index) + 1
+            }
+          },
+          {
+            title: '表面处理类型',
+            align: 'center',
+            dataIndex: 'type',
+            customRender: text => {
+              return <JEllipsis value={text} length={10} />
+            }
+          },
+          {
+            title: '表面处理名称',
+            align: 'center',
+            dataIndex: 'name',
+            customRender: text => {
+              return <JEllipsis value={text} length={10} />
+            }
+          }
+          // {
+          //   title: '关键词',
+          //   align: 'center',
+          //   dataIndex: 'keyWord'
+          // }
+        ]
+      },
       // Tab相关状态
       activeTabKey: '1',
-      // unclassifiedCount: 0,
-      // unrecognizedCount: 0,
-      // columns: [
-      //   {
-      //     title: '#',
-      //     dataIndex: '',
-      //     key: 'rowIndex',
-      //     width: 60,
-      //     align: 'center',
-      //     customRender: function(t, r, index) {
-      //       return parseInt(index) + 1
-      //     }
-      //   },
-      //   {
-      //     title: '表面处理类型',
-      //     align: 'center',
-      //     dataIndex: 'type'
-      //   },
-      //   {
-      //     title: '表面处理名称',
-      //     align: 'center',
-      //     dataIndex: 'name'
-      //   },
-      //   {
-      //     title: '关键词',
-      //     align: 'center',
-      //     dataIndex: 'keyWord'
-      //   }
-      // ],
+      form: {},
       url: {
         list: this.listUrl,
         // 不识别接口
@@ -295,11 +339,6 @@ export default {
       aliasLoading: false,
       aliasData: [],
       aliasPagination: { current: 1, pageSize: 10, total: 0 },
-
-      // 穿梭框数据
-      mockData,
-      targetKeys: [],
-      selectedKeys: [],
       disabled: false,
       wflData: [],
       wflPagination: {
@@ -316,6 +355,9 @@ export default {
     }
   },
   methods: {
+    onSearch(val) {
+      console.log('val', val)
+    },
     confirm(record) {
       console.log('record', record)
       const payload = { ...record, hasSb: '0' }
@@ -331,6 +373,17 @@ export default {
         })
         .catch(() => this.$message.error('请求失败'))
     },
+    deleteItem(record) {
+      deleteAction('ZtLxbm/ztLxbm/delete', { id: record.id }).then(res => {
+        if (res.success) {
+          // 重新获取当前tab的数据
+          this.$message.success('删除成功')
+          this.handleTableChange2(this.wflPagination)
+        } else {
+          this.$message.warning((res && res.message) || '删除失败')
+        }
+      })
+    },
     // Tab切换处理
     handleTabChange(activeKey) {
       this.activeTabKey = activeKey
@@ -338,6 +391,10 @@ export default {
       this.wflPagination.current = 1
       // 根据tab重新加载数据
       this.getWflList(1)
+      // requestAnimationFrame(() => this.getWflList(1))
+      // this.$nextTick(() => {
+      //   this.getWflList(1)
+      // })
     },
 
     handleTableChange2(pagination) {
@@ -377,12 +434,6 @@ export default {
     rowClassName(record) {
       return this.selectedRowKeys.includes(record.key) ? 'my-selected-row' : ''
     },
-    handleChange(nextTargetKeys, direction, moveKeys) {
-      this.targetKeys = nextTargetKeys
-    },
-    handleSelectChange(sourceSelectedKeys, targetSelectedKeys) {
-      this.selectedKeys = [...sourceSelectedKeys, ...targetSelectedKeys]
-    },
     // 表格行事件：点击行 -> 触发 review
     customRowHandler(record) {
       return {
@@ -398,6 +449,7 @@ export default {
     },
 
     init() {
+      this.queryParam = {}
       this.selectionRows = []
       this.selectedRowKeys = []
       this.activeTabKey = '1' // 重置到第一个tab
@@ -406,6 +458,7 @@ export default {
       this.visible = true
     },
     getWflList(pageNo = 1) {
+      this.wflData = []
       const params = {
         pageNo: Number(pageNo || this.wflPagination.current || 1),
         pageSize: Number(this.wflPagination.pageSize || 10),
@@ -424,7 +477,7 @@ export default {
       }
 
       this.aliasLoading = true
-      getAction(apiUrl, params)
+      getAction(apiUrl + '?column=createTime&order=desc', params)
         .then(res => {
           if (res && res.success) {
             const result = res.result || {}
@@ -504,7 +557,7 @@ export default {
 
 /* 右侧表格区域样式 */
 .right-panel {
-  width: 60%;
+  width: 55%;
   padding-left: 16px;
 }
 

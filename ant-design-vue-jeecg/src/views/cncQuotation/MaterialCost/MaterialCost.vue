@@ -38,7 +38,6 @@
       </div>
       <div style="display: flex;align-items: center;">
         <a-button type="primary" @click="handleUnClassified">未分类别名数据</a-button>
-
         <RightAction></RightAction>
       </div>
     </div>
@@ -112,7 +111,14 @@
     </div>
 
     <zt-clcb-modal ref="modalForm" @ok="modalFormOk"></zt-clcb-modal>
-    <WflModal :listUrl="url.list" type="cl" ref="wflModalRef"></WflModal>
+    <WflModal
+      :listUrl="url.list"
+      type="cl"
+      keyWord="czmc"
+      dictCodeValue="czlx"
+      dictCodeName="clType"
+      ref="wflModalRef"
+    ></WflModal>
 
     <!-- 查看别名列表（抽屉） -->
     <a-drawer
@@ -296,6 +302,7 @@ export default {
       httpAction(
         '/ZtLxbm/ztLxbm/add',
         {
+          type: 'cl',
           mainId: this.aliasMainId
         },
         'post'
@@ -449,7 +456,7 @@ export default {
     initDictConfig() {},
     getSuperFieldList() {
       let fieldList = []
-      fieldList.push({ type: 'string', value: 'type', text: '材质类型', dictCode: 'clType' })
+      fieldList.push({ type: 'string', value: 'czlx', text: '材质类型', dictCode: 'clType' })
       fieldList.push({ type: 'string', value: 'czmc', text: '材质名称', dictCode: '' })
       fieldList.push({ type: 'double', value: 'md', text: '密度(g/ cm³)', dictCode: '' })
       fieldList.push({ type: 'double', value: 'jgxs', text: '加工难度系数', dictCode: '' })

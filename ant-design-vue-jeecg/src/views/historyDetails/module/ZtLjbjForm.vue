@@ -80,7 +80,7 @@
           </a-col>
           <a-col :span="24">
             <a-form-model-item label="加工时长(s)" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="jgTime">
-              <a-input-number v-model="model.jgTime" placeholder="请输入毛坯尺寸(mm)" style="width: 100%" />
+              <a-input-number v-model="model.jgTime" placeholder="请输入加工时长" style="width: 100%" />
             </a-form-model-item>
           </a-col>
         </a-row>

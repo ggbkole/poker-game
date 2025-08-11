@@ -135,7 +135,7 @@
     </div>
 
     <zt-bmcl-modal ref="modalForm" @ok="modalFormOk"></zt-bmcl-modal>
-    <WflModal :listUrl="url.list" type="bmcl" ref="wflModalRef"></WflModal>
+    <WflModal :listUrl="url.list" type="bmcl" keyWord="name" ref="wflModalRef"></WflModal>
     <!-- 配置页面 -->
     <a-modal v-model="visible" title="编辑" @ok="submit">
       <div class="input-group">
@@ -327,6 +327,7 @@ export default {
       httpAction(
         '/ZtLxbm/ztLxbm/add',
         {
+          type: 'bmcl',
           mainId: this.aliasMainId
         },
         'post'

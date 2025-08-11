@@ -109,8 +109,15 @@
                   </a-form-model-item>
                 </a-col>
                 <a-col :span="12">
-                  <a-form-model-item label="加工时长(s)" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="jgTime">
-                    <a-input-number v-model="model.jgTime" placeholder="请输入毛坯尺寸(mm)" style="width: 100%" />
+                  <a-form-model-item label="加工时长(分钟)" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="jgTime">
+                    <a-input-number
+                      :value="jgTimeInMinutes"
+                      @change="onJgTimeChange"
+                      placeholder="请输入加工时长(分钟)"
+                      :precision="2"
+                      :min="0"
+                      style="width: 100%"
+                    />
                   </a-form-model-item>
                 </a-col>
               </a-row>
@@ -322,7 +329,21 @@ export default {
       // form: this.$form.createForm(this, { name: 'dynamic_rule' })
     }
   },
+  computed: {
+    // 将秒转换为分钟显示
+    jgTimeInMinutes() {
+      return this.model.jgTime ? (this.model.jgTime / 60).toFixed(2) : 0
+    }
+  },
   methods: {
+    // 处理加工时长分钟输入变化，转换为秒存储
+    onJgTimeChange(minutes) {
+      if (minutes !== null && minutes !== undefined) {
+        this.model.jgTime = Math.round(minutes * 60) // 转换为秒并四舍五入
+      } else {
+        this.model.jgTime = 0
+      }
+    },
     NumberToFixed(value) {
       if (isFinite(value)) {
         return value.toFixed(2)

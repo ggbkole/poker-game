@@ -246,30 +246,35 @@
         </template>
 
         <template slot="bjxx" slot-scope="text, record">
-          <div class="info" style="width: 5vw;">
+          <div class="info" style="width: 11vw;">
+            <div class="info-item">
+              <div class="info-icon"></div>
+              <span class="info-label"> 文件名</span>
+              <j-ellipsis :value="record.name" :length="20"></j-ellipsis>
+            </div>
             <div class="info-item">
               <div class="info-icon"></div>
               <span class="info-label"> 数量(件)</span>
-              <j-ellipsis :value="record.num" :length="10"></j-ellipsis>
+              <j-ellipsis :value="record.num" :length="20"></j-ellipsis>
             </div>
             <div class="info-item">
               <div class="info-icon"></div>
               <span class="info-label"> 单价(元)</span>
-              <j-ellipsis :value="NumberToFixed(record.zfy / record.num)" :length="10"></j-ellipsis>
+              <j-ellipsis class="price_font" :value="NumberToFixed(record.zfy / record.num)" :length="20"></j-ellipsis>
             </div>
             <div class="info-item">
               <div class="info-icon"></div>
               <span class="info-label"> 总价(元)</span>
-              <j-ellipsis :value="record.zfy" :length="10"></j-ellipsis>
+              <j-ellipsis class="price_font" :value="record.zfy" :length="20"></j-ellipsis>
             </div>
             <div class="info-item">
               <div class="info-icon"></div>
               <span class="info-label"> 时间 </span>
-              <j-ellipsis :value="record.createTime" :length="10"></j-ellipsis>
+              <j-ellipsis :value="record.createTime" :length="20"></j-ellipsis>
             </div>
             <div class="info-item"></div>
             <div class="info-item"></div>
-            <div class="info-item"></div>
+            <!-- <div class="info-item"></div> -->
           </div>
         </template>
         <template slot="fy" slot-scope="text, record">
@@ -356,7 +361,7 @@
           </div>
         </template>
 
-        <span slot="action" slot-scope="text, record">
+        <span slot="action" slot-scope="text, record" style="display: flex;flex-direction: column;gap: 12px;">
           <!-- <a @click="handleEdit(record)">编辑</a> -->
           <a @click="handleModelEdit(record)">完善报价</a>
           <a-divider type="vertical" />
@@ -426,6 +431,12 @@ export default {
           scopedSlots: { customRender: 'state' }
         },
         {
+          title: '报价信息',
+          align: 'center',
+          dataIndex: 'bjxx',
+          scopedSlots: { customRender: 'bjxx' }
+        },
+        {
           title: '文件名',
           align: 'center',
           dataIndex: 'file',
@@ -449,12 +460,6 @@ export default {
           align: 'center',
           dataIndex: 'jgyq',
           scopedSlots: { customRender: 'jgyq' }
-        },
-        {
-          title: '报价信息',
-          align: 'center',
-          dataIndex: 'bjxx',
-          scopedSlots: { customRender: 'bjxx' }
         },
         {
           title: '费用（元）',
@@ -843,5 +848,53 @@ export default {
   display: flex;
   flex-direction: column;
   justify-content: center;
+}
+
+.price_font {
+  font-weight: 700 !important;
+  font-size: 18px !important;
+  color: #1890ff !important;
+}
+
+/* AI数据弹框样式 */
+.ai-data-content {
+  padding: 16px 0;
+}
+
+.ai-data-content .ant-descriptions-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1890ff;
+  margin-bottom: 16px;
+}
+
+.ai-data-content .ant-descriptions-item-label {
+  font-weight: 500;
+  color: #666;
+  width: 120px;
+  background-color: #fafafa;
+}
+
+.ai-data-content .ant-descriptions-item-content {
+  color: #333;
+  font-weight: 400;
+}
+
+.ai-data-content .ant-tag {
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.modal-footer {
+  text-align: center;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.modal-footer .ant-btn {
+  min-width: 80px;
 }
 </style>
