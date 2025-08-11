@@ -4,11 +4,15 @@ import java.io.Serializable;
 import java.io.UnsupportedEncodingException;
 import java.util.Date;
 import java.math.BigDecimal;
+import java.util.List;
+
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import org.jeecg.modules.bjConfig.ZtLxbm.entity.ZtLxbm;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.jeecgframework.poi.excel.annotation.Excel;
 import org.jeecg.common.aspect.annotation.Dict;
@@ -63,6 +67,13 @@ public class ZtClcb implements Serializable {
 	@Excel(name = "材质名称", width = 15)
     @ApiModelProperty(value = "材质名称")
     private String czmc;
+
+    /**关键词*/
+    @Excel(name = "关键词", width = 15)
+    @ApiModelProperty(value = "关键词")
+    private String keyWord;
+
+
 	/**密度(g/ cm³)*/
 	@Excel(name = "密度(g/ cm³)", width = 15)
     @ApiModelProperty(value = "密度(g/ cm³)")
@@ -83,4 +94,10 @@ public class ZtClcb implements Serializable {
 	@Excel(name = "真实加工时长系数", width = 15)
     @ApiModelProperty(value = "真实加工时长系数")
     private Double zsjgccXs;
+
+    /**
+     * 材料所携带的别名列表
+     */
+    @TableField(exist = false)
+    private List<ZtLxbm> lxbmList;
 }

@@ -4,6 +4,8 @@ import org.jeecg.modules.bjConfig.ZtClcb.entity.ZtClcb;
 import com.baomidou.mybatisplus.extension.service.IService;
 import org.jeecg.modules.bjConfig.util.CbMatchInterface;
 
+import java.util.List;
+
 /**
  * @Description: 材料成本
  * @Author: jeecg-boot
@@ -18,4 +20,16 @@ public interface IZtClcbService extends IService<ZtClcb>,CbMatchInterface {
      * @return
      */
     String getCzlxByczmc(String clId);
+
+    /**
+     * 装填 材料类型 别名
+     * @param records
+     */
+    void setClbmList(List<ZtClcb> records);
+
+    /**
+     * 获取材料成本的所有列表 包括附表的别名
+     * @return
+     */
+    List<ZtClcb> getClbmList();
 }

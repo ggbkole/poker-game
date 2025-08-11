@@ -54,18 +54,20 @@ public class BjZipUtil {
         TuzhiData tuzhiData = ChatVoFactoryUtil.getImgData(chatUrl, pdfFilePath, dirPath);
         tuzhiData.setFileName(fileName);
         // 提取stp数据
-        StpData stpData = JSONObject.parseObject(" {\n" +
-                "        \"img\": \"D:\\\\opt\\\\zt-bjtlnew\\\\upload\\\\1933110518094045188\\\\201012011839.jpg\",\n" +
-                "        \"mpcc\": [\n" +
-                "            240.00000000000003,\n" +
-                "            8.000000007427637,\n" +
-                "            150.00000000000003\n" +
-                "        ],\n" +
-                "        \"sjBmj\": 791.8178301280651,\n" +
-                "        \"sjTj\": 268.0151044510399,\n" +
-                "        \"stl\": \"D:\\\\opt\\\\zt-bjtlnew\\\\upload\\\\1933110518094045188\\\\201012011839.stl\",\n" +
-                "        \"time\": 966\n" +
-                "    }", StpData.class);   //ChatVoFactoryUtil.getStpData(ugUrl, new File(stpFilePath));
+//        StpData stpData = JSONObject.parseObject(" {\n" +
+//                "        \"img\": \"D:\\\\opt\\\\zt-bjtlnew\\\\upload\\\\1933110518094045188\\\\201012011839.jpg\",\n" +
+//                "        \"mpcc\": [\n" +
+//                "            240.00000000000003,\n" +
+//                "            8.000000007427637,\n" +
+//                "            150.00000000000003\n" +
+//                "        ],\n" +
+//                "        \"sjBmj\": 791.8178301280651,\n" +
+//                "        \"sjTj\": 268.0151044510399,\n" +
+//                "        \"stl\": \"D:\\\\opt\\\\zt-bjtlnew\\\\upload\\\\1933110518094045188\\\\201012011839.stl\",\n" +
+//                "        \"time\": 966\n" +
+//                "    }", StpData.class);
+
+        StpData stpData = ChatVoFactoryUtil.getStpData(ugUrl, new File(stpFilePath));
         // 设置pdf 和 stp 文件路径
         tuzhiData.setFile2DPath(pdfFilePath);
         tuzhiData.setFile3DPath(stpFilePath);

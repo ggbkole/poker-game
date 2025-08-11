@@ -4,11 +4,15 @@ import java.io.Serializable;
 import java.io.UnsupportedEncodingException;
 import java.util.Date;
 import java.math.BigDecimal;
+import java.util.List;
+
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import org.jeecg.modules.bjConfig.ZtLxbm.entity.ZtLxbm;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.jeecgframework.poi.excel.annotation.Excel;
 import org.jeecg.common.aspect.annotation.Dict;
@@ -62,6 +66,14 @@ public class ZtBmcl implements Serializable {
 	@Excel(name = "表面处理名称", width = 15)
     @ApiModelProperty(value = "表面处理名称")
     private String name;
+
+
+    /**关键词*/
+    @Excel(name = "关键词", width = 15)
+    @ApiModelProperty(value = "关键词")
+    private String keyWord;
+
+
 	/**按面积核算的成本单价(元/dm²)*/
 	@Excel(name = "按面积核算的成本单价(元/dm²)", width = 15)
     @ApiModelProperty(value = "按面积核算的成本单价(元/dm²)")
@@ -78,4 +90,12 @@ public class ZtBmcl implements Serializable {
 	@Excel(name = "最低消费", width = 15)
     @ApiModelProperty(value = "最低消费")
     private Double zdxf;
+
+
+
+    /**
+     * 表面处理携带的别名列表
+     */
+    @TableField(exist = false)
+    private List<ZtLxbm> lxbmList;
 }

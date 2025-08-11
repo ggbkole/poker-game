@@ -2,11 +2,16 @@ package org.jeecg.modules.bjConfig.ZtRcl.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.apache.commons.lang.StringUtils;
+import org.jeecg.modules.ZtKhBj.Enums.BjlxEnum;
 import org.jeecg.modules.ZtKhBj.Enums.FyTypeEnum;
 import org.jeecg.modules.ZtKhBj.entity.ZtFymx;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import org.jeecg.modules.ZtKhBj.service.IZtFymxService;
 import org.jeecg.modules.ZtKhBj.vo.BjAllDataVo;
+import org.jeecg.modules.bjConfig.ZtBmcl.entity.ZtBmcl;
+import org.jeecg.modules.bjConfig.ZtBmcl.service.IZtBmclService;
+import org.jeecg.modules.bjConfig.ZtLxbm.entity.ZtLxbm;
+import org.jeecg.modules.bjConfig.ZtLxbm.service.IZtLxbmService;
 import org.jeecg.modules.bjConfig.ZtRcl.entity.ZtRcl;
 import org.jeecg.modules.bjConfig.ZtRcl.mapper.ZtRclMapper;
 import org.jeecg.modules.bjConfig.ZtRcl.service.IZtRclService;
@@ -19,7 +24,11 @@ import org.springframework.stereotype.Service;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * @Description: 热处理成本
@@ -40,6 +49,14 @@ public class ZtRclServiceImpl extends ServiceImpl<ZtRclMapper, ZtRcl> implements
     @Autowired
     private BjftTypeServiceImpl bjftTypeService;
 
+
+    @Autowired
+    private IZtLxbmService ztLxbmService;
+
+
+    @Autowired
+    private IZtBmclService ztBmclService;
+
     /**
      * 热处理匹配
      * @param item
@@ -53,18 +70,24 @@ public class ZtRclServiceImpl extends ServiceImpl<ZtRclMapper, ZtRcl> implements
             return;
         }
         rcl = rcl.replaceAll("\\s", "");
-        QueryWrapper<ZtRcl> queryWrapper = new QueryWrapper<>();
-        queryWrapper.lambda().eq(ZtRcl::getType,rcl);
-        ZtRcl one = this.getOne(queryWrapper);
-        if (one==null){
-            // 这里没有证明 成本热处理库不存在
-            one = new ZtRcl();
-            one.setType(rcl);
-            this.save(one);
+
+        List<ZtRcl> rclList = this.getRclList();
+        // 获取相似度最高的材料
+        ZtRcl rclItem = ztLxbmService.getSimilarityRcl(rcl, rclList, tuzhiData);
+        if (rclItem==null){
+            if (StringUtils.isNotBlank(item.getBmcl())){
+               return;
+            }
+            List<ZtBmcl> bmclList = ztBmclService.getBmclList();
+            // 获取相似度最高的材料
+            ZtBmcl bmclItem = ztLxbmService.getSimilarityBmcl2(rcl, bmclList, tuzhiData);
+            if (bmclItem!=null){
+                item.setBmcl(bmclItem.getId());
+            }
             return;
         }
         // 热处理
-        item.setRcl(one.getId());
+        item.setRcl(rclItem.getId());
     }
 
 
@@ -117,5 +140,23 @@ public class ZtRclServiceImpl extends ServiceImpl<ZtRclMapper, ZtRcl> implements
         ztFymxService.save(ztFymx);
         // 热处理费
         bjAllDataVo.setFymx(FyTypeEnum.RCLF,ztFymx);
+    }
+
+    /**
+     * 获取热处理 和其别名的列表
+     * @return
+     */
+    @Override
+    public List<ZtRcl> getRclList() {
+        List<ZtRcl> list = Optional.ofNullable(this.list()).orElse(new ArrayList<>());
+        // 材料id 列表
+        List<String> idList = list.stream().map(ZtRcl::getId).collect(Collectors.toList());
+        // 获取数据
+        Map<String,List<ZtLxbm>> mapLxbm= ztLxbmService.getMapByTypeAndMainIds(BjlxEnum.RCL,idList);
+        for (ZtRcl item : list) {
+            List<ZtLxbm> lxbmList = Optional.ofNullable(mapLxbm.get(item.getId())).orElse(new ArrayList<>());
+            item.setLxbmList(lxbmList);
+        }
+        return list;
     }
 }

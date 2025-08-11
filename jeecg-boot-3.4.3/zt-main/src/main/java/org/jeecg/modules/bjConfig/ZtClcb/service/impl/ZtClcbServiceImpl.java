@@ -2,6 +2,7 @@ package org.jeecg.modules.bjConfig.ZtClcb.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.apache.commons.lang.StringUtils;
+import org.jeecg.modules.ZtKhBj.Enums.BjlxEnum;
 import org.jeecg.modules.ZtKhBj.Enums.FyTypeEnum;
 import org.jeecg.modules.ZtKhBj.entity.ZtFymx;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
@@ -10,16 +11,24 @@ import org.jeecg.modules.ZtKhBj.vo.BjAllDataVo;
 import org.jeecg.modules.bjConfig.ZtClcb.entity.ZtClcb;
 import org.jeecg.modules.bjConfig.ZtClcb.mapper.ZtClcbMapper;
 import org.jeecg.modules.bjConfig.ZtClcb.service.IZtClcbService;
+import org.jeecg.modules.bjConfig.ZtLxbm.entity.ZtLxbm;
+import org.jeecg.modules.bjConfig.ZtLxbm.service.IZtLxbmService;
 import org.jeecg.modules.bjConfig.bjzcfy.service.BjftTypeServiceImpl;
 import org.jeecg.modules.bjConfig.util.MatchPriority;
+import org.jeecg.modules.bjConfig.util.StrSimilarityUtil;
 import org.jeecg.modules.vlChat.util.ChatVoFactoryUtil;
+import org.jeecg.modules.vlChat.vo.TuZhi;
 import org.jeecg.modules.vlChat.vo.TuzhiData;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * @Description: 材料成本
@@ -41,6 +50,10 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
     @Autowired
     private BjftTypeServiceImpl bjftTypeService;
 
+
+    @Autowired
+    private IZtLxbmService ztLxbmService;
+
     /**
      * 匹配材料成本 需要设置 材料 和密度
      * @param item
@@ -49,25 +62,24 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
     @Override
     public void matchExecute(ZtLjbj item, TuzhiData tuzhiData) {
         // 匹配材料
-        String cl = tuzhiData.getTuZhi().getMat();
+        TuZhi tuZhi = tuzhiData.getTuZhi();
+        String cl = tuZhi.getMat();
         if (StringUtils.isBlank(cl)){
             return;
         }
         cl = cl.replaceAll("\\s", "");
         // 不为空
-        QueryWrapper<ZtClcb> queryWrapper = new QueryWrapper<>();
-        queryWrapper.lambda().eq(ZtClcb::getCzmc,cl);
-        ZtClcb clItem = this.getOne(queryWrapper);
+        List<ZtClcb> clbmList = this.getClbmList();
+        // 获取相似度最高的材料
+        ZtClcb clItem  = ztLxbmService.getSimilarityCl(cl,clbmList,tuzhiData);
         if (clItem==null){
-            // 如果这里为空 证明材料库不存在 对应的数据
-            clItem = new ZtClcb();
-            clItem.setCzmc(cl);
-            this.save(clItem);
             return;
         }
         item.setCl(clItem.getId());
         item.setClMd(clItem.getMd());
     }
+
+
 
     /**
      *  计算材料成本  毛重(kg) × 含税单价(元/kg)
@@ -130,5 +142,27 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
             return null;
         }
         return clItem.getCzlx();
+    }
+
+    @Override
+    public void setClbmList(List<ZtClcb> records) {
+        if (records==null || records.size()==0){
+            return;
+        }
+        // 材料id 列表
+        List<String> clIdList = records.stream().map(ZtClcb::getId).collect(Collectors.toList());
+        // 获取数据
+        Map<String,List<ZtLxbm>> mapLxbm= ztLxbmService.getMapByTypeAndMainIds(BjlxEnum.CL,clIdList);
+        for (ZtClcb clItem : records) {
+            List<ZtLxbm> lxbmList = Optional.ofNullable(mapLxbm.get(clItem.getId())).orElse(new ArrayList<>());
+            clItem.setLxbmList(lxbmList);
+        }
+    }
+
+    @Override
+    public List<ZtClcb> getClbmList() {
+        List<ZtClcb> list = this.list();
+        this.setClbmList(list);
+        return list;
     }
 }

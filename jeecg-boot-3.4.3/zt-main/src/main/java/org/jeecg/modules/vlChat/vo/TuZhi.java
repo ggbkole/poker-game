@@ -15,7 +15,7 @@ public class TuZhi {
     private String mat;
 
 
-    @ApiChat(value = "表面处理",type = "string",description = "提取图纸中右下角中【FINISH:】明确标注的表面处理工艺")
+    @ApiChat(value = "表面处理",type = "string",description = "[重要]提取图纸中右下角中【FINISH】明确标注的文字即可")
     private String finish;
 
     @ApiChat(value = "件数",type = "integer",description = "确认图纸标题栏或技术要求中的零件数量")
@@ -33,7 +33,7 @@ public class TuZhi {
     @ApiChat(value = "精度",type = "number",description = "图纸中所有尺寸的公差要求,并提取出最小的精度")
     private Double jd;
 
-    @ApiChat(value = "表面粗糙度",type = "string",description = "[重要]提取图纸右上角：【其余】对应隔壁的数字，对应的 Ra 值（如 Ra 1.6），[注意]识别是否有小数点")
+    @ApiChat(value = "表面粗糙度",type = "string",description = "[重要]提取图纸右上角：【其余】对应隔壁的数字，对应的 Ra 值（如 Ra 3.2），[注意]识别是否有小数点")
     private String bmccd;
 
 

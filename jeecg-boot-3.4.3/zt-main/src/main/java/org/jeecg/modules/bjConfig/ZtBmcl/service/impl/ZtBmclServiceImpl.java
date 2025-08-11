@@ -2,6 +2,7 @@ package org.jeecg.modules.bjConfig.ZtBmcl.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.apache.commons.lang.StringUtils;
+import org.jeecg.modules.ZtKhBj.Enums.BjlxEnum;
 import org.jeecg.modules.ZtKhBj.Enums.FyTypeEnum;
 import org.jeecg.modules.ZtKhBj.entity.ZtFymx;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
@@ -10,17 +11,28 @@ import org.jeecg.modules.ZtKhBj.vo.BjAllDataVo;
 import org.jeecg.modules.bjConfig.ZtBmcl.entity.ZtBmcl;
 import org.jeecg.modules.bjConfig.ZtBmcl.mapper.ZtBmclMapper;
 import org.jeecg.modules.bjConfig.ZtBmcl.service.IZtBmclService;
+import org.jeecg.modules.bjConfig.ZtClcb.entity.ZtClcb;
+import org.jeecg.modules.bjConfig.ZtLxbm.entity.ZtLxbm;
+import org.jeecg.modules.bjConfig.ZtLxbm.service.IZtLxbmService;
+import org.jeecg.modules.bjConfig.ZtRcl.controller.ZtRclController;
+import org.jeecg.modules.bjConfig.ZtRcl.entity.ZtRcl;
+import org.jeecg.modules.bjConfig.ZtRcl.service.IZtRclService;
 import org.jeecg.modules.bjConfig.bjzcfy.service.BjftTypeServiceImpl;
 import org.jeecg.modules.bjConfig.rgcb.vo.Bmcl;
 import org.jeecg.modules.bjConfig.util.MatchPriority;
 import org.jeecg.modules.vlChat.util.ChatVoFactoryUtil;
 import org.jeecg.modules.vlChat.vo.TuzhiData;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * @Description: 表面处理成本
@@ -44,6 +56,14 @@ public class ZtBmclServiceImpl extends ServiceImpl<ZtBmclMapper, ZtBmcl> impleme
     @Autowired
     private BjftTypeServiceImpl bjftTypeService;
 
+
+    @Autowired
+    private IZtLxbmService ztLxbmService;
+
+    @Autowired
+    @Lazy
+    private IZtRclService ztRclService;
+
     /**
      * 表面处理类型
      * @param item
@@ -57,18 +77,34 @@ public class ZtBmclServiceImpl extends ServiceImpl<ZtBmclMapper, ZtBmcl> impleme
             return;
         }
         finish = finish.replaceAll("\\s", "");
-        QueryWrapper<ZtBmcl> queryWrapper = new QueryWrapper<>();
-        queryWrapper.lambda().eq(ZtBmcl::getName,finish);
-        ZtBmcl one = this.getOne(queryWrapper);
-        if (one==null){
-            // 这里没有证明库里面没有
-            one = new ZtBmcl();
-            one.setName(finish);
-            this.save(one);
+
+        List<ZtBmcl> bmclList = this.getBmclList();
+        // 获取相似度最高的材料
+        ZtBmcl bmclItem = ztLxbmService.getSimilarityBmcl(finish, bmclList, tuzhiData);
+        if (bmclItem==null){
+            // 如果没有有可能被分配到热处理了 因为图纸原因这两个可能混淆
+            List<ZtRcl> rclList = ztRclService.getRclList();
+            // 获取相似度最高的材料
+            ZtRcl rclItem = ztLxbmService.getSimilarityRcl(finish, rclList, tuzhiData);
+            if (rclItem!=null){
+                // 热处理
+                item.setRcl(rclItem.getId());
+            }
             return;
         }
+
+//        QueryWrapper<ZtBmcl> queryWrapper = new QueryWrapper<>();
+//        queryWrapper.lambda().eq(ZtBmcl::getName,finish);
+//        ZtBmcl one = this.getOne(queryWrapper);
+//        if (one==null){
+//            // 这里没有证明库里面没有
+//            one = new ZtBmcl();
+//            one.setName(finish);
+//            this.save(one);
+//            return;
+//        }
         // 设置匹配到的表面处理类型
-        item.setBmcl(one.getId());
+        item.setBmcl(bmclItem.getId());
     }
 
     /**
@@ -152,5 +188,24 @@ public class ZtBmclServiceImpl extends ServiceImpl<ZtBmclMapper, ZtBmcl> impleme
         ztFymxService.save(ztFymx);
         // 表面处理费用
         bjAllDataVo.setFymx(FyTypeEnum.BCF,ztFymx);
+    }
+
+
+    /**
+     * 获取表面处理 并且带别名的数据
+     * @return
+     */
+    @Override
+    public List<ZtBmcl> getBmclList() {
+        List<ZtBmcl> list = Optional.ofNullable(this.list()).orElse(new ArrayList<>());
+        // 材料id 列表
+        List<String> bmclIdList = list.stream().map(ZtBmcl::getId).collect(Collectors.toList());
+        // 获取数据
+        Map<String,List<ZtLxbm>> mapLxbm= ztLxbmService.getMapByTypeAndMainIds(BjlxEnum.BMCL,bmclIdList);
+        for (ZtBmcl item : list) {
+            List<ZtLxbm> lxbmList = Optional.ofNullable(mapLxbm.get(item.getId())).orElse(new ArrayList<>());
+            item.setLxbmList(lxbmList);
+        }
+        return list;
     }
 }
