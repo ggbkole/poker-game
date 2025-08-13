@@ -241,4 +241,32 @@ public class ZtLjbj implements Serializable {
 	}
 
 
+
+	/**
+	 * 获取厚度
+	 * @return
+	 */
+	public Double getHd(){
+		// 检查毛坯尺寸和密度是否存在
+		if (mpcc == null || mpcc.isEmpty() || clMd == null || clMd <= 0) {
+			return 0.0;
+		}
+		try {
+			// 解析尺寸字符串（格式：长x宽x高）
+			String[] dimensions = mpcc.split("x");
+			if (dimensions.length != 3) {
+				return 0.0;
+			}
+			// 将尺寸从毫米转换为厘米（1毫米=0.1厘米）
+			double length = Double.parseDouble(dimensions[0].trim()) * 0.1;
+			double width = Double.parseDouble(dimensions[1].trim()) * 0.1;
+			double height = Double.parseDouble(dimensions[2].trim()) * 0.1;
+			return Math.min(Math.min(length,width), height);
+		} catch (NumberFormatException e) {
+			// 尺寸格式错误时返回null
+			return 0.0;
+		}
+	}
+
+
 }

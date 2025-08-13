@@ -8,8 +8,10 @@ import org.jeecg.modules.ZtKhBj.entity.ZtFymx;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import org.jeecg.modules.ZtKhBj.service.IZtFymxService;
 import org.jeecg.modules.ZtKhBj.vo.BjAllDataVo;
+import org.jeecg.modules.bjConfig.ZtClcb.entity.ZtClJgmx;
 import org.jeecg.modules.bjConfig.ZtClcb.entity.ZtClcb;
 import org.jeecg.modules.bjConfig.ZtClcb.mapper.ZtClcbMapper;
+import org.jeecg.modules.bjConfig.ZtClcb.service.IZtClJgmxService;
 import org.jeecg.modules.bjConfig.ZtClcb.service.IZtClcbService;
 import org.jeecg.modules.bjConfig.ZtLxbm.entity.ZtLxbm;
 import org.jeecg.modules.bjConfig.ZtLxbm.service.IZtLxbmService;
@@ -29,6 +31,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * @Description: 材料成本
@@ -53,6 +56,9 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
 
     @Autowired
     private IZtLxbmService ztLxbmService;
+
+    @Autowired
+    private IZtClJgmxService ztClJgmxService;
 
     /**
      * 匹配材料成本 需要设置 材料 和密度
@@ -92,14 +98,16 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
         int px = bjAllDataVo.getIndex();
         bjAllDataVo.setIndex(px+1);
         if (StringUtils.isNotBlank(item.getCl()) ){
-            clItem = this.getById(item.getCl());
+            clItem = this.getInfoById(item.getCl());
         }
         bjAllDataVo.setTableData(FyTypeEnum.CLF,clItem);
         // 材料费 = 毛重(kg) × 含税单价(元/kg)
         Double hsdj = 0.0;
         String bz ="未匹配到对应的材料,无法计算材料成本！";
         if (clItem!=null){
-            hsdj = clItem.getHsdj();
+            // 根据尺寸去匹配含税单价
+            List<ZtClJgmx> clJgmxList = clItem.getClJgmxList();
+            hsdj = this.getHsdj(clJgmxList,item.getHd());
             item.setClMd(clItem.getMd());
             bz = "";
         }
@@ -135,6 +143,22 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
         bjAllDataVo.setFymx(FyTypeEnum.CLF,ztFymx);
     }
 
+    /**
+     * 根据厚度匹配 含税单价
+     * @param clJgmxList
+     * @param hd
+     * @return
+     */
+    private Double getHsdj(List<ZtClJgmx> clJgmxList, Double hd) {
+        clJgmxList = Optional.ofNullable(clJgmxList).orElse(new ArrayList<>());
+        for (ZtClJgmx ztClJgmx : clJgmxList) {
+            if (hd>=ztClJgmx.getZxHd() && hd <= ztClJgmx.getZdHd()){
+               return ztClJgmx.getHsdj();
+            }
+        }
+        return 0.0;
+    }
+
     @Override
     public String getCzlxByczmc(String clId) {
         ZtClcb clItem = this.getById(clId);
@@ -160,6 +184,21 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
     }
 
     @Override
+    public void setClJgmxList(List<ZtClcb> records) {
+        if (records==null || records.size()==0){
+            return;
+        }
+        // 材料id 列表
+        List<String> clIdList = records.stream().map(ZtClcb::getId).collect(Collectors.toList());
+
+        Map<String,List<ZtClJgmx>> mapList = ztClJgmxService.getMapByMainId(clIdList);
+        for (ZtClcb record : records) {
+            List<ZtClJgmx> ztClJgmxes = Optional.ofNullable( mapList.get(record.getId())).orElse(new ArrayList<>());
+            record.setClJgmxList(ztClJgmxes);
+        }
+    }
+
+    @Override
     public List<ZtClcb> getClbmList() {
         List<ZtClcb> list = this.list();
         this.setClbmList(list);
@@ -176,6 +215,71 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
     @Override
     public void myRemoveById(String id) {
         this.removeById(id);
+        // 删除别名
         ztLxbmService.removeByMainId(id);
+        // 删除掉规格价格表
+        ztClJgmxService.removeByMainId(id);
+    }
+
+    /**
+     * 获取详细信息
+     * @param id
+     * @return
+     */
+    @Override
+    public ZtClcb getInfoById(String id) {
+        ZtClcb byId = this.getById(id);
+        if (byId==null){
+            return null;
+        }
+        List<ZtClJgmx> list = ztClJgmxService.getListByMainId(id);
+        byId.setClJgmxList(list);
+        return byId;
+    }
+
+    /**
+     * 保存详细信息
+     * @param ztClcb
+     */
+    @Override
+    public Boolean saveInfo(ZtClcb ztClcb) {
+        boolean save = this.save(ztClcb);
+        if (!save) {
+            return false;
+        }
+        String mainId = ztClcb.getId();
+        List<ZtClJgmx> clJgmxList = ztClcb.getClJgmxList();
+        clJgmxList = Optional.ofNullable(clJgmxList).orElse(new ArrayList<>());
+        for (ZtClJgmx ztClJgmx : clJgmxList) {
+            ztClJgmx.setMainId(mainId);
+        }
+        ztClJgmxService.saveBatch(clJgmxList);
+        return true;
+    }
+
+    /**
+     * 更新材料信息
+     * @param ztClcb
+     * @return
+     */
+    @Override
+    public Boolean updateInfoById(ZtClcb ztClcb) {
+        String mainId = ztClcb.getId();
+        if (StringUtils.isBlank(mainId)){
+            return false;
+        }
+        boolean b = this.updateById(ztClcb);
+        if (!b) {
+            return false;
+        }
+        ztClJgmxService.removeByMainId(mainId);
+        List<ZtClJgmx> clJgmxList = ztClcb.getClJgmxList();
+        if (!clJgmxList.isEmpty()){
+            for (ZtClJgmx ztClJgmx : clJgmxList) {
+                ztClJgmx.setMainId(mainId);
+            }
+            ztClJgmxService.saveOrUpdateBatch(clJgmxList);
+        }
+        return true;
     }
 }
