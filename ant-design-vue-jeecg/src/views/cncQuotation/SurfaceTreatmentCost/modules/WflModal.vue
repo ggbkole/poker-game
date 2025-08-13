@@ -17,7 +17,6 @@
     :footer="null"
   >
     <div style="display: flex; justify-content: space-between">
-      <!-- :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange }" -->
       <div style="padding-top: 20px; width: 43%">
         <div style="display: flex; justify-content: space-between; gap: 12px">
           <j-dict-select-tag
@@ -31,6 +30,7 @@
           <j-input style="flex: 1" placeholder="输入关键词模糊查询" v-model="queryParam[keyWord]"></j-input>
           <a-button icon="search" @click="loadData()"> 搜索 </a-button>
         </div>
+
         <a-table
           style="margin-top: 18px"
           ref="table"
@@ -39,14 +39,14 @@
           bordered
           rowKey="id"
           :columns="columns"
-          :row-selection="rowSelection"
           :dataSource="dataSource"
           :pagination="ipagination"
           :loading="loading"
           :rowClassName="rowClassName"
           class="j-table-force-nowrap"
           @change="handleTableChange"
-          :customRow="customRowHandler"
+          :rowSelection="{ selectedRowKeys: selectedRowKeys,  type: 'radio' }"
+          :customRow="customRow"
         >
         </a-table>
       </div>
@@ -152,15 +152,6 @@ export default {
     },
   },
   computed: {
-    rowSelection() {
-      return {
-        type: 'radio',
-        selectedRowKeys: this.selectedRowKeys,
-        onChange: (keys) => {
-          this.selectedRowKeys = keys
-        },
-      }
-    },
     columns() {
       return this.columnsMap[this.type]
     },
@@ -357,8 +348,16 @@ export default {
     }
   },
   methods: {
-    onSearch(val) {
-      console.log('val', val)
+    customRow(record){
+      return {
+        on: {
+          click: () => {
+            // 行点击时，联动表格选中效果
+            this.selectedRowKeys = [record.id]
+            this.selectionRows = [record]
+          },
+        },
+      } 
     },
     confirm(record) {
       console.log('record', record)
@@ -420,6 +419,7 @@ export default {
         this.$message.warning('目标记录缺少ID')
         return
       }
+      // this.$message.success('成功')
       const payload = { ...aliasRecord, mainId: target.id }
       httpAction('/ZtLxbm/ztLxbm/edit', payload, 'put')
         .then((res) => {
@@ -436,20 +436,7 @@ export default {
     rowClassName(record) {
       return this.selectedRowKeys.includes(record.key) ? 'my-selected-row' : ''
     },
-    // 表格行事件：点击行 -> 触发 review
-    customRowHandler(record) {
-      return {
-        on: {
-          click: () => {
-            // 行点击时，联动表格选中效果
-            this.selectedRowKeys = [record.id]
-            this.selectionRows = [record]
-            // this.onRowClick(record)
-          },
-        },
-      }
-    },
-
+   
     init() {
       this.queryParam = {}
       this.selectionRows = []
