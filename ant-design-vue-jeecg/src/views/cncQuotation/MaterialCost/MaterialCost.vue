@@ -14,6 +14,7 @@
         <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
         <a-button type="primary" icon="download" @click="handleExportXls('材料成本')">导出</a-button>
         <a-upload
+          v-if="username === 'kfadmin'"
           name="file"
           :showUploadList="false"
           :multiple="false"
@@ -33,10 +34,10 @@
           <a-menu slot="overlay">
             <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />删除</a-menu-item>
           </a-menu>
-          <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down"/></a-button>
+          <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
         </a-dropdown>
       </div>
-      <div style="display: flex;align-items: center;">
+      <div style="display: flex; align-items: center">
         <a-button type="primary" @click="handleUnClassified">未分类别名数据</a-button>
         <RightAction></RightAction>
       </div>
@@ -44,7 +45,7 @@
 
     <!-- table区域-begin -->
     <div>
-      <div class="ant-alert ant-alert-info" style="margin-bottom: 16px;">
+      <div class="ant-alert ant-alert-info" style="margin-bottom: 16px">
         <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
         <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
         >项
@@ -69,21 +70,48 @@
           <div v-html="text"></div>
         </template>
         <template slot="imgSlot" slot-scope="text, record">
-          <span v-if="!text" style="font-size: 12px;font-style: italic;">无图片</span>
+          <span v-if="!text" style="font-size: 12px; font-style: italic">无图片</span>
           <img
             v-else
             :src="getImgView(text)"
             :preview="record.id"
             height="25px"
             alt=""
-            style="max-width:80px;font-size: 12px;font-style: italic;"
+            style="max-width: 80px; font-size: 12px; font-style: italic"
           />
         </template>
         <template slot="fileSlot" slot-scope="text">
-          <span v-if="!text" style="font-size: 12px;font-style: italic;">无文件</span>
+          <span v-if="!text" style="font-size: 12px; font-style: italic">无文件</span>
           <a-button v-else :ghost="true" type="primary" icon="download" size="small" @click="downloadFile(text)">
             下载
           </a-button>
+        </template>
+
+        <template slot="price" slot-scope="text, record">
+          <template v-if="record.clJgmxList">
+            <div
+              v-for="(item, index) in record.clJgmxList"
+              :key="item.id"
+              :style="{ borderBottom: '1px solid #e8e8e8' }"
+              :class="{ border_bottom: index === record.clJgmxList.length - 1 }"
+            >
+              {{ item.hsdj }}
+            </div>
+          </template>
+        </template>
+
+        <template slot="clJgmxList" slot-scope="text, record">
+          <template v-if="text">
+            <div
+              v-for="(item, index) in text"
+              :key="item.id"
+              :style="{ borderBottom: '1px solid #e8e8e8' }"
+              :class="{ border_bottom: index === text.length - 1 }"
+            >
+              {{ item.zxHd }}~
+              {{ item.zdHd }}
+            </div>
+          </template>
         </template>
 
         <span slot="action" slot-scope="text, record">
@@ -91,7 +119,7 @@
 
           <a-divider type="vertical" />
           <a-dropdown>
-            <a class="ant-dropdown-link">更多 <a-icon type="down"/></a>
+            <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
             <a-menu slot="overlay">
               <a-menu-item>
                 <a @click="review(record)">查看别名</a>
@@ -130,7 +158,7 @@
       @close="aliasVisible = false"
       destroyOnClose
     >
-      <a-button type="primary" @click="handleAddAlias" style="margin-bottom: 10px;">新增</a-button>
+      <a-button type="primary" @click="handleAddAlias" style="margin-bottom: 10px">新增</a-button>
       <a-table
         :columns="aliasColumns"
         :dataSource="aliasData"
@@ -151,7 +179,7 @@
               size="small"
             />
           </div>
-          <div v-else @click="startNameEdit(record)" style="cursor: pointer; padding: 4px;">
+          <div v-else @click="startNameEdit(record)" style="cursor: pointer; padding: 4px">
             {{ record.name }}
           </div>
         </template>
@@ -169,7 +197,7 @@ import { mixinDevice } from '@/utils/mixin'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 import ZtClcbModal from './modules/ZtClcbModal'
 import RightAction from './modules/RightAction'
-import WflModal from '@views/cncQuotation/SurfaceTreatmentCost/modules/WflModal'
+import WflModal from '@views/cncQuotation/SurfaceTreatmentCost/modules/WflModal.vue'
 import { getAction, putAction, httpAction, deleteAction } from '@api/manage'
 
 export default {
@@ -178,7 +206,7 @@ export default {
   components: {
     ZtClcbModal,
     WflModal,
-    RightAction
+    RightAction,
   },
   data() {
     return {
@@ -191,49 +219,61 @@ export default {
           key: 'rowIndex',
           width: 60,
           align: 'center',
-          customRender: function(t, r, index) {
+          customRender: function (t, r, index) {
             return parseInt(index) + 1
-          }
+          },
         },
         {
           title: '材质类型',
           align: 'center',
-          dataIndex: 'czlx'
+          dataIndex: 'czlx',
         },
         {
           title: '材质名称',
           align: 'center',
-          dataIndex: 'czmc'
+          dataIndex: 'czmc',
         },
         {
           title: '关键词',
           align: 'center',
-          dataIndex: 'keyWord'
+          dataIndex: 'keyWord',
         },
         {
           title: '密度(g/ cm³)',
           align: 'center',
-          dataIndex: 'md'
+          dataIndex: 'md',
         },
         {
-          title: '加工难度系数',
+          title: '厚度(mm)',
           align: 'center',
-          dataIndex: 'jgxs'
+          dataIndex: 'clJgmxList',
+          scopedSlots: { customRender: 'clJgmxList' },
         },
         {
-          title: '含税单价 (元/kg)',
+          title: '价格(元)',
           align: 'center',
-          dataIndex: 'hsdj'
+          dataIndex: 'price',
+          scopedSlots: { customRender: 'price' },
         },
-        {
-          title: '废料回收单价(元/kg)',
-          align: 'center',
-          dataIndex: 'flhsDj'
-        },
+        // {
+        //   title: '加工难度系数',
+        //   align: 'center',
+        //   dataIndex: 'jgxs',
+        // },
+        // {
+        //   title: '含税单价 (元/kg)',
+        //   align: 'center',
+        //   dataIndex: 'hsdj',
+        // },
+        // {
+        //   title: '废料回收单价(元/kg)',
+        //   align: 'center',
+        //   dataIndex: 'flhsDj',
+        // },
         {
           title: '真实加工时长系数',
           align: 'center',
-          dataIndex: 'zsjgccXs'
+          dataIndex: 'zsjgccXs',
         },
         {
           title: '操作',
@@ -241,15 +281,15 @@ export default {
           align: 'center',
           fixed: 'right',
           width: 147,
-          scopedSlots: { customRender: 'action' }
-        }
+          scopedSlots: { customRender: 'action' },
+        },
       ],
       url: {
         list: '/ZtClcb/ztClcb/list',
         delete: '/ZtClcb/ztClcb/delete',
         deleteBatch: '/ZtClcb/ztClcb/deleteBatch',
         exportXlsUrl: '/ZtClcb/ztClcb/exportXls',
-        importExcelUrl: 'ZtClcb/ztClcb/importExcel'
+        importExcelUrl: 'ZtClcb/ztClcb/importExcel',
       },
       dictOptions: {},
       superFieldList: [],
@@ -269,7 +309,7 @@ export default {
         },
         showQuickJumper: true,
         showSizeChanger: true,
-        total: 0
+        total: 0,
       },
       aliasColumns: [
         {
@@ -278,24 +318,27 @@ export default {
           key: 'rowIndex',
           width: 60,
           align: 'center',
-          customRender: function(t, r, index) {
+          customRender: function (t, r, index) {
             return parseInt(index) + 1
-          }
+          },
         },
         // { title: '类型', align: 'center', dataIndex: 'type_dictText' },
         { title: '名称', align: 'center', dataIndex: 'name', scopedSlots: { customRender: 'name' } },
 
-        { title: '操作', align: 'center', dataIndex: 'aliasAction', scopedSlots: { customRender: 'aliasAction' } }
-      ]
+        { title: '操作', align: 'center', dataIndex: 'aliasAction', scopedSlots: { customRender: 'aliasAction' } },
+      ],
     }
   },
   created() {
     this.getSuperFieldList()
   },
   computed: {
-    importExcelUrl: function() {
+    importExcelUrl: function () {
       return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
-    }
+    },
+    username() {
+      return this.$store.state.user.info.username
+    },
   },
   methods: {
     handleAddAlias() {
@@ -303,11 +346,11 @@ export default {
         '/ZtLxbm/ztLxbm/add',
         {
           type: 'cl',
-          mainId: this.aliasMainId
+          mainId: this.aliasMainId,
         },
         'post'
       )
-        .then(res => {
+        .then((res) => {
           if (res.success) {
             this.$message.success(res.message)
             // 重新加载列表
@@ -336,9 +379,9 @@ export default {
       this.$confirm({
         title: '确认删除',
         content: '是否删除选中数据?',
-        onOk: function() {
+        onOk: function () {
           deleteAction('/ZtLxbm/ztLxbm/deleteBatch', { ids: row.id })
-            .then(res => {
+            .then((res) => {
               if (res.success) {
                 //重新计算分页问题
                 that.fetchAliasList(1)
@@ -347,7 +390,7 @@ export default {
               }
             })
             .finally(() => {})
-        }
+        },
       })
     },
 
@@ -373,10 +416,10 @@ export default {
       const params = {
         pageNo: Number(pageNo || this.aliasPagination.current || 1),
         pageSize: Number(this.aliasPagination.pageSize || 10),
-        mainId: this.aliasMainId
+        mainId: this.aliasMainId,
       }
       return getAction('/ZtLxbm/ztLxbm/list?column=createTime&order=desc', params)
-        .then(res => {
+        .then((res) => {
           if (res && res.success) {
             const result = res.result || {}
             const list = result.records || result || []
@@ -384,7 +427,7 @@ export default {
             this.aliasPagination = {
               ...this.aliasPagination,
               current: result.current,
-              total: result.total || this.aliasData.length || 0
+              total: result.total || this.aliasData.length || 0,
             }
           } else {
             this.aliasData = []
@@ -431,11 +474,11 @@ export default {
 
       const payload = {
         id: record.id,
-        name: this.editingName.trim()
+        name: this.editingName.trim(),
       }
 
       putAction('/ZtLxbm/ztLxbm/edit', payload)
-        .then(res => {
+        .then((res) => {
           if (res && res.success) {
             this.$message.success('名称修改成功')
             // 更新本地数据
@@ -464,8 +507,8 @@ export default {
       fieldList.push({ type: 'double', value: 'flhsDj', text: '废料回收单价(元/kg)', dictCode: '' })
       fieldList.push({ type: 'double', value: 'zsjgccXs', text: '真实加工时长系数', dictCode: '' })
       this.superFieldList = fieldList
-    }
-  }
+    },
+  },
 }
 </script>
 <style scoped>
@@ -475,5 +518,14 @@ export default {
   justify-content: space-between !important;
   align-items: center;
   margin-bottom: 10px;
+}
+/deep/ .ant-table-row-level-0 > td:nth-child(7) {
+  padding: 0 !important;
+}
+/deep/ .ant-table-row-level-0 > td:nth-child(8) {
+  padding: 0 !important;
+}
+.border_bottom {
+  border-bottom: none !important;
 }
 </style>
