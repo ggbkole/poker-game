@@ -169,7 +169,7 @@ import { mixinDevice } from '@/utils/mixin'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 import ZtClcbModal from './modules/ZtClcbModal'
 import RightAction from './modules/RightAction'
-import WflModal from '@views/cncQuotation/SurfaceTreatmentCost/modules/WflModal'
+import WflModal from '@views/cncQuotation/SurfaceTreatmentCost/modules/WflModal.vue'
 import { getAction, putAction, httpAction, deleteAction } from '@api/manage'
 
 export default {

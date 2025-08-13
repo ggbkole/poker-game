@@ -7,7 +7,7 @@
     :bodyStyle="{
       height: 'calc(100vh - 100px)',
       overflowY: 'auto',
-      padding: '0 24px'
+      padding: '0 24px',
     }"
     :dialog-style="{ top: '20px' }"
     @ok="handleOk"
@@ -16,25 +16,23 @@
     cancelText="关闭"
     :footer="null"
   >
-    <div style="display: flex;justify-content: space-between;">
+    <div style="display: flex; justify-content: space-between">
       <!-- :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange }" -->
-      <div style="padding-top: 20px;width: 43%;">
-        <div style="display: flex;justify-content: space-between;gap:12px;">
+      <div style="padding-top: 20px; width: 43%">
+        <div style="display: flex; justify-content: space-between; gap: 12px">
           <j-dict-select-tag
             v-if="dictCodeName"
-            style="flex: 1;"
+            style="flex: 1"
             type="list"
             v-model="queryParam[dictCodeValue]"
             :dictCode="dictCodeName"
             placeholder="请选择类型"
           />
-          <j-input style="flex: 1;" placeholder="输入关键词模糊查询" v-model="queryParam[keyWord]"></j-input>
-          <a-button icon="search" @click="loadData()">
-            搜索
-          </a-button>
+          <j-input style="flex: 1" placeholder="输入关键词模糊查询" v-model="queryParam[keyWord]"></j-input>
+          <a-button icon="search" @click="loadData()"> 搜索 </a-button>
         </div>
         <a-table
-          style="margin-top: 18px;"
+          style="margin-top: 18px"
           ref="table"
           size="middle"
           :scroll="{ x: true }"
@@ -54,18 +52,17 @@
       </div>
       <div class="right-panel">
         <!-- :key="activeTabKey" -->
-        <a-tabs :animated="false" :default-active-key="activeTabKey" @change="handleTabChange">
-          <a-tab-pane key="1">
-            <span slot="tab">
-              未分类数据
-            </span>
-          </a-tab-pane>
-          <a-tab-pane key="0">
-            <span slot="tab">
-              不识别
-            </span>
-          </a-tab-pane>
-        </a-tabs>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10%">
+          <a-tabs style="flex: 1" :animated="false" :default-active-key="activeTabKey" @change="handleTabChange">
+            <a-tab-pane key="1">
+              <span slot="tab"> 未分类数据 </span>
+            </a-tab-pane>
+            <a-tab-pane key="0">
+              <span slot="tab"> 不识别 </span>
+            </a-tab-pane>
+          </a-tabs>
+          <a-button v-if="activeTabKey === '1'" @click="handleExportXls"> 导出 </a-button>
+        </div>
         <div class="table-container">
           <a-table
             ref="table"
@@ -80,18 +77,18 @@
             class="j-table-force-nowrap"
             @change="handleTableChange2"
           >
-            <div style="display: flex;justify-content: center;" slot="tp" slot-scope="text, record">
+            <div style="display: flex; justify-content: center" slot="tp" slot-scope="text, record">
               <div class="file_img">
-                <span v-if="!record && !record" style="font-size: 12px;font-style: italic;">无图片</span>
+                <span v-if="!record.tp" style="font-size: 12px; font-style: italic">无图片</span>
                 <!-- @click="lookPdf(getImgView(record.twoDFile))" -->
                 <img
+                  v-else
                   class="img"
                   @click="
                     $viewerApi({
-                      images: [getImgView(record.tp)]
+                      images: [getImgView(record.tp)],
                     })
                   "
-                  v-else
                   :src="getImgView(record.tp)"
                   height="100%"
                   alt=""
@@ -127,7 +124,7 @@
 <script>
 import { mixinDevice } from '@/utils/mixin'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
-import { getAction, putAction, httpAction, deleteAction } from '@api/manage'
+import { getAction, putAction, httpAction, deleteAction, downFile } from '@api/manage'
 export default {
   name: 'WflModal',
   mixins: [JeecgListMixin, mixinDevice],
@@ -135,33 +132,33 @@ export default {
   props: {
     type: {
       type: String,
-      default: () => 'bmcl'
+      default: () => 'bmcl',
     },
     listUrl: {
       type: String,
-      default: () => ''
+      default: () => '',
     },
     keyWord: {
       type: String,
-      default: () => 'name'
+      default: () => 'name',
     },
     dictCodeName: {
       type: String,
-      default: () => ''
+      default: () => '',
     },
     dictCodeValue: {
       type: String,
-      default: () => ''
-    }
+      default: () => '',
+    },
   },
   computed: {
     rowSelection() {
       return {
         type: 'radio',
         selectedRowKeys: this.selectedRowKeys,
-        onChange: keys => {
+        onChange: (keys) => {
           this.selectedRowKeys = keys
-        }
+        },
       }
     },
     columns() {
@@ -178,13 +175,13 @@ export default {
             key: 'rowIndex',
             width: 60,
             align: 'center',
-            customRender: function(t, r, index) {
+            customRender: function (t, r, index) {
               return parseInt(index) + 1
-            }
+            },
           },
           { title: '名称', width: 170, align: 'center', dataIndex: 'name', scopedSlots: { customRender: 'name' } },
           { title: '图纸', width: 80, align: 'center', dataIndex: 'tp', scopedSlots: { customRender: 'tp' } },
-          { title: '是否识别', width: 50, align: 'center', dataIndex: 'hasSb', scopedSlots: { customRender: 'hasSb' } }
+          { title: '是否识别', width: 50, align: 'center', dataIndex: 'hasSb', scopedSlots: { customRender: 'hasSb' } },
         ]
       } else {
         // 未分类数据tab - 使用原aliasColumns配置（有操作列）
@@ -195,9 +192,9 @@ export default {
             key: 'rowIndex',
             width: 60,
             align: 'center',
-            customRender: function(t, r, index) {
+            customRender: function (t, r, index) {
               return parseInt(index) + 1
-            }
+            },
           },
           // { title: '类型', align: 'center', dataIndex: 'type_dictText' },
           { title: '名称', width: 200, align: 'center', dataIndex: 'name', scopedSlots: { customRender: 'name' } },
@@ -209,11 +206,11 @@ export default {
             align: 'center',
             // fixed: 'right',
             width: 140,
-            scopedSlots: { customRender: 'action' }
-          }
+            scopedSlots: { customRender: 'action' },
+          },
         ]
       }
-    }
+    },
   },
   data() {
     return {
@@ -222,6 +219,11 @@ export default {
       visible: false,
       disableSubmit: false,
       disableMixinCreated: true,
+      fileTypeMap: {
+        cl: '材料成本-',
+        bmcl: '表面处理成本-',
+        rcl: '热处理成本-',
+      },
       columnsMap: {
         cl: [
           {
@@ -230,26 +232,26 @@ export default {
             key: 'rowIndex',
             width: 60,
             align: 'center',
-            customRender: function(t, r, index) {
+            customRender: function (t, r, index) {
               return parseInt(index) + 1
-            }
+            },
           },
           {
             title: '材质类型',
             align: 'center',
             dataIndex: 'czlx',
-            customRender: text => {
+            customRender: (text) => {
               return <JEllipsis value={text} length={10} />
-            }
+            },
           },
           {
             title: '材质名称',
             align: 'center',
             dataIndex: 'czmc',
-            customRender: text => {
+            customRender: (text) => {
               return <JEllipsis value={text} length={10} />
-            }
-          }
+            },
+          },
           // {
           //   title: '关键词',
           //   align: 'center',
@@ -266,26 +268,26 @@ export default {
             key: 'rowIndex',
             width: 60,
             align: 'center',
-            customRender: function(t, r, index) {
+            customRender: function (t, r, index) {
               return parseInt(index) + 1
-            }
+            },
           },
           {
             title: '表面处理类型',
             align: 'center',
             dataIndex: 'type',
-            customRender: text => {
+            customRender: (text) => {
               return <JEllipsis value={text} length={10} />
-            }
+            },
           },
           {
             title: '表面处理名称',
             align: 'center',
             dataIndex: 'name',
-            customRender: text => {
+            customRender: (text) => {
               return <JEllipsis value={text} length={10} />
-            }
-          }
+            },
+          },
           // {
           //   title: '关键词',
           //   align: 'center',
@@ -299,32 +301,32 @@ export default {
             key: 'rowIndex',
             width: 60,
             align: 'center',
-            customRender: function(t, r, index) {
+            customRender: function (t, r, index) {
               return parseInt(index) + 1
-            }
+            },
           },
           {
             title: '表面处理类型',
             align: 'center',
             dataIndex: 'type',
-            customRender: text => {
+            customRender: (text) => {
               return <JEllipsis value={text} length={10} />
-            }
+            },
           },
           {
             title: '表面处理名称',
             align: 'center',
             dataIndex: 'name',
-            customRender: text => {
+            customRender: (text) => {
               return <JEllipsis value={text} length={10} />
-            }
-          }
+            },
+          },
           // {
           //   title: '关键词',
           //   align: 'center',
           //   dataIndex: 'keyWord'
           // }
-        ]
+        ],
       },
       // Tab相关状态
       activeTabKey: '1',
@@ -332,7 +334,7 @@ export default {
       url: {
         list: this.listUrl,
         // 不识别接口
-        list2: '/ZtLxbm/ztLxbm/list'
+        list2: '/ZtLxbm/ztLxbm/list',
       },
       // 别名相关状态（用于根据表格行拉取并驱动右侧穿梭框）
       aliasMainId: null,
@@ -350,8 +352,8 @@ export default {
         },
         showQuickJumper: true,
         showSizeChanger: true,
-        total: 0
-      }
+        total: 0,
+      },
     }
   },
   methods: {
@@ -362,7 +364,7 @@ export default {
       console.log('record', record)
       const payload = { ...record, hasSb: '0' }
       httpAction('/ZtLxbm/ztLxbm/edit', payload, 'put')
-        .then(res => {
+        .then((res) => {
           if (res && res.success) {
             this.$message.success('添加成功')
             // 重新获取当前tab的数据
@@ -374,7 +376,7 @@ export default {
         .catch(() => this.$message.error('请求失败'))
     },
     deleteItem(record) {
-      deleteAction('ZtLxbm/ztLxbm/delete', { id: record.id }).then(res => {
+      deleteAction('ZtLxbm/ztLxbm/delete', { id: record.id }).then((res) => {
         if (res.success) {
           // 重新获取当前tab的数据
           this.$message.success('删除成功')
@@ -420,7 +422,7 @@ export default {
       }
       const payload = { ...aliasRecord, mainId: target.id }
       httpAction('/ZtLxbm/ztLxbm/edit', payload, 'put')
-        .then(res => {
+        .then((res) => {
           if (res && res.success) {
             this.$message.success('添加成功')
             // 重新获取当前tab的数据
@@ -443,8 +445,8 @@ export default {
             this.selectedRowKeys = [record.id]
             this.selectionRows = [record]
             // this.onRowClick(record)
-          }
-        }
+          },
+        },
       }
     },
 
@@ -462,7 +464,7 @@ export default {
       const params = {
         pageNo: Number(pageNo || this.wflPagination.current || 1),
         pageSize: Number(this.wflPagination.pageSize || 10),
-        type: this.type
+        type: this.type,
       }
 
       // 根据当前选中的tab选择不同的接口
@@ -478,7 +480,7 @@ export default {
 
       this.aliasLoading = true
       getAction(apiUrl + '?column=createTime&order=desc', params)
-        .then(res => {
+        .then((res) => {
           if (res && res.success) {
             const result = res.result || {}
             const list = result.records || result || []
@@ -488,7 +490,7 @@ export default {
             this.wflPagination = {
               ...this.wflPagination,
               current: result.current || pageNo,
-              total: result.total || this.wflData.length || 0
+              total: result.total || this.wflData.length || 0,
             }
             console.log('wflPagination', this.wflPagination)
             console.log('wflData', this.wflData)
@@ -498,7 +500,7 @@ export default {
             if (res && res.message) this.$message.warning(res.message)
           }
         })
-        .catch(err => {
+        .catch((err) => {
           console.error('获取数据失败:', err)
           this.wflData = []
           this.$message.error('获取数据失败')
@@ -527,8 +529,49 @@ export default {
     },
     handleCancel() {
       this.close()
-    }
-  }
+    },
+    // 导出功能
+    handleExportXls() {
+      const fileName = this.activeTabKey === '0' ? '不识别数据' : '未分类数据'
+
+      // 构建导出参数
+      const params = {
+        type: this.type,
+        hasSb: this.activeTabKey,
+        exportFields: 'type,name',
+        column: 'createTime',
+        order: 'desc',
+      }
+
+      console.log('导出参数', params)
+
+      downFile('/ZtLxbm/ztLxbm/wflExportXls', params, 'get')
+        .then((data) => {
+          if (!data) {
+            this.$message.warning('文件下载失败')
+            return
+          }
+
+          if (typeof window.navigator.msSaveBlob !== 'undefined') {
+            window.navigator.msSaveBlob(new Blob([data], { type: 'application/vnd.ms-excel' }), fileName + '.xls')
+          } else {
+            let url = window.URL.createObjectURL(new Blob([data], { type: 'application/vnd.ms-excel' }))
+            let link = document.createElement('a')
+            link.style.display = 'none'
+            link.href = url
+            link.setAttribute('download', this.fileTypeMap[this.type] + fileName + '.xls')
+            document.body.appendChild(link)
+            link.click()
+            document.body.removeChild(link) // 下载完成移除元素
+            window.URL.revokeObjectURL(url) // 释放掉blob对象
+          }
+        })
+        .catch((error) => {
+          console.error('导出失败:', error)
+          this.$message.error('导出失败')
+        })
+    },
+  },
 }
 </script>
 
