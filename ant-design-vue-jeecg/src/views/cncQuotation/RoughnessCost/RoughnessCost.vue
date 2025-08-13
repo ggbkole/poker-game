@@ -13,6 +13,7 @@
       <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
       <a-button type="primary" icon="download" @click="handleExportXls('粗糙度成本')">导出</a-button>
       <a-upload
+        v-if="username === whiteName"
         name="file"
         :showUploadList="false"
         :multiple="false"
@@ -32,13 +33,13 @@
         <a-menu slot="overlay">
           <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />删除</a-menu-item>
         </a-menu>
-        <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down"/></a-button>
+        <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
       </a-dropdown>
     </div>
 
     <!-- table区域-begin -->
     <div>
-      <div class="ant-alert ant-alert-info" style="margin-bottom: 16px;">
+      <div class="ant-alert ant-alert-info" style="margin-bottom: 16px">
         <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
         <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
         >项
@@ -63,18 +64,18 @@
           <div v-html="text"></div>
         </template>
         <template slot="imgSlot" slot-scope="text, record">
-          <span v-if="!text" style="font-size: 12px;font-style: italic;">无图片</span>
+          <span v-if="!text" style="font-size: 12px; font-style: italic">无图片</span>
           <img
             v-else
             :src="getImgView(text)"
             :preview="record.id"
             height="25px"
             alt=""
-            style="max-width:80px;font-size: 12px;font-style: italic;"
+            style="max-width: 80px; font-size: 12px; font-style: italic"
           />
         </template>
         <template slot="fileSlot" slot-scope="text">
-          <span v-if="!text" style="font-size: 12px;font-style: italic;">无文件</span>
+          <span v-if="!text" style="font-size: 12px; font-style: italic">无文件</span>
           <a-button v-else :ghost="true" type="primary" icon="download" size="small" @click="downloadFile(text)">
             下载
           </a-button>
@@ -85,7 +86,7 @@
 
           <a-divider type="vertical" />
           <a-dropdown>
-            <a class="ant-dropdown-link">更多 <a-icon type="down"/></a>
+            <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
             <a-menu slot="overlay">
               <a-menu-item>
                 <a @click="handleDetail(record)">详情</a>
@@ -110,15 +111,16 @@ import '@/assets/less/TableExpand.less'
 import { mixinDevice } from '@/utils/mixin'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 import ZtCcdModal from './modules/ZtCcdModal'
-
+import { whiteName } from '@/utils/util'
 export default {
   name: 'ZtCcdList',
   mixins: [JeecgListMixin, mixinDevice],
   components: {
-    ZtCcdModal
+    ZtCcdModal,
   },
   data() {
     return {
+      whiteName,
       description: '粗糙度成本管理页面',
       // 表头
       columns: [
@@ -128,19 +130,19 @@ export default {
           key: 'rowIndex',
           width: 60,
           align: 'center',
-          customRender: function(t, r, index) {
+          customRender: function (t, r, index) {
             return parseInt(index) + 1
-          }
+          },
         },
         {
           title: '粗糙度类型',
           align: 'center',
-          dataIndex: 'type'
+          dataIndex: 'type',
         },
         {
           title: '粗糙度系数',
           align: 'center',
-          dataIndex: 'xs'
+          dataIndex: 'xs',
         },
         {
           title: '操作',
@@ -148,27 +150,30 @@ export default {
           align: 'center',
           fixed: 'right',
           width: 147,
-          scopedSlots: { customRender: 'action' }
-        }
+          scopedSlots: { customRender: 'action' },
+        },
       ],
       url: {
         list: '/ZtCcd/ztCcd/list',
         delete: '/ZtCcd/ztCcd/delete',
         deleteBatch: '/ZtCcd/ztCcd/deleteBatch',
         exportXlsUrl: '/ZtCcd/ztCcd/exportXls',
-        importExcelUrl: 'ZtCcd/ztCcd/importExcel'
+        importExcelUrl: 'ZtCcd/ztCcd/importExcel',
       },
       dictOptions: {},
-      superFieldList: []
+      superFieldList: [],
     }
   },
   created() {
     this.getSuperFieldList()
   },
   computed: {
-    importExcelUrl: function() {
+    importExcelUrl: function () {
       return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
-    }
+    },
+    username() {
+      return this.$store.state.user.info.username
+    },
   },
   methods: {
     initDictConfig() {},
@@ -177,8 +182,8 @@ export default {
       fieldList.push({ type: 'string', value: 'type', text: '粗糙度类型', dictCode: '' })
       fieldList.push({ type: 'double', value: 'xs', text: '粗糙度系数', dictCode: '' })
       this.superFieldList = fieldList
-    }
-  }
+    },
+  },
 }
 </script>
 <style scoped>

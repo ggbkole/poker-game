@@ -14,6 +14,7 @@
         <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
         <a-button type="primary" icon="download" @click="handleExportXls('表面处理成本')">导出</a-button>
         <a-upload
+          v-if="username === whiteName"
           name="file"
           :showUploadList="false"
           :multiple="false"
@@ -33,7 +34,7 @@
           <a-menu slot="overlay">
             <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />删除</a-menu-item>
           </a-menu>
-          <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down"/></a-button>
+          <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
         </a-dropdown>
       </div>
       <div class="right">
@@ -45,18 +46,18 @@
 
     <!-- table区域-begin -->
     <div>
-      <div class="ant-alert ant-alert-warning" style="margin-bottom: 16px;">
+      <div class="ant-alert ant-alert-warning" style="margin-bottom: 16px">
         <div class="Cost_tips">
           <p>规则：</p>
-          <p style="padding-left: 10px;">
+          <p style="padding-left: 10px">
             <span class="Cost_label">优先：</span>
             <span class="Cost_bold"> 按面积核算的成本单价(元/dm²)</span> 有值按照这个算
           </p>
-          <p style="padding-left: 10px;">
+          <p style="padding-left: 10px">
             <span class="Cost_label">其次：</span>
             毛重 > 配置的重量按 <span class="Cost_bold">按重量核算的成本单价(元/kg)</span>
           </p>
-          <p style="padding-left: 10px;">
+          <p style="padding-left: 10px">
             <span class="Cost_label">否则：</span>
             按照
             <span class="Cost_bold">按数量核算的成本单价（元/件）</span>算
@@ -68,7 +69,7 @@
         <a style="margin-left: 24px" @click="onClearSelected">清空</a> -->
       </div>
 
-      <div class="ant-alert ant-alert-info" style="margin-bottom: 16px;">
+      <div class="ant-alert ant-alert-info" style="margin-bottom: 16px">
         <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
         <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
         >项
@@ -93,18 +94,18 @@
           <div v-html="text"></div>
         </template>
         <template slot="imgSlot" slot-scope="text, record">
-          <span v-if="!text" style="font-size: 12px;font-style: italic;">无图片</span>
+          <span v-if="!text" style="font-size: 12px; font-style: italic">无图片</span>
           <img
             v-else
             :src="getImgView(text)"
             :preview="record.id"
             height="25px"
             alt=""
-            style="max-width:80px;font-size: 12px;font-style: italic;"
+            style="max-width: 80px; font-size: 12px; font-style: italic"
           />
         </template>
         <template slot="fileSlot" slot-scope="text">
-          <span v-if="!text" style="font-size: 12px;font-style: italic;">无文件</span>
+          <span v-if="!text" style="font-size: 12px; font-style: italic">无文件</span>
           <a-button v-else :ghost="true" type="primary" icon="download" size="small" @click="downloadFile(text)">
             下载
           </a-button>
@@ -115,7 +116,7 @@
 
           <a-divider type="vertical" />
           <a-dropdown>
-            <a class="ant-dropdown-link">更多 <a-icon type="down"/></a>
+            <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
             <a-menu slot="overlay">
               <a-menu-item>
                 <a @click="review(record)">查看别名</a>
@@ -140,7 +141,7 @@
     <a-modal v-model="visible" title="编辑" @ok="submit">
       <div class="input-group">
         重量
-        <a-input-number size="large" :step="1" style="width: 100px;" id="inputNumber" v-model="formData.zl" :min="0" />
+        <a-input-number size="large" :step="1" style="width: 100px" id="inputNumber" v-model="formData.zl" :min="0" />
         (kg)， 按照重量计算
       </div>
     </a-modal>
@@ -155,7 +156,7 @@
       @close="aliasVisible = false"
       destroyOnClose
     >
-      <a-button type="primary" @click="handleAddAlias" style="margin-bottom: 10px;">新增</a-button>
+      <a-button type="primary" @click="handleAddAlias" style="margin-bottom: 10px">新增</a-button>
       <a-table
         :columns="aliasColumns"
         :dataSource="aliasData"
@@ -176,7 +177,7 @@
               size="small"
             />
           </div>
-          <div v-else @click="startNameEdit(record)" style="cursor: pointer; padding: 4px;">
+          <div v-else @click="startNameEdit(record)" style="cursor: pointer; padding: 4px">
             {{ record.name }}
           </div>
         </template>
@@ -195,16 +196,17 @@ import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 import ZtBmclModal from './modules/ZtBmclModal'
 import WflModal from './modules/WflModal'
 import { getAction, putAction, httpAction, deleteAction } from '@api/manage'
-
+import { whiteName } from '@/utils/util'
 export default {
   name: 'ZtBmclList',
   mixins: [JeecgListMixin, mixinDevice],
   components: {
     ZtBmclModal,
-    WflModal
+    WflModal,
   },
   data() {
     return {
+      whiteName,
       description: '表面处理成本管理页面',
       // 表头
       columns: [
@@ -214,44 +216,44 @@ export default {
           key: 'rowIndex',
           width: 60,
           align: 'center',
-          customRender: function(t, r, index) {
+          customRender: function (t, r, index) {
             return parseInt(index) + 1
-          }
+          },
         },
         {
           title: '表面处理类型',
           align: 'center',
-          dataIndex: 'type'
+          dataIndex: 'type',
         },
         {
           title: '表面处理名称',
           align: 'center',
-          dataIndex: 'name'
+          dataIndex: 'name',
         },
         {
           title: '关键词',
           align: 'center',
-          dataIndex: 'keyWord'
+          dataIndex: 'keyWord',
         },
         {
           title: '按面积核算的成本单价(元/dm²)',
           align: 'center',
-          dataIndex: 'mjdj'
+          dataIndex: 'mjdj',
         },
         {
           title: '按重量核算的成本单价(元/kg)',
           align: 'center',
-          dataIndex: 'zldj'
+          dataIndex: 'zldj',
         },
         {
           title: '按数量核算的成本单价(元/件）',
           align: 'center',
-          dataIndex: 'sldj'
+          dataIndex: 'sldj',
         },
         {
           title: '最低消费',
           align: 'center',
-          dataIndex: 'zdxf'
+          dataIndex: 'zdxf',
         },
         {
           title: '操作',
@@ -259,22 +261,22 @@ export default {
           align: 'center',
           fixed: 'right',
           width: 147,
-          scopedSlots: { customRender: 'action' }
-        }
+          scopedSlots: { customRender: 'action' },
+        },
       ],
       url: {
         list: '/ZtBmcl/ztBmcl/list',
         delete: '/ZtBmcl/ztBmcl/delete',
         deleteBatch: '/ZtBmcl/ztBmcl/deleteBatch',
         exportXlsUrl: '/ZtBmcl/ztBmcl/exportXls',
-        importExcelUrl: 'ZtBmcl/ztBmcl/importExcel'
+        importExcelUrl: 'ZtBmcl/ztBmcl/importExcel',
       },
       dictOptions: {},
       superFieldList: [],
       visible: false,
       defaultForm: {},
       formData: {
-        zl: ''
+        zl: '',
       },
       aliasVisible: false,
       aliasLoading: false,
@@ -292,7 +294,7 @@ export default {
         },
         showQuickJumper: true,
         showSizeChanger: true,
-        total: 0
+        total: 0,
       },
       aliasColumns: [
         {
@@ -301,15 +303,15 @@ export default {
           key: 'rowIndex',
           width: 60,
           align: 'center',
-          customRender: function(t, r, index) {
+          customRender: function (t, r, index) {
             return parseInt(index) + 1
-          }
+          },
         },
         // { title: '类型', align: 'center', dataIndex: 'type_dictText' },
         { title: '名称', align: 'center', dataIndex: 'name', scopedSlots: { customRender: 'name' } },
 
-        { title: '操作', align: 'center', dataIndex: 'aliasAction', scopedSlots: { customRender: 'aliasAction' } }
-      ]
+        { title: '操作', align: 'center', dataIndex: 'aliasAction', scopedSlots: { customRender: 'aliasAction' } },
+      ],
     }
   },
   created() {
@@ -318,9 +320,12 @@ export default {
     this.getSuperFieldList()
   },
   computed: {
-    importExcelUrl: function() {
+    importExcelUrl: function () {
       return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
-    }
+    },
+    username() {
+      return this.$store.state.user.info.username
+    },
   },
   methods: {
     handleAddAlias() {
@@ -328,11 +333,11 @@ export default {
         '/ZtLxbm/ztLxbm/add',
         {
           type: 'bmcl',
-          mainId: this.aliasMainId
+          mainId: this.aliasMainId,
         },
         'post'
       )
-        .then(res => {
+        .then((res) => {
           if (res.success) {
             this.$message.success(res.message)
             // 重新加载列表
@@ -363,9 +368,9 @@ export default {
       this.$confirm({
         title: '确认删除',
         content: '是否删除选中数据?',
-        onOk: function() {
+        onOk: function () {
           deleteAction('/ZtLxbm/ztLxbm/deleteBatch', { ids: row.id })
-            .then(res => {
+            .then((res) => {
               if (res.success) {
                 //重新计算分页问题
                 that.fetchAliasList(1)
@@ -374,7 +379,7 @@ export default {
               }
             })
             .finally(() => {})
-        }
+        },
       })
     },
 
@@ -400,10 +405,10 @@ export default {
       const params = {
         pageNo: Number(pageNo || this.aliasPagination.current || 1),
         pageSize: Number(this.aliasPagination.pageSize || 10),
-        mainId: this.aliasMainId
+        mainId: this.aliasMainId,
       }
       return getAction('/ZtLxbm/ztLxbm/list?column=createTime&order=desc', params)
-        .then(res => {
+        .then((res) => {
           if (res && res.success) {
             const result = res.result || {}
             const list = result.records || result || []
@@ -411,7 +416,7 @@ export default {
             this.aliasPagination = {
               ...this.aliasPagination,
               current: result.current,
-              total: result.total || this.aliasData.length || 0
+              total: result.total || this.aliasData.length || 0,
             }
           } else {
             this.aliasData = []
@@ -458,11 +463,11 @@ export default {
 
       const payload = {
         id: record.id,
-        name: this.editingName.trim()
+        name: this.editingName.trim(),
       }
 
       putAction('/ZtLxbm/ztLxbm/edit', payload)
-        .then(res => {
+        .then((res) => {
           if (res && res.success) {
             this.$message.success('名称修改成功')
             // 更新本地数据
@@ -483,7 +488,7 @@ export default {
 
     loadCodeData() {
       let getUrl = '/variableRescord/sysVariableRecord/queryByCode?code=bmcl'
-      getAction(getUrl).then(res => {
+      getAction(getUrl).then((res) => {
         if (res.success && res.result) {
           console.log('res-----------------', res)
           let data = res.result
@@ -497,7 +502,7 @@ export default {
       // 携带参数查询
       let getUrl =
         '/variableRescord/sysVariableRecord/list?_t=1749786690&superQueryParams=%255B%257B%2522rule%2522:%2522eq%2522,%2522type%2522:%2522string%2522,%2522dictCode%2522:%2522%2522,%2522extendOption%2522:%255B%2522Y%2522,%2522N%2522%255D,%2522val%2522:%2522bmcl%2522,%2522field%2522:%2522code%2522%257D%255D&superQueryMatchType=and&column=createTime&order=desc&field=id,,,model,type_dictText,code,json,remarks,action&pageNo=1&pageSize=10'
-      getAction(getUrl).then(res => {
+      getAction(getUrl).then((res) => {
         if (res.success && res.result) {
           if (res.result.records.length) {
             this.defaultForm = res.result.records[0]
@@ -512,10 +517,10 @@ export default {
       console.log('formData', this.formData)
       const data = {
         ...this.defaultForm,
-        json: JSON.stringify(this.formData)
+        json: JSON.stringify(this.formData),
       }
       console.log('data------', data)
-      putAction('/variableRescord/sysVariableRecord/edit', data).then(res => {
+      putAction('/variableRescord/sysVariableRecord/edit', data).then((res) => {
         if (res.success) {
           this.visible = false
           this.$message.success('保存成功')
@@ -539,8 +544,8 @@ export default {
       fieldList.push({ type: 'double', value: 'sldj', text: '按数量核算的成本单价(元/件）', dictCode: '' })
       fieldList.push({ type: 'double', value: 'zdxf', text: '最低消费', dictCode: '' })
       this.superFieldList = fieldList
-    }
-  }
+    },
+  },
 }
 </script>
 <style scoped>

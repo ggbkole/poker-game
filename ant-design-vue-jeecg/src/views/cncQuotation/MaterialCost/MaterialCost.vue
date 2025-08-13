@@ -14,7 +14,7 @@
         <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
         <a-button type="primary" icon="download" @click="handleExportXls('材料成本')">导出</a-button>
         <a-upload
-          v-if="username === 'kfadmin'"
+          v-if="username === whiteName"
           name="file"
           :showUploadList="false"
           :multiple="false"
@@ -199,6 +199,7 @@ import ZtClcbModal from './modules/ZtClcbModal'
 import RightAction from './modules/RightAction'
 import WflModal from '@views/cncQuotation/SurfaceTreatmentCost/modules/WflModal.vue'
 import { getAction, putAction, httpAction, deleteAction } from '@api/manage'
+import { whiteName } from '@/utils/util'
 
 export default {
   name: 'ZtClcbList',
@@ -210,6 +211,7 @@ export default {
   },
   data() {
     return {
+      whiteName,
       description: '材料成本管理页面',
       // 表头
       columns: [

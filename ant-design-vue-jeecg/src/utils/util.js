@@ -2,6 +2,7 @@ import * as api from '@/api/api'
 import { isURL } from '@/utils/validate'
 import onlineCommons from '@jeecg/antd-online-mini'
 import { mapGetAction } from '@api/manage'
+export const whiteName = 'kfadmin'
 
 export function timeFix() {
   const time = new Date()

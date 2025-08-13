@@ -13,6 +13,7 @@
       <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
       <a-button type="primary" icon="download" @click="handleExportXls('机床成本表')">导出</a-button>
       <a-upload
+        v-if="username === whiteName"
         name="file"
         :showUploadList="false"
         :multiple="false"
@@ -32,13 +33,13 @@
         <a-menu slot="overlay">
           <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />删除</a-menu-item>
         </a-menu>
-        <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down"/></a-button>
+        <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
       </a-dropdown>
     </div>
 
     <!-- table区域-begin -->
     <div>
-      <div class="ant-alert ant-alert-info" style="margin-bottom: 16px;">
+      <div class="ant-alert ant-alert-info" style="margin-bottom: 16px">
         <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
         <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
         >项
@@ -63,18 +64,18 @@
           <div v-html="text"></div>
         </template>
         <template slot="imgSlot" slot-scope="text, record">
-          <span v-if="!text" style="font-size: 12px;font-style: italic;">无图片</span>
+          <span v-if="!text" style="font-size: 12px; font-style: italic">无图片</span>
           <img
             v-else
             :src="getImgView(text)"
             :preview="record.id"
             height="25px"
             alt=""
-            style="max-width:80px;font-size: 12px;font-style: italic;"
+            style="max-width: 80px; font-size: 12px; font-style: italic"
           />
         </template>
         <template slot="fileSlot" slot-scope="text">
-          <span v-if="!text" style="font-size: 12px;font-style: italic;">无文件</span>
+          <span v-if="!text" style="font-size: 12px; font-style: italic">无文件</span>
           <a-button v-else :ghost="true" type="primary" icon="download" size="small" @click="downloadFile(text)">
             下载
           </a-button>
@@ -85,7 +86,7 @@
 
           <a-divider type="vertical" />
           <a-dropdown>
-            <a class="ant-dropdown-link">更多 <a-icon type="down"/></a>
+            <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
             <a-menu slot="overlay">
               <a-menu-item>
                 <a @click="handleDetail(record)">详情</a>
@@ -111,15 +112,16 @@ import { mixinDevice } from '@/utils/mixin'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 import ZtJccbModal from './modules/ZtJccbModal'
 import { filterMultiDictText } from '@/components/dict/JDictSelectUtil'
-
+import { whiteName } from '@/utils/util'
 export default {
   name: 'ZtJccbList',
   mixins: [JeecgListMixin, mixinDevice],
   components: {
-    ZtJccbModal
+    ZtJccbModal,
   },
   data() {
     return {
+      whiteName,
       description: '机床成本表管理页面',
       // 表头
       columns: [
@@ -129,44 +131,44 @@ export default {
           key: 'rowIndex',
           width: 60,
           align: 'center',
-          customRender: function(t, r, index) {
+          customRender: function (t, r, index) {
             return parseInt(index) + 1
-          }
+          },
         },
         {
           title: '机床类型',
           align: 'center',
-          dataIndex: 'type'
+          dataIndex: 'type',
         },
         {
           title: '机床型号',
           align: 'center',
-          dataIndex: 'xh'
+          dataIndex: 'xh',
         },
         {
           title: '最大夹次',
           align: 'center',
-          dataIndex: 'zdjc'
+          dataIndex: 'zdjc',
         },
         {
           title: '单次装夹费用',
           align: 'center',
-          dataIndex: 'dczjfy'
+          dataIndex: 'dczjfy',
         },
         {
           title: '最大行程(mm)',
           align: 'center',
-          dataIndex: 'zdxc'
+          dataIndex: 'zdxc',
         },
         {
           title: '优先加工材科',
           align: 'center',
-          dataIndex: 'yxcl_dictText'
+          dataIndex: 'yxcl_dictText',
         },
         {
           title: '工时单价(元/小时)',
           align: 'center',
-          dataIndex: 'gsdj'
+          dataIndex: 'gsdj',
         },
         {
           title: '操作',
@@ -174,27 +176,31 @@ export default {
           align: 'center',
           fixed: 'right',
           width: 147,
-          scopedSlots: { customRender: 'action' }
-        }
+          scopedSlots: { customRender: 'action' },
+        },
       ],
       url: {
         list: '/ZtJccb/ztJccb/list',
         delete: '/ZtJccb/ztJccb/delete',
         deleteBatch: '/ZtJccb/ztJccb/deleteBatch',
         exportXlsUrl: '/ZtJccb/ztJccb/exportXls',
-        importExcelUrl: 'ZtJccb/ztJccb/importExcel'
+        importExcelUrl: 'ZtJccb/ztJccb/importExcel',
       },
       dictOptions: {},
-      superFieldList: []
+      superFieldList: [],
     }
   },
   created() {
     this.getSuperFieldList()
   },
   computed: {
-    importExcelUrl: function() {
+    importExcelUrl: function () {
       return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
-    }
+    },
+    username() {
+      return this.$store.state.user.info.username
+    },
+
   },
   methods: {
     initDictConfig() {},
@@ -208,8 +214,8 @@ export default {
       fieldList.push({ type: 'string', value: 'yxcl', text: '优先加工材科', dictCode: 'clType' })
       fieldList.push({ type: 'double', value: 'gsdj', text: '工时单价(元/小时)', dictCode: '' })
       this.superFieldList = fieldList
-    }
-  }
+    },
+  },
 }
 </script>
 <style scoped>

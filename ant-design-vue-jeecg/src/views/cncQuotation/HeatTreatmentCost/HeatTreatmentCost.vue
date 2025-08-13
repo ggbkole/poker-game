@@ -14,6 +14,7 @@
         <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
         <a-button type="primary" icon="download" @click="handleExportXls('热处理成本')">导出</a-button>
         <a-upload
+           v-if="username === whiteName"
           name="file"
           :showUploadList="false"
           :multiple="false"
@@ -171,7 +172,7 @@ import ZtRclModal from './modules/ZtRclModal'
 import WflModal from '@views/cncQuotation/SurfaceTreatmentCost/modules/WflModal'
 import { filterMultiDictText } from '@/components/dict/JDictSelectUtil'
 import { getAction, putAction, httpAction, deleteAction } from '@api/manage'
-
+import { whiteName } from '@/utils/util'
 export default {
   name: 'ZtRclList',
   mixins: [JeecgListMixin, mixinDevice],
@@ -181,6 +182,7 @@ export default {
   },
   data() {
     return {
+      whiteName,
       description: '热处理成本管理页面',
       // 表头
       columns: [
@@ -269,7 +271,11 @@ export default {
   computed: {
     importExcelUrl: function() {
       return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
-    }
+    },
+    username() {
+      return this.$store.state.user.info.username
+    },
+
   },
   methods: {
     handleAddAlias() {

@@ -13,6 +13,7 @@
       <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
       <a-button type="primary" icon="download" @click="handleExportXls('客户信息')">导出</a-button>
       <a-upload
+          v-if="username === whiteName"
         name="file"
         :showUploadList="false"
         :multiple="false"
@@ -110,6 +111,7 @@ import '@/assets/less/TableExpand.less'
 import { mixinDevice } from '@/utils/mixin'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 import ZtKhxxModal from './modules/ZtKhxxModal'
+import { whiteName } from '@/utils/util'
 
 export default {
   name: 'ZtKhxxList',
@@ -119,6 +121,7 @@ export default {
   },
   data() {
     return {
+      whiteName,
       description: '客户信息管理页面',
       // 表头
       columns: [
@@ -178,7 +181,10 @@ export default {
   computed: {
     importExcelUrl: function() {
       return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
-    }
+    },
+    username() {
+      return this.$store.state.user.info.username
+    },
   },
   methods: {
     initDictConfig() {},

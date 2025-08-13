@@ -13,6 +13,7 @@
       <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
       <a-button type="primary" icon="download" @click="handleExportXls('客户报价主表')">导出</a-button>
       <a-upload
+        v-if="username === whiteName"
         name="file"
         :showUploadList="false"
         :multiple="false"
@@ -128,7 +129,7 @@ import { mixinDevice } from '@/utils/mixin'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 import ZtKhBjModal from './modules/ZtKhBjModal'
 import { getAction, postAction, putAction } from '@/api/manage'
-
+import { whiteName } from '@/utils/util'
 export default {
   name: 'ZtKhBjList',
   mixins: [JeecgListMixin, mixinDevice],
@@ -137,6 +138,7 @@ export default {
   },
   data() {
     return {
+      whiteName,
       description: '客户报价主表管理页面',
       disableMixinCreated: true,
       // 表头
@@ -216,6 +218,9 @@ export default {
   computed: {
     importExcelUrl: function() {
       return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
+    },
+    username() {
+      return this.$store.state.user.info.username
     },
     // 人工审核完成状态才能归档
     filterDisabled: function() {
