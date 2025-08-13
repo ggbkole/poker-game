@@ -28,6 +28,12 @@ public interface IZtClcbService extends IService<ZtClcb>,CbMatchInterface {
     void setClbmList(List<ZtClcb> records);
 
     /**
+     * 设置价格明细
+     * @param records
+     */
+    void setClJgmxList(List<ZtClcb> records);
+
+    /**
      * 获取材料成本的所有列表 包括附表的别名
      * @return
      */
@@ -36,4 +42,24 @@ public interface IZtClcbService extends IService<ZtClcb>,CbMatchInterface {
     void myRemoveByIds(List<String> ids);
 
     void myRemoveById(String id);
+
+    /**
+     * 获取详细信息
+     * @param id
+     * @return
+     */
+    ZtClcb getInfoById(String id);
+
+    /**
+     * 保存详细信息
+     * @param ztClcb
+     */
+    Boolean saveInfo(ZtClcb ztClcb);
+
+    /**
+     * 更新保存信息
+     * @param ztClcb
+     * @return
+     */
+    Boolean updateInfoById(ZtClcb ztClcb);
 }

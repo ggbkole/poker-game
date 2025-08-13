@@ -1,14 +1,14 @@
 package org.jeecg.modules.bjConfig.ZtLxbm.controller;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+
+import com.baomidou.mybatisplus.extension.service.IService;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
@@ -23,6 +23,8 @@ import org.jeecg.modules.ZtKhBj.Enums.BjlxEnum;
 import org.jeecg.modules.bjConfig.ZtLxbm.entity.ZtLxbm;
 import org.jeecg.modules.bjConfig.ZtLxbm.service.IZtLxbmService;
 import org.jeecg.modules.enums.YnEnum;
+import org.jeecg.modules.excel.util.ZtExcelExportUtil;
+import org.jeecg.modules.util.ServiceImplUtil;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
 import org.jeecgframework.poi.excel.entity.ExportParams;
@@ -192,6 +194,31 @@ public class ZtLxbmController extends JeecgController<ZtLxbm, IZtLxbmService> {
     public ModelAndView exportXls(HttpServletRequest request, ZtLxbm ztLxbm) {
         return super.exportXls(request, ztLxbm, ZtLxbm.class, "类型别名表");
     }
+
+
+	 //@AutoLog(value = "类型别名表-分页列表查询")
+	 @ApiOperation(value="类型别名表-导出未分类列表", notes="类型别名表-导出未分类列表")
+	 @GetMapping(value = "/wflExportXls")
+	 public void wflExportXls(ZtLxbm ztLxbm,HttpServletRequest req,HttpServletResponse response) throws IOException {
+		 QueryWrapper<ZtLxbm> queryWrapper = QueryGenerator.initQueryWrapper(ztLxbm, req.getParameterMap());
+		 queryWrapper.lambda().eq(ZtLxbm::getHasSb, YnEnum.YES.getValue()).and(item->item.isNull(ZtLxbm::getMainId).or().eq(ZtLxbm::getMainId, ""));
+		 List<ZtLxbm> list = ztLxbmService.list(queryWrapper);
+		 //配置选中数据查询条件
+		 String selections = req.getParameter("selections");
+		 if (org.apache.commons.lang3.StringUtils.isNotEmpty(selections)) {
+			 List<String> selectionList = Arrays.asList(selections.split(","));
+			 queryWrapper.in("id", selectionList);
+		 }
+		 // 导出的字段
+		 String exportFields = req.getParameter("exportFields");
+		 String[] exportFieldArr = org.apache.commons.lang3.StringUtils.isBlank(exportFields) ? null : exportFields.split(",");
+		 // 执行导出
+		 ZtExcelExportUtil.exportExcel(response, "未识别类型导出", ZtLxbm.class, list, exportFieldArr);
+	 }
+
+
+
+
 
     /**
       * 通过excel导入数据

@@ -1,14 +1,14 @@
 package org.jeecg.modules.bjConfig.ZtClcb.controller;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+
+import org.apache.commons.lang3.StringUtils;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
@@ -20,6 +20,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.jeecg.common.system.base.controller.JeecgController;
+import org.jeecg.modules.excel.util.ZtExcelExportUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -63,6 +64,8 @@ public class ZtClcbController extends JeecgController<ZtClcb, IZtClcbService> {
 		QueryWrapper<ZtClcb> queryWrapper = QueryGenerator.initQueryWrapper(ztClcb, req.getParameterMap());
 		Page<ZtClcb> page = new Page<ZtClcb>(pageNo, pageSize);
 		IPage<ZtClcb> pageList = ztClcbService.page(page, queryWrapper);
+		List<ZtClcb> records = pageList.getRecords();
+		ztClcbService.setClJgmxList(records);
 		return Result.OK(pageList);
 	}
 
@@ -77,8 +80,8 @@ public class ZtClcbController extends JeecgController<ZtClcb, IZtClcbService> {
 	//@RequiresPermissions("org.jeecg.modules:zt_clcb:add")
 	@PostMapping(value = "/add")
 	public Result<String> add(@RequestBody ZtClcb ztClcb) {
-		ztClcbService.save(ztClcb);
-		return Result.OK("添加成功！");
+		Boolean b = ztClcbService.saveInfo(ztClcb);
+		return b?Result.OK("添加成功！"):Result.error("添加 失败");
 	}
 
 	/**
@@ -93,8 +96,24 @@ public class ZtClcbController extends JeecgController<ZtClcb, IZtClcbService> {
 	@RequestMapping(value = "/edit", method = {RequestMethod.PUT,RequestMethod.POST})
 	public Result<String> edit(@RequestBody ZtClcb ztClcb) {
 		ztClcbService.updateById(ztClcb);
-		return Result.OK("编辑成功!");
+		return  Result.OK("编辑成功!");
 	}
+
+
+	 /**
+	  *  编辑
+	  *
+	  * @param ztClcb
+	  * @return
+	  */
+	 @AutoLog(value = "材料成本-详细信息整体编辑")
+	 @ApiOperation(value="材料成本-详细信息整体编辑", notes="材料成本-详细信息整体编辑")
+	 //@RequiresPermissions("org.jeecg.modules:zt_clcb:edit")
+	 @RequestMapping(value = "/infoEdit", method = {RequestMethod.PUT,RequestMethod.POST})
+	 public Result<String> infoEdit(@RequestBody ZtClcb ztClcb) {
+		 Boolean b = ztClcbService.updateInfoById(ztClcb);
+		 return  b?Result.OK("编辑成功!"):Result.error("编辑错误");
+	 }
 
 	/**
 	 *   通过id删除
@@ -136,7 +155,7 @@ public class ZtClcbController extends JeecgController<ZtClcb, IZtClcbService> {
 	@ApiOperation(value="材料成本-通过id查询", notes="材料成本-通过id查询")
 	@GetMapping(value = "/queryById")
 	public Result<ZtClcb> queryById(@RequestParam(name="id",required=true) String id) {
-		ZtClcb ztClcb = ztClcbService.getById(id);
+		ZtClcb ztClcb = ztClcbService.getInfoById(id);
 		if(ztClcb==null) {
 			return Result.error("未找到对应数据");
 		}
@@ -151,8 +170,22 @@ public class ZtClcbController extends JeecgController<ZtClcb, IZtClcbService> {
     */
     //@RequiresPermissions("org.jeecg.modules:zt_clcb:exportXls")
     @RequestMapping(value = "/exportXls")
-    public ModelAndView exportXls(HttpServletRequest request, ZtClcb ztClcb) {
-        return super.exportXls(request, ztClcb, ZtClcb.class, "材料成本");
+    public void exportXls(HttpServletRequest request,HttpServletResponse response,ZtClcb ztClcb) throws IOException {
+		//  导出数据
+		QueryWrapper<ZtClcb> queryWrapper = QueryGenerator.initQueryWrapper(ztClcb, request.getParameterMap());
+		//配置选中数据查询条件
+		String selections = request.getParameter("selections");
+		if (StringUtils.isNotEmpty(selections)) {
+			List<String> selectionList = Arrays.asList(selections.split(","));
+			queryWrapper.in("id", selectionList);
+		}
+		List<ZtClcb> list =  Optional.ofNullable(ztClcbService.list(queryWrapper)).orElse(new ArrayList<>());
+		ztClcbService.setClJgmxList(list);
+		// 导出的字段
+		String exportFields = request.getParameter("exportFields");
+		String[] exportFieldArr = StringUtils.isBlank(exportFields) ? null : exportFields.split(",");
+		// 执行导出
+		ZtExcelExportUtil.exportExcel(response, "材料成本", ZtClcb.class, list, exportFieldArr);
     }
 
     /**
