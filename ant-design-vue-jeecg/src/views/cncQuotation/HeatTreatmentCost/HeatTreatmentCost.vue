@@ -45,13 +45,26 @@
 
     <!-- table区域-begin -->
     <div>
-      <div class="ant-alert ant-alert-info" style="margin-bottom: 16px;">
-        <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
-        <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
-        >项
-        <a style="margin-left: 24px" @click="onClearSelected">清空</a>
+       <div
+        class="ant-alert ant-alert-info"
+        style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center"
+      >
+        <div class="info-left" style="display: flex; flex: 1">
+          <j-input
+            style="width: 20%;  margin-right: 10px"
+            placeholder="模糊查询"
+            v-model="queryParam.type_dictText"
+          ></j-input>
+          <a-button type="primary" @click="loadData(1)">查询</a-button>
+          <a-button style="margin-left: 8px" @click="searchReset">重置</a-button>
+        </div>
+        <div class="info-right">
+          <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
+          <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
+          >项
+          <a style="margin-left: 24px" @click="onClearSelected">清空</a>
+        </div>
       </div>
-
       <a-table
         ref="table"
         size="middle"
@@ -86,6 +99,16 @@
             下载
           </a-button>
         </template>
+        <template slot="type_dictText" slot-scope="text, record">
+          <a-tooltip :destroyTooltipOnHide="true" :mouseEnterDelay="0.5">
+            <template slot="title"
+              ><span v-if="aliasDataText">
+                {{ aliasDataText }}
+              </span>
+            </template>
+            <div @mouseenter="tooltipReview(record)">{{ text }}</div>
+          </a-tooltip>
+        </template>
 
         <span slot="action" slot-scope="text, record">
           <a @click="handleEdit(record)">编辑</a>
@@ -113,23 +136,23 @@
 
     <zt-rcl-modal ref="modalForm" @ok="modalFormOk"></zt-rcl-modal>
     <WflModal
-      :listUrl="url.list"
+      listUrl="/ZtRcl/ztRcl/xsdQuery"
       type="rcl"
-      keyWord="type_dictText"
+      keyWord="name"
       dictCodeValue=""
       dictCodeName=""
       ref="wflModalRef"
     ></WflModal>
 
     <!-- 查看别名列表（抽屉） -->
-    <a-drawer
+   <div v-if="aliasVisible">
+     <a-drawer
       title="别名列表"
       placement="right"
       :width="800"
       :closable="true"
       :visible="aliasVisible"
       @close="aliasVisible = false"
-      destroyOnClose
     >
       <a-button type="primary" @click="handleAddAlias" style="margin-bottom: 10px;">新增</a-button>
       <a-table
@@ -161,6 +184,7 @@
         </template>
       </a-table>
     </a-drawer>
+   </div>
   </a-card>
 </template>
 
@@ -173,6 +197,7 @@ import WflModal from '@views/cncQuotation/SurfaceTreatmentCost/modules/WflModal'
 import { filterMultiDictText } from '@/components/dict/JDictSelectUtil'
 import { getAction, putAction, httpAction, deleteAction } from '@api/manage'
 import { whiteName } from '@/utils/util'
+import { debounce } from 'lodash-es'
 export default {
   name: 'ZtRclList',
   mixins: [JeecgListMixin, mixinDevice],
@@ -199,7 +224,8 @@ export default {
         {
           title: '热处理类型',
           align: 'center',
-          dataIndex: 'type_dictText'
+          dataIndex: 'type_dictText',
+          scopedSlots: { customRender: 'type_dictText' },
         },
         {
           title: '关键词',
@@ -232,6 +258,7 @@ export default {
       aliasVisible: false,
       aliasLoading: false,
       aliasData: [],
+      aliasDataText: '',
       aliasMainId: '',
       // 编辑名称相关状态
       editingRecord: null,
@@ -267,6 +294,8 @@ export default {
   },
   created() {
     this.getSuperFieldList()
+    // 创建防抖版本的tooltipReview方法
+    this.debouncedTooltipReview = debounce(this.tooltipReviewHandler, 300)
   },
   computed: {
     importExcelUrl: function() {
@@ -335,6 +364,15 @@ export default {
     handleUnClassified() {
       this.$refs.wflModalRef.init()
     },
+    tooltipReview(record) {
+      // 调用防抖版本的方法
+      this.debouncedTooltipReview(record)
+    },
+    tooltipReviewHandler(record) {
+      this.aliasMainId = record && record.id
+      this.aliasPagination.current = 1
+      this.fetchAliasList(1, 100)
+    },
     review(record) {
       this.aliasVisible = true
       this.aliasLoading = true
@@ -342,7 +380,7 @@ export default {
       this.aliasPagination.current = 1
       this.fetchAliasList(1)
     },
-    fetchAliasList(pageNo) {
+    fetchAliasList(pageNo, pageSize) {
       if (!this.aliasMainId) {
         this.aliasData = []
         this.aliasPagination = { ...this.aliasPagination, total: 0 }
@@ -352,7 +390,7 @@ export default {
       this.aliasLoading = true
       const params = {
         pageNo: Number(pageNo || this.aliasPagination.current || 1),
-        pageSize: Number(this.aliasPagination.pageSize || 10),
+        pageSize: Number(pageSize || this.aliasPagination.pageSize || 10),
         mainId: this.aliasMainId
       }
       return getAction('/ZtLxbm/ztLxbm/list?column=createTime&order=desc', params)
@@ -361,6 +399,7 @@ export default {
             const result = res.result || {}
             const list = result.records || result || []
             this.aliasData = Array.isArray(list) ? list : []
+            this.aliasDataText = this.aliasData.map((item) => item.name).join(',')
             this.aliasPagination = {
               ...this.aliasPagination,
               current: result.current,

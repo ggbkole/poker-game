@@ -1,12 +1,8 @@
 <template>
   <a-card :bordered="false">
-    <!-- 查询区域 -->
-
-    <!-- 查询区域-END -->
-
     <!-- 操作按钮区域 -->
     <div class="operator">
-      <div class="table-operator" style="margin-bottom:0px;">
+      <div class="table-operator" style="margin-bottom: 0px">
         <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
         <a-button type="primary" icon="download" @click="handleExportXls('材料成本')">导出</a-button>
         <a-upload
@@ -26,7 +22,7 @@
           ref="superQueryModal"
           @handleSuperQuery="handleSuperQuery"
         ></j-super-query>
-          <a-button type="primary" @click="handleUnClassified">未分类别名数据</a-button>
+        <a-button type="primary" @click="handleUnClassified">未分类别名数据</a-button>
         <a-dropdown v-if="selectedRowKeys.length > 0">
           <a-menu slot="overlay">
             <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />删除</a-menu-item>
@@ -35,7 +31,6 @@
         </a-dropdown>
       </div>
       <div style="display: flex; align-items: center">
-      
         <RightAction></RightAction>
       </div>
     </div>
@@ -46,13 +41,25 @@
         class="ant-alert ant-alert-info"
         style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center"
       >
-        <div class="info-left flex:1">
-          <a-radio-group v-model="queryParam.czlx" :default-value="queryParam.czlx" button-style="solid" @change="handleTypeChange">
+        <div class="info-left" style="display: flex; flex: 1">
+          <a-radio-group
+            v-model="queryParam.czlx"
+            :default-value="queryParam.czlx"
+            button-style="solid"
+            @change="handleTypeChange"
+          >
             <a-radio-button value="">全部</a-radio-button>
             <a-radio-button v-for="item in materialTypeOptions" :key="item.value" :value="item.value">
               {{ item.text }}
             </a-radio-button>
           </a-radio-group>
+          <j-input
+            style="width: 20%; margin-left: 10vw; margin-right: 10px"
+            placeholder="模糊查询"
+            v-model="queryParam.czmc"
+          ></j-input>
+          <a-button type="primary" @click="loadData(1)">查询</a-button>
+          <a-button style="margin-left: 8px" @click="searchReset">重置</a-button>
         </div>
         <div class="info-right">
           <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
@@ -96,7 +103,16 @@
             下载
           </a-button>
         </template>
-
+        <template slot="czmc" slot-scope="text, record">
+          <a-tooltip :destroyTooltipOnHide="true" :mouseEnterDelay="0.5">
+            <template slot="title"
+              ><span v-if="aliasDataText">
+                {{ aliasDataText }}
+              </span>
+            </template>
+            <div @mouseenter="tooltipReview(record)">{{ text }}</div>
+          </a-tooltip>
+        </template>
         <template slot="price" slot-scope="text, record">
           <template v-if="record.clJgmxList">
             <div
@@ -149,16 +165,17 @@
 
     <zt-clcb-modal ref="modalForm" @ok="modalFormOk"></zt-clcb-modal>
     <WflModal
-      :listUrl="url.list"
+      listUrl="/ZtClcb/ztClcb/xsdQuery"
       type="cl"
-      keyWord="czmc"
+      keyWord="name"
       dictCodeValue="czlx"
       dictCodeName="clType"
       ref="wflModalRef"
     ></WflModal>
 
     <!-- 查看别名列表（抽屉） -->
-    <a-drawer
+    <div v-if="aliasVisible">
+      <a-drawer
       title="别名列表"
       placement="right"
       :width="800"
@@ -197,6 +214,7 @@
         </template>
       </a-table>
     </a-drawer>
+    </div>
   </a-card>
 </template>
 
@@ -210,6 +228,7 @@ import WflModal from '@views/cncQuotation/SurfaceTreatmentCost/modules/WflModal.
 import { getAction, putAction, httpAction, deleteAction } from '@api/manage'
 import { whiteName } from '@/utils/util'
 import { initDictOptions } from '@/components/dict/JDictSelectUtil'
+import { debounce } from 'lodash-es'
 
 export default {
   name: 'ZtClcbList',
@@ -244,6 +263,7 @@ export default {
           title: '材质名称',
           align: 'center',
           dataIndex: 'czmc',
+          scopedSlots: { customRender: 'czmc' },
         },
         {
           title: '关键词',
@@ -310,6 +330,7 @@ export default {
       aliasVisible: false,
       aliasLoading: false,
       aliasData: [],
+      aliasDataText: '',
       aliasMainId: '',
       // 编辑名称相关状态
       editingRecord: null,
@@ -347,6 +368,8 @@ export default {
     this.queryParam.czlx = ''
     this.getSuperFieldList()
     this.loadMaterialTypeOptions()
+    // 创建防抖版本的tooltipReview方法
+    this.debouncedTooltipReview = debounce(this.tooltipReviewHandler, 300)
   },
   computed: {
     importExcelUrl: function () {
@@ -428,6 +451,19 @@ export default {
     handleUnClassified() {
       this.$refs.wflModalRef.init()
     },
+    searchReset() {
+      this.queryParam.czmc = ''
+      this.loadData(1)
+    },
+    tooltipReview(record) {
+      // 调用防抖版本的方法
+      this.debouncedTooltipReview(record)
+    },
+    tooltipReviewHandler(record) {
+      this.aliasMainId = record && record.id
+      this.aliasPagination.current = 1
+      this.fetchAliasList(1, 100)
+    },
     review(record) {
       this.aliasVisible = true
       this.aliasLoading = true
@@ -435,7 +471,7 @@ export default {
       this.aliasPagination.current = 1
       this.fetchAliasList(1)
     },
-    fetchAliasList(pageNo) {
+    fetchAliasList(pageNo, pageSize = 10) {
       if (!this.aliasMainId) {
         this.aliasData = []
         this.aliasPagination = { ...this.aliasPagination, total: 0 }
@@ -445,7 +481,7 @@ export default {
       this.aliasLoading = true
       const params = {
         pageNo: Number(pageNo || this.aliasPagination.current || 1),
-        pageSize: Number(this.aliasPagination.pageSize || 10),
+        pageSize: Number(pageSize ? pageSize : this.aliasPagination.pageSize || 10),
         mainId: this.aliasMainId,
       }
       return getAction('/ZtLxbm/ztLxbm/list?column=createTime&order=desc', params)
@@ -454,6 +490,7 @@ export default {
             const result = res.result || {}
             const list = result.records || result || []
             this.aliasData = Array.isArray(list) ? list : []
+            this.aliasDataText = this.aliasData.map((item) => item.name).join(',')
             this.aliasPagination = {
               ...this.aliasPagination,
               current: result.current,

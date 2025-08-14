@@ -27,8 +27,8 @@
             :dictCode="dictCodeName"
             placeholder="请选择类型"
           />
-          <j-input style="flex: 1" placeholder="输入关键词模糊查询" v-model="queryParam[keyWord]"></j-input>
-          <a-button icon="search" @click="loadData()"> 搜索 </a-button>
+          <a-input style="flex: 1" placeholder="输入关键词模糊查询" v-model="queryParam[keyWord]"></a-input>
+          <a-button icon="search" @click="loadData(1)"> 搜索 </a-button>
         </div>
 
         <a-table
@@ -39,13 +39,13 @@
           bordered
           rowKey="id"
           :columns="columns"
-          :dataSource="dataSource"
-          :pagination="ipagination"
+          :dataSource="paginatedDataSource"
+          :pagination="frontendPagination"
           :loading="loading"
           :rowClassName="rowClassName"
           class="j-table-force-nowrap"
-          @change="handleTableChange"
-          :rowSelection="{ selectedRowKeys: selectedRowKeys,  type: 'radio' }"
+          @change="handleFrontendTableChange"
+          :rowSelection="{ selectedRowKeys: selectedRowKeys, type: 'radio' }"
           :customRow="customRow"
         >
         </a-table>
@@ -76,6 +76,7 @@
             :loading="aliasLoading"
             class="j-table-force-nowrap"
             @change="handleTableChange2"
+            :customRow="customRow2"
           >
             <div style="display: flex; justify-content: center" slot="tp" slot-scope="text, record">
               <div class="file_img">
@@ -155,6 +156,13 @@ export default {
     columns() {
       return this.columnsMap[this.type]
     },
+    // 前端分页数据
+    paginatedDataSource() {
+      const { current, pageSize } = this.frontendPagination
+      const start = (current - 1) * pageSize
+      const end = start + pageSize
+      return this.allDataSource.slice(start, end)
+    },
     // 根据不同tab显示不同的右侧表格列配置
     aliasColumns() {
       if (this.activeTabKey === '0') {
@@ -210,6 +218,19 @@ export default {
       visible: false,
       disableSubmit: false,
       disableMixinCreated: true,
+      // 前端分页相关数据
+      allDataSource: [], // 存储所有数据
+      frontendPagination: {
+        current: 1,
+        pageSize: 10,
+        pageSizeOptions: ['10', '20', '30', '50'],
+        showTotal: (total, range) => {
+          return range[0] + '-' + range[1] + ' 共' + total + '条'
+        },
+        showQuickJumper: true,
+        showSizeChanger: true,
+        total: 0,
+      },
       fileTypeMap: {
         cl: '材料成本-',
         bmcl: '表面处理成本-',
@@ -243,6 +264,15 @@ export default {
               return <JEllipsis value={text} length={10} />
             },
           },
+          {
+            title: '相似度',
+            align: 'center',
+            dataIndex: 'xsd',
+            customRender: (text) => {
+              return text > 0 ? (text * 100).toFixed(2) + '%' : '0%'
+            },
+          },
+
           // {
           //   title: '关键词',
           //   align: 'center',
@@ -279,6 +309,14 @@ export default {
               return <JEllipsis value={text} length={10} />
             },
           },
+          {
+            title: '相似度',
+            align: 'center',
+            dataIndex: 'xsd',
+            customRender: (text) => {
+              return text > 0 ? (text * 100).toFixed(2) + '%' : '0%'
+            },
+          },
           // {
           //   title: '关键词',
           //   align: 'center',
@@ -297,7 +335,7 @@ export default {
             },
           },
           {
-            title: '表面处理类型',
+            title: '热处理类型',
             align: 'center',
             dataIndex: 'type',
             customRender: (text) => {
@@ -305,11 +343,19 @@ export default {
             },
           },
           {
-            title: '表面处理名称',
+            title: '关键词',
             align: 'center',
-            dataIndex: 'name',
+            dataIndex: 'keyWord',
             customRender: (text) => {
               return <JEllipsis value={text} length={10} />
+            },
+          },
+          {
+            title: '相似度',
+            align: 'center',
+            dataIndex: 'xsd',
+            customRender: (text) => {
+              return text > 0 ? (text * 100).toFixed(2) + '%' : '0%'
             },
           },
           // {
@@ -348,7 +394,7 @@ export default {
     }
   },
   methods: {
-    customRow(record){
+    customRow(record) {
       return {
         on: {
           click: () => {
@@ -357,7 +403,75 @@ export default {
             this.selectionRows = [record]
           },
         },
-      } 
+      }
+    },
+    customRow2(record) {
+      return {
+        on: {
+          click: () => {
+            console.log('record', record.name)
+            this.queryParam[this.keyWord] = record.name
+            this.loadData(1)
+            // 行点击时，联动表格选中效果
+            // this.selectedRowKeys = [record.id]
+            // this.selectionRows = [record]
+          },
+        },
+      }
+    },
+    // 前端分页处理方法
+    handleFrontendTableChange(pagination, filters, sorter) {
+      console.log('前端分页变化:', pagination)
+      this.frontendPagination = {
+        ...this.frontendPagination,
+        current: pagination.current,
+        pageSize: pagination.pageSize,
+      }
+    },
+    // 重写loadData方法，改为前端分页
+    loadData(arg) {
+      if (!this.url.list) {
+        this.$message.error('请设置url.list属性!')
+        return
+      }
+      // 加载数据 若传入参数1则加载第一页的内容
+      if (arg === 1) {
+        this.frontendPagination.current = 1
+      }
+
+      // 获取查询参数，但不包含分页参数（前端分页不需要传递给后端）
+      const params = { ...this.queryParam }
+      if (this.dictCodeValue && this.queryParam[this.dictCodeValue]) {
+        params[this.dictCodeValue] = this.queryParam[this.dictCodeValue]
+      }
+      if (this.keyWord && this.queryParam[this.keyWord]) {
+        params[this.keyWord] = this.queryParam[this.keyWord]
+      }
+
+      this.loading = true
+      getAction(this.url.list, params)
+        .then((res) => {
+          if (res.success) {
+            // 将所有数据存储到allDataSource中
+            this.allDataSource = res.result.records || res.result || []
+            // 更新前端分页的总数
+            this.frontendPagination.total = this.allDataSource.length
+            console.log('前端分页 - 总数据:', this.allDataSource.length)
+          } else {
+            this.allDataSource = []
+            this.frontendPagination.total = 0
+            if (res.message) this.$message.warning(res.message)
+          }
+        })
+        .catch((err) => {
+          console.error('获取数据失败:', err)
+          this.allDataSource = []
+          this.frontendPagination.total = 0
+          this.$message.error('获取数据失败')
+        })
+        .finally(() => {
+          this.loading = false
+        })
     },
     confirm(record) {
       console.log('record', record)
@@ -436,12 +550,15 @@ export default {
     rowClassName(record) {
       return this.selectedRowKeys.includes(record.key) ? 'my-selected-row' : ''
     },
-   
+
     init() {
       this.queryParam = {}
       this.selectionRows = []
       this.selectedRowKeys = []
       this.activeTabKey = '1' // 重置到第一个tab
+      // 重置前端分页
+      this.frontendPagination.current = 1
+      this.allDataSource = []
       this.loadData()
       this.getWflList(1)
       this.visible = true
