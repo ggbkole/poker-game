@@ -30,6 +30,7 @@
           ref="superQueryModal"
           @handleSuperQuery="handleSuperQuery"
         ></j-super-query>
+        <a-button type="primary" @click="handleUnClassified">未分类别名数据</a-button>
         <a-dropdown v-if="selectedRowKeys.length > 0">
           <a-menu slot="overlay">
             <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />删除</a-menu-item>
@@ -39,7 +40,6 @@
       </div>
 
       <div class="right">
-        <a-button type="primary" @click="handleUnClassified">未分类别名数据</a-button>
       </div>
     </div>
 

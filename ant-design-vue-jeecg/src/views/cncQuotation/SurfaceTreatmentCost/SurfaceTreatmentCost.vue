@@ -30,6 +30,7 @@
           ref="superQueryModal"
           @handleSuperQuery="handleSuperQuery"
         ></j-super-query>
+        <a-button type="primary" @click="handleUnClassified">未分类别名数据</a-button>
         <a-dropdown v-if="selectedRowKeys.length > 0">
           <a-menu slot="overlay">
             <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />删除</a-menu-item>
@@ -38,8 +39,6 @@
         </a-dropdown>
       </div>
       <div class="right">
-        <a-button type="primary" @click="handleUnClassified">未分类别名数据</a-button>
-
         <a-button type="primary" @click="handleSetting">配置</a-button>
       </div>
     </div>
@@ -560,7 +559,8 @@ export default {
 .right {
   flex: 1;
   display: flex;
-  justify-content: space-between;
+  /* justify-content: space-between; */
+  justify-content: flex-end;
 }
 .Cost_label {
   color: #e96900;

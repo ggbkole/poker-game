@@ -1,16 +1,12 @@
 <template>
   <a-card :bordered="false">
     <!-- 查询区域 -->
-    <div class="table-page-search-wrapper">
-      <a-form layout="inline" @keyup.enter.native="searchQuery">
-        <a-row :gutter="24"> </a-row>
-      </a-form>
-    </div>
+
     <!-- 查询区域-END -->
 
     <!-- 操作按钮区域 -->
     <div class="operator">
-      <div class="table-operator">
+      <div class="table-operator" style="margin-bottom:0px;">
         <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
         <a-button type="primary" icon="download" @click="handleExportXls('材料成本')">导出</a-button>
         <a-upload
@@ -30,6 +26,7 @@
           ref="superQueryModal"
           @handleSuperQuery="handleSuperQuery"
         ></j-super-query>
+          <a-button type="primary" @click="handleUnClassified">未分类别名数据</a-button>
         <a-dropdown v-if="selectedRowKeys.length > 0">
           <a-menu slot="overlay">
             <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />删除</a-menu-item>
@@ -38,18 +35,31 @@
         </a-dropdown>
       </div>
       <div style="display: flex; align-items: center">
-        <a-button type="primary" @click="handleUnClassified">未分类别名数据</a-button>
+      
         <RightAction></RightAction>
       </div>
     </div>
 
     <!-- table区域-begin -->
     <div>
-      <div class="ant-alert ant-alert-info" style="margin-bottom: 16px">
-        <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
-        <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
-        >项
-        <a style="margin-left: 24px" @click="onClearSelected">清空</a>
+      <div
+        class="ant-alert ant-alert-info"
+        style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center"
+      >
+        <div class="info-left flex:1">
+          <a-radio-group v-model="queryParam.czlx" :default-value="queryParam.czlx" button-style="solid" @change="handleTypeChange">
+            <a-radio-button value="">全部</a-radio-button>
+            <a-radio-button v-for="item in materialTypeOptions" :key="item.value" :value="item.value">
+              {{ item.text }}
+            </a-radio-button>
+          </a-radio-group>
+        </div>
+        <div class="info-right">
+          <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
+          <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
+          >项
+          <a style="margin-left: 24px" @click="onClearSelected">清空</a>
+        </div>
       </div>
 
       <a-table
@@ -108,8 +118,7 @@
               :style="{ borderBottom: '1px solid #e8e8e8' }"
               :class="{ border_bottom: index === text.length - 1 }"
             >
-              {{ item.zxHd }}~
-              {{ item.zdHd }}
+              {{ item.zxHd + ' ~ ' + item.zdHd }}
             </div>
           </template>
         </template>
@@ -200,6 +209,7 @@ import RightAction from './modules/RightAction'
 import WflModal from '@views/cncQuotation/SurfaceTreatmentCost/modules/WflModal.vue'
 import { getAction, putAction, httpAction, deleteAction } from '@api/manage'
 import { whiteName } from '@/utils/util'
+import { initDictOptions } from '@/components/dict/JDictSelectUtil'
 
 export default {
   name: 'ZtClcbList',
@@ -295,6 +305,8 @@ export default {
       },
       dictOptions: {},
       superFieldList: [],
+      // 材质类型选项
+      materialTypeOptions: [],
       aliasVisible: false,
       aliasLoading: false,
       aliasData: [],
@@ -332,7 +344,9 @@ export default {
     }
   },
   created() {
+    this.queryParam.czlx = ''
     this.getSuperFieldList()
+    this.loadMaterialTypeOptions()
   },
   computed: {
     importExcelUrl: function () {
@@ -343,6 +357,20 @@ export default {
     },
   },
   methods: {
+    // 加载材质类型选项
+    loadMaterialTypeOptions() {
+      initDictOptions('clType').then((res) => {
+        if (res.success) {
+          this.materialTypeOptions = res.result
+        }
+      })
+    },
+    // 处理材质类型切换
+    handleTypeChange(value) {
+      console.log('材质类型切换:', value)
+      // 重新加载数据
+      this.loadData(1)
+    },
     handleAddAlias() {
       httpAction(
         '/ZtLxbm/ztLxbm/add',
