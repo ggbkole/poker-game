@@ -295,6 +295,7 @@
         <span slot="action" slot-scope="text, record" style="    display: flex;flex-direction: column;gap: 12px;">
           <!-- <a @click="handleEdit(record)">编辑</a> -->
           <a @click="handleModelEdit(record)">完善报价</a>
+          <a v-if="record.sbJson" @mouseenter="previewAi(record)">Ai识别</a>
           <!-- <a-divider type="vertical" /> -->
           <a-dropdown>
             <a class="ant-dropdown-link">更多 <a-icon type="down"/></a>
@@ -310,9 +311,6 @@
                 <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
                   <a>删除</a>
                 </a-popconfirm>
-              </a-menu-item>
-              <a-menu-item v-if="record.sbJson">
-                <a @click="previewAi(record)">Ai识别</a>
               </a-menu-item>
             </a-menu>
           </a-dropdown>
@@ -725,12 +723,12 @@ export default {
         const obj = JSON.parse(item.sbJson)
         // 设置AI识别的数据
         this.aiData = obj.tuZhi || {
-          bmccd: 'Ra 3.2',
-          finish: '清理毛刺',
-          jd: 0.02,
-          mat: '不导静电玻璃纤维,不防静电绿玻纤',
-          pcs: 2,
-          rcl: '无明确标注'
+          bmccd: '',
+          finish: '',
+          jd: 0.00,
+          mat: '',
+          pcs: 0,
+          rcl: ''
         }
         // 显示弹框
         this.aiDataVisible = true

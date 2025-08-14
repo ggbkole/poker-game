@@ -28,13 +28,14 @@
                 @on-error="loadError"
                 @on-progress="progress"
               />
+    <p style="position: absolute;top: 50%;left: 50%;transform: translate(-50%, -50%);" v-if="errInfo">{{ errInfo }}</p>
             </div>
           </a-spin>
 
           <div class="tuzImg" v-if="!isShow">
             <!-- @click="lookPdf(getImgView(model.mc))" -->
             <img
-              style="width: 100%;height: 100%;cursor: pointer;"
+              style="width: 100%; height: 100%; cursor: pointer"
               class="img"
               @click="showPreview"
               :src="getImgView(model.mc)"
@@ -42,7 +43,6 @@
               alt
             />
           </div>
-          <p v-if="errInfo">{{ errInfo }}</p>
           <div class="flex-center">
             <a-button type="primary" @click="handleChange">切换 {{ !isShow ? '模型' : '图纸' }}</a-button>
           </div>
@@ -83,19 +83,19 @@ export default {
   props: {
     visible: {
       type: Boolean,
-      default: false
+      default: false,
     },
     urlArr: {
       type: Array,
       default() {
         return []
       },
-      required: false
+      required: false,
     },
     preview: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
   data() {
     return {
@@ -108,11 +108,11 @@ export default {
       spinning: false,
       isShow: true,
       model: {},
-      previewVisible: false
+      previewVisible: false,
     }
   },
   methods: {
-    handleChange: simpleDebounce(function() {
+    handleChange: simpleDebounce(function () {
       this.spinning = false
       this.isShow = !this.isShow
       if (this.isShow) {
@@ -122,7 +122,7 @@ export default {
     }, 100),
     show() {
       this.$viewerApi({
-        images: [this.getImgView(this.model.mc)]
+        images: [this.getImgView(this.model.mc)],
       })
     },
     showPreview() {
@@ -177,8 +177,8 @@ export default {
     handleClose(value) {
       console.log('value', value)
     },
-    handleOk() {}
-  }
+    handleOk() {},
+  },
 }
 </script>
 <style scoped>
@@ -208,9 +208,11 @@ export default {
   margin-left: 2vw;
 }
 .content_file .modelHeight {
+  position: relative;
   height: 100%;
 }
 .content_file_2 .modelHeight {
+  position: relative;
   height: 270px;
 }
 .content_file .tuzImg {
