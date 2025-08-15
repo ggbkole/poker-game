@@ -389,7 +389,8 @@ export default {
   background: #fff;
   border-radius: 10px;
   padding: 10px;
-  margin: 9px 0;
+  /* margin: 9px 0; */
+  margin: 2vh 0;
 }
 .items_content {
   display: flex;

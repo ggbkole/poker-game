@@ -5,6 +5,7 @@ const uploadState = {
   state: {
     fileIsShow: false,
     progressValue: 0,
+    // zipFileList:[],
     // fileList: [],
     progressSegments: [
       { width: 0, color: '#ff0000', transition: 'width 0.5s ease' }, // 0-30%
@@ -21,6 +22,7 @@ const uploadState = {
   mutations: {
     SET_FILE_LIST(state, fileList, progressValue) {
       state.fileList = fileList
+      // state.zipFileList = fileList
       // state.fileList = fileList.map((item, index) => {
       //   console.log('vuex', this)
       //   var that = this
