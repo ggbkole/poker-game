@@ -1,5 +1,5 @@
 <template>
-  <a-card :bordered="false">
+  <a-card :bordered="false" class="zt-ljbj-list">
     <!-- 查询区域 -->
     <div class="table-page-search-wrapper">
       <a-form layout="inline" @keyup.enter.native="searchQuery">
@@ -9,56 +9,41 @@
     <!-- 查询区域-END -->
 
     <!-- 操作按钮区域 -->
-    <div class="table-operator" style="display: flex;">
+    <div class="table-operator" style="display: flex">
       <div class="flex">
         <div class="title">零件列表</div>
         <div class="select" v-if="false">
-          <a-radio-group default-value="" button-style="solid" v-model="currantType" @change="handleChange">
+          <!-- <a-select default-value="全部状态" style="width: 120px" @change="handleChange">
+            <a-select-option :value="item.value" v-for="item in statusList" :key="item.value">
+              {{ item.title }}
+            </a-select-option>
+          </a-select> -->
+
+          <a-radio-group button-style="solid" v-model="currantType" @change="handleChange">
             <a-radio-button :value="item.value" v-for="item in statusList" :key="item.value">
               {{ item.title }}
             </a-radio-button>
           </a-radio-group>
         </div>
       </div>
-      <a-button @click="init" type="primary" icon="" v-if="false">刷新</a-button>
-
-      <!-- <a-button @click="Examine(selectionRows[0])" type="primary" icon="" :disabled="true">审核</a-button> -->
-      <!-- <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
-          <a-button type="primary" icon="download" @click="handleExportXls('零件列表')">导出</a-button>
-          <a-upload
-            name="file"
-            :showUploadList="false"
-            :multiple="false"
-            :headers="tokenHeader"
-            :action="importExcelUrl"
-            @change="handleImportExcel"
-          >
-            <a-button type="primary" icon="import">导入</a-button>
-          </a-upload> -->
-      <!-- 高级查询区域 -->
-      <!-- <j-super-query
-        :fieldList="superFieldList"
-        ref="superQueryModal"
-        @handleSuperQuery="handleSuperQuery"
-      ></j-super-query> -->
+      <a-button @click="init" type="primary" icon=""  v-if="false">刷新</a-button>
 
       <a-dropdown v-if="selectedRowKeys.length > 0">
         <a-menu slot="overlay">
           <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />批量删除</a-menu-item>
         </a-menu>
-        <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down"/></a-button>
+        <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
       </a-dropdown>
     </div>
 
     <!-- table区域-begin -->
     <div>
-      <div class="ant-alert ant-alert-info" style="margin-bottom: 16px;">
+      <div class="ant-alert ant-alert-info" style="margin-bottom: 16px">
         <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
         <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
         >项
         <a style="margin-left: 24px" @click="onClearSelected">清空</a>
       </div>
-      <!-- dataList -->
       <!-- dataSource -->
       <a-table
         ref="table"
@@ -73,38 +58,16 @@
         class="j-table-force-nowrap"
         @change="handleTableChange"
       >
-        <!-- 边框bordered -->
-        <!-- <template slot="htmlSlot" slot-scope="text">
-          <div v-html="text"></div>
-        </template>
-        <template slot="imgSlot" slot-scope="text, record">
-          <span v-if="!text" style="font-size: 12px;font-style: italic;">无图片</span>
-          <img
-            v-else
-            :src="getImgView(text)"
-            :preview="record.id"
-            height="25px"
-            alt=""
-            style="max-width:80px;font-size: 12px;font-style: italic;"
-          />
-        </template>
-        <template slot="fileSlot" slot-scope="text">
-          <span v-if="!text" style="font-size: 12px;font-style: italic;">无文件</span>
-          <a-button v-else :ghost="true" type="primary" icon="download" size="small" @click="downloadFile(text)">
-            下载
-          </a-button>
-        </template> -->
-
         <template slot="htmlSlot" slot-scope="text">
           <div v-html="text"></div>
         </template>
         <template slot="state" slot-scope="text, record">
-          <a-tag :color="bjztColor[record.state]" style="padding: 0 4px;">
+          <a-tag :color="bjztColor[record.state]" style="padding: 0 4px">
             {{ record.state_dictText }}
           </a-tag>
         </template>
         <template slot="file" slot-scope="text, record">
-          <div style="display: flex;">
+          <div style="display: flex">
             <div class="info" style="">
               <!-- {{ text }} -->
               <div class="info-item">
@@ -117,10 +80,8 @@
               </div>
               <div class="info-item" v-if="false">
                 <span class="info-label">
-                  <!-- {{ checkFileExtension(record.threeDFile, ['.pdf', '.jpg', '.png']) ? '2D文件' : '3D文件' }} -->
                   3D文件
                 </span>
-                <!-- <span>{{ record.threeDFile }}</span> -->
                 <j-ellipsis :value="record.threeDFile" :length="10"></j-ellipsis>
               </div>
               <div class="info-item" v-if="false">
@@ -132,10 +93,10 @@
         </template>
         <template slot="imgSlot" slot-scope="text, record">
           <!-- 数据处理 更改字段 符合之前的列表显示 -->
-          <div style="display: flex;justify-content: space-between; width: 26vw;">
-            <div style="display: flex;align-items: center;">
+          <div style="display: flex; justify-content: space-between; width: 26vw">
+            <div style="display: flex; align-items: center">
               <div class="file_img">
-                <span v-if="!record && !record" style="font-size: 12px;font-style: italic;">无图片</span>
+                <span v-if="!record && !record" style="font-size: 12px; font-style: italic">无图片</span>
                 <!-- @click="lookPdf(getImgView(record.twoDFile))" -->
                 <img
                   @click="preview(record, true, true)"
@@ -148,8 +109,8 @@
                 />
               </div>
 
-              <div style="margin-left: 12px;" class="file_img">
-                <span v-if="!record && !record.threeDFileLst" style="font-size: 12px;font-style: italic;">无图片</span>
+              <div style="margin-left: 12px" class="file_img">
+                <span v-if="!record && !record.threeDFileLst" style="font-size: 12px; font-style: italic">无图片</span>
                 <img
                   class="img"
                   v-else
@@ -159,63 +120,52 @@
                 />
               </div>
             </div>
-            <div class="info info_file" style="width: 140px;">
-              <!-- <div class="info-item">
-                <span class="info-label">实际体积（cm3）</span>
-                <j-ellipsis :value="record.sjtj" :length="10"></j-ellipsis>
-              </div> -->
+            <div class="info info_file" style="width: 140px">
               <div class="info-item">
-                <!-- <span class="info-label">表面积(mm²)</span> -->
                 <span class="info-label">表面积(dm3)</span>
-                <!-- <span>{{ record.bmj }}</span> -->
                 <j-ellipsis :value="record.bmj" :length="10"></j-ellipsis>
               </div>
               <div class="info-item">
                 <span class="info-label">毛坯尺寸(mm) </span>
-                <!-- <span>{{ record.cc }}</span> -->
                 <j-ellipsis :value="record.mpcc" :length="10"></j-ellipsis>
               </div>
               <div class="info-item">
                 <span class="info-label">毛重(kg)</span>
-                <!-- <span>{{ record.mz }}</span> -->
                 <j-ellipsis :value="record.mz" :length="10"></j-ellipsis>
               </div>
               <div class="info-item">
                 <span class="info-label">净重(kg)</span>
-                <!-- <span>{{ record.jz }}</span> -->
                 <j-ellipsis :value="record.jz" :length="10"></j-ellipsis>
               </div>
               <div class="info-item">
                 <span class="info-label">加工时长（分钟）</span>
-                <!-- <span>{{ record.gs }}</span> -->
                 <j-ellipsis :value="(record.jgTime / 60).toFixed(2)" :length="10"></j-ellipsis>
               </div>
             </div>
           </div>
         </template>
         <template slot="jgyq" slot-scope="text, record">
-          <div class="info" style="width: 9vw;">
+          <div class="info" style="width: 9vw">
             <div class="info-item">
               <div class="info-icon">
                 <a-icon type="trophy" theme="twoTone" />
               </div>
-              <span class="info-label"> 材料</span>
-              <j-ellipsis :value="record.cl_dictText" :length="10"></j-ellipsis>
+              <span class="info-label"> 表面处理</span>
+              <j-ellipsis style="color: #52c41a" :value="record.bmcl_dictText" :length="10"></j-ellipsis>
             </div>
             <div class="info-item">
               <div class="info-icon">
                 <a-icon type="trophy" theme="twoTone" />
               </div>
-
-              <span class="info-label"> 表面处理</span>
-              <j-ellipsis :value="record.bmcl_dictText" :length="10"></j-ellipsis>
+              <span class="info-label"> 材料</span>
+              <j-ellipsis style="color: #52c41a" :value="record.cl_dictText" :length="10"></j-ellipsis>
             </div>
             <div class="info-item">
               <div class="info-icon">
                 <a-icon type="trophy" theme="twoTone" />
               </div>
               <span class="info-label"> 热处理</span>
-              <j-ellipsis :value="record.rcl_dictText" :length="10"></j-ellipsis>
+              <j-ellipsis style="color: #52c41a" :value="record.rcl_dictText" :length="10"></j-ellipsis>
             </div>
             <div class="info-item">
               <div class="info-icon">
@@ -246,7 +196,7 @@
         </template>
 
         <template slot="bjxx" slot-scope="text, record">
-          <div class="info" style="width: 11vw;">
+          <div class="info" style="width: 11vw">
             <div class="info-item">
               <div class="info-icon"></div>
               <span class="info-label"> 文件名</span>
@@ -269,6 +219,11 @@
             </div>
             <div class="info-item">
               <div class="info-icon"></div>
+              <span class="info-label"> 最终成交总价(元)</span>
+              <j-ellipsis class="price_font" :value="record.zzJg" :length="20"></j-ellipsis>
+            </div>
+            <div class="info-item">
+              <div class="info-icon"></div>
               <span class="info-label"> 时间 </span>
               <j-ellipsis :value="record.createTime" :length="20"></j-ellipsis>
             </div>
@@ -278,53 +233,13 @@
           </div>
         </template>
         <template slot="fy" slot-scope="text, record">
-          <div class="info" style="width: 8vw;">
+          <div class="info" style="width: 8vw">
             <div class="info-item" v-for="item in record.fymxList" :key="item.id">
               <div class="info-icon"></div>
               <!-- <span class="info-label">(元)</span> -->
               <span class="info-label">{{ item.name }}(元)</span>
               <j-ellipsis :value="String(item.fy)" :length="10"></j-ellipsis>
             </div>
-            <!-- <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 材料费(元)</span>
-              <j-ellipsis :value="record.clf" :length="10"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 表处费(元)</span>
-              <j-ellipsis :value="record.bcf" :length="10"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 热处费(元)</span>
-              <j-ellipsis :value="record.rcf" :length="10"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 机加费(元)</span>
-              <j-ellipsis :value="record.jjf" :length="10"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 人工费(元)</span>
-              <span>{{ record.rgf }}</span>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 其他费(元)</span>
-              <j-ellipsis :value="record.qtf" :length="10"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 折扣&调价费用(元)</span>
-              <j-ellipsis :value="record.zk" :length="10"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 管理&利润(元)</span>
-              <j-ellipsis :value="record.glf" :length="10"></j-ellipsis>
-            </div> -->
           </div>
         </template>
         <!-- 占比 -->
@@ -332,54 +247,74 @@
           <div>
             <div class="info-item" v-for="item in record.fymxList" :key="item.id">
               <div class="info-icon"></div>
-              <span style="height: 22px;"> {{ calculatePercentage(record.zfy, item.fy) || 0 }}% </span>
+              <span style="height: 22px"> {{ calculatePercentage(record.zfy, item.fy) || 0 }}% </span>
             </div>
-            <!-- <div class="info-item">
-              <div class="info-icon"></div>
-              <span style="height: 22px;"> {{ calculatePercentage(record.clf, record.dj) || 0 }}% </span>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span style="height: 22px;"> {{ calculatePercentage(record.bcf, record.dj) || 0 }}% </span>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span style="height: 22px;"> {{ calculatePercentage(record.rcf, record.dj) || 0 }}% </span>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span style="height: 22px;"> {{ calculatePercentage(record.jjf, record.dj) || 0 }}% </span>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span style="height: 22px;"> {{ calculatePercentage(record.rgf, record.dj) || 0 }}% </span>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span style="height: 22px;"> {{ calculatePercentage(record.qtf, record.dj) || 0 }}% </span>
-            </div> -->
           </div>
         </template>
 
-        <span slot="action" slot-scope="text, record" style="display: flex;flex-direction: column;gap: 12px;">
+        <span slot="action" slot-scope="text, record" style="display: flex; flex-direction: column; gap: 12px">
           <!-- <a @click="handleEdit(record)">编辑</a> -->
-          <a @click="handleModelEdit(record)">完善报价</a>
-          <a-divider type="vertical" />
+          <a @click="handleModelEdit(record)">查看报价</a>
+          <!--  trigger="click" -->
+          <a-popover title="AI识别数据" placement="left" v-if="record.sbJson" @mouseenter="showTooltip($event, record)">
+            <template slot="content">
+              <div class="ai-descriptions">
+                <div class="ai-item">
+                  <span class="ai-label">表面粗糙度:</span>
+                  <!-- <span class="ai-value">{{ currentAiData.bmccd || '-' }}</span> -->
+                  <j-ellipsis class="ai-value" :value="currentAiData.bmccd" :length="10"></j-ellipsis>
+                </div>
+                <div class="ai-item">
+                  <span class="ai-label">精度:</span>
+                  <!-- <span class="ai-value">{{ currentAiData.jd || '-' }}</span> -->
+                  <j-ellipsis class="ai-value" :value="currentAiData.jd" :length="10"></j-ellipsis>
+                </div>
+                <div class="ai-item">
+                  <span class="ai-label">表面处理:</span>
+                  <!-- <span class="ai-value">{{ currentAiData.finish || '-' }}</span> -->
+                  <div>
+                    <div v-for="(item, index) in currentAiData.finish" :key="index" style="text-align: right">
+                      <j-ellipsis class="ai-value" :value="item" :length="10"></j-ellipsis>
+                    </div>
+                  </div>
+                </div>
+                <div class="ai-item">
+                  <span class="ai-label">材料:</span>
+                  <!-- <span class="ai-value">{{ currentAiData.mat || '-' }}</span> -->
+                  <!-- <j-ellipsis class="ai-value" :value="currentAiData.mat" :length="10"></j-ellipsis> -->
+                  <div>
+                    <div v-for="(item, index) in currentAiData.mat" :key="index" style="text-align: right">
+                      <j-ellipsis class="ai-value" :value="item" :length="10"></j-ellipsis>
+                    </div>
+                  </div>
+                </div>
+                <div class="ai-item">
+                  <span class="ai-label">数量:</span>
+                  <!-- <span class="ai-value">{{ currentAiData.pcs || '-' }}</span> -->
+                  <j-ellipsis class="ai-value" :value="currentAiData.pcs" :length="10"></j-ellipsis>
+                </div>
+                <div class="ai-item">
+                  <span class="ai-label">热处理:</span>
+                  <!-- <span class="ai-value">{{ currentAiData.rcl || '-' }}</span> -->
+                  <j-ellipsis class="ai-value" :value="currentAiData.rcl" :length="10"></j-ellipsis>
+                </div>
+              </div>
+            </template>
+            <a> Ai识别 </a>
+          </a-popover>
+
+          <!-- <a-divider type="vertical" /> -->
           <a-dropdown>
-            <a class="ant-dropdown-link">更多 <a-icon type="down"/></a>
+            <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
             <a-menu slot="overlay">
-              <!-- <a-menu-item>
-                <a @click="handleEdit(record)">编辑</a>
-              </a-menu-item> -->
               <a-menu-item>
                 <a @click="handleDetail(record)">详情</a>
               </a-menu-item>
-
-              <a-menu-item>
+              <!-- <a-menu-item>
                 <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
                   <a>删除</a>
                 </a-popconfirm>
-              </a-menu-item>
+              </a-menu-item> -->
             </a-menu>
           </a-dropdown>
         </span>
@@ -407,11 +342,12 @@ export default {
   mixins: [JeecgListMixin, mixinDevice],
   components: {
     ZtLjbjModal,
-    ZtLjbjDetails
+    ZtLjbjDetails,
   },
   data() {
     return {
       description: '零件报价附表管理页面',
+      disableMixinCreated: true,
       // 表头
       columns: [
         {
@@ -420,21 +356,22 @@ export default {
           key: 'rowIndex',
           width: 60,
           align: 'center',
-          customRender: function(t, r, index) {
+          customRender: function (t, r, index) {
             return parseInt(index) + 1
-          }
+          },
         },
         {
           title: '状态',
           align: 'center',
           dataIndex: 'state_dictText',
-          scopedSlots: { customRender: 'state' }
+          scopedSlots: { customRender: 'state' },
         },
         {
+          // width: 250,
           title: '报价信息',
           align: 'center',
           dataIndex: 'bjxx',
-          scopedSlots: { customRender: 'bjxx' }
+          scopedSlots: { customRender: 'bjxx' },
         },
         // {
         //   title: '文件名',
@@ -453,95 +390,40 @@ export default {
           title: '模型/图纸',
           align: 'center',
           dataIndex: 'bmclmc',
-          scopedSlots: { customRender: 'imgSlot' }
+          scopedSlots: { customRender: 'imgSlot' },
         },
         {
           title: '加工要求',
           align: 'center',
           dataIndex: 'jgyq',
-          scopedSlots: { customRender: 'jgyq' }
+          scopedSlots: { customRender: 'jgyq' },
         },
         {
           title: '费用（元）',
           align: 'center',
           dataIndex: 'fy',
-          scopedSlots: { customRender: 'fy' }
+          scopedSlots: { customRender: 'fy' },
         },
         {
           title: '占比（%）',
           dataIndex: 'zb',
-          scopedSlots: { customRender: 'zb' }
+          scopedSlots: { customRender: 'zb' },
         },
-        // {
-        //   title: '材料',
-        //   align: 'center',
-        //   dataIndex: 'cl_dictText'
-        // },
-        // {
-        //   title: '表面处理',
-        //   align: 'center',
-        //   dataIndex: 'bmcl_dictText'
-        // },
-        // {
-        //   title: '热处理',
-        //   align: 'center',
-        //   dataIndex: 'rcl_dictText'
-        // },
-        // {
-        //   title: '机床',
-        //   align: 'center',
-        //   dataIndex: 'jc_dictText'
-        // },
-        // {
-        //   title: '精度',
-        //   align: 'center',
-        //   dataIndex: 'jd_dictText'
-        // },
-        // {
-        //   title: '表面粗糙度',
-        //   align: 'center',
-        //   dataIndex: 'bmccd_dictText'
-        // },
-        // {
-        //   title: '数量',
-        //   align: 'center',
-        //   dataIndex: 'num'
-        // },
-        // {
-        //   title: '实际体积（cm3）',
-        //   align: 'center',
-        //   dataIndex: 'sjtj'
-        // },
-        // {
-        //   title: '表面积(dm3)',
-        //   align: 'center',
-        //   dataIndex: 'bmj'
-        // },
-        // {
-        //   title: '毛坯尺寸(mm)',
-        //   align: 'center',
-        //   dataIndex: 'mpcc'
-        // },
-        // {
-        //   title: '毛坯尺寸(mm)',
-        //   align: 'center',
-        //   dataIndex: 'jgTime'
-        // },
         {
           title: '操作',
           dataIndex: 'action',
           align: 'center',
           fixed: 'right',
           width: 100,
-          scopedSlots: { customRender: 'action' }
-        }
+          scopedSlots: { customRender: 'action' },
+        },
       ],
       bjztColor: {
-        '0': '', //未开始报价
+        0: '', //未开始报价
         // '1': '#f50', //未解析
-        '1': '#87d068b0',
+        1: '#87d068b0',
         // '2': '#87d068b0', //自动报价完成
-        '2': '#87d068' //人工审核完成
+        2: '#87d068', //人工审核完成
         // '2': '#87d068b0', //自动报价完成
       },
       url: {
@@ -549,13 +431,13 @@ export default {
         delete: '/ZtKhBj/ztLjbj/delete',
         deleteBatch: '/ZtKhBj/ztLjbj/deleteBatch',
         exportXlsUrl: '/ZtKhBj/ztLjbj/exportXls',
-        importExcelUrl: 'ZtKhBj/ztLjbj/importExcel'
+        importExcelUrl: 'ZtKhBj/ztLjbj/importExcel',
       },
-      disableMixinCreated: true,
       dictOptions: {},
       superFieldList: [],
       statusList: [],
-      currantType: ''
+      currantType: '',
+      currentAiData: {},
     }
   },
   created() {
@@ -563,25 +445,17 @@ export default {
     this.getDictList()
   },
   computed: {
-    importExcelUrl: function() {
+    importExcelUrl: function () {
       return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
     },
-    dataList() {
-      return this.dataSource.filter(item => {
-        if (!this.currantType) {
-          return true
-        }
-        return item.state === this.currantType
-      })
-    }
   },
   watch: {
     dataSource: {
       handler(val) {
         this.$emit('dataSource', val)
       },
-      deep: true
-    }
+      deep: true,
+    },
   },
   methods: {
     init() {
@@ -608,7 +482,7 @@ export default {
       if (this.selectedRowKeys && this.selectedRowKeys.length > 0) {
         param['selections'] = this.selectedRowKeys.join(',')
       }
-      downFile(this.url.exportXlsUrl, param, 'get').then(data => {
+      downFile(this.url.exportXlsUrl, param, 'get').then((data) => {
         if (!data) {
           this.$message.warning('文件下载失败')
           return
@@ -616,14 +490,14 @@ export default {
         if (typeof window.navigator.msSaveBlob !== 'undefined') {
           window.navigator.msSaveBlob(
             new Blob([data], {
-              type: 'application/vnd.ms-excel'
+              type: 'application/vnd.ms-excel',
             }),
             fileName + '.xls'
           )
         } else {
           let url = window.URL.createObjectURL(
             new Blob([data], {
-              type: 'application/vnd.ms-excel'
+              type: 'application/vnd.ms-excel',
             })
           )
           let link = document.createElement('a')
@@ -653,11 +527,11 @@ export default {
       }
       var params = this.getQueryParams() //查询条件
       this.loading = true
-      getAction(this.url.list, params).then(res => {
+      getAction(this.url.list, params).then((res) => {
         if (res.success) {
           //update-begin---author:zhangyafei    Date:20201118  for：适配不分页的数据列表------------
           this.dataSource = res.result.records || res.result
-          this.dataSource = this.dataSource.map(item => {
+          this.dataSource = this.dataSource.map((item) => {
             this.filterData(item)
             return item
           })
@@ -682,11 +556,11 @@ export default {
     // 数据处理
     filterData(item) {
       if (item.tuzFile) {
-        item.mc = item.tuzFile.split(',').filter(item => item.includes('.png') || item.includes('.jpg'))[0]
-        item.twoDFile = item.tuzFile.split(',').filter(item => item.includes('.png') || item.includes('.jpg'))[0]
+        item.mc = item.tuzFile.split(',').filter((item) => item.includes('.png') || item.includes('.jpg'))[0]
+        item.twoDFile = item.tuzFile.split(',').filter((item) => item.includes('.png') || item.includes('.jpg'))[0]
       }
       if (item.files) {
-        item.threeDFileLst = item.files.split(',').filter(item => item.includes('.png') || item.includes('.jpg'))[0]
+        item.threeDFileLst = item.files.split(',').filter((item) => item.includes('.png') || item.includes('.jpg'))[0]
       }
     },
     // calculatePercentage(fy, dj) {
@@ -730,10 +604,11 @@ export default {
       this.queryParam.state = this.currantType
       this.selectedRowKeys = []
       this.selectionRows = []
+      this.ipagination.current = 1
       this.loadData()
     },
     getDictList() {
-      ajaxGetDictItems('bjzt').then(res => {
+      ajaxGetDictItems('bjzt').then((res) => {
         if (res.success) {
           this.statusList = res.result
           this.statusList.unshift({ label: '全部状态', value: '', title: '全部状态' })
@@ -741,6 +616,39 @@ export default {
           this.$message.warning(res.message)
         }
       })
+    },
+    getAiData(sbJson, field) {
+      try {
+        const obj = JSON.parse(sbJson)
+        const tuZhi = obj.tuZhi || {}
+        return tuZhi[field] || ''
+      } catch (error) {
+        console.error('解析AI数据失败:', error)
+        return ''
+      }
+    },
+    showTooltip(event, record) {
+      try {
+        const obj = JSON.parse(record.sbJson)
+        this.currentAiData = obj.tuZhi || {
+          bmccd: '',
+          finish: '',
+          jd: 0.0,
+          mat: '',
+          pcs: 0,
+          rcl: '',
+        }
+        if (this.currentAiData.finish) {
+          this.currentAiData.finish = this.currentAiData.finish.split(',')
+          console.log('currentAiData.finish', this.currentAiData.finish)
+        }
+        if (this.currentAiData.mat) {
+          this.currentAiData.mat = this.currentAiData.mat.split(',')
+          console.log('currentAiData.finish', this.currentAiData.mat)
+        }
+      } catch (error) {
+        console.error('解析AI数据失败:', error)
+      }
     },
     handleModelEdit(item) {
       this.$emit('handleModelEdit', item)
@@ -762,11 +670,11 @@ export default {
       fieldList.push({ type: 'string', value: 'mpcc', text: '毛坯尺寸(mm)', dictCode: '' })
       fieldList.push({ type: 'int', value: 'jgTime', text: '毛坯尺寸(mm)', dictCode: '' })
       this.superFieldList = fieldList
-    }
-  }
+    },
+  },
 }
 </script>
-<style scoped>
+<style scoped lange="less">
 @import '~@assets/less/common.less';
 .flex {
   display: flex;
@@ -833,7 +741,7 @@ export default {
   border-bottom: 1px solid transparent;
   padding-right: 6px;
   font-weight: 400;
-  font-size: 13px;
+  font-size: 12px;
 }
 .file_img {
   width: 8vw;
@@ -856,45 +764,48 @@ export default {
   color: #1890ff !important;
 }
 
-/* AI数据弹框样式 */
-.ai-data-content {
-  padding: 16px 0;
+::v-deep .my-tooltip .ant-tooltip-inner {
+  background-color: #fff !important;
+  color: #fff !important;
 }
 
-.ai-data-content .ant-descriptions-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #1890ff;
-  margin-bottom: 16px;
+::v-deep .ant-tooltip-inner {
+  background-color: #fff !important;
+  color: #000 !important;
 }
 
-.ai-data-content .ant-descriptions-item-label {
+.ai-descriptions {
+  display: flex;
+  width: 226px;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ai-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid #f5f5f5;
+}
+
+.ai-item:last-child {
+  border-bottom: none;
+}
+
+.ai-label {
   font-weight: 500;
-  color: #666;
-  width: 120px;
-  background-color: #fafafa;
-}
-
-.ai-data-content .ant-descriptions-item-content {
-  color: #333;
-  font-weight: 400;
-}
-
-.ai-data-content .ant-tag {
-  margin: 0;
-  padding: 4px 8px;
-  border-radius: 4px;
+  color: #595959;
   font-size: 13px;
-}
-
-.modal-footer {
-  text-align: center;
-  margin-top: 24px;
-  padding-top: 16px;
-  border-top: 1px solid #f0f0f0;
-}
-
-.modal-footer .ant-btn {
   min-width: 80px;
 }
+
+.ai-value {
+  color: #262626;
+  font-size: 13px;
+  text-align: right;
+  flex: 1;
+  margin-left: 12px;
+}
 </style>
+

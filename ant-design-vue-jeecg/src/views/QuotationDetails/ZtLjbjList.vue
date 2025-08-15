@@ -263,6 +263,11 @@
             </div>
             <div class="info-item">
               <div class="info-icon"></div>
+              <span class="info-label"> 最终成交总价(元)</span>
+              <j-ellipsis class="price_font" :value="record.zzJg" :length="20"></j-ellipsis>
+            </div>
+            <div class="info-item">
+              <div class="info-icon"></div>
               <span class="info-label"> 时间 </span>
               <j-ellipsis :value="record.createTime" :length="20"></j-ellipsis>
             </div>
@@ -839,7 +844,7 @@ export default {
   border-bottom: 1px solid transparent;
   padding-right: 6px;
   font-weight: 400;
-  font-size: 13px;
+  font-size: 12px;
 }
 .file_img {
   width: 8vw;
