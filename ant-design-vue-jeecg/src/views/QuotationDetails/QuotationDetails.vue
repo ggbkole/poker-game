@@ -104,7 +104,7 @@
                   style="height: 100px"
                   name="file"
                   :accept="acceptFileTypes"
-                  :file-list="zipFileList"
+                  :file-list="zipFileListCopy"
                   :multiple="true"
                   :showUploadList="false"
                   :headers="tokenHeader"
@@ -286,6 +286,7 @@ export default {
         bjjd: '',
       },
       zipFileList: [],
+      zipFileListCopy: [],
       debounceTimer: null, // 用于防抖的定时器
       debounceDuration: 300, // 防抖时间间隔（毫秒）
       fileIds: [],
@@ -446,6 +447,16 @@ export default {
         // 更新 fileList
         this.startTime = performance.now()
         this.openModal(true)
+        this.zipFileListCopy = processedFiles.map((item, index) => {
+          var that = this
+          return {
+            ...item,
+            statusText: '等待上传',
+            status: 4,
+            timer: null,
+            percent: 0,
+          }
+        })
         this.zipFileList = processedFiles.map((item, index) => {
           var that = this
           return {
@@ -454,27 +465,6 @@ export default {
             status: 4,
             timer: null,
             percent: 0,
-            // start: function () {
-            //   console.log('item.msgId', item.msgId)
-            //   if (item.timer) {
-            //     clearInterval(item.timer)
-            //   }
-            //   item.timer = setInterval(() => {
-            //     console.log('this', this)
-            //     console.log(`${item.msgId}定时器`, item)
-            //     console.log(++item.percent)
-            //     console.log('item', item.percent)
-            //     console.log('index', index)
-            //     console.log('that.zipFileList[index].percent', that.zipFileList[index].percent)
-
-            //     if (item.percent < 100) {
-            //       item.percent++
-            //     } else {
-            //       clearInterval(item.timer)
-            //     }
-            //     that.zipFileList[index].percent = item.percent
-            //   }, 1000)
-            // },
           }
         })
         // 判断是否为最后一次触发
@@ -533,6 +523,9 @@ export default {
           this.$message.error(`${item.name}上传失败,${e}`)
         }
       }
+      console.log('上传完成')
+      this.zipFileListCopy = []
+      this.getAiZipUploadList(this.itemInfo.id)
     },
     initWebSocket: function () {
       // WebSocket与普通的请求所用协议有所不同，ws等同于http，wss等同于https
