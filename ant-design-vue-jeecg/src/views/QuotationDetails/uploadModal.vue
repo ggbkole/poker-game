@@ -16,36 +16,39 @@
     <a-modal
       title="文件列表"
       width="40vw"
-      :zIndex="1500"
+      :zIndex="999"
       :visible="fileIsShow"
       @cancel="onClose"
       :footer="null"
       :closeIcon="render"
     >
       <a-card class="box">
-        <div style="margin-bottom: 10px;">
-          总数: {{ fileList.length }}个， 完成： {{ fileList.filter(item => item.status === 5).length }}个
+        <div style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center">
+          <div>总数: {{ fileList.length }}个， 完成： {{ fileList.filter((item) => item.status === 5).length }}个</div>
+          <div>
+            <a-button style="margin-right: 10px" type="danger" @click="clearAllFileList"> 清除所有 </a-button>
+            <a-button type="danger" @click="confirm"> 暂停所有 </a-button>
+          </div>
         </div>
-
         <!-- 错误信息显示区域 -->
-        <div v-if="errorMessages.length > 0" class="error-messages-section" style="margin-bottom: 15px;">
+        <div v-if="errorMessages.length > 0" class="error-messages-section" style="margin-bottom: 15px">
           <div class="error-header">
-            <a-icon type="exclamation-circle" style="color: #faad14; margin-right: 8px;" />
-            <span style="font-weight: bold; color: #faad14;">文件匹配警告 ({{ errorMessages.length }})</span>
-            <a-button type="link" size="small" @click="clearAllErrors" style="float: right; padding: 0;">
+            <a-icon type="exclamation-circle" style="color: #faad14; margin-right: 8px" />
+            <span style="font-weight: bold; color: #faad14">文件匹配警告 ({{ errorMessages.length }})</span>
+            <a-button type="link" size="small" @click="clearAllErrors" style="float: right; padding: 0">
               清空全部
             </a-button>
           </div>
           <div class="error-list">
             <div v-for="error in errorMessages" :key="error.id" class="error-item">
               <div class="error-content">
-                <a-icon type="warning" style="color: #faad14; margin-right: 8px;" />
+                <a-icon type="warning" style="color: #faad14; margin-right: 8px" />
                 <span>{{ error.message }}</span>
                 <a-button
                   type="link"
                   size="small"
                   @click="removeError(error.id)"
-                  style="float: right; padding: 0; color: #999;"
+                  style="float: right; padding: 0; color: #999"
                 >
                   <a-icon type="close" />
                 </a-button>
@@ -59,6 +62,9 @@
         <!-- <a-button type="primary" @click="sortArray">重置</a-button>
         <a-button type="primary" @click="resizeArray">重置</a-button>
         <a-button type="primary" @click="handleDetail">详情</a-button> -->
+        <!-- {{ fileList }} -->
+        <!-- {{ fileList.map((item) => item.status) }} -->
+
         <a-table
           ref="table"
           size="middle"
@@ -68,8 +74,9 @@
           :dataSource="fileList"
         >
           <template slot="status" slot-scope="text, record">
+            <span v-if="record.stop && record.stop === true"> 已停止 </span>
+            <span v-else>{{ status[text] }}</span>
             <!-- <span>{{ record.statusText }}</span> -->
-            <span>{{ status[text] }}</span>
           </template>
           <template slot="name" slot-scope="text, record">
             <j-ellipsis :value="text" :length="32"></j-ellipsis>
@@ -79,15 +86,21 @@
             <span>{{ text }}</span>
           </template> -->
           <template slot="percent" slot-scope="text, record">
-            <a-progress v-if="record.status === 3" :percent="text" size="small" />
+            <a-progress
+              v-if="record.status === 3"
+              @click="stopAiZipUpload(record.msgId, record)"
+              :percent="text"
+              size="small"
+            />
             <template v-if="record.status === 2">
-              <a-icon type="pause-circle" />
+              <a-icon type="pause-circle" @click="stopAiZipUpload(record.msgId, record)" />
             </template>
             <template v-if="record.status === 1">
-              <a-icon type="sync" spin />
+              <a-icon type="stop" v-if="record.stop && record.stop === true" />
+              <a-icon type="sync" v-else spin @click="stopAiZipUpload(record.msgId, record)" />
             </template>
             <template v-if="record.status === 4">
-              <a-icon type="pause-circle" />
+              <a-icon type="pause-circle" @click="stopAiZipUpload(record.msgId, record)" />
             </template>
             <template v-if="record.status === 5 && record.success">
               <a-icon type="check-circle" theme="twoTone" two-tone-color="#52c41a" />
@@ -103,7 +116,7 @@
         <transition-group name="flip-list" tag="ul" v-if="false">
           <li v-for="item in fileList" :key="item.uid" class="list-item">
             <!-- <li v-for="item in zipFileList" :key="item.uid" class="list-item"> -->
-            <div class="content" style="padding-left: 20px;">
+            <div class="content" style="padding-left: 20px">
               {{ item.statusText }}
               <template v-if="item.status === 2">
                 <a-icon type="pause-circle" />
@@ -127,7 +140,7 @@
                 class="progress-bar"
                 :style="{
                   width: `${item.percent}%`,
-                  backgroundColor: getProgressColor(item.percent)
+                  backgroundColor: getProgressColor(item.percent),
                 }"
               ></div>
             </div>
@@ -152,6 +165,7 @@
 <script>
 import { shuffle } from 'lodash'
 import { mapState, mapActions } from 'vuex'
+import { getAction } from '@api/manage'
 import demo from './demo.vue'
 import { h, TransitionGroup } from 'vue'
 
@@ -159,16 +173,16 @@ export default {
   name: 'uploadModal',
   components: { demo },
   computed: {
-    ...mapState('uploadState', ['fileList', 'progressValue', 'fileIsShow', 'errorMessages']),
+    ...mapState('uploadState', ['fileList', 'progressValue', 'fileIsShow', 'errorMessages', 'itemId']),
     total() {
-      const value = this.fileList.filter(item => item.status === 5).length
+      const value = this.fileList.filter((item) => item.status === 5).length
       const total = value / this.fileList.length
       if (isFinite(total)) {
         return Number((total * 100).toFixed(2))
       } else {
         return 0
       }
-    }
+    },
   },
   watch: {
     // fileList: {
@@ -213,28 +227,28 @@ export default {
           title: '消息Id',
           align: 'center',
           dataIndex: 'msgId',
-          scopedSlots: { customRender: 'msgId' }
+          scopedSlots: { customRender: 'msgId' },
         },
         {
           title: '文件名',
           align: 'center',
           dataIndex: 'name',
           scopedSlots: { customRender: 'name' },
-          width: 120
+          width: 120,
         },
         {
           title: '状态',
           align: 'center',
           dataIndex: 'status',
-          scopedSlots: { customRender: 'status' }
+          scopedSlots: { customRender: 'status' },
         },
         {
           title: '进度',
           align: 'center',
           dataIndex: 'percent',
           scopedSlots: { customRender: 'percent' },
-          width: 120
-        }
+          width: 120,
+        },
       ],
       // components: {
       //   body: {
@@ -275,8 +289,8 @@ export default {
         2: '等待识别',
         3: '上传中',
         4: '等待上传',
-        5: '识别完成'
-      }
+        5: '识别完成',
+      },
     }
   },
 
@@ -285,6 +299,41 @@ export default {
 
     render() {
       return <a-icon type="minus" />
+    },
+    confirm() {
+      this.$confirm({
+        title: '提示',
+        content: '确定要清除所有吗?',
+        onOk: () => {
+          this.clearAllFileList()
+        },
+        onCancel: () => {},
+      })
+    },
+    stopAiZipUpload(msgId = '', record) {
+      console.log('itemId', this.itemId)
+      console.log('msgId', msgId)
+      if (record && record.stop) {
+        return
+      }
+      return getAction(`/ZtKhBj/ztLjbj/stopAiZipUpload?id=${this.itemId}&msgId=${msgId}`).then((res) => {
+        if (res.code === 200) {
+          console.log('res-----------', res)
+          const list = res.result.map((item) => {
+            return {
+              ...item,
+              uid: item.msgId,
+            }
+          })
+          this.$bus.$emit('event-upload', list)
+        }
+      })
+    },
+    clearAllFileList() {
+      this.stopAiZipUpload().then(() => {
+        this.$bus.$emit('event-upload', [])
+      })
+      // this.$bus.$emit('event-upload', [])
     },
     onClose() {
       this.openModal(false)
@@ -308,7 +357,7 @@ export default {
 
       // 设置新的定时器
       this.timers[msgId] = setInterval(() => {
-        const fileIndex = this.zipFileList.findIndex(f => f.msgId === msgId)
+        const fileIndex = this.zipFileList.findIndex((f) => f.msgId === msgId)
         if (fileIndex !== -1) {
           const file = this.zipFileList[fileIndex]
           if (file.percent < 95) {
@@ -347,7 +396,7 @@ export default {
       //   this.isDragging = true
       this.dragOffset = {
         x: event.clientX - this.position.x,
-        y: event.clientY - this.position.y
+        y: event.clientY - this.position.y,
       }
       console.log('dragOffset', this.dragOffset)
       //   document.addEventListener('mousemove', this.drag)
@@ -357,7 +406,7 @@ export default {
       if (this.isDragging) {
         this.position = {
           x: event.clientX - this.dragOffset.x,
-          y: event.clientY - this.dragOffset.y
+          y: event.clientY - this.dragOffset.y,
         }
       }
     },
@@ -381,9 +430,9 @@ export default {
       return date.toLocaleTimeString('zh-CN', {
         hour: '2-digit',
         minute: '2-digit',
-        second: '2-digit'
+        second: '2-digit',
       })
-    }
+    },
     // updateProgressSegments(item) {
     //   if (item.percent <= 30) {
     //     item.progressSegments[0].width = item.percent
@@ -407,7 +456,7 @@ export default {
     //     item.progressSegments[4].width = item.percent
     //   }
     // }
-  }
+  },
 }
 </script>
 
