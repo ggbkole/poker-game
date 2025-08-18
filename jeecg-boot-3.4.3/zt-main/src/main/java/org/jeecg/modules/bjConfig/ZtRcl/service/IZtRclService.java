@@ -23,4 +23,6 @@ public interface IZtRclService extends IService<ZtRcl> , CbMatchInterface {
     void myRemoveByIds(List<String> ids);
 
     void myRemoveById(String id);
+
+    List<ZtRcl> xsdQuery(String name);
 }

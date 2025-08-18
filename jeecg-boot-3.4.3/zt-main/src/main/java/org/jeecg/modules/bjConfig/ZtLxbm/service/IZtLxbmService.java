@@ -44,6 +44,7 @@ public interface IZtLxbmService extends IService<ZtLxbm> {
     ZtClcb getSimilarityCl(String cl, List<ZtClcb> clbmList, TuzhiData tuzhiData);
 
 
+    public double getSsdMax(String name, List<String> names, String keyWord);
 
     /**
      * 获取相似度最高的表面处理

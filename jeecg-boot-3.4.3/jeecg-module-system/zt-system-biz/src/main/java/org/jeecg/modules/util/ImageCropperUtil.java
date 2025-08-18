@@ -69,7 +69,7 @@ public class ImageCropperUtil {
      * @return
      */
     public static String  imageCropperLowerRight(String path){
-        return imageCropperLowerRight(path, 0.35, 0.20);
+        return imageCropperLowerRight(path, 1, 0.2);
     }
 
 

@@ -80,4 +80,10 @@ public class ZtRcl implements Serializable {
      */
     @TableField(exist = false)
     private List<ZtLxbm> lxbmList;
+
+    /**
+     * 相似度
+     */
+    @TableField(exist = false)
+    private double xsd;
 }

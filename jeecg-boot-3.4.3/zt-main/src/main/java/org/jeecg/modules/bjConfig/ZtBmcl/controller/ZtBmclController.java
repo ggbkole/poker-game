@@ -9,6 +9,8 @@ import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+
+import org.apache.commons.lang.StringUtils;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
@@ -20,6 +22,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 
+import org.jeecg.modules.bjConfig.ZtClcb.entity.ZtClcb;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
 import org.jeecgframework.poi.excel.entity.ExportParams;
@@ -72,7 +75,25 @@ public class ZtBmclController extends JeecgController<ZtBmcl, IZtBmclService> {
 		return Result.OK(pageList);
 	}
 
-	/**
+	 /**
+	  * 材料成本 相似度查询
+	  * @param name
+	  * @return
+	  */
+	 @ApiOperation(value="表面处理成本-根据名称相似度查询", notes="表面处理成本-根据名称相似度查询")
+	 @GetMapping(value = "/xsdQuery")
+	 public Result<?> xsdQuery(@RequestParam(name="name",required = false) String name) {
+		 List<ZtBmcl> list =null;
+		 if (StringUtils.isBlank(name)){
+			 list = ztBmclService.list();
+		 }else {
+			 list = ztBmclService.xsdQuery(name);
+		 }
+		 return Result.OK(list);
+	 }
+
+
+	 /**
 	 *   添加
 	 *
 	 * @param ztBmcl

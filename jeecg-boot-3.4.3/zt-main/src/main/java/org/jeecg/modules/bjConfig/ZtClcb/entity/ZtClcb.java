@@ -108,4 +108,11 @@ public class ZtClcb implements Serializable {
     @TableField(exist = false)
     @ExcelCollection(name = "价格明细",orderNum = "3")
     private List<ZtClJgmx> clJgmxList;
+
+
+    /**
+     * 相似度
+     */
+    @TableField(exist = false)
+    private double xsd;
 }

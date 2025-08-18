@@ -41,7 +41,7 @@ public class WebSocket {
     public void onOpen(Session session, @PathParam(value = "userId") String userId) {
         try {
             sessionPool.put(userId, session);
-            log.info("【系统 WebSocket】有新的连接，总数为:" + sessionPool.size());
+            //log.info("【系统 WebSocket】有新的连接，总数为:" + sessionPool.size());
         } catch (Exception e) {
         }
     }
@@ -50,7 +50,7 @@ public class WebSocket {
     public void onClose(@PathParam("userId") String userId) {
         try {
             sessionPool.remove(userId);
-            log.info("【系统 WebSocket】连接断开，总数为:" + sessionPool.size());
+           // log.info("【系统 WebSocket】连接断开，总数为:" + sessionPool.size());
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -71,7 +71,7 @@ public class WebSocket {
                 try {
                     //update-begin-author:taoyan date:20211012 for: websocket报错 https://gitee.com/jeecg/jeecg-boot/issues/I4C0MU
                     synchronized (session){
-                        log.info("【系统 WebSocket】推送单人消息:" + message);
+                      //  log.info("【系统 WebSocket】推送单人消息:" + message);
                         session.getBasicRemote().sendText(message);
                     }
                     //update-end-author:taoyan date:20211012 for: websocket报错 https://gitee.com/jeecg/jeecg-boot/issues/I4C0MU
@@ -91,12 +91,12 @@ public class WebSocket {
                 try {
                     item.getValue().getAsyncRemote().sendText(message);
                 } catch (Exception e) {
-                    log.error(e.getMessage(), e);
+                 //   log.error(e.getMessage(), e);
                 }
             }
-            log.info("【系统 WebSocket】群发消息:" + message);
+           // log.info("【系统 WebSocket】群发消息:" + message);
         } catch (Exception e) {
-            log.error(e.getMessage(), e);
+           // log.error(e.getMessage(), e);
         }
     }
 
@@ -130,7 +130,7 @@ public class WebSocket {
      */
     @OnError
     public void onError(Session session, Throwable t) {
-        log.warn("【系统 WebSocket】消息出现错误");
+       // log.warn("【系统 WebSocket】消息出现错误");
         //t.printStackTrace();
     }
     //==========【系统 WebSocket接受、推送消息等方法 —— 具体服务节点推送ws消息】========================================================================================

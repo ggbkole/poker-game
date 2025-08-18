@@ -309,6 +309,7 @@ zt:
     url: http://127.0.0.1:8000/api/getStpData
   server:
     url: 127.0.0.1
+  max_double: 0.6
   nginx:
     url: http://192.168.0.128:3002
   kkFewView:

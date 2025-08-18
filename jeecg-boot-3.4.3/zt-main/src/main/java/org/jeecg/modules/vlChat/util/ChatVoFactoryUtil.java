@@ -58,6 +58,12 @@ public class ChatVoFactoryUtil {
         ChatVo.Format format = chatVo.getFormat();
 
         String content ="这是一张机械加工工程图纸，请严格按照以下要求提取指定字段信息，对于图纸中间的结构可以适当忽略避免造成干扰，确保内容准确无误：";
+        if (clazz.isAnnotationPresent(ApiChat.class)) {
+            // 获取类上的ApiChat注解
+            ApiChat apiChat = clazz.getAnnotation(ApiChat.class);
+            // 返回注解的description属性值
+            content = apiChat.description();
+        }
 
         Map<String,Object> propertiesMap = new HashMap<String,Object>();
         List<String> requiredList = new ArrayList<>();
