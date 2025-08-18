@@ -104,7 +104,6 @@
                   style="height: 100px"
                   name="file"
                   :accept="acceptFileTypes"
-                  :disabled="!!zipFileList.length"
                   :file-list="zipFileList"
                   :multiple="true"
                   :showUploadList="false"

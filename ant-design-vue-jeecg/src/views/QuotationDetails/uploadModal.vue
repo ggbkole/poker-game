@@ -25,8 +25,8 @@
         <div style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center">
           <div>总数: {{ fileList.length }}个， 完成： {{ fileList.filter((item) => item.status === 5).length }}个</div>
           <div>
-            <a-button style="margin-right: 10px" type="danger" @click="clearAllFileList"> 清除所有 </a-button>
-            <a-button type="danger" @click="confirm"> 暂停所有 </a-button>
+            <!-- <a-button style="margin-right: 10px" type="danger" @click="clearAllFileList"> 清除所有 </a-button> -->
+            <a-button type="danger" @click="confirm"> 暂停分析 </a-button>
           </div>
         </div>
         <!-- 错误信息显示区域 -->
@@ -75,29 +75,29 @@
             <j-ellipsis :value="text" :length="32"></j-ellipsis>
           </template>
           <template slot="percent" slot-scope="text, record">
-            <a-progress
-              v-if="record.status === 3"
-              @click="stopAiZipUpload(record.msgId, record)"
-              :percent="text"
-              size="small"
-            />
-            <template v-if="record.status === 2">
-              <a-icon type="pause-circle" @click="stopAiZipUpload(record.msgId, record)" />
-            </template>
-            <template v-if="record.status === 1">
-              <a-icon type="stop" v-if="record.stop && record.stop === true" />
-              <a-icon type="sync" v-else spin @click="stopAiZipUpload(record.msgId, record)" />
-            </template>
-            <template v-if="record.status === 4">
-              <a-icon type="pause-circle" @click="stopAiZipUpload(record.msgId, record)" />
-            </template>
-            <template v-if="record.status === 5 && record.success">
-              <a-icon type="check-circle" theme="twoTone" two-tone-color="#52c41a" />
-            </template>
-            <!-- <template v-if="record.status === 5 && !record.success"> -->
-            <template v-if="record.status === 5 && !record.success">
-              <!-- <a-icon type="check-circle" /> -->
-              <a-icon type="close-circle" theme="twoTone" two-tone-color="#fe1010bd" />
+            <a-icon type="stop" v-if="record.stop && record.stop === true" />
+            <template v-else>
+              <a-progress
+                v-if="record.status === 3"
+                @click="stopAiZipUpload(record.msgId, record)"
+                :percent="text"
+                size="small"
+              />
+              <template v-if="record.status === 2">
+                <a-icon type="pause-circle" @click="stopAiZipUpload(record.msgId, record)" />
+              </template>
+              <template v-if="record.status === 1">
+                <a-icon type="sync" spin @click="stopAiZipUpload(record.msgId, record)" />
+              </template>
+              <template v-if="record.status === 4">
+                <a-icon type="pause-circle" @click="stopAiZipUpload(record.msgId, record)" />
+              </template>
+              <template v-if="record.status === 5 && record.success">
+                <a-icon type="check-circle" theme="twoTone" two-tone-color="#52c41a" />
+              </template>
+              <template v-if="record.status === 5 && !record.success">
+                <a-icon type="close-circle" theme="twoTone" two-tone-color="#fe1010bd" />
+              </template>
             </template>
           </template>
         </a-table>
@@ -154,19 +154,27 @@ export default {
   computed: {
     ...mapState('uploadState', ['fileList', 'progressValue', 'fileIsShow', 'errorMessages', 'itemId']),
     total() {
-      const value = this.fileList.filter((item) => item.status === 5).length
-      const total = value / this.fileList.length
+      const totalList = this.fileList.filter((item) => !(item.status === 2 && item.stop))
+      console.log('totalList',totalList)
+      const value = totalList.filter((item) => item.status === 5).length
+      const total = value / totalList.length
       if (isFinite(total)) {
         return Number((total * 100).toFixed(2))
       } else {
         return 0
       }
+
+      // const value = this.fileList.filter((item) => item.status === 5).length - totalList
+      // const total = value / this.fileList.length
+      // if (isFinite(total)) {
+      //   return Number((total * 100).toFixed(2))
+      // } else {
+      //   return 0
+      // }
     },
   },
-  watch: {
-  },
-  created(){
-  },
+  watch: {},
+  created() {},
   mounted() {},
 
   // 离开页面生命周期函数
@@ -245,7 +253,7 @@ export default {
     confirm() {
       this.$confirm({
         title: '提示',
-        content: '确定要清除所有吗?',
+        content: '确定要暂停分析吗?',
         onOk: () => {
           this.clearAllFileList()
         },
@@ -272,10 +280,7 @@ export default {
       })
     },
     clearAllFileList() {
-      this.stopAiZipUpload().then(() => {
-        this.$bus.$emit('event-upload', [])
-      })
-      // this.$bus.$emit('event-upload', [])
+      this.stopAiZipUpload()
     },
     onClose() {
       this.openModal(false)
