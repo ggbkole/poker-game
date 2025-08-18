@@ -12,7 +12,6 @@
       >
       </a-progress>
     </div>
-
     <a-modal
       title="文件列表"
       width="40vw"
@@ -59,11 +58,6 @@
             </div>
           </div>
         </div>
-        <!-- <a-button type="primary" @click="sortArray">重置</a-button>
-        <a-button type="primary" @click="resizeArray">重置</a-button>
-        <a-button type="primary" @click="handleDetail">详情</a-button> -->
-        <!-- {{ fileList }} -->
-        <!-- {{ fileList.map((item) => item.status) }} -->
 
         <a-table
           ref="table"
@@ -76,15 +70,10 @@
           <template slot="status" slot-scope="text, record">
             <span v-if="record.stop && record.stop === true"> 已停止 </span>
             <span v-else>{{ status[text] }}</span>
-            <!-- <span>{{ record.statusText }}</span> -->
           </template>
           <template slot="name" slot-scope="text, record">
             <j-ellipsis :value="text" :length="32"></j-ellipsis>
           </template>
-
-          <!-- <template slot="beizhu" slot-scope="text, record">
-            <span>{{ text }}</span>
-          </template> -->
           <template slot="percent" slot-scope="text, record">
             <a-progress
               v-if="record.status === 3"
@@ -147,17 +136,6 @@
         </transition-group> -->
       </a-card>
     </a-modal>
-
-    <a-drawer
-      v-if="false"
-      title=""
-      width="40vw"
-      placement="right"
-      :closable="false"
-      :visible="visible"
-      @close="onClose"
-    >
-    </a-drawer>
   </div>
 </template>
 
@@ -186,31 +164,8 @@ export default {
     },
   },
   watch: {
-    fileList: {
-      // handler(val) {
-        // console.log('modal----------val', val)
-        // console.log('数组变化了！')
-        // const arr = val.filter(item => {
-        //   const threeMinutes = 1 * 60 * 1000
-        //   if (item.status === 1) {
-        //     if (Math.abs(item.timestamp - new Date().getTime()) > threeMinutes) {
-        //       console.log('超过三分钟了！')
-        //       return true
-        //     } else {
-        //       console.log('还没有超过三分钟！')
-        //     }
-        //   }
-        //   // if ((item, (item = new Date().getTime() > 3 * 60 * 1000))) {
-        //   //   return true
-        //   // }
-        // })
-        // console.log('超arr', arr)
-      // },
-      // deep: true
-    }
   },
   created(){
-    console.log('11111',1)
   },
   mounted() {},
 
@@ -254,23 +209,6 @@ export default {
           width: 120,
         },
       ],
-      // components: {
-      //   body: {
-      //     wrapper: (props, val) => {
-      //       console.log('props', props)
-      //       console.log('val', val)
-      //       return h(
-      //         TransitionGroup,
-      //         {
-      //           name: 'sort',
-      //           tag: 'tbody',
-      //           class: 'ant-table-tbody'
-      //         },
-      //         slots.default && slots.default()
-      //       )
-      //     }
-      //   }
-      // },
       array: [5, 3, 8, 4, 2, 7, 1, 6],
       zipFileList: [],
       debounceTimer: null, // 用于防抖的定时器

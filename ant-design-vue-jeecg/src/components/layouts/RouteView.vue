@@ -4,15 +4,19 @@
     <router-view v-if="keepAlive" />
   </keep-alive>
   <router-view v-if="!keepAlive" />
+  <uploadModal></uploadModal>
   </div>
 </template>
 
 <script>
   import Vue from 'vue'
   import { CACHE_INCLUDED_ROUTES } from "@/store/mutation-types"
-
+import uploadModal from '@/views/QuotationDetails/uploadModal.vue'
   export default {
     name: "RouteView",
+    components: {
+      uploadModal
+    },
     computed: {
       //update-begin--Author:scott  Date:20201015 for：路由缓存问题，关闭了tab页时再打开就不刷新 #842
       includedComponents() {
