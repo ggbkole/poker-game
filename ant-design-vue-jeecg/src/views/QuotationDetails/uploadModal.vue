@@ -113,10 +113,9 @@
           </template>
         </a-table>
         <!-- {{ zipFileList.map((item = item.percent)) }} -->
-        <transition-group name="flip-list" tag="ul" v-if="false">
+        <!-- <transition-group name="flip-list" tag="ul" v-if="false">
           <li v-for="item in fileList" :key="item.uid" class="list-item">
-            <!-- <li v-for="item in zipFileList" :key="item.uid" class="list-item"> -->
-            <div class="content" style="padding-left: 20px">
+            <div class="content" style="padding-left: 20px;">
               {{ item.statusText }}
               <template v-if="item.status === 2">
                 <a-icon type="pause-circle" />
@@ -145,7 +144,7 @@
               ></div>
             </div>
           </li>
-        </transition-group>
+        </transition-group> -->
       </a-card>
     </a-modal>
 
@@ -167,6 +166,8 @@ import { shuffle } from 'lodash'
 import { mapState, mapActions } from 'vuex'
 import { getAction } from '@api/manage'
 import demo from './demo.vue'
+import store from '@/store/'
+
 import { h, TransitionGroup } from 'vue'
 
 export default {
@@ -185,28 +186,31 @@ export default {
     },
   },
   watch: {
-    // fileList: {
-    //   handler(val) {
-    //     console.log('val', val)
-    //     console.log('数组变化了！')
-    //     const arr = val.filter(item => {
-    //       const threeMinutes = 1 * 60 * 1000
-    //       if (item.status === 1) {
-    //         if (Math.abs(item.timestamp - new Date().getTime()) > threeMinutes) {
-    //           console.log('超过三分钟了！')
-    //           return true
-    //         } else {
-    //           console.log('还没有超过三分钟！')
-    //         }
-    //       }
-    //       // if ((item, (item = new Date().getTime() > 3 * 60 * 1000))) {
-    //       //   return true
-    //       // }
-    //     })
-    //     console.log('超arr', arr)
-    //   },
-    //   deep: true
-    // }
+    fileList: {
+      // handler(val) {
+        // console.log('modal----------val', val)
+        // console.log('数组变化了！')
+        // const arr = val.filter(item => {
+        //   const threeMinutes = 1 * 60 * 1000
+        //   if (item.status === 1) {
+        //     if (Math.abs(item.timestamp - new Date().getTime()) > threeMinutes) {
+        //       console.log('超过三分钟了！')
+        //       return true
+        //     } else {
+        //       console.log('还没有超过三分钟！')
+        //     }
+        //   }
+        //   // if ((item, (item = new Date().getTime() > 3 * 60 * 1000))) {
+        //   //   return true
+        //   // }
+        // })
+        // console.log('超arr', arr)
+      // },
+      // deep: true
+    }
+  },
+  created(){
+    console.log('11111',1)
   },
   mounted() {},
 

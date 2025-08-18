@@ -181,7 +181,7 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
         ztFymx.setPx(px);
         ztFymx.setBz(bz);
         ztFymx.setMainId(item.getId());
-        ztFymxService.save(ztFymx);
+        //ztFymxService.save(ztFymx);
 
         bjAllDataVo.setFymx(FyTypeEnum.JJF,ztFymx);
 

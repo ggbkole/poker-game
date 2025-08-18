@@ -24,10 +24,7 @@ import org.springframework.stereotype.Service;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -109,25 +106,22 @@ public class ZtRclServiceImpl extends ServiceImpl<ZtRclMapper, ZtRcl> implements
         // 热处理费 = 毛重(kg) × 成本（元/kg） × 数量
         Double mz = item.gainMz();
         Integer num = item.getNum();
-        String bz="未匹配到对应的热处理,无法计算热处理成本！";
+        String bz="";
         Double cbdj=0.0;
         if (rclItem!=null){
             cbdj = rclItem.getCbdj();
+        }else {
+            bz ="未匹配到对应的热处理,无法计算热处理成本！";
         }
         Double fy = mz * cbdj * num;
-
         mz = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(mz);
         cbdj = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(cbdj);
-
-
         // 检查报价组成中材料费是否开启
         Boolean flag = bjftTypeService.check(FyTypeEnum.RCLF);
         if (!flag){
             fy = 0.0;
             bz += ";"+FyTypeEnum.RCLF.getText()+"组成被关闭";
         }
-
-
         // 保存数据
         ZtFymx ztFymx = new ZtFymx();
         ztFymx.setType(FyTypeEnum.RCLF.getValue());
@@ -137,7 +131,7 @@ public class ZtRclServiceImpl extends ServiceImpl<ZtRclMapper, ZtRcl> implements
         ztFymx.setPx(px);
         ztFymx.setBz(bz);
         ztFymx.setMainId(item.getId());
-        ztFymxService.save(ztFymx);
+        //ztFymxService.save(ztFymx);
         // 热处理费
         bjAllDataVo.setFymx(FyTypeEnum.RCLF,ztFymx);
     }
@@ -171,5 +165,28 @@ public class ZtRclServiceImpl extends ServiceImpl<ZtRclMapper, ZtRcl> implements
     public void myRemoveById(String id) {
         this.removeById(id);
         ztLxbmService.removeByMainId(id);
+    }
+
+    @Override
+    public List<ZtRcl> xsdQuery(String name) {
+        List<ZtRcl> list = Optional.ofNullable(this.list()).orElse(new ArrayList<>()) ;
+        // 材料id 列表
+        List<String> ids = list.stream().map(ZtRcl::getId).collect(Collectors.toList());
+        // 获取数据
+        Map<String,List<ZtLxbm>> mapLxbm= ztLxbmService.getMapByTypeAndMainIds(BjlxEnum.RCL,ids);
+        for (ZtRcl item : list) {
+            List<ZtLxbm> lxbmList = Optional.ofNullable(mapLxbm.get(item.getId())).orElse(new ArrayList<>());
+            item.setLxbmList(lxbmList);
+
+            String czmc = item.getType();
+            String keyWord = item.getKeyWord();
+            List<String> bmList = item.getLxbmList().stream().map(ZtLxbm::getName).collect(Collectors.toList());
+            bmList.add(czmc);
+            double ssdMax = ztLxbmService.getSsdMax(name, bmList, keyWord);
+            item.setXsd(ssdMax);
+        }
+
+        list.sort(Comparator.comparingDouble(ZtRcl::getXsd).reversed());
+        return list;
     }
 }

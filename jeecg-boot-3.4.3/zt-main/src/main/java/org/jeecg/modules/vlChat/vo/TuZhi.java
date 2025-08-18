@@ -10,6 +10,7 @@ import java.util.Map;
  * @author 13603
  */
 @Data
+@ApiChat(type = "string",description = "这是一张机械加工工程图纸，请严格按照以下要求提取指定字段信息，对于图纸中间的结构可以适当忽略避免造成干扰，确保内容准确无误：")
 public class TuZhi {
     @ApiChat(value = "材料",type = "string",description = "提取图纸中右下角中【MAT'L:】明确标注的材料名称")
     private String mat;

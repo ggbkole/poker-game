@@ -26,10 +26,7 @@ import org.springframework.stereotype.Service;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -107,7 +104,7 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
         if (clItem!=null){
             // 根据尺寸去匹配含税单价
             List<ZtClJgmx> clJgmxList = clItem.getClJgmxList();
-            hsdj = this.getHsdj(clJgmxList,item.getHd());
+            hsdj = this.getHsdj(clJgmxList,item.gainHd());
             item.setClMd(clItem.getMd());
             bz = "";
         }
@@ -138,7 +135,7 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
         ztFymx.setPx(px);
         ztFymx.setBz(bz);
         ztFymx.setMainId(item.getId());
-        ztFymxService.save(ztFymx);
+        //ztFymxService.save(ztFymx);
         // 材料费
         bjAllDataVo.setFymx(FyTypeEnum.CLF,ztFymx);
     }
@@ -281,5 +278,31 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
             ztClJgmxService.saveOrUpdateBatch(clJgmxList);
         }
         return true;
+    }
+
+    /**
+     * 查询相似度列表 排序
+     * @param name
+     * @return
+     */
+    @Override
+    public List<ZtClcb> xsdQuery(String czlx,String name) {
+        QueryWrapper<ZtClcb> queryWrapper = new QueryWrapper<>();
+        if (StringUtils.isNotBlank(czlx)){
+            queryWrapper.lambda().eq(ZtClcb::getCzlx,czlx);
+        }
+        List<ZtClcb> list = Optional.ofNullable(this.list(queryWrapper)).orElse(new ArrayList<>()) ;
+        this.setClbmList(list);
+        // 执行相似度查询
+        for (ZtClcb ztClcb : list) {
+            String czmc = ztClcb.getCzmc();
+            String keyWord = ztClcb.getKeyWord();
+            List<String> bmList = ztClcb.getLxbmList().stream().map(ZtLxbm::getName).collect(Collectors.toList());
+            bmList.add(czmc);
+            double ssdMax = ztLxbmService.getSsdMax(name, bmList, keyWord);
+            ztClcb.setXsd(ssdMax);
+        }
+        list.sort(Comparator.comparingDouble(ZtClcb::getXsd).reversed());
+        return list;
     }
 }

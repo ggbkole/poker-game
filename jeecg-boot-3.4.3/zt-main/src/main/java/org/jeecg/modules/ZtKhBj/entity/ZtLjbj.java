@@ -164,7 +164,13 @@ public class ZtLjbj implements Serializable {
 	 */
 	@Excel(name = "净重", width = 15)
 	@ApiModelProperty(value = "净重")
-	private Double  jz;
+	private Double jz;
+
+
+	@Excel(name = "最终成交总价", width = 15)
+	@ApiModelProperty(value = "最终成交总价")
+	private Double zzJg;
+
 
 
 	/**
@@ -187,12 +193,6 @@ public class ZtLjbj implements Serializable {
 	 */
 	@TableField(exist = false)
 	private Double  zfy;
-
-
-	/**
-	 * 最终价格
-	 */
-	private Double  zzJg;
 
 
 
@@ -246,7 +246,7 @@ public class ZtLjbj implements Serializable {
 	 * 获取厚度
 	 * @return
 	 */
-	public Double getHd(){
+	public Double gainHd(){
 		// 检查毛坯尺寸和密度是否存在
 		if (mpcc == null || mpcc.isEmpty() || clMd == null || clMd <= 0) {
 			return 0.0;
@@ -258,9 +258,9 @@ public class ZtLjbj implements Serializable {
 				return 0.0;
 			}
 			// 将尺寸从毫米转换为厘米（1毫米=0.1厘米）
-			double length = Double.parseDouble(dimensions[0].trim()) * 0.1;
-			double width = Double.parseDouble(dimensions[1].trim()) * 0.1;
-			double height = Double.parseDouble(dimensions[2].trim()) * 0.1;
+			double length = Double.parseDouble(dimensions[0].trim());
+			double width = Double.parseDouble(dimensions[1].trim());
+			double height = Double.parseDouble(dimensions[2].trim());
 			return Math.min(Math.min(length,width), height);
 		} catch (NumberFormatException e) {
 			// 尺寸格式错误时返回null

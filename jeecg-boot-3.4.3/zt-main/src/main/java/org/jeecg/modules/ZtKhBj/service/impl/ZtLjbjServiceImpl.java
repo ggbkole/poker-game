@@ -19,7 +19,11 @@ import org.jeecg.modules.ZtKhBj.mapper.ZtLjbjMapper;
 import org.jeecg.modules.ZtKhBj.service.IZtFymxService;
 import org.jeecg.modules.ZtKhBj.service.IZtKhBjService;
 import org.jeecg.modules.ZtKhBj.service.IZtLjbjService;
+import org.jeecg.modules.ZtKhBj.util.FileProcessPipeline;
+import org.jeecg.modules.ZtKhBj.util.FileProcessUtil;
+import org.jeecg.modules.ZtKhBj.util.ProcessData;
 import org.jeecg.modules.ZtKhBj.vo.BjAllDataVo;
+import org.jeecg.modules.ZtKhBj.vo.MsgJson;
 import org.jeecg.modules.bjConfig.ZtKhxx.entity.ZtKhxx;
 import org.jeecg.modules.bjConfig.ZtKhxx.service.IZtKhxxService;
 import org.jeecg.modules.bjConfig.bjzcfy.entity.BjftType;
@@ -29,6 +33,7 @@ import org.jeecg.modules.bjConfig.rgcb.vo.Qtcb;
 import org.jeecg.modules.bjConfig.rgcb.vo.Rgcb;
 import org.jeecg.modules.bjConfig.util.CbMatchInterface;
 import org.jeecg.modules.bjConfig.util.CbMatchUtil;
+import org.jeecg.modules.config.TaskData;
 import org.jeecg.modules.enums.SocketLinkTypeEnum;
 import org.jeecg.modules.message.websocket.WebSocketSendUtil;
 import org.jeecg.modules.util.StrCommonUtil;
@@ -48,6 +53,7 @@ import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.annotation.PostConstruct;
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -94,6 +100,55 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     @Autowired
     private BjftTypeServiceImpl bjftTypeService;
 
+    @Autowired
+    private WebSocketSendUtil webSocketSendUtil;
+
+
+
+    /**
+     * 执行
+     */
+    Consumer<TaskData> taskProcessor =taskData ->{
+        String userId = taskData.getUserId();
+        String msgId = taskData.getMsgId();
+        String type = "aiZipUpload";
+        List<String> userIds = Collections.singletonList(userId);
+        Long time = 30L;
+        try {
+            MsgJson websocket = new MsgJson();
+            websocket.setSuccess(true);
+            websocket.setMsg("开始识别");
+            websocket.setState(1);
+            taskData.setStatus(1);
+            websocket.setMsgId(msgId);
+            String jsonString = JSONObject.toJSONString(websocket);
+            webSocketSendUtil.relayMessageSend(jsonString,type , SocketLinkTypeEnum.HT,userIds ,time);
+            this.sbZipData(taskData);
+            MsgJson websocket2 = new MsgJson();
+            websocket2.setSuccess(true);
+            taskData.setSuccess(true);
+            websocket2.setMsg("识别成功");
+            websocket2.setState(5);
+            websocket2.setMsgId(msgId);
+            String jsonString2 = JSONObject.toJSONString(websocket2);
+            webSocketSendUtil.relayMessageSend(jsonString2, type, SocketLinkTypeEnum.HT, userIds,time);
+        }catch (Exception e){
+            e.printStackTrace();
+            log.error(e.getMessage());
+            taskData.setSuccess(false);
+            MsgJson websocket = new MsgJson();
+            websocket.setSuccess(false);
+            websocket.setMsg("识别错误");
+            websocket.setState(5);
+            websocket.setMsgId(msgId);
+            String jsonString = JSONObject.toJSONString(websocket);
+            webSocketSendUtil.relayMessageSend(jsonString, type, SocketLinkTypeEnum.HT, userIds,time);
+        }
+        taskData.setStatus(5);
+    };
+
+    FileProcessUtil<TaskData> fileProcessUtil = new FileProcessUtil<>(taskProcessor);
+
 
     /**
      * 人工成本配置
@@ -113,7 +168,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     /**
      * 执行线程池
      */
-    private final ExecutorService executor  = Executors.newFixedThreadPool(4);
+    private final ExecutorService executor  = Executors.newFixedThreadPool(2);
 
 
 
@@ -163,6 +218,35 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
      */
     @Override
     public void sbZipData(File zipFile, String id) {
+        ZtLjbj ljbj = this.getSbZipData(zipFile, id);
+        this.save(ljbj);
+        // 判断是否 可以进行自动报价
+        Boolean flag = hasWs(ljbj);
+        if (!flag){
+            // 开始报价
+            updateBjById(ljbj.getId(),BJStateEnum.ZDBJWC);
+        }
+    }
+
+    @Override
+    public void sbZipData(TaskData taskData) {
+        String id = taskData.getId();
+        File zipFile = new File(taskData.getAbsolutePath());
+        ZtLjbj ljbj = this.getSbZipData(zipFile, id);
+        if (taskData.getStop() != null &&  taskData.getStop()){
+            return;
+        }
+        this.save(ljbj);
+        // 判断是否 可以进行自动报价
+        Boolean flag = hasWs(ljbj);
+        if (!flag){
+            // 开始报价
+            updateBjById(ljbj.getId(),BJStateEnum.ZDBJWC);
+        }
+    }
+
+    @Override
+    public ZtLjbj getSbZipData(File zipFile, String id) {
         ZtKhBj byId = ztKhBjService.getById(id);
         if (byId==null){
             throw new JeecgBootException("错误不存在该id");
@@ -180,7 +264,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         // 实际的体积
         ljbj.setSjtj(stpData.getSjTj());
         ljbj.setBmj(stpData.getSjBmj());
-        ljbj.setJgTime(stpData.getTime());
+        ljbj.setJgTime(stpData.getTime() > 0 ? stpData.getTime() : 0);
         List<Double> mpcc = stpData.getMpcc();
         // 使用 BigDecimal 进行精确四舍五入
         // 设置毛坯尺寸
@@ -216,17 +300,11 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         ljbj.setState(BJStateEnum.WBJ.getValue());
         String tuzhiJson = JSONObject.toJSONString(tuzhiData);
         ljbj.setSbJson(tuzhiJson);
-        this.save(ljbj);
-        // 判断是否 可以进行自动报价
-        Boolean flag = hasWs(ljbj);
-        if (!flag){
-            // 开始报价
-            updateBjById(uid,BJStateEnum.ZDBJWC);
-        }
+        return ljbj;
     }
 
     @Override
-    public void sbZipDataAsync(File file, String id,Runnable startHandler,BiConsumer<Boolean, String> resultHandler) {
+    public void sbZipDataAsyncExecutor(File file, String id,Runnable startHandler,BiConsumer<Boolean, String> resultHandler) {
         // 异步执行
         CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
             startHandler.run();
@@ -236,6 +314,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         // 异常处理
         future.exceptionally(ex -> {
             resultHandler.accept(false,ex.getMessage());
+            log.error(ex.getMessage(),ex);
             return null;
         });
         // 仅在成功时执行的操作
@@ -245,10 +324,11 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     }
 
     @Override
-    public void sbZipDataAsync(String filePath, String id,Runnable startHandler,BiConsumer<Boolean, String> resultHandler) {
+    public void sbZipDataAsyncExecutor(String filePath, String id,Runnable startHandler,BiConsumer<Boolean, String> resultHandler) {
         File file = new File(filePath);
-        this.sbZipDataAsync(file,id,startHandler,resultHandler);
+        this.sbZipDataAsyncExecutor(file,id,startHandler,resultHandler);
     }
+
 
     /**
      * 判断是否需要 待完善
@@ -256,6 +336,10 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
      * @return
      */
     private Boolean hasWs(ZtLjbj ljbj) {
+        // 如果加工时间小于0 那不能报价的
+        if (ljbj.getJgTime()<=0){
+            return false;
+        }
         // 获取实体类的所有的表字段
         Field[] allFields = TableBeanUtil.getAllFields(ljbj.getClass());
         for (Field  item : allFields) {
@@ -300,15 +384,34 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         if (ljItem==null){
             throw new JeecgBootException("错误！，该数据不存在。");
         }
+        // 计算报价列表
+        ZtLjbj ztLjbj = computeBj(ljItem);
+        List<ZtFymx> openFymxList = ztLjbj.getFymxList();
+        if (BJStateEnum.WBJ.equals(type)){
+            // 默认先把总费用 给最终成交价
+            ztLjbj.setZzJg(ztLjbj.getZfy());
+        }
+        // 获取并添加 费用明细
+        ljItem.setState(type.getValue());
+        // 如果存在历史报价明细，就将其删除
+        ztFymxService.removeByMainId(id);
+        ztFymxService.saveBatch(openFymxList);
+        this.updateById(ljItem);
+    }
+
+    /**
+     * 计算报价信息
+     * @param ljItem
+     * @return
+     */
+    @Override
+    public ZtLjbj computeBj(ZtLjbj ljItem) {
         // 是否需要完善
         Boolean aBoolean = hasWs(ljItem);
         if (aBoolean){
             throw new JeecgBootException("错误！请完善报价参数，再计算报价。");
         }
-        // 如果存在历史报价明细，就将其删除
-        ztFymxService.removeByMainId(id);
         List<CbMatchInterface> cbMatchInterfaceList = cbMatchUtil.getSortedByCustomPriority();
-
         List<BjftType> list = bjftTypeService.getList();
         BjAllDataVo bjAllDataVo = new BjAllDataVo(list);
         // 获取配置的
@@ -319,9 +422,55 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         computeRgfBj(ljItem,bjAllDataVo);
         computeQtfBj(ljItem,bjAllDataVo);
         computeGllrBj(ljItem,bjAllDataVo);
-        ljItem.setState(type.getValue());
-        this.updateById(ljItem);
+        List<ZtFymx> openFymxList = bjAllDataVo.getOpenFymxList();
+        // 排序
+        openFymxList.sort(Comparator.comparingInt(ZtFymx::getPx));
+        ljItem.setFymxList(openFymxList);
+        Double sum = 0.0;
+        for (ZtFymx ztFymx : openFymxList) {
+            String name = FyTypeEnum.getTextByValue(ztFymx.getType());
+            ztFymx.setName(name);
+            sum += ztFymx.getFy();
+        }
+        // 计算总费用
+        ljItem.setZfy(sum);
+        return ljItem;
     }
+
+    @Override
+    public void addSbZipData(TaskData taskData) {
+        fileProcessUtil.add(taskData.getId(),taskData);
+    }
+
+    /**
+     * 获取正在上传的解析的列表
+     * @param id
+     * @return
+     */
+    @Override
+    public List<TaskData> getAiZipUploadList(String id) {
+        ProcessData<TaskData> idleProcessDataId = fileProcessUtil.getProcessLineId(id);
+        if (idleProcessDataId==null){
+            return new ArrayList<>();
+        }
+        return idleProcessDataId.getTaskData();
+    }
+
+    /**
+     * 零件报价附表-停止识别列表
+     * @param id
+     * @param msgId
+     */
+    @Override
+    public void stopAiZipUpload(String id, String msgId) {
+        // 停止一整个通道的任务
+        if (StringUtils.isBlank(msgId)){
+            fileProcessUtil.stopLine(id);
+            return;
+        }
+        fileProcessUtil.stop(id,msgId);
+    }
+
 
     /**
      * @param id
@@ -349,12 +498,14 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     }
 
 
+
+
     /**
      * 计算人工费
      * @param ljItem
      * @param bjAllDataVo
      */
-    private void computeRgfBj(ZtLjbj ljItem,BjAllDataVo bjAllDataVo){
+    private ZtFymx computeRgfBj(ZtLjbj ljItem,BjAllDataVo bjAllDataVo){
         Integer px = bjAllDataVo.getIndex();
         bjAllDataVo.setIndex(px+1);
 
@@ -397,8 +548,9 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         ztFymx.setBz("");
         ztFymx.setMainId(ljItem.getId());
         ztFymx.setBz(bz);
-        ztFymxService.save(ztFymx);
+        //ztFymxService.save(ztFymx);
         bjAllDataVo.setFymx(FyTypeEnum.RGF,ztFymx);
+        return ztFymx;
     }
 
     /**
@@ -406,7 +558,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
      * @param ljItem
      * @param bjAllDataVo
      */
-    private void computeQtfBj(ZtLjbj ljItem,BjAllDataVo bjAllDataVo){
+    private ZtFymx computeQtfBj(ZtLjbj ljItem,BjAllDataVo bjAllDataVo){
         Integer px = bjAllDataVo.getIndex();
         bjAllDataVo.setIndex(px+1);
         // 其他费 =（材料费+热处理费+机加费+表处费+人工费）×税率
@@ -445,9 +597,10 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         ztFymx.setPx(px);
         ztFymx.setBz(bz);
         ztFymx.setMainId(ljItem.getId());
-        ztFymxService.save(ztFymx);
+        //ztFymxService.save(ztFymx);
         // 其他费用
         bjAllDataVo.setFymx(FyTypeEnum.QTF,ztFymx);
+        return ztFymx;
     }
 
     /**
@@ -455,7 +608,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
      * @param ljItem
      * @param bjAllDataVo
      */
-    private void computeGllrBj(ZtLjbj ljItem,BjAllDataVo bjAllDataVo){
+    private ZtFymx computeGllrBj(ZtLjbj ljItem,BjAllDataVo bjAllDataVo){
         Integer px = bjAllDataVo.getIndex();
         bjAllDataVo.setIndex(px+1);
 
@@ -501,9 +654,11 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         ztFymx.setPx(px);
         ztFymx.setBz(bz);
         ztFymx.setMainId(ljItem.getId());
-        ztFymxService.save(ztFymx);
+        //ztFymxService.save(ztFymx);
         // 其他费用
         bjAllDataVo.setFymx(FyTypeEnum.GLLRF,ztFymx);
+
+        return ztFymx;
     }
 
     /**
