@@ -205,7 +205,7 @@ export default {
     }
   },
   created() {
-    this.queryParam.state = '1'
+    this.queryParam.state = '2'
     this.loadData()
     this.getSuperFieldList()
   },

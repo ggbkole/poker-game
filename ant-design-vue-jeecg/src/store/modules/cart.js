@@ -1,0 +1,155 @@
+import Vue from 'vue'
+
+const cart = {
+  namespaced: true,
+  state: {
+    // 购物车商品列表
+    items: [],
+    // 购物车是否展开
+    expanded: false,
+    // 购物车是否可见
+    visible: true
+  },
+  
+  getters: {
+    // 购物车商品总数量
+    totalCount: state => {
+      return state.items.reduce((total, item) => total + item.quantity, 0)
+    },
+    
+    // 购物车总价格
+    totalPrice: state => {
+      return state.items.reduce((total, item) => total + (item.price * item.quantity), 0)
+    },
+    
+    // 购物车是否为空
+    isEmpty: state => {
+      return state.items.length === 0
+    },
+    
+    // 根据ID获取商品
+    getItemById: state => id => {
+      return state.items.find(item => item.id === id)
+    }
+  },
+  
+  mutations: {
+    // 添加商品到购物车
+    ADD_ITEM(state, product) {
+      const existingItem = state.items.find(item => item.id === product.id)
+      
+      if (existingItem) {
+        // 如果商品已存在，增加数量
+        existingItem.quantity += product.quantity || 1
+      } else {
+        // 如果商品不存在，添加新商品
+        state.items.push({
+          id: product.id,
+          name: product.name,
+          price: product.price || product.zfy || product.zzJg || 0,
+          quantity: product.quantity || 1,
+          image: product.mc || product.threeDFileLst,
+          specifications: {
+            material: product.cl_dictText,
+            surfaceTreatment: product.bmcl_dictText,
+            heatTreatment: product.rcl_dictText,
+            precision: product.jd_dictText,
+            roughness: product.bmccd_dictText
+          },
+          originalData: product
+        })
+      }
+      
+      // 保存到本地存储
+      // Vue.ls.set('shopping_cart', state.items)
+    },
+    
+    // 从购物车移除商品
+    REMOVE_ITEM(state, productId) {
+      const index = state.items.findIndex(item => item.id === productId)
+      if (index > -1) {
+        state.items.splice(index, 1)
+        // Vue.ls.set('shopping_cart', state.items)
+      }
+    },
+    
+    // 更新商品数量
+    UPDATE_QUANTITY(state, { productId, quantity }) {
+      const item = state.items.find(item => item.id === productId)
+      if (item) {
+        if (quantity <= 0) {
+          // 如果数量为0或负数，移除商品
+          const index = state.items.findIndex(item => item.id === productId)
+          state.items.splice(index, 1)
+        } else {
+          item.quantity = quantity
+        }
+        // Vue.ls.set('shopping_cart', state.items)
+      }
+    },
+    
+    // 清空购物车
+    CLEAR_CART(state) {
+      state.items = []
+      // Vue.ls.remove('shopping_cart')
+    },
+    
+    // 设置购物车展开状态
+    SET_EXPANDED(state, expanded) {
+      state.expanded = expanded
+    },
+    
+    // 设置购物车可见性
+    SET_VISIBLE(state, visible) {
+      state.visible = visible
+    },
+    
+    // 从本地存储加载购物车数据
+    LOAD_CART(state) {
+      const savedCart = Vue.ls.get('shopping_cart')
+      if (savedCart && Array.isArray(savedCart)) {
+        state.items = savedCart
+      }
+    }
+  },
+  
+  actions: {
+    // 添加商品到购物车
+    addItem({ commit }, product) {
+      commit('ADD_ITEM', product)
+    },
+    
+    // 从购物车移除商品
+    removeItem({ commit }, productId) {
+      commit('REMOVE_ITEM', productId)
+    },
+    
+    // 更新商品数量
+    updateQuantity({ commit }, payload) {
+      commit('UPDATE_QUANTITY', payload)
+    },
+    
+    // 清空购物车
+    clearCart({ commit }) {
+      commit('CLEAR_CART')
+    },
+    
+    // 切换购物车展开状态
+    toggleExpanded({ commit, state }) {
+      console.log('!state.expanded',!state.expanded)
+      commit('SET_EXPANDED', !state.expanded)
+    },
+    
+    // 设置购物车可见性
+    setVisible({ commit }, visible) {
+      commit('SET_VISIBLE', visible)
+    },
+    
+    // 初始化购物车（从本地存储加载）
+    initCart({ commit }) {
+      // commit('LOAD_CART')
+    }
+  }
+}
+
+export default cart

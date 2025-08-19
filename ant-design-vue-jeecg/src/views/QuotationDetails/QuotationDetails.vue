@@ -204,22 +204,28 @@ export default {
     zipFileList: {
       handler(val) {
         if (val.length === 0) return
-        const totalFiles = val.length
-        const recognizedFiles = val.filter((file) => file.status === 5).length
-        if (recognizedFiles / totalFiles === 1 && false) {
-          //暂时停止
-          this.endTime = performance.now()
-          const total = (this.endTime - this.startTime) / 1000
-          this.$message.success(
-            `识别成功 总耗时 ${total.toFixed(2)}s ,预计单个 耗时 ${(total / totalFiles).toFixed(2)}s`
-          )
-          this.zipFileList = []
-          this.updateList([]) //更新vuex数据
-          this.openModal(false)
+
+        const totalList = val.filter((item) => !(item.status === 2 && item.stop))
+        const totalFiles = totalList.length
+        const recognizedFiles = totalList.filter((item) => item.status === 5).length
+
+        // const totalFiles = val.length
+        // const recognizedFiles = val.filter((file) => file.status === 5).length
+        if (recognizedFiles / totalFiles === 1) {
           this.initList()
-          // this.getDetails() 停止
-          this.endTime = 0
-          this.startTime = 0
+          //暂时停止-------------------------------------------------
+          // this.endTime = performance.now()
+          // const total = (this.endTime - this.startTime) / 1000
+          // this.$message.success(
+          //   `识别成功 总耗时 ${total.toFixed(2)}s ,预计单个 耗时 ${(total / totalFiles).toFixed(2)}s`
+          // )
+          // this.zipFileList = []
+          // this.updateList([]) //更新vuex数据
+          // this.openModal(false)
+          // this.initList()
+          // // this.getDetails() 停止
+          // this.endTime = 0
+          // this.startTime = 0
         }
         // 排序
         this.dataList2 = this.zipFileList.filter((item) => item.status).sort((a, b) => a.status - b.status)
@@ -275,7 +281,7 @@ export default {
           scopedSlots: { customRender: 'percent' },
         },
       ],
-      previewType: false,
+      // previewType: false,
       spinning: true,
       uploadShow: false,
       itemInfo: {
@@ -668,12 +674,17 @@ export default {
       getAction(`/ZtKhBj/ztLjbj/getAiZipUploadList?id=${id}`).then((res) => {
         if (res.code === 200) {
           console.log('res', res)
-          this.zipFileList = res.result.map((item) => {
-            return {
-              ...item,
-              uid: item.msgId,
-            }
-          })
+          if (res.result.length > 0) {
+            this.zipFileList = res.result.map((item) => {
+              return {
+                ...item,
+                uid: item.msgId,
+              }
+            })
+          } else {
+            this.zipFileList = []
+            this.updateList([]) //更新vuex数据
+          }
         }
       })
     },

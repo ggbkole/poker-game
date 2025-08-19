@@ -1,0 +1,163 @@
+<template>
+  <!-- table区域-begin -->
+  <div style="margin-right: 10px">
+    <!-- <div class="ant-alert ant-alert-info" style="margin-bottom: 16px">
+        <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
+        <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
+        >项
+        <a style="margin-left: 24px" @click="onClearSelected">清空</a>
+      </div> -->
+    <!-- <a-table
+      ref="table"
+      size="middle"
+      :scroll="{ x: true }"
+      bordered
+      rowKey="id"
+      :columns="columns"
+      :dataSource="dataSource"
+      :pagination="ipagination"
+      :loading="loading"
+      :rowSelection="{ selectedRowKeys: selectedRowKeys, type: 'radio' }"
+      :customRow="customRow"
+      class="j-table-force-nowrap"
+      @change="handleTableChange"
+    >
+    </a-table> -->
+
+    <a-menu mode="vertical" :selectedKeys="selectedKeys" @click="handleClick" style="border: none">
+      <a-menu-item v-for="item in dataSource" :key="item.id">
+         <!-- {{ item.dh }} - -->
+          {{ item.kh_dictText }} </a-menu-item>
+    </a-menu>
+  </div>
+</template>
+
+<script>
+import '@/assets/less/TableExpand.less'
+import { mixinDevice } from '@/utils/mixin'
+import { JeecgListMixin } from '@/mixins/JeecgListMixin'
+import { getAction, postAction, putAction } from '@/api/manage'
+export default {
+  name: 'OrderList',
+  mixins: [JeecgListMixin, mixinDevice],
+  components: {},
+  data() {
+    return {
+      description: '接单大厅主表管理页面',
+      disableMixinCreated: true,
+      selectedKeys: [],
+      // 表头
+      columns: [
+        {
+          title: '#',
+          dataIndex: '',
+          key: 'rowIndex',
+          width: 60,
+          align: 'center',
+          customRender: function (t, r, index) {
+            return parseInt(index) + 1
+          },
+        },
+        {
+          title: '单号',
+          align: 'center',
+          dataIndex: 'dh',
+        },
+        {
+          title: '客户信息',
+          align: 'center',
+          dataIndex: 'kh_dictText',
+        },
+      ],
+      url: {
+        list: '/ZtKhBj/ztKhBj/list',
+        delete: '/ZtKhBj/ztKhBj/delete',
+        deleteBatch: '/ZtKhBj/ztKhBj/deleteBatch',
+        exportXlsUrl: '/ZtKhBj/ztKhBj/exportXls',
+        importExcelUrl: 'ZtKhBj/ztKhBj/importExcel',
+      },
+      dictOptions: {},
+      superFieldList: [],
+    }
+  },
+  created() {
+    this.queryParam.state = '1'
+    this.loadData()
+  },
+  watch: {
+    // dataSource: {
+    //   handler(val) {
+    //     console.log('121212', val)
+    //     if (val.length > 0 && this.selectedRowKeys.length === 0) {
+    //       this.selectedRowKeys = [val[0].id]
+    //       this.selectionRows = [val[0].id]
+    //       this.$emit('change', val[0].id)
+    //     }
+    //   },
+    //   deep: true,
+    // },
+  },
+
+  computed: {
+    importExcelUrl: function () {
+      return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
+    },
+    username() {
+      return this.$store.state.user.info.username
+    },
+  },
+  methods: {
+    handleClick(record, field = 'key') {
+      console.log('record', record)
+      this.selectedKeys = [record[field]]
+      console.log('selectedKeys', this.selectedKeys)
+      this.$emit('change', record[field])
+    },
+    handleDetail(item) {
+      //   window.localStorage.setItem('itemInfo', JSON.stringify(item))
+      //   this.$router.push({ name: 'QuotationDetails', params: { id: item.id } })
+    },
+    initDictConfig() {},
+    getSuperFieldList() {
+      let fieldList = []
+      fieldList.push({ type: 'string', value: 'dh', text: '单号', dictCode: '' })
+      fieldList.push({ type: 'string', value: 'kh', text: '客户信息', dictCode: '' })
+      this.superFieldList = fieldList
+    },
+    loadData(arg) {
+      if (!this.url.list) {
+        this.$message.error('请设置url.list属性!')
+        return
+      }
+      //加载数据 若传入参数1则加载第一页的内容
+      if (arg === 1) {
+        this.ipagination.current = 1
+      }
+      var params = this.getQueryParams() //查询条件
+      this.loading = true
+      getAction(this.url.list, params).then((res) => {
+        if (res.success) {
+          //update-begin---author:zhangyafei    Date:20201118  for：适配不分页的数据列表------------
+          this.dataSource = res.result.records || res.result
+          if (this.dataSource && this.dataSource.length > 0) {
+            this.handleClick(this.dataSource[0], 'id')
+          }
+          if (res.result.total) {
+            this.ipagination.total = res.result.total
+          } else {
+            this.ipagination.total = 0
+          }
+          //update-end---author:zhangyafei    Date:20201118  for：适配不分页的数据列表------------
+        }
+        if (res.code === 510) {
+          this.$message.warning(res.message)
+        }
+        this.loading = false
+      })
+    },
+  },
+}
+</script>
+<style scoped>
+@import '~@assets/less/common.less';
+</style>
