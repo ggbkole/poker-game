@@ -1,4 +1,5 @@
 import Vue from 'vue'
+import { message } from 'ant-design-vue'
 
 const cart = {
   namespaced: true,
@@ -10,44 +11,45 @@ const cart = {
     // 购物车是否可见
     visible: true
   },
-  
+
   getters: {
     // 购物车商品总数量
     totalCount: state => {
       return state.items.reduce((total, item) => total + item.quantity, 0)
     },
-    
+
     // 购物车总价格
     totalPrice: state => {
       return state.items.reduce((total, item) => total + (item.price * item.quantity), 0)
     },
-    
+
     // 购物车是否为空
     isEmpty: state => {
       return state.items.length === 0
     },
-    
+
     // 根据ID获取商品
     getItemById: state => id => {
       return state.items.find(item => item.id === id)
     }
   },
-  
+
   mutations: {
     // 添加商品到购物车
     ADD_ITEM(state, product) {
       const existingItem = state.items.find(item => item.id === product.id)
-      
+      console.log('message', message)
       if (existingItem) {
         // 如果商品已存在，增加数量
-        existingItem.quantity += product.quantity || 1
+        // existingItem.quantity += product.quantity || 1
+        message.warning('该商品已存在购物车中')
       } else {
         // 如果商品不存在，添加新商品
         state.items.push({
           id: product.id,
           name: product.name,
-          price: product.price || product.zfy || product.zzJg || 0,
-          quantity: product.quantity || 1,
+          price: product.zzJg || product.price || 0,
+          quantity: product.num || 1,
           image: product.mc || product.threeDFileLst,
           specifications: {
             material: product.cl_dictText,
@@ -58,12 +60,13 @@ const cart = {
           },
           originalData: product
         })
+        message.success(`"${product.name}" 已加入购物车`)
       }
-      
+
       // 保存到本地存储
       // Vue.ls.set('shopping_cart', state.items)
     },
-    
+
     // 从购物车移除商品
     REMOVE_ITEM(state, productId) {
       const index = state.items.findIndex(item => item.id === productId)
@@ -72,7 +75,7 @@ const cart = {
         // Vue.ls.set('shopping_cart', state.items)
       }
     },
-    
+
     // 更新商品数量
     UPDATE_QUANTITY(state, { productId, quantity }) {
       const item = state.items.find(item => item.id === productId)
@@ -87,23 +90,32 @@ const cart = {
         // Vue.ls.set('shopping_cart', state.items)
       }
     },
-    
+
+    // 更新商品价格
+    UPDATE_PRICE(state, { productId, price }) {
+      const item = state.items.find(item => item.id === productId)
+      if (item) {
+        item.price = price
+        // Vue.ls.set('shopping_cart', state.items)
+      }
+    },
+
     // 清空购物车
     CLEAR_CART(state) {
       state.items = []
       // Vue.ls.remove('shopping_cart')
     },
-    
+
     // 设置购物车展开状态
     SET_EXPANDED(state, expanded) {
       state.expanded = expanded
     },
-    
+
     // 设置购物车可见性
     SET_VISIBLE(state, visible) {
       state.visible = visible
     },
-    
+
     // 从本地存储加载购物车数据
     LOAD_CART(state) {
       const savedCart = Vue.ls.get('shopping_cart')
@@ -112,39 +124,44 @@ const cart = {
       }
     }
   },
-  
+
   actions: {
     // 添加商品到购物车
     addItem({ commit }, product) {
       commit('ADD_ITEM', product)
     },
-    
+
     // 从购物车移除商品
     removeItem({ commit }, productId) {
       commit('REMOVE_ITEM', productId)
     },
-    
+
     // 更新商品数量
     updateQuantity({ commit }, payload) {
       commit('UPDATE_QUANTITY', payload)
     },
-    
+
+    // 更新商品价格
+    updatePrice({ commit }, payload) {
+      commit('UPDATE_PRICE', payload)
+    },
+
     // 清空购物车
     clearCart({ commit }) {
       commit('CLEAR_CART')
     },
-    
+
     // 切换购物车展开状态
     toggleExpanded({ commit, state }) {
-      console.log('!state.expanded',!state.expanded)
+      console.log('!state.expanded', !state.expanded)
       commit('SET_EXPANDED', !state.expanded)
     },
-    
+
     // 设置购物车可见性
     setVisible({ commit }, visible) {
       commit('SET_VISIBLE', visible)
     },
-    
+
     // 初始化购物车（从本地存储加载）
     initCart({ commit }) {
       // commit('LOAD_CART')

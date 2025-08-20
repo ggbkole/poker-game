@@ -40,7 +40,9 @@ export default {
     getOrderId(data) {
       this.orderId = data
       this.$refs.orderDetailsRef.queryParam.mainId = data
-      console.log('this.$refs.orderDetailsRef.queryParam.mainId', this.$refs.orderDetailsRef.queryParam.mainId)
+      this.$refs.orderDetailsRef.mainId = data
+      // console.log('this.$refs.orderDetailsRef.mainId',this.$refs.orderDetailsRef.mainId)
+      // console.log('this.$refs.orderDetailsRef.queryParam.mainId', this.$refs.orderDetailsRef.queryParam.mainId)
       this.$refs.orderDetailsRef.loadData()
     },
     handleEdit(item, preview, twoFile) {

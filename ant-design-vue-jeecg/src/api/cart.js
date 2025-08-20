@@ -1,11 +1,11 @@
-// import { getAction, postAction, putAction, deleteAction } from '@/api/manage'
+import { getAction, postAction, putAction, deleteAction } from '@/api/manage'
 
 // /**
 //  * 购物车相关API接口
 //  */
 
 // // 提交订单
-// export const submitOrder = (params) => postAction('/cart/order/submit', params)
+export const submitOrder = (params) => postAction('/order/ztOrder/add', params)
 
 // // 获取订单列表
 // export const getOrderList = (params) => getAction('/cart/order/list', params)
@@ -43,8 +43,8 @@
 // // 清空服务端购物车
 // export const clearServerCart = () => deleteAction('/cart/clear')
 
-// export default {
-//   submitOrder,
+export default {
+  submitOrder,
 //   getOrderList,
 //   getOrderDetail,
 //   cancelOrder,
@@ -57,4 +57,4 @@
 //   saveCartToServer,
 //   loadCartFromServer,
 //   clearServerCart
-// }
+}

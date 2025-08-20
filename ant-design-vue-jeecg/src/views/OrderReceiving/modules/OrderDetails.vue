@@ -300,13 +300,14 @@ export default {
       description: '零件报价附表管理页面',
       disableMixinCreated: true,
       cartModalVisible: false,
+      mainId:'',
       // 表头
       columns: [
         {
           title: '#',
           dataIndex: '',
           key: 'rowIndex',
-          width: 60,
+          width: 50,
           align: 'center',
           customRender: function (t, r, index) {
             return parseInt(index) + 1
@@ -583,7 +584,7 @@ export default {
     addToCart(record) {
       // 添加商品到购物车
       this.$store.dispatch('cart/addItem', record)
-      this.$message.success(`"${record.name}" 已加入购物车`)
+      // this.$message.success(`"${record.name}" 已加入购物车`)
     },
 
     showCartModal() {
@@ -594,6 +595,7 @@ export default {
       console.log('订单已提交:', orderData)
       // 这里可以处理订单提交后的逻辑
       this.$message.success('订单提交成功！')
+      this.loadData()
     },
 
     initDictConfig() {},

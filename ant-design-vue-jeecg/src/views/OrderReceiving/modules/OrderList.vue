@@ -24,7 +24,7 @@
     >
     </a-table> -->
 
-    <a-menu mode="vertical" :selectedKeys="selectedKeys" @click="handleClick" style="border: none">
+    <a-menu mode="vertical" :selectedKeys="selectedKeys" @click="handleClick" style="border: none" class="custom-menu">
       <a-menu-item v-for="item in dataSource" :key="item.id">
          <!-- {{ item.dh }} - -->
           {{ item.kh_dictText }} </a-menu-item>
@@ -160,4 +160,34 @@ export default {
 </script>
 <style scoped>
 @import '~@assets/less/common.less';
+/* 优化菜单整体 */
+.custom-menu {
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  background: #fff;
+  /* padding: 8px 0; */
+  font-size: 14px;
+}
+
+/* 普通菜单项 */
+.custom-menu .ant-menu-item {
+  /* padding: 10px 16px !important; */
+  /* margin: 4px 8px; */
+  border-radius: 6px;
+  transition: all 0.3s;
+}
+
+/* 悬停效果 */
+/* .custom-menu .ant-menu-item:hover {
+  background: #f0fdf4 !important;
+  color: #16a34a !important;
+} */
+
+/* 选中效果 */
+/* .custom-menu .ant-menu-item-selected {
+  background: #dcfce7 !important; 
+  color: #15803d !important;
+  font-weight: 600;
+} */
+
 </style>

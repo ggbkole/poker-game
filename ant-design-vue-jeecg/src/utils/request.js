@@ -24,6 +24,7 @@ const mapService = axios.create({
 })
 
 const err = (error) => {
+  console.log("axios_error----",error.response)
   if (error.response) {
     let data = error.response.data
     const token = Vue.ls.get(ACCESS_TOKEN)

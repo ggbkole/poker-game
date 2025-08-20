@@ -86,6 +86,19 @@
               </div>
               <div class="item-price">
                 ¥{{ item.price.toFixed(2) }}
+                <!-- <a-input-number
+                  :value="item.price"
+                  :min="0"
+                  :max="999999"
+                  :precision="2"
+                  size="small"
+                  @change="(value) => updatePrice(item.id, value)"
+                  @blur="(e) => handlePriceBlur(item.id, e.target.value)"
+                  class="price-input-small"
+                  :formatter="value => `¥${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')"
+                  :parser="value => value.replace(/¥\s?|(,*)/g, '')"
+                  placeholder="0.00"
+                /> -->
               </div>
             </div>
 
@@ -201,6 +214,30 @@ export default {
         })
       }
     },
+
+    updatePrice(productId, price) {
+      // 处理无效输入，自动转换为0
+      let validPrice = 0
+
+      if (price !== null && price !== undefined) {
+        const parsedPrice = parseFloat(price)
+        if (isFinite(parsedPrice) && parsedPrice >= 0) {
+          validPrice = parsedPrice
+        }
+      }
+
+      this.$store.dispatch('cart/updatePrice', {
+        productId,
+        price: validPrice,
+      })
+    },
+
+    handlePriceBlur(productId, value) {
+      // 失焦时处理空值或无效值
+      if (!value || value.trim() === '' || isNaN(parseFloat(value))) {
+        this.updatePrice(productId, 0)
+      }
+    },
     
     showCartModal() {
       this.$emit('show-cart-modal')
@@ -253,7 +290,7 @@ export default {
     }
     
     &.has-items {
-      animation: bounce 2s infinite;
+      // animation: bounce 2s infinite;
     }
     
     .icon {
@@ -374,6 +411,15 @@ export default {
             .item-price {
               color: #1890ff;
               font-weight: 500;
+
+              .price-input-small {
+                width: 80px;
+
+                .ant-input-number-input {
+                  font-size: 12px;
+                  padding: 2px 4px;
+                }
+              }
             }
           }
           
