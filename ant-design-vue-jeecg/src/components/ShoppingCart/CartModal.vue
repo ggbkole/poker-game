@@ -60,6 +60,10 @@
                     <span class="spec-label">精度:</span>
                     <span class="spec-value">{{ record.specifications.precision }}</span>
                   </div>
+                    <div v-if=" record.originalData.zzJg" class="spec-item">
+                    <span class="spec-label">单价（￥）:</span>
+                    <span class="spec-value">{{  record.originalData.zzJg }}</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -134,7 +138,7 @@
               <a-input v-model="orderNum" size="small" placeholder="请输入订单号" class="summary-input" />
             </div>
           </div>
-           <div class="summary-info">
+          <div class="summary-info">
             <div class="summary-item">
               <span class="label">交付时间:</span>
               <a-date-picker
@@ -143,12 +147,12 @@
                 placeholder="请选择交付时间"
                 class="summary-input"
                 :showTime="true"
-                format="YYYY-MM-DD HH:mm:ss"
-                valueFormat="YYYY-MM-DD HH:mm:ss" 
+                format="YYYY-MM-DD"
+                valueFormat="YYYY-MM-DD"
               />
             </div>
           </div>
-           <div class="summary-info">
+          <div class="summary-info">
             <div class="summary-item">
               <span class="label">备注:</span>
               <a-textarea
@@ -348,69 +352,52 @@ export default {
         this.$message.warning('购物车为空，无法提交订单')
         return
       }
-      if(!this.orderNum){
+      if (!this.orderNum) {
         this.$message.warning('订单号不能为空')
         return
       }
-      if(!this.jfTime){
+      if (!this.jfTime) {
         this.$message.warning('交付时间不能为空')
         return
       }
       this.submitting = true
 
-      try {
-        // 构建订单数据
-        const orderData = {
-          ztOrderGoodsList: this.items.map((item) => ({
-            goodsId: item.id,
-            // productName: item.name,
-            num: item.quantity,
-            dj: item.price,
-            // specifications: item.specifications,
-            // originalData: item.originalData,
-            bz: item.bz || '', // 商品备注
-          })),
-          // totalCount: this.totalCount,
-          // totalPrice: this.totalPrice,
-          // orderTime: new Date().toISOString(),
-          orderNum: this.orderNum, // 订单号
-          jfTime: this.jfTime, // 交付时间
-          bz: this.bz, // 订单备注
-        }
-
-        // 调用API提交订单
-        try {
-          const response = await submitOrder(orderData)
-          console.log('response', response)
-          if (!response.success) {
-            throw new Error(response.message || '提交订单失败')
-          }
-        } catch (apiError) {
-          // 如果API调用失败，使用模拟调用
-          // console.warn('API调用失败，使用模拟提交:', apiError)
-          // await new Promise((resolve) => setTimeout(resolve, 1000))
-        }
-
-
-        // 清空购物车
-        this.clearCart()
-
-        // 清空订单信息
-        this.orderNum = ''
-        this.jfTime = null
-        this.bz = ''
-
-        // 关闭模态框
-        this.handleCancel()
-
-        // 触发订单提交事件
-        this.$emit('order-submitted', orderData)
-      } catch (error) {
-        console.error('提交订单失败:', error)
-        this.$message.error('提交订单失败，请重试')
-      } finally {
-        this.submitting = false
+      // 构建订单数据
+      const orderData = {
+        ztOrderGoodsList: this.items.map((item) => ({
+          goodsId: item.id,
+          num: item.quantity,
+          dj: item.price,
+          bz: item.bz || '', // 商品备注
+        })),
+        orderNum: this.orderNum, // 订单号
+        jfTime: this.jfTime, // 交付时间
+        bz: this.bz, // 订单备注
       }
+
+      submitOrder(orderData)
+        .then((res) => {
+          console.log('res', res)
+          if (res.success) {
+            this.$message.success(res.message)
+            // 清空订单信息  -- 提交成功后才会去除填写的信息
+            this.orderNum = ''
+            this.jfTime = null
+            this.bz = ''
+            // 关闭模态框
+            this.handleCancel()
+            // 触发订单提交事件
+            this.$emit('order-submitted', orderData)
+          } else {
+            this.$message.error(res.message)
+          }
+        })
+        .catch((err) => {
+          console.log('err', err)
+        })
+        .finally(() => {
+          this.submitting = false
+        })
     },
     getImgView(text) {
       if (text && text.indexOf(',') > 0) {
@@ -543,8 +530,11 @@ export default {
       background: #fafafa;
       border-radius: 4px;
       margin-bottom: 20px;
-
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5%;
       .summary-info {
+        width: 45%;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -573,7 +563,7 @@ export default {
 
           .summary-textarea {
             flex: 1;
-            max-width: 300px;
+            // max-width: 300px;
           }
 
           &.total {
@@ -589,6 +579,12 @@ export default {
             }
           }
         }
+      }
+       .summary-info:nth-child(3){
+        width: 100%;
+      }
+      .summary-info:nth-child(4){
+        width: 100%;
       }
     }
 

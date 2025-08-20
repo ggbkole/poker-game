@@ -207,17 +207,7 @@
               </div> -->
             </div>
 
-            <div class="order">
-              <!-- <div class="cost-row total-row">
-                <div class="cost-item" style="width: 100%">
-                  <span class="cost-label">单价(元)</span>
-                  <span class="cost-value highlight">{{ this.model.dj }}</span>
-                </div>
-              </div>
-
-              <div class="cost-row">
-                <div class="cost-item" style="width: 100%"></div>
-              </div> -->
+            <!-- <div class="order">
               <div>
                 <span class="cost-label">单价(元)</span>
                 <span class="cost-value highlight">{{ this.model.dj }}</span>
@@ -226,9 +216,6 @@
                 <span class="cost-label">总价(元)</span>
                 <span class="cost-value highlight">{{ NumberToFixed(this.model.zfy) }}</span>
               </div>
-              <!-- <a-button type="primary"> 保存并上一件</a-button>
-              <a-button type="primary"> 保存并下一件</a-button> -->
-              <!-- <a-button type="primary" @click="submitForm()"> 保存并关闭</a-button> -->
               <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
                 <span class="cost-label">最终成交总价(元)</span>
                 <span v-if="!isEditingPrice" class="cost-value highlight editable-price" @click="startEditPrice">
@@ -244,13 +231,51 @@
                     :precision="2"
                     style="width: 120px"
                   />
-                  <!-- @pressEnter="finishEditPrice" -->
                   <a-button disabled size="small" @click="cancelEditPrice">取消</a-button>
                 </div>
                 <a-button v-if="false" type="primary" size="small" @click="finishEditPrice">保存</a-button>
-                <!-- <a-button type="primary" @click="submitForm(true)" style="margin-bottom: 6px"> 保存</a-button> -->
-                <!--    <a-button type="" @click="close"> 关闭 </a-button> -->
               </div>
+            </div> -->
+
+             <div class="order" style="padding-top: 5px">
+              <div>
+                <div>
+                  <span class="cost-label">单价(元)</span>
+                  <span class="cost-value highlight">{{ this.model.dj }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
+                  <span class="cost-label">最终成交单价(元)</span>
+                  <span v-if="!isEditingPrice" class="cost-value highlight editable-price" @click="startEditPrice">
+                    {{ model.zzJg ? NumberToFixed(this.model.zzJg) : NumberToFixed(this.model.zfy) }}
+                  </span>
+                  <div v-else style="display: flex; align-items: center; gap: 8px">
+                    <a-input-number
+                      v-model="model.zzJg"
+                      @blur="editDone"
+                      ref="priceInput"
+                      placeholder="最终成交价"
+                      :min="0"
+                      :step="0.1"
+                      :precision="2"
+                      style="width: 120px"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div>
+                  <span class="cost-label">总价(元)</span>
+                  <span class="cost-value highlight">{{ NumberToFixed(this.model.zfy) }}</span>
+                </div>
+                <div>
+                  <span class="cost-label">最终成交总价(元)</span>
+                  
+                  <span class="cost-value highlight">{{ NumberToFixed(model.zzJg * model.num) }}</span>
+                </div>
+              </div>
+              <!-- <div style="display: flex; justify-content:flex-end;flex-direction:row;">
+                <a-button style="width:88px;height:32px;" type="primary" @click="finishEditPrice">保存</a-button>
+              </div> -->
             </div>
           </div>
         </div>
@@ -651,8 +676,16 @@ export default {
   gap: 10px;
   /* height: 38px; */
   height: 60px;
-  /* padding-bottom: 10px; */
   background: #f8f9fa;
+}
+.order:nth-child(2) {
+  padding-bottom: 5px;
+}
+.order > div > div {
+  min-width: 256px;
+  display: flex;
+  justify-content: space-between;
+  /* flex-direction: column; */
 }
 .form {
   height: 84vh;

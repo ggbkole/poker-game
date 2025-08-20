@@ -387,7 +387,7 @@ export default {
       clearTimeout(this.debounceTimer)
     }
     if (this.timer) {
-      clearTimeout(this.timer)
+      clearInterval(this.timer)
     }
     // 离开页面生命周期函数
     this.websocketOnclose()

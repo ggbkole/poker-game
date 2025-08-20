@@ -4,9 +4,10 @@ import { getAction, postAction, putAction, deleteAction } from '@/api/manage'
 //  * 购物车相关API接口
 //  */
 
-// // 提交订单
+// 提交订单
 export const submitOrder = (params) => postAction('/order/ztOrder/add', params)
-
+// 编辑订单
+export const  editOrder = (params) => putAction('/order/ztOrder/edit', params) 
 // // 获取订单列表
 // export const getOrderList = (params) => getAction('/cart/order/list', params)
 

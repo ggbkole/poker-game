@@ -80,9 +80,13 @@ export default {
       superFieldList: [],
     }
   },
-  created() {
-    this.queryParam.state = '1'
+  activated(){
+   this.queryParam.state = '1'
     this.loadData()
+  },
+  created() {
+    // this.queryParam.state = '1'
+    // this.loadData()
   },
   watch: {
     // dataSource: {

@@ -14,7 +14,7 @@
         <div class="table-operator">
           <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
           <a-button type="primary" icon="download" @click="handleExportXls('供应商表')">导出</a-button>
-          <a-upload
+          <!-- <a-upload
             name="file"
             :showUploadList="false"
             :multiple="false"
@@ -23,7 +23,7 @@
             @change="handleImportExcel"
           >
             <a-button type="primary" icon="import">导入</a-button>
-          </a-upload>
+          </a-upload> -->
           <!-- 高级查询区域 -->
           <j-super-query
             :fieldList="superFieldList"
@@ -57,7 +57,7 @@
             :dataSource="dataSource"
             :pagination="ipagination"
             :loading="loading"
-            :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange, type: 'radio'  }"
+            :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange, type: 'radio' }"
             class="j-table-force-nowrap"
             @change="handleTableChange"
             :customRow="customRow"
@@ -167,7 +167,7 @@
             :dataSource="dataSource2"
             :pagination="ipagination2"
             :loading="loading2"
-            :rowSelection="{ selectedRowKeys: selectedRowKeys2, onChange: onSelectChange2}"
+            :rowSelection="{ selectedRowKeys: selectedRowKeys2, onChange: onSelectChange2 }"
             @change="handleTableChange2"
           >
             <span slot="action" slot-scope="text, record">
@@ -218,6 +218,7 @@ export default {
   },
   data() {
     return {
+      disableMixinCreated: true,
       description: '供应商表管理页面',
       // 表头
       columns: [
@@ -320,6 +321,9 @@ export default {
       dictOptions: {},
       superFieldList: [],
     }
+  },
+  activated() {
+    this.loadData()
   },
   created() {
     this.getSuperFieldList()

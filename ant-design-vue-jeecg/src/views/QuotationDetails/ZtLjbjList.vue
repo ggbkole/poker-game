@@ -263,7 +263,8 @@
             </div>
             <div class="info-item">
               <div class="info-icon"></div>
-              <span class="info-label"> 最终成交总价(元)</span>
+              <!-- <span class="info-label"> 最终成交总价(元)</span> -->
+              <span class="info-label"> 最终成交单价(元)</span>
               <j-ellipsis class="price_font" :value="record.zzJg" :length="20"></j-ellipsis>
             </div>
             <div class="info-item">

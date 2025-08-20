@@ -198,8 +198,9 @@
         </template>
 
         <span slot="action" slot-scope="text, record" style="display: flex; flex-direction: column; gap: 12px">
+          <a-button :disabled="record.hasOrder === '1'" type="primary" size="small" @click="addToCart(record)"> 加入购物车 </a-button>
+          <!-- <a @click="addToCart(record)">加入购物车</a> -->
           <!-- <a @click="handleModelEdit(record)">完善报价</a> -->
-          <a @click="addToCart(record)">加入购物车</a>
           <!-- <a-popover title="AI识别数据" placement="left" v-if="record.sbJson" @mouseenter="showTooltip($event, record)">
             <template slot="content">
               <div class="ai-descriptions">
@@ -300,7 +301,7 @@ export default {
       description: '零件报价附表管理页面',
       disableMixinCreated: true,
       cartModalVisible: false,
-      mainId:'',
+      mainId: '',
       // 表头
       columns: [
         {
@@ -380,11 +381,12 @@ export default {
         // '2': '#87d068b0', //自动报价完成
       },
       url: {
-        list: '/ZtKhBj/ztLjbj/list',
-        delete: '/ZtKhBj/ztLjbj/delete',
-        deleteBatch: '/ZtKhBj/ztLjbj/deleteBatch',
-        exportXlsUrl: '/ZtKhBj/ztLjbj/exportXls',
-        importExcelUrl: 'ZtKhBj/ztLjbj/importExcel',
+        list: '/ZtKhBj/ztLjbj/queryHasOrderList',
+        // list: '/ZtKhBj/ztLjbj/list',
+        // delete: '/ZtKhBj/ztLjbj/delete',
+        // deleteBatch: '/ZtKhBj/ztLjbj/deleteBatch',
+        // exportXlsUrl: '/ZtKhBj/ztLjbj/exportXls',
+        // importExcelUrl: 'ZtKhBj/ztLjbj/importExcel',
       },
       dictOptions: {},
       superFieldList: [],
@@ -584,6 +586,7 @@ export default {
     addToCart(record) {
       // 添加商品到购物车
       this.$store.dispatch('cart/addItem', record)
+      record.hasOrder = '1'
       // this.$message.success(`"${record.name}" 已加入购物车`)
     },
 
@@ -594,8 +597,9 @@ export default {
     handleOrderSubmitted(orderData) {
       console.log('订单已提交:', orderData)
       // 这里可以处理订单提交后的逻辑
-      this.$message.success('订单提交成功！')
+      // this.$message.success('订单提交成功！')
       this.loadData()
+      console.log('查询')
     },
 
     initDictConfig() {},

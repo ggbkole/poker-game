@@ -138,7 +138,8 @@
           edit: "/order/ztOrder/edit",
           queryById: "/order/ztOrder/queryById",
           ztOrderGoods: {
-            list: '/order/ztOrder/queryZtOrderGoodsByMainId'
+            // list: '/order/ztOrder/queryZtOrderGoodsByMainId'
+            list: '/order/ztOrder/getInfoById'
           },
         }
       }
