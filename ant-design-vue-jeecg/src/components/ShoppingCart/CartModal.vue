@@ -33,36 +33,50 @@
           <!-- 商品信息列 -->
           <template slot="product" slot-scope="text, record">
             <div class="product-info">
-              <!-- <div class="product-image">
-                <img v-if="record.image" :src="getImgView(record.image)" :alt="record.name" @error="handleImageError" />
+              <div class="product-image">
+                <img
+                  v-if="record.image"
+                  @click="preview(record)"
+                  :src="getImgView(record.image)"
+                  :alt="record.name"
+                  @error="handleImageError"
+                />
                 <div v-else class="no-image">
                   <a-icon type="picture" />
                 </div>
-              </div> -->
+              </div>
               <div class="product-details">
                 <div class="product-name" :title="record.name">
                   {{ record.name }}
                 </div>
                 <div class="product-specs">
-                  <div v-if="record.specifications.material" class="spec-item">
-                    <span class="spec-label">材料:</span>
-                    <span class="spec-value">{{ record.specifications.material }}</span>
-                  </div>
-                  <div v-if="record.specifications.surfaceTreatment" class="spec-item">
+                  <div v-if="record.specifications.bmcl_dictText" class="spec-item">
                     <span class="spec-label">表面处理:</span>
-                    <span class="spec-value">{{ record.specifications.surfaceTreatment }}</span>
+                    <span class="spec-value" style="color: rgb(82, 196, 26);">{{ record.specifications.bmcl_dictText }}</span>
                   </div>
-                  <div v-if="record.specifications.heatTreatment" class="spec-item">
+                  <div v-if="record.specifications.cl_dictText" class="spec-item">
+                    <span class="spec-label">材料:</span>
+                    <span class="spec-value" style="color: rgb(82, 196, 26);">{{ record.specifications.cl_dictText }}</span>
+                  </div>
+                  <div v-if="record.specifications.rcl_dictText" class="spec-item">
                     <span class="spec-label">热处理:</span>
-                    <span class="spec-value">{{ record.specifications.heatTreatment }}</span>
+                    <span class="spec-value">{{ record.specifications.rcl_dictText }}</span>
                   </div>
-                  <div v-if="record.specifications.precision" class="spec-item">
+                  <div v-if="record.specifications.jd_dictText" class="spec-item">
                     <span class="spec-label">精度:</span>
-                    <span class="spec-value">{{ record.specifications.precision }}</span>
+                    <span class="spec-value">{{ record.specifications.jd_dictText }}</span>
                   </div>
-                    <div v-if=" record.originalData.zzJg" class="spec-item">
+                     <div v-if="record.specifications.bmccd_dictText" class="spec-item">
+                    <span class="spec-label">表面粗糙度:</span>
+                    <span class="spec-value">{{ record.specifications.bmccd_dictText }}</span>
+                  </div>
+                  <div v-if="record.specifications.bz" class="spec-item">
+                    <span class="spec-label">备注:</span>
+                    <span class="spec-value">{{ record.specifications.bz }}</span>
+                  </div>
+                  <div v-if="record.originalData.zzJg" class="spec-item">
                     <span class="spec-label">单价（￥）:</span>
-                    <span class="spec-value">{{  record.originalData.zzJg }}</span>
+                    <span class="spec-value">{{ record.originalData.zzJg }}</span>
                   </div>
                 </div>
               </div>
@@ -280,7 +294,10 @@ export default {
   },
   methods: {
     ...mapActions('cart', ['updateQuantity', 'removeItem', 'clearCart']),
-
+    preview(item) {
+      console.log('item', item)
+      this.$bus.$emit('previewFile', item.originalData, true, true)
+    },
     handleCancel() {
       this.$emit('update:visible', false)
     },
@@ -418,6 +435,9 @@ export default {
 /deep/ .ant-input-number-sm input {
   text-align: center;
 }
+/deep/ .ant-table-fixed-header > .ant-table-content > .ant-table-scroll > .ant-table-body {
+  background: #00000008 !important;
+}
 .cart-modal {
   .cart-modal-content {
     .empty-cart {
@@ -430,12 +450,14 @@ export default {
 
       .product-info {
         display: flex;
+        align-items: center;
         gap: 12px;
 
         .product-image {
-          width: 60px;
-          height: 60px;
+          // width: 60px;
+          height: 95px;
           border-radius: 4px;
+          border: 1px solid #ccc;
           overflow: hidden;
           flex-shrink: 0;
 
@@ -580,10 +602,10 @@ export default {
           }
         }
       }
-       .summary-info:nth-child(3){
+      .summary-info:nth-child(3) {
         width: 100%;
       }
-      .summary-info:nth-child(4){
+      .summary-info:nth-child(4) {
         width: 100%;
       }
     }

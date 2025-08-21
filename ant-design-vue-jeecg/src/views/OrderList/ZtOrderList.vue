@@ -9,7 +9,7 @@
     <!-- 查询区域-END -->
 
     <!-- 操作按钮区域 -->
-    <div class="table-operator">
+   <div class="table-operator">
       <!-- <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button> -->
       <a-button type="primary" icon="download" @click="handleExportXls('订单表')">导出</a-button>
       <!-- <a-upload
@@ -44,16 +44,15 @@
         <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
       </a-dropdown>
     </div>
-
     <!-- table区域-begin -->
     <div>
-      <div
+       <div
         class="ant-alert ant-alert-info"
         style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center"
       >
         <div class="info-left" style="display: flex; flex: 1">
           <div style="display: flex; align-items: center; gap: 10px">
-            状态
+            状态筛选
             <!-- 排列筛选 -->
             <j-dict-select-tag
               v-model="queryParam.state"
@@ -88,7 +87,7 @@
         size="middle"
         bordered
         rowKey="id"
-        class="j-table-force-nowrap"
+        class="j-table-force-nowrap main-table"
         @expand="handleExpand"
         :scroll="{ x: true }"
         :columns="columns"
@@ -108,41 +107,76 @@
           slot-scope="text"
           :columns="innerColumns"
           :data-source="items"
+          class="cart-table enhanced-table"
           :pagination="false"
+          :showHeader="true"
         >
-          <!-- 商品信息列 -->
+          <!-- 零件信息列 -->
           <template slot="product" slot-scope="text, record">
             <div class="product-info">
-              <!-- <div class="product-image">
-                <img v-if="record.image" :src="getImgView(record.image)" :alt="record.name" @error="handleImageError" />
-                <div v-else class="no-image">
-                  <a-icon type="picture" />
+              <div class="product-image-wrapper">
+                <div class="product-image">
+                  <img
+                    v-if="record.image"
+                    @click.stop.prevent="preview(record.ljbj, true, true)"
+                    :src="getImgView(record.image)"
+                    :alt="record.name"
+                    @error="handleImageError"
+                    class="product-img"
+                  />
+                  <div v-else class="no-image">
+                    <a-icon type="picture" />
+                  </div>
                 </div>
-              </div> -->
+              </div>
               <div class="product-details">
                 <div class="product-name" :title="record.ljbj.name">
-                  {{ record.ljbj.name }}
+                  <a-tooltip :title="record.ljbj.name">
+                    {{ record.ljbj.name }}
+                  </a-tooltip>
                 </div>
                 <div class="product-specs">
-                  <div v-if="record.specifications.mat" class="spec-item">
-                    <span class="spec-label">材料:</span>
-                    <span class="spec-value">{{ record.specifications.mat }}</span>
+                  <div v-if="record.ljbj.bmcl_dictText" class="spec-item">
+                    <a-tag color="green" class="spec-tag">
+                      <span class="spec-label">表面处理</span>
+                      <span class="spec-value">{{ record.ljbj.bmcl_dictText }}</span>
+                    </a-tag>
                   </div>
-                  <div v-if="record.specifications.bmccd" class="spec-item">
-                    <span class="spec-label">表面处理:</span>
-                    <span class="spec-value">{{ record.specifications.bmccd }}</span>
+                  <div v-if="record.ljbj.cl_dictText" class="spec-item">
+                    <a-tag color="blue" class="spec-tag">
+                      <span class="spec-label">材料</span>
+                      <span class="spec-value">{{ record.ljbj.cl_dictText }}</span>
+                    </a-tag>
                   </div>
-                  <div v-if="record.specifications.rcl" class="spec-item">
-                    <span class="spec-label">热处理:</span>
-                    <span class="spec-value">{{ record.specifications.rcl }}</span>
+                  <div v-if="record.ljbj.rcl_dictText" class="spec-item">
+                    <a-tag color="orange" class="spec-tag">
+                      <span class="spec-label">热处理</span>
+                      <span class="spec-value">{{ record.ljbj.rcl_dictText }}</span>
+                    </a-tag>
                   </div>
-                  <div v-if="record.specifications.jd" class="spec-item">
-                    <span class="spec-label">精度:</span>
-                    <span class="spec-value">{{ record.specifications.jd }}</span>
+                  <div v-if="record.ljbj.jd_dictText" class="spec-item">
+                    <a-tag color="purple" class="spec-tag">
+                      <span class="spec-label">精度</span>
+                      <span class="spec-value">{{ record.ljbj.jd_dictText }}</span>
+                    </a-tag>
                   </div>
-                  <div v-if="record.ljbj.zzJg" class="spec-item">
-                    <span class="spec-label">单价（￥）:</span>
-                    <span class="spec-value">{{ record.ljbj.zzJg }}</span>
+                      <div v-if="record.ljbj.bmccd_dictText" class="spec-item">
+                    <a-tag color="purple" class="spec-tag">
+                      <span class="spec-label">表面粗糙度</span>
+                      <span class="spec-value">{{ record.ljbj.bmccd_dictText }}</span>
+                    </a-tag>
+                  </div>
+                      <div v-if="record.ljbj.bz" class="spec-item">
+                    <a-tag color="purple" class="spec-tag">
+                      <span class="spec-label">备注</span>
+                      <span class="spec-value">{{ record.ljbj.bz }}</span>
+                    </a-tag>
+                  </div>
+                  <div v-if="record.ljbj.zzJg" class="spec-item price-spec">
+                    <a-tag color="red" class="spec-tag price-tag">
+                      <span class="spec-label">单价</span>
+                      <span class="spec-value">¥{{ record.ljbj.zzJg }}</span>
+                    </a-tag>
                   </div>
                 </div>
               </div>
@@ -151,33 +185,33 @@
 
           <!-- 单价列 -->
           <template slot="price" slot-scope="text, record">
-            {{ record.dj }}
-            <!-- @blur="(e) => handlePriceBlur(record.id, e.target.value)" -->
+            <div class="price-display">
+              <span class="price-symbol">¥</span>
+              <span class="price-amount">{{ record.dj }}</span>
+            </div>
           </template>
 
           <!-- 数量列 -->
           <template slot="quantity" slot-scope="text, record">
-            <div class="quantity-control">
-              {{ record.num }}
+            <div class="quantity-display">
+              <a-badge :count="record.num" :numberStyle="{ backgroundColor: '#52c41a' }">
+                <div class="quantity-box">
+                  <a-icon type="inbox" />
+                </div>
+              </a-badge>
             </div>
           </template>
 
           <!-- 小计列 -->
           <template slot="subtotal" slot-scope="text, record">
-            <span class="subtotal-text">¥{{ (record.dj * record.num).toFixed(2) }}</span>
+            <div class="subtotal-display">
+              <div class="subtotal-amount">
+                <span class="currency">¥</span>
+                <span class="amount">{{ (record.dj * record.num).toFixed(2) }}</span>
+              </div>
+              <div class="calculation-hint">{{ record.dj}} × {{ record.num }}</div>
+            </div>
           </template>
-          <!-- <span slot="status" slot-scope="text"> <a-badge status="success" />Finished </span>
-          <span slot="operation" slot-scope="text" class="table-operation">
-            <a>Pause</a>
-            <a>Stop</a>
-            <a-dropdown>
-              <a-menu slot="overlay">
-                <a-menu-item> Action 1 </a-menu-item>
-                <a-menu-item> Action 2 </a-menu-item>
-              </a-menu>
-              <a> More <a-icon type="down" /> </a>
-            </a-dropdown>
-          </span> -->
         </a-table>
         <template slot="htmlSlot" slot-scope="text">
           <div v-html="text"></div>
@@ -223,6 +257,9 @@
 
     <zt-order-modal ref="modalForm" @ok="modalFormOk" />
     <order-cart-modal ref="cartModal" @ok="modalFormOk" />
+    <!-- 3D文件编辑 / 文件预览 -->
+    <PreviewFileAndEdit ref="previewFileAndEditRef" :visible="visible" :preview="previewType" @close="closePreviewFile">
+    </PreviewFileAndEdit>
   </a-card>
 </template>
 
@@ -232,6 +269,7 @@ import ZtOrderModal from './modules/ZtOrderModal'
 import OrderCartModal from './modules/OrderCartModal'
 import '@/assets/less/TableExpand.less'
 import { postAction, getAction } from '../../api/manage'
+import PreviewFileAndEdit from '@views/QuotationDetails/PreviewFileAndEdit.vue'
 
 export default {
   name: 'ZtOrderList',
@@ -239,6 +277,7 @@ export default {
   components: {
     ZtOrderModal,
     OrderCartModal,
+    PreviewFileAndEdit,
   },
   data() {
     return {
@@ -257,7 +296,7 @@ export default {
           },
         },
         {
-          title: '商品信息',
+          title: '零件信息',
           dataIndex: 'product',
           key: 'product',
           width: 270,
@@ -358,6 +397,9 @@ export default {
       model: {},
       items: [],
       expandedRowKeys: [],
+      visible: false,
+      previewType: false,
+      threeFileType: ['.stp', '.step', '.sldprt', '.prt', '.ipt', '.par', '.catpart', '.igs', '.x_t', '.stl'],
     }
   },
   activated() {
@@ -379,6 +421,59 @@ export default {
     },
   },
   methods: {
+    preview(item, preview, twoFile) {
+      console.log('preview', item, preview, twoFile)
+      item.threeDFile = item.files.split(',').filter((item) => item.includes('.stl'))[0]
+      console.log('handleEdit----------', item, preview)
+      if (!item.threeDFile || !item.files) {
+        this.$message.warning('文件不存在')
+        return
+      }
+      this.previewType = preview // 是否预览模式
+      console.log('preview', preview)
+      console.log('twoFile,', twoFile)
+      if (twoFile) {
+        this.visible = true
+        this.$nextTick(() => {
+          this.EditInfo = item
+          if (!this.previewType) {
+            this.$refs.operatingAreaRef.init(item)
+          }
+          this.$refs.previewFileAndEditRef.handleChange() // 切换图纸
+          this.$refs.previewFileAndEditRef.init(item)
+        })
+        return
+      }
+      const result = this.isThreeDModelFile(item.threeDFile)
+      if (result) {
+        // 查看模型
+        this.visible = true
+        this.$nextTick(() => {
+          this.EditInfo = item
+          if (!this.previewType) {
+            this.$refs.operatingAreaRef.init(item)
+          }
+          this.$refs.previewFileAndEditRef.init(item)
+        })
+      } else {
+        // 查看图纸
+        // this.visible = true
+        // this.$nextTick(() => {
+        //   this.EditInfo = item
+        //   if (!this.previewType) {
+        //     this.$refs.operatingAreaRef.init(item)
+        //   }
+        //   this.$refs.previewFileAndEditRef.handleChange() // 切换图纸
+        //   this.$refs.previewFileAndEditRef.init(item)
+        // })
+        // this.pdfVisible = true
+        // const url = this.getImgView(item.threeDFile)
+        // this.urlArr = [url]
+        // this.$nextTick(() => {
+        //   this.$refs.operatingAreaRef2.init(item)
+        // })
+      }
+    },
     handleExpand(expanded, record) {
       console.log('expanded', expanded)
       console.log('record', record)
@@ -403,6 +498,10 @@ export default {
         }
       })
     },
+    handleImageError(event) {
+      event.target.style.display = 'none'
+      event.target.parentNode.innerHTML = '<div class="no-image"><i class="anticon anticon-picture"></i></div>'
+    },
     init(id) {
       getAction('/order/ztOrder/getInfoById', { id }).then((res) => {
         if (res.success) {
@@ -414,11 +513,21 @@ export default {
             if (list && list.length > 0) {
               this.items = list.map((item) => {
                 console.log('item', item)
-                const specifications = this.chulist(item.ljbj)
-                console.log('specifications', specifications)
+                // const specifications = this.chulist(item.ljbj)
+                // console.log('specifications', specifications)
+                const image = item.ljbj.tuzFile
+                  .split(',')
+                  .filter((item) => item.includes('.png') || item.includes('.jpg'))[0]
+                item.ljbj.threeDFile = item.ljbj.files
+                item.ljbj.mc = image
+                // const obj = {
+                //   threeDFile: item.ljbj.files,
+                // }
                 return {
                   ...item,
-                  specifications,
+                  image,
+                  threeDFile: item.ljbj.files,
+                  // specifications,
                 }
               })
               console.log('items', this.items)
@@ -429,7 +538,6 @@ export default {
           // this.items = res.result.ztOrderGoodsList
         }
       })
-      this.visible = true
     },
     chulist(record) {
       console.log('record', record)
@@ -463,9 +571,275 @@ export default {
       fieldList.push({ type: 'string', value: 'bz', text: '备注', dictCode: '' })
       this.superFieldList = fieldList
     },
+
+    closePreviewFile(load) {
+      this.$refs.previewFileAndEditRef.close2()
+      this.visible = false
+      if (load) {
+        // this.initList(false)
+      }
+    },
   },
 }
 </script>
-<style scoped>
+<style scoped lang="less">
 @import '~@assets/less/common.less';
+
+.main-table {
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border: 1px solid #d9d9d9;
+
+  /deep/ .ant-table-thead > tr > th {
+    // background: #2c3e50;
+    // background: #fff;
+    // color: #ffffff;
+    // font-weight: 600;
+    // border: none;
+    // text-align: center;
+    // font-size: 14px;
+    // padding: 16px 12px;
+  }
+
+  /deep/ .ant-table-tbody > tr {
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: #f8f9fa;
+    }
+
+    &:nth-child(even) {
+      background: #fafafa;
+    }
+
+    > td {
+      border-bottom: 1px solid #e8e8e8;
+      padding: 14px 12px;
+      vertical-align: middle;
+    }
+  }
+
+  /deep/ .ant-table-expand-icon-th,
+  /deep/ .ant-table-expand-icon-td {
+    // background: #2c3e50;
+    // border: none;
+  }
+
+  /deep/ .ant-table-expand-icon {
+    background: #ffffff;
+    border: 2px solid #1890ff;
+    color: #34495e;
+    border-radius: 3px;
+    width: 18px;
+    height: 18px;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: #1890ff;
+      color: #ffffff;
+    }
+  }
+}
+
+.enhanced-table {
+  margin-bottom: 20px;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e0e0e0;
+
+  /deep/ .ant-table-thead > tr > th {
+    background: #1890ffa6;
+    color: #ffffff;
+    font-weight: 600;
+    border: none;
+    text-align: center;
+    padding: 12px 8px;
+  }
+
+  /deep/ .ant-table-tbody > tr {
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: #f5f6fa;
+    }
+
+    > td {
+      border-bottom: 1px solid #e8e8e8;
+      padding: 12px 8px;
+    }
+  }
+}
+
+.cart-table {
+  margin-bottom: 20px;
+
+  .product-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 8px 0;
+
+    .product-image-wrapper {
+      position: relative;
+      flex-shrink: 0;
+
+      .product-image {
+        // width: 80px;/
+        // height: 80px;
+        // width: 7vw;
+        height: 5vw;
+        border-radius: 4px;
+        border: 1px solid #d9d9d9;
+        overflow: hidden;
+        position: relative;
+        transition: all 0.2s ease;
+
+        &:hover {
+          border-color: #595959;
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .product-img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          cursor: pointer;
+        }
+
+        .no-image {
+          width: 100%;
+          height: 100%;
+          background: #f5f5f5;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: #bfbfbf;
+          font-size: 24px;
+        }
+      }
+    }
+
+    .product-details {
+      flex: 1;
+      min-width: 0;
+
+      .product-name {
+        font-weight: 600;
+        font-size: 16px;
+        margin-bottom: 12px;
+        color: #262626;
+        line-height: 1.4;
+      }
+
+      .product-specs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+
+        .spec-item {
+          margin-bottom: 4px;
+
+          .spec-tag {
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 12px;
+            border: 1px solid #d9d9d9;
+            background: #ffffff;
+            color: #595959;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+
+            .spec-label {
+              font-weight: 500;
+            }
+
+            .spec-value {
+              font-weight: 600;
+              color: #262626b3;
+            }
+          }
+
+          &.price-spec .price-tag {
+            // background: #e74c3c;
+            // color: white;
+            // border-color: #e74c3c;
+            // font-weight: 600;
+          }
+        }
+      }
+    }
+  }
+
+  .price-display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #1890ffa6;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-weight: 600;
+    // border: 1px solid #1890ffa6;
+
+    .price-symbol {
+      font-size: 14px;
+      margin-right: 2px;
+    }
+
+    .price-amount {
+      font-size: 16px;
+    }
+  }
+
+  .quantity-display {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    .quantity-box {
+      width: 36px;
+      height: 36px;
+      background: #ecf0f1;
+      border: 1px solid #bdc3c7;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #7f8c8d;
+      font-size: 16px;
+    }
+  }
+
+  .subtotal-display {
+    text-align: center;
+
+    .subtotal-amount {
+      background: #1890ffa6;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      // border: 1px solid #1890ffa6;
+
+      .currency {
+        font-size: 14px;
+        margin-right: 2px;
+      }
+
+      .amount {
+        font-size: 16px;
+      }
+    }
+
+    .calculation-hint {
+      font-size: 12px;
+      color: #7f8c8d;
+      font-style: italic;
+    }
+  }
+}
 </style>

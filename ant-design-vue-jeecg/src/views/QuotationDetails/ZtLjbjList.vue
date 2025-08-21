@@ -301,7 +301,12 @@
           <!-- <a @click="handleEdit(record)">编辑</a> -->
           <a @click="handleModelEdit(record)">完善报价</a>
           <!--  trigger="click" -->
-          <a-popover title="AI识别数据" placement="left" v-if="record.sbJson" @mouseenter="showTooltip($event, record)">
+          <a-popover
+            title="AI识别数据"
+            placement="left"
+            v-if="record.sbJson && username === whiteName"
+            @mouseenter="showTooltip($event, record)"
+          >
             <template slot="content">
               <div class="ai-descriptions">
                 <div class="ai-item">
@@ -384,6 +389,7 @@ import ZtLjbjDetails from './module/ZtLjbjDetails'
 import { filterMultiDictText, filterDictTextByCache } from '@/components/dict/JDictSelectUtil'
 import { ajaxGetDictItems } from '@api/api'
 import { httpAction, getAction, downFile } from '@/api/manage'
+import { whiteName } from '@/utils/util'
 import { floor, divide } from 'lodash'
 
 export default {
@@ -395,6 +401,7 @@ export default {
   },
   data() {
     return {
+      whiteName,
       description: '零件报价附表管理页面',
       disableMixinCreated: true,
       // 表头
@@ -551,6 +558,9 @@ export default {
   computed: {
     importExcelUrl: function () {
       return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
+    },
+    username() {
+      return this.$store.state.user.info.username
     },
   },
   watch: {

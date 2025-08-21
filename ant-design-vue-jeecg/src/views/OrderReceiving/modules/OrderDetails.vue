@@ -279,6 +279,7 @@ import FloatingCart from '@/components/ShoppingCart/FloatingCart.vue'
 import CartModal from '@/components/ShoppingCart/CartModal.vue'
 import { ajaxGetDictItems } from '@api/api'
 import { httpAction, getAction, downFile } from '@/api/manage'
+import { whiteName } from '@/utils/util'
 import { mapActions } from 'vuex'
 
 export default {
@@ -298,6 +299,7 @@ export default {
   },
   data() {
     return {
+      whiteName,
       description: '零件报价附表管理页面',
       disableMixinCreated: true,
       cartModalVisible: false,

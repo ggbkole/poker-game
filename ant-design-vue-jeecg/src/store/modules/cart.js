@@ -52,11 +52,17 @@ const cart = {
           quantity: product.num || 1,
           image: product.mc || product.threeDFileLst,
           specifications: {
-            material: product.cl_dictText,
-            surfaceTreatment: product.bmcl_dictText,
-            heatTreatment: product.rcl_dictText,
-            precision: product.jd_dictText,
-            roughness: product.bmccd_dictText
+            bmcl_dictText: product.bmcl_dictText, //表面处理
+            cl_dictText: product.cl_dictText, //材料
+            rcl_dictText: product.rcl_dictText, //热处理
+            jd_dictText: product.jd_dictText, //精度
+            bmccd_dictText: product.bmccd_dictText, //表面粗糙度
+            bz: product.bz, //备注要求
+            // material: product.cl_dictText,
+            // surfaceTreatment: product.bmcl_dictText,
+            // heatTreatment: product.rcl_dictText,
+            // precision: product.jd_dictText,
+            // roughness: product.bmccd_dictText
           },
           originalData: product
         })

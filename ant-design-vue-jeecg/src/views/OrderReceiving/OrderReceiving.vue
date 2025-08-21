@@ -19,7 +19,7 @@
 import bothSidesSolt from '@views/resultMenu/bothSidesSolt'
 import OrderList from './modules/OrderList.vue'
 import OrderDetails from './modules/OrderDetails.vue'
-import PreviewFileAndEdit from './modules/PreviewFileAndEdit.vue'
+import PreviewFileAndEdit from '@views/QuotationDetails/PreviewFileAndEdit.vue'
 export default {
   name: 'SysVariableMenuList',
   components: {
@@ -33,8 +33,16 @@ export default {
       orderId: '',
       visible: false,
       previewType: false,
-      threeFileType: ['.stp', '.step', '.sldprt', '.prt', '.ipt', '.par', '.catpart', '.igs', '.x_t', '.stl']
+      threeFileType: ['.stp', '.step', '.sldprt', '.prt', '.ipt', '.par', '.catpart', '.igs', '.x_t', '.stl'],
     }
+  },
+  mounted() {
+    this.$bus.$on('previewFile', (item, preview, twoFile) => {
+      this.handleEdit(item, preview, twoFile)
+    })
+  },
+  destroyed() {
+    this.$bus.$off('previewFile')
   },
   methods: {
     getOrderId(data) {
