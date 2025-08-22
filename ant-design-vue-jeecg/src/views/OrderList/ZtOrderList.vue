@@ -273,7 +273,7 @@
 <script>
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 import ZtOrderModal from './modules/ZtOrderModal'
-import OrderCartModal from './modules/OrderCartModal'
+import OrderCartModal from './modules/OrderCartModal.vue'
 import '@/assets/less/TableExpand.less'
 import { postAction, getAction } from '../../api/manage'
 import PreviewFileAndEdit from '@views/QuotationDetails/PreviewFileAndEdit.vue'

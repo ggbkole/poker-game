@@ -160,12 +160,12 @@
             <div class="summary-info">
               <div class="summary-item">
                 <span class="label">订单号:</span>
-                <a-select v-model="model.orderNum" showSearch :filterOption="filterOption" style="width: 120px">
+                <!-- <a-select v-model="model.orderNum" showSearch :filterOption="filterOption" style="width: 120px">
                   <a-select-option :value="item.orderNum" v-for="item in erpOrderList" :key="item.orderNum">
                     {{ item.orderNum }}
                   </a-select-option>
-                </a-select>
-                <!-- <a-input v-model="model.orderNum" size="small" placeholder="请输入订单号" class="summary-input" /> -->
+                </a-select> -->
+                <a-input v-model="model.orderNum" size="small" placeholder="请输入订单号" class="summary-input" />
               </div>
             </div>
             <div class="summary-info">
@@ -402,17 +402,17 @@ export default {
           this.items = []
         }
       })
-      // 获取Erp订单列表
-      getAction('/order/ztOrder/getErpOrderList').then((res) => {
-        console.log('res', res)
-        if (res.success) {
-          this.erpOrderList = res.result
-          console.log('erpOrderList', this.erpOrderList)
-        } else {
-          this.erpOrderList = []
-          this.$message.error(res.message)
-        }
-      })
+      // // 获取Erp订单列表
+      // getAction('/order/ztOrder/getErpOrderList').then((res) => {
+      //   console.log('res', res)
+      //   if (res.success) {
+      //     this.erpOrderList = res.result
+      //     console.log('erpOrderList', this.erpOrderList)
+      //   } else {
+      //     this.erpOrderList = []
+      //     this.$message.error(res.message)
+      //   }
+      // })
       this.visible = true
     },
     // 获取供应商列表
