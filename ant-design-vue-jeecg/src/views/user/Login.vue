@@ -251,14 +251,14 @@ export default {
             console.log('login_start')
             this.Login(loginParams)
               .then((res) => {
-                  console.log('login_res')
+                console.log('login_res')
                 this.$refs.loginSelect.show(res.result)
               })
               .catch((err) => {
                 this.requestFailed(err)
               })
           } catch (error) {
-              console.log('login_error',error)
+            console.log('login_error', error)
           }
         } else {
           this.loginBtn = false
@@ -308,14 +308,17 @@ export default {
 
     //登录成功
     async loginSuccess() {
-      await getVariableList()
-      this.$router.push({ path: '/dashboard/analysis' }).catch(() => {
-        console.log('登录跳转首页出错,这个错误从哪里来的')
-      })
-      this.$notification.success({
-        message: '欢迎',
-        description: `${timeFix()}，欢迎回来`,
-      })
+      try {
+        await getVariableList()
+      } finally {
+        this.$router.push({ path: '/dashboard/analysis' }).catch(() => {
+          console.log('登录跳转首页出错,这个错误从哪里来的')
+        })
+        this.$notification.success({
+          message: '欢迎',
+          description: `${timeFix()}，欢迎回来`,
+        })
+      }
       // this.jump()
     },
     jump() {

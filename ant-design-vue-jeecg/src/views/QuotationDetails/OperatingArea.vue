@@ -209,7 +209,7 @@
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
                   <span class="cost-label">最终成交单价(元)</span>
                   <span v-if="!isEditingPrice" class="cost-value highlight editable-price" @click="startEditPrice">
-                    {{ model.zzJg ? NumberToFixed(this.model.zzJg) : NumberToFixed(this.model.zfy) }}
+                    {{ model.zzJg ? NumberToFixed(this.model.zzJg) : NumberToFixed(this.model.dj) }}
                   </span>
                   <div v-else style="display: flex; align-items: center; gap: 8px">
                     <a-input-number
@@ -232,11 +232,14 @@
                 </div>
                 <div>
                   <span class="cost-label">最终成交总价(元)</span>
-                  <span class="cost-value highlight">{{ NumberToFixed(model.zzJg * model.num) }}</span>
+                  <span class="cost-value highlight">
+                    {{ model.zzJg ? NumberToFixed(this.model.zzJg * model.num) : NumberToFixed(this.model.zfy) }}
+                    <!-- {{ NumberToFixed(model.zzJg * model.num) }} -->
+                  </span>
                 </div>
               </div>
-              <div style="display: flex; justify-content:flex-end;flex-direction:row;">
-                <a-button style="width:88px;height:32px;" type="primary" @click="finishEditPrice">保存</a-button>
+              <div style="display: flex; justify-content: flex-end; flex-direction: row">
+                <a-button style="width: 88px; height: 32px" type="primary" @click="finishEditPrice">保存</a-button>
               </div>
             </div>
           </div>
@@ -460,7 +463,7 @@ export default {
             method = 'put'
           }
           if (!this.model.zzJg) {
-            this.model.zzJg = this.NumberToFixed(this.model.zfy)
+            this.model.zzJg = this.NumberToFixed(this.model.dj)
           }
           httpAction(httpurl, this.model, method)
             .then((res) => {
@@ -517,7 +520,7 @@ export default {
         }
       })
     },
-    editDone(){
+    editDone() {
       this.isEditingPrice = false
     },
     // 完成编辑价格

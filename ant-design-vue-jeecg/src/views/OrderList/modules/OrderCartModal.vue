@@ -162,7 +162,7 @@
                 <span class="label">订单号:</span>
                 <a-select v-model="model.orderNum" showSearch :filterOption="filterOption" style="width: 120px">
                   <a-select-option :value="item.orderNum" v-for="item in erpOrderList" :key="item.orderNum">
-                    {{ item.name }}
+                    {{ item.orderNum }}
                   </a-select-option>
                 </a-select>
                 <!-- <a-input v-model="model.orderNum" size="small" placeholder="请输入订单号" class="summary-input" /> -->
@@ -172,7 +172,12 @@
               <div class="summary-item">
                 <span class="label">供应商:</span>
                 <a-select v-model="model.zdGys" showSearch :filterOption="filterOption" style="width: 120px">
-                  <a-select-option :disabled="item.disabled" :value="item.id" v-for="item in gysList" :key="item.orderNum">
+                  <a-select-option
+                    :disabled="item.disabled"
+                    :value="item.id"
+                    v-for="item in gysList"
+                    :key="item.orderNum"
+                  >
                     {{ item.name }}
                   </a-select-option>
                 </a-select>
@@ -192,13 +197,7 @@
             <div class="summary-info">
               <div class="summary-item">
                 <span class="label">订单号:</span>
-                <a-input
-                  disabled
-                  v-model="model.orderNum"
-                  size="small"
-                  placeholder=""
-                  class="summary-input"
-                />
+                <a-input disabled v-model="model.orderNum" size="small" placeholder="" class="summary-input" />
               </div>
             </div>
           </template>
@@ -369,12 +368,15 @@ export default {
   },
   methods: {
     // ...mapActions('cart', ['updateQuantity', 'removeItem', 'clearCart']),
-    init(id) {
+    init(id, order = false) {
       // 获取订单信息
       getAction('/order/ztOrder/getInfoById', { id }).then((res) => {
         if (res.success) {
           if (res.result) {
             this.model = res.result
+            if (order) { //确认供应商清空订单号 
+              this.model.orderNum = ''
+            }
             const list = res.result.ztOrderGoodsList
             this.getGysList(this.model.gysId)
             if (list && list.length > 0) {
@@ -440,15 +442,13 @@ export default {
         }
       })
     },
-    
+
     preview(record) {
       this.$emit('preview', record.ljbj, true, true)
       // preview(record.ljbj, true, true)
     },
     filterOption(input, option) {
-      return option.componentOptions.children[0].text
-        .toLowerCase()
-        .includes(input.toLowerCase())
+      return option.componentOptions.children[0].text.toLowerCase().includes(input.toLowerCase())
     },
     handleCancel() {
       this.visible = false

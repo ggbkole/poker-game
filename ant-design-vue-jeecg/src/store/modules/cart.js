@@ -31,6 +31,10 @@ const cart = {
     // 根据ID获取商品
     getItemById: state => id => {
       return state.items.find(item => item.id === id)
+    },
+    // 获取所有的零件key
+    getAllKeys: state => {
+      return state.items.map(item => item.id)
     }
   },
 

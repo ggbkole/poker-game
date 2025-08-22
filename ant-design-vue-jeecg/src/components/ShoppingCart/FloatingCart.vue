@@ -132,12 +132,14 @@ export default {
   methods: {
     ...mapActions('cart', ['toggleExpanded', 'updateQuantity', 'removeItem', 'clearCart', 'initCart']),
     preview(item) {
-      console.log('item',item)
+      console.log('item', item)
       this.$bus.$emit('previewFile', item.originalData, true, true)
     },
     toggleCart() {
-      console.log('1111111111111')
       this.toggleExpanded()
+      console.log('this.expanded', this.expanded)
+      console.log('items',this.items)
+      this.items.length === 0 && this.$emit('updateList')
     },
 
     increaseQuantity(productId) {

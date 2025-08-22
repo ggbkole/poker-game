@@ -166,7 +166,7 @@
             </div>
             <div class="info-item">
               <div class="info-icon"></div>
-              <span class="info-label"> 最终成交总价(元)</span>
+              <span class="info-label"> 最终成交单价(元)</span>
               <j-ellipsis class="price_font" :value="record.zzJg" :length="20"></j-ellipsis>
             </div>
             <div class="info-item">
@@ -198,7 +198,9 @@
         </template>
 
         <span slot="action" slot-scope="text, record" style="display: flex; flex-direction: column; gap: 12px">
-          <a-button :disabled="record.hasOrder === '1'" type="primary" size="small" @click="addToCart(record)"> 加入购物车 </a-button>
+          <a-button :disabled="record.hasOrder === '1' || getAllKeys.includes(record.id)" type="primary" size="small" @click="addToCart(record)">
+            加入购物车
+          </a-button>
           <!-- <a @click="addToCart(record)">加入购物车</a> -->
           <!-- <a @click="handleModelEdit(record)">完善报价</a> -->
           <!-- <a-popover title="AI识别数据" placement="left" v-if="record.sbJson" @mouseenter="showTooltip($event, record)">
@@ -264,7 +266,7 @@
     <ZtLjbjDetails ref="ZtLjbjDetailsRef" @preview="preview"> </ZtLjbjDetails>
 
     <!-- 购物车组件 -->
-    <FloatingCart @show-cart-modal="showCartModal" />
+    <FloatingCart @show-cart-modal="showCartModal" @updateList="loadData" />
     <CartModal :visible.sync="cartModalVisible" @order-submitted="handleOrderSubmitted" />
   </a-card>
 </template>
@@ -280,7 +282,7 @@ import CartModal from '@/components/ShoppingCart/CartModal.vue'
 import { ajaxGetDictItems } from '@api/api'
 import { httpAction, getAction, downFile } from '@/api/manage'
 import { whiteName } from '@/utils/util'
-import { mapActions } from 'vuex'
+import { mapState, mapGetters, mapActions } from 'vuex'
 
 export default {
   name: 'OrderDetails',
@@ -401,6 +403,7 @@ export default {
     this.getSuperFieldList()
   },
   computed: {
+    ...mapGetters('cart', ['getAllKeys']),
     importExcelUrl: function () {
       return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
     },
@@ -588,12 +591,13 @@ export default {
     addToCart(record) {
       // 添加商品到购物车
       this.$store.dispatch('cart/addItem', record)
-      record.hasOrder = '1'
+      // record.hasOrder = '1'
       // this.$message.success(`"${record.name}" 已加入购物车`)
     },
 
     showCartModal() {
       this.cartModalVisible = true
+      this.loadData()
     },
 
     handleOrderSubmitted(orderData) {

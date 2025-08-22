@@ -27,8 +27,8 @@
         <a-input-number v-model="form.num" :min="1" :max="maxNum" placeholder="请输入交付数量" style="width: 100%" />
       </a-form-model-item>
 
-      <a-form-model-item label="备注" prop="remark">
-        <a-textarea v-model="form.remark" placeholder="请输入备注信息（可选）" :rows="3" />
+      <a-form-model-item label="备注" prop="bz">
+        <a-textarea v-model="form.bz" placeholder="请输入备注信息（可选）" :rows="3" />
       </a-form-model-item>
     </a-form-model>
   </a-modal>
@@ -51,7 +51,7 @@ export default {
         partName: '',
         jfTime: '',
         num: 0,
-        remark: '',
+        bz: '',
       },
       maxNum: 999999,
       rules: {
@@ -68,12 +68,12 @@ export default {
       this.visible = true
       // this.form.id = record.id
       this.form.partName = record.ljbj ? record.ljbj.name : '未知零件'
-      this.maxNum = record.num || 999999
+      this.maxNum =  999999
       // this.form.num = record.num || 1
       this.form.num = ''
       this.form.goodId = record.id
       this.form.jfTime = ''
-      this.form.remark = ''
+      this.form.bz = ''
 
       // 清除表单验证
       this.$nextTick(() => {
@@ -100,7 +100,7 @@ export default {
         partName: '',
         jfTime: '',
         num: 0,
-        remark: '',
+        bz: '',
       }
       this.$refs.form.resetFields()
     },
@@ -113,7 +113,7 @@ export default {
           goodId: this.form.goodId,
           jfTime: this.form.jfTime,
           num: this.form.num,
-          remark: this.form.remark,
+          bz: this.form.bz,
         }
 
         const res = await postAction('/supplier/order/submitJfInfo', params)

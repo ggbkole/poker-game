@@ -50,19 +50,11 @@
         <div class="info-left" style="display: flex; flex: 1">
           <div style="display: flex; align-items: center; gap: 10px">
             状态筛选
-            <!-- 排列筛选 -->
-            <!-- <j-dict-select-tag
-              v-model="queryParam.state"
-              @change="loadData"
-              style="min-width: 120px"
-              type="radioButton"
-              placeholder="请选择状态"
-              dict-code="order_state"
-            ></j-dict-select-tag> -->
-            <a-radio-group v-model="urlType" @change="handleChange(urlType)" button-style="solid">
-              <a-radio-button value="/supplier/order/getYfbOrderList"> 全部订单 </a-radio-button>
-              <a-radio-button value="/supplier/order/supplierOrderList"> 我的未确认订单 </a-radio-button>
-              <a-radio-button value="/supplier/order/supplierConfirmOrderList"> 我的已确认订单 </a-radio-button>
+             <a-radio-group v-model="urlType" @change="handleChange(urlType)" button-style="solid">
+              <a-radio-button value="/supplier/order/getYfbOrderList"> 待订单 </a-radio-button>
+              <a-radio-button value="/supplier/order/supplierOrderList"> 未确认订单 </a-radio-button>
+              <a-radio-button value="/supplier/order/supplierExpireOrderList"> 已失效订单 </a-radio-button>
+              <a-radio-button value="/supplier/order/supplierConfirmOrderList"> 已确认订单 </a-radio-button>
             </a-radio-group>
           </div>
 
@@ -204,9 +196,38 @@
             </div>
           </template>
 
+          <!-- 交付记录 -->
+          <template slot="ztGoodsJfList" slot-scope="text, record">
+            <div class="delivery-records">
+              <div v-if="!record.ztGoodsJfList || record.ztGoodsJfList.length === 0" class="no-records">
+                暂无交付记录
+              </div>
+              <div v-else>
+                <div v-for="(item, index) in record.ztGoodsJfList" :key="item.id" class="delivery-item">
+                  <a-tooltip :title="item.bz || ''" placement="top">
+                    <a-tag color="blue" class="delivery-tag">
+                      <div class="delivery-info">
+                        <div>交付时间: {{ item.jfTime }}</div>
+                        <div>数量: {{ item.num }}</div>
+                        <div v-if="item.bz" class="bz-text">备注: {{ item.bz }}</div>
+                      </div>
+                    </a-tag>
+                  </a-tooltip>
+                </div>
+              </div>
+            </div>
+          </template>
+
           <!-- 操作列 -->
           <template slot="action" slot-scope="text, record">
-            <a-button type="primary" size="small" @click="submit(record)">提交交付信息</a-button>
+            <a-button
+              v-if="filterOrderNum(record.num, record.ztGoodsJfList)"
+              type="primary"
+              size="small"
+              @click="submit(record)"
+              >提交交付信息</a-button
+            >
+            <a-tag v-else>已完成交付</a-tag>
           </template>
         </a-table>
         <template slot="htmlSlot" slot-scope="text">
@@ -231,8 +252,19 @@
         </template>
 
         <span slot="action" slot-scope="text, record">
-          <a @click.stop="AcceptOrder(record)" v-if="urlType === '/supplier/order/getYfbOrderList'">接单</a>
-          <a-divider type="vertical" v-if="urlType === '/supplier/order/getYfbOrderList'" />
+          <!-- {{record.gysId}} -->
+          <a
+            @click.stop="AcceptOrder(record)"
+            v-if="
+              urlType === '/supplier/order/getYfbOrderList' &&
+              !(record.gysId ? record.gysId.includes(userSupplierId) : false)
+            "
+            >接单</a
+          >
+          <a-divider type="vertical"  v-if="
+              urlType === '/supplier/order/getYfbOrderList' &&
+              !(record.gysId ? record.gysId.includes(userSupplierId) : false)
+            " />
           <a @click.stop="downZip(record)">下载</a>
           <!-- <a @click="handleEdit(record)">编辑</a> -->
           <!-- <a @click.stop="handleEdit2(record)">编辑</a>
@@ -257,7 +289,7 @@
     <zt-order-modal ref="modalForm" @ok="modalFormOk" />
     <order-cart-modal ref="cartModal" @ok="modalFormOk" />
     <!-- 交付信息弹框 -->
-    <delivery-info-modal ref="deliveryModal" @ok="modalFormOk" />
+    <delivery-info-modal ref="deliveryModal" @ok="handleExpand(true, { id: expandedRowKeys[0] })" />
     <!-- 3D文件编辑 / 文件预览 -->
     <PreviewFileAndEdit ref="previewFileAndEditRef" :visible="visible" :preview="previewType" @close="closePreviewFile">
     </PreviewFileAndEdit>
@@ -268,7 +300,7 @@
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 import ZtOrderModal from './modules/ZtOrderModal'
 import OrderCartModal from './modules/OrderCartModal'
-import DeliveryInfoModal from './modules/DeliveryInfoModal'
+import DeliveryInfoModal from './modules/DeliveryInfoModal.vue'
 import '@/assets/less/TableExpand.less'
 import { postAction, getAction } from '../../api/manage'
 import PreviewFileAndEdit from '@views/QuotationDetails/PreviewFileAndEdit.vue'
@@ -287,6 +319,7 @@ export default {
     return {
       disableMixinCreated: true,
       description: '订单表管理页面',
+      userSupplierId: '',
       innerData: [],
       innerColumns: [
         {
@@ -339,6 +372,14 @@ export default {
           scopedSlots: { customRender: 'bz' },
         },
         {
+          title: '交付记录',
+          dataIndex: 'ztGoodsJfList',
+          key: 'ztGoodsJfList',
+          width: 100,
+          align: 'center',
+          scopedSlots: { customRender: 'ztGoodsJfList' },
+        },
+        {
           title: '操作',
           dataIndex: 'action',
           key: 'action',
@@ -375,6 +416,11 @@ export default {
           title: '接单供应商',
           align: 'center',
           dataIndex: 'gysId_dictText',
+        },
+        {
+          title: '确认供应商',
+          align: 'center',
+          dataIndex: 'zdGys_dictText',
         },
         {
           title: '交付时间',
@@ -421,6 +467,7 @@ export default {
     this.handleChange(this.urlType)
   },
   created() {
+    this.getUserSupplier()
     // this.queryParam.state = '0'
     this.getSuperFieldList()
   },
@@ -436,6 +483,13 @@ export default {
     },
   },
   methods: {
+    filterOrderNum(num, list) {
+      if (list && list.length > 0) {
+        return !(num === list.reduce((all, item) => all + item.num, 0))
+      } else {
+        return true
+      }
+    },
     AcceptOrder(record) {
       this.$confirm({
         content: `是否接单`,
@@ -613,7 +667,9 @@ export default {
         this.innerTypeColumns = this.innerColumns
         console.log('innerTypeColumns--------------', this.innerTypeColumns)
       } else {
-        this.innerTypeColumns = this.innerColumns.filter((item) => !(item.title === '操作'))
+        this.innerTypeColumns = this.innerColumns.filter(
+          (item) => !(item.title === '操作' || item.title === '交付记录')
+        )
       }
       this.expandedRowKeys = [] // 收起时清空
       console.log('innerTypeColumns', this.innerTypeColumns)
@@ -676,6 +732,7 @@ export default {
       console.log('record', record)
       if (expanded) {
         this.expandedRowKeys = [record.id] // 只展开当前行
+        console.log('expandedRowKeys', this.expandedRowKeys)
         this.init(record.id)
       } else {
         this.expandedRowKeys = [] // 收起时清空
@@ -752,6 +809,17 @@ export default {
       this.$refs.cartModal.init(record.id)
     },
     initDictConfig() {},
+    getUserSupplier() {
+      getAction('/supplier/order/getUserSupplier').then((res) => {
+        console.log('res')
+        if (res.success && res.result) {
+          console.log('res', res.result)
+          this.userSupplierId = res.result.id
+        } else {
+          this.userSupplierId = ''
+        }
+      })
+    },
     getSuperFieldList() {
       let fieldList = []
       fieldList.push({ type: 'string', value: 'orderNum', text: '订单号', dictCode: '' })
@@ -1059,5 +1127,28 @@ export default {
       font-style: italic;
     }
   }
+}
+.delivery-records {
+  max-width: 200px;
+}
+
+.delivery-item {
+  margin-bottom: 4px;
+}
+
+.delivery-tag {
+  width: 100%;
+  margin-bottom: 2px;
+}
+
+.delivery-info {
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.no-records {
+  color: #999;
+  font-style: italic;
+  font-size: 12px;
 }
 </style>

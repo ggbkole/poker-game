@@ -402,6 +402,7 @@ export default {
             this.jfTime = null
             this.bz = ''
             // 关闭模态框
+            this.handleClearCart()
             this.handleCancel()
             // 触发订单提交事件
             this.$emit('order-submitted', orderData)

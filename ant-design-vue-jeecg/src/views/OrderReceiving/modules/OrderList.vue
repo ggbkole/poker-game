@@ -24,11 +24,23 @@
     >
     </a-table> -->
 
-    <a-menu mode="vertical" :selectedKeys="selectedKeys" @click="handleClick" style="border: none" class="custom-menu">
-      <a-menu-item v-for="item in dataSource" :key="item.id">
-         <!-- {{ item.dh }} - -->
-          {{ item.kh_dictText }} </a-menu-item>
-    </a-menu>
+    <template v-if="dataSource.length > 0">
+      <a-menu
+        mode="vertical"
+        :selectedKeys="selectedKeys"
+        @click="handleClick"
+        style="border: none"
+        class="custom-menu"
+      >
+        <a-menu-item v-for="item in dataSource" :key="item.id">
+          <!-- {{ item.dh }} - -->
+          {{ item.kh_dictText }}
+        </a-menu-item>
+      </a-menu>
+    </template>
+    <template v-else>
+      <a-empty />
+    </template>
   </div>
 </template>
 
@@ -81,7 +93,7 @@ export default {
     }
   },
   activated(){
-   this.queryParam.state = '1'
+    this.queryParam.state = '1'
     this.loadData()
   },
   created() {
@@ -167,7 +179,7 @@ export default {
 /* 优化菜单整体 */
 .custom-menu {
   border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
   background: #fff;
   /* padding: 8px 0; */
   font-size: 14px;
@@ -193,5 +205,4 @@ export default {
   color: #15803d !important;
   font-weight: 600;
 } */
-
 </style>

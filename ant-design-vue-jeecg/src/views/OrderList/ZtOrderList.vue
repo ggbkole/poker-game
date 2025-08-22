@@ -233,7 +233,8 @@
           <template v-else>
             <a v-if="record.state === '0'" @click.stop="handleEdit2(record)">编辑</a>
             <!-- <a v-if="username === whiteName || " @click.stop="handleEdit2(record)">编辑</a> -->
-            <a-divider type="vertical" v-if="username === whiteName" />
+            <a-divider type="vertical" v-if="record.state === '0'" />
+            <!-- <a-dropdown v-if="username === whiteName"> -->
             <a-dropdown v-if="username === whiteName">
               <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
               <a-menu slot="overlay">
@@ -256,7 +257,13 @@
     </div>
 
     <zt-order-modal ref="modalForm" @ok="modalFormOk" />
-    <order-cart-modal ref="cartModal" :Disabled="cartEdit" @preview="preview" @ok="modalFormOk" @order-submitted="loadData()" />
+    <order-cart-modal
+      ref="cartModal"
+      :Disabled="cartEdit"
+      @preview="preview"
+      @ok="modalFormOk"
+      @order-submitted="loadData()"
+    />
     <!-- 3D文件编辑 / 文件预览 -->
     <PreviewFileAndEdit ref="previewFileAndEditRef" :visible="visible" :preview="previewType" @close="closePreviewFile">
     </PreviewFileAndEdit>
@@ -441,7 +448,17 @@ export default {
       console.log('this.queryParam', this.queryParam)
 
       if (this.queryParam.state === '1' || this.queryParam.state === '2' || this.queryParam.state === '3') {
-        this.typeColumns = this.columns
+        const arr = [...this.columns]
+        console.log('arr', arr)
+        const newItem = {
+          title: '确认供应商',
+          dataIndex: 'zdGys_dictText',
+          key: 'zdGys_dictText',
+          align: 'center',
+        }
+        arr.splice(4, 0, newItem)
+        // this.typeColumns = this.columns
+        this.typeColumns = arr
       } else {
         this.typeColumns = this.columns.filter((item) => !(item.title === '接单供应商'))
       }
@@ -604,7 +621,7 @@ export default {
       this.cartEdit = true
       this.expandedRowKeys = []
       this.$refs.cartModal.orderDisabled = true
-      this.$refs.cartModal.init(record.id)
+      this.$refs.cartModal.init(record.id, true)
       // this.cartEdit = true
       // this.$confirm({
       //   content: `是否确认该供应商`,
