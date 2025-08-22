@@ -51,7 +51,7 @@
           <div style="display: flex; align-items: center; gap: 10px">
             状态筛选
              <a-radio-group v-model="urlType" @change="handleChange(urlType)" button-style="solid">
-              <a-radio-button value="/supplier/order/getYfbOrderList"> 待订单 </a-radio-button>
+              <a-radio-button value="/supplier/order/getYfbOrderList"> 待接单 </a-radio-button>
               <a-radio-button value="/supplier/order/supplierOrderList"> 未确认订单 </a-radio-button>
               <a-radio-button value="/supplier/order/supplierExpireOrderList"> 已失效订单 </a-radio-button>
               <a-radio-button value="/supplier/order/supplierConfirmOrderList"> 已确认订单 </a-radio-button>

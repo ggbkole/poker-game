@@ -198,6 +198,28 @@
               <div class="calculation-hint">{{ record.dj }} × {{ record.num }}</div>
             </div>
           </template>
+
+          <!-- 交付记录 -->
+          <template slot="ztGoodsJfList" slot-scope="text, record">
+            <div class="delivery-records">
+              <div v-if="!record.ztGoodsJfList || record.ztGoodsJfList.length === 0" class="no-records">
+                暂无交付记录
+              </div>
+              <div v-else>
+                <div v-for="(item, index) in record.ztGoodsJfList" :key="item.id" class="delivery-item">
+                  <a-tooltip :title="item.bz || ''" placement="top">
+                    <a-tag color="blue" class="delivery-tag">
+                      <div class="delivery-info">
+                        <div>交付时间: {{ item.jfTime }}</div>
+                        <div>数量: {{ item.num }}</div>
+                        <div v-if="item.bz" class="bz-text">备注: {{ item.bz }}</div>
+                      </div>
+                    </a-tag>
+                  </a-tooltip>
+                </div>
+              </div>
+            </div>
+          </template>
         </a-table>
         <template slot="htmlSlot" slot-scope="text">
           <div v-html="text"></div>
@@ -343,6 +365,14 @@ export default {
           width: 100,
           align: 'center',
           scopedSlots: { customRender: 'bz' },
+        },
+        {
+          title: '交付记录',
+          dataIndex: 'ztGoodsJfList',
+          key: 'ztGoodsJfList',
+          width: 100,
+          align: 'center',
+          scopedSlots: { customRender: 'ztGoodsJfList' },
         },
       ],
       // 表头
@@ -920,5 +950,28 @@ export default {
       font-style: italic;
     }
   }
+}
+.delivery-records {
+  max-width: 200px;
+}
+
+.delivery-item {
+  margin-bottom: 4px;
+}
+
+.delivery-tag {
+  width: 100%;
+  margin-bottom: 2px;
+}
+
+.delivery-info {
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.no-records {
+  color: #999;
+  font-style: italic;
+  font-size: 12px;
 }
 </style>
