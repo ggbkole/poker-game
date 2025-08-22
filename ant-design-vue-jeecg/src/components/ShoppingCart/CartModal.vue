@@ -149,7 +149,7 @@
           <div class="summary-info">
             <div class="summary-item">
               <span class="label">订单号:</span>
-              <a-input v-model="orderNum" size="small" placeholder="请输入订单号" class="summary-input" />
+              <a-input v-model="orderNum" disabled size="small" placeholder="" class="summary-input" />
             </div>
           </div>
           <div class="summary-info">
@@ -369,10 +369,10 @@ export default {
         this.$message.warning('购物车为空，无法提交订单')
         return
       }
-      if (!this.orderNum) {
-        this.$message.warning('订单号不能为空')
-        return
-      }
+      // if (!this.orderNum) {
+      //   this.$message.warning('订单号不能为空')
+      //   return
+      // }
       if (!this.jfTime) {
         this.$message.warning('交付时间不能为空')
         return

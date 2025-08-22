@@ -9,7 +9,7 @@
     <!-- 查询区域-END -->
 
     <!-- 操作按钮区域 -->
-   <div class="table-operator">
+    <div class="table-operator">
       <!-- <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button> -->
       <a-button type="primary" icon="download" @click="handleExportXls('订单表')">导出</a-button>
       <!-- <a-upload
@@ -25,9 +25,6 @@
       <a-button type="primary" :disabled="filterDisabled" @click="release(selectedRowKeys)" icon="cloud-upload"
         >发布</a-button
       >
-      <!-- <a-menu-item key="1" :disabled="filterDisabled" @click="release(selectedRowKeys)"
-        ><a-icon type="cloud-upload" />发布</a-menu-item
-      > -->
       <!-- 高级查询区域 -->
       <j-super-query
         :fieldList="superFieldList"
@@ -46,7 +43,7 @@
     </div>
     <!-- table区域-begin -->
     <div>
-       <div
+      <div
         class="ant-alert ant-alert-info"
         style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center"
       >
@@ -56,7 +53,7 @@
             <!-- 排列筛选 -->
             <j-dict-select-tag
               v-model="queryParam.state"
-              @change="loadData"
+              @change="handleChange"
               style="min-width: 120px"
               type="radioButton"
               placeholder="请选择状态"
@@ -74,14 +71,6 @@
           <a style="margin-left: 24px" @click="onClearSelected">清空</a>
         </div>
       </div>
-
-      <!-- <div class="ant-alert ant-alert-info" style="margin-bottom: 16px">
-        <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
-        <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
-        >项
-        <a style="margin-left: 24px" @click="onClearSelected">清空</a>
-      </div> -->
-
       <a-table
         ref="table"
         size="middle"
@@ -90,7 +79,7 @@
         class="j-table-force-nowrap main-table"
         @expand="handleExpand"
         :scroll="{ x: true }"
-        :columns="columns"
+        :columns="typeColumns"
         :dataSource="dataSource"
         :pagination="ipagination"
         :loading="loading"
@@ -99,9 +88,6 @@
         :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange }"
         @change="handleTableChange"
       >
-        <!-- 点击行展开 这样点击 编辑会冲突 -->
-        <!-- :expandRowByClick="true" -->
-        <!-- <p slot="expandedRowRender" slot-scope="record" style="margin: 0">1111</p> -->
         <a-table
           slot="expandedRowRender"
           slot-scope="text"
@@ -160,13 +146,13 @@
                       <span class="spec-value">{{ record.ljbj.jd_dictText }}</span>
                     </a-tag>
                   </div>
-                      <div v-if="record.ljbj.bmccd_dictText" class="spec-item">
+                  <div v-if="record.ljbj.bmccd_dictText" class="spec-item">
                     <a-tag color="purple" class="spec-tag">
                       <span class="spec-label">表面粗糙度</span>
                       <span class="spec-value">{{ record.ljbj.bmccd_dictText }}</span>
                     </a-tag>
                   </div>
-                      <div v-if="record.ljbj.bz" class="spec-item">
+                  <div v-if="record.ljbj.bz" class="spec-item">
                     <a-tag color="purple" class="spec-tag">
                       <span class="spec-label">备注</span>
                       <span class="spec-value">{{ record.ljbj.bz }}</span>
@@ -209,7 +195,7 @@
                 <span class="currency">¥</span>
                 <span class="amount">{{ (record.dj * record.num).toFixed(2) }}</span>
               </div>
-              <div class="calculation-hint">{{ record.dj}} × {{ record.num }}</div>
+              <div class="calculation-hint">{{ record.dj }} × {{ record.num }}</div>
             </div>
           </template>
         </a-table>
@@ -236,27 +222,41 @@
 
         <span slot="action" slot-scope="text, record">
           <!-- <a @click="handleEdit(record)">编辑</a> -->
-          <a @click.stop="handleEdit2(record)">编辑</a>
-          <a-divider type="vertical" />
-          <a-dropdown>
-            <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
-            <a-menu slot="overlay">
-              <a-menu-item>
-                <a @click="handleDetail(record)">详情</a>
-              </a-menu-item>
-              <a-menu-item>
-                <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
-                  <a>删除</a>
-                </a-popconfirm>
-              </a-menu-item>
-            </a-menu>
-          </a-dropdown>
+          <!-- <template v-if="queryParam.state === '1'">
+            <a @click="handleDetail(record)">详情</a>
+          </template> -->
+          <!-- {{ queryParam.state }} -->
+          <!-- <a @click.stop="ConfirmSupplier(record)">确认供应商</a> -->
+          <template v-if="queryParam.state === '1'">
+            <a @click.stop="ConfirmSupplier(record)">确认供应商</a>
+          </template>
+          <template v-else>
+            <a v-if="record.state === '0'" @click.stop="handleEdit2(record)">编辑</a>
+            <!-- <a v-if="username === whiteName || " @click.stop="handleEdit2(record)">编辑</a> -->
+            <a-divider type="vertical" v-if="username === whiteName" />
+            <a-dropdown v-if="username === whiteName">
+              <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
+              <a-menu slot="overlay">
+                <a-menu-item>
+                  <a @click="handleDetail(record)">详情</a>
+                </a-menu-item>
+                <a-menu-item>
+                  <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
+                    <a>删除</a>
+                  </a-popconfirm>
+                </a-menu-item>
+              </a-menu>
+            </a-dropdown>
+            <template v-else>
+              <a @click="handleDetail(record)">详情</a>
+            </template>
+          </template>
         </span>
       </a-table>
     </div>
 
     <zt-order-modal ref="modalForm" @ok="modalFormOk" />
-    <order-cart-modal ref="cartModal" @ok="modalFormOk" />
+    <order-cart-modal ref="cartModal" :Disabled="cartEdit" @preview="preview" @ok="modalFormOk" @order-submitted="loadData()" />
     <!-- 3D文件编辑 / 文件预览 -->
     <PreviewFileAndEdit ref="previewFileAndEditRef" :visible="visible" :preview="previewType" @close="closePreviewFile">
     </PreviewFileAndEdit>
@@ -270,6 +270,7 @@ import OrderCartModal from './modules/OrderCartModal'
 import '@/assets/less/TableExpand.less'
 import { postAction, getAction } from '../../api/manage'
 import PreviewFileAndEdit from '@views/QuotationDetails/PreviewFileAndEdit.vue'
+import { whiteName } from '@/utils/util'
 
 export default {
   name: 'ZtOrderList',
@@ -281,8 +282,10 @@ export default {
   },
   data() {
     return {
+      whiteName,
       disableMixinCreated: true,
       description: '订单表管理页面',
+      cartEdit: false,
       innerData: [],
       innerColumns: [
         {
@@ -359,9 +362,9 @@ export default {
           // dataIndex: 'state',
         },
         {
-          title: '供应商',
+          title: '接单供应商',
           align: 'center',
-          dataIndex: 'gysId',
+          dataIndex: 'gysId_dictText',
         },
         {
           title: '交付时间',
@@ -385,12 +388,16 @@ export default {
           scopedSlots: { customRender: 'action' },
         },
       ],
+      typeColumns: [],
       url: {
         list: '/order/ztOrder/list',
         delete: '/order/ztOrder/delete',
         deleteBatch: '/order/ztOrder/deleteBatch',
         exportXlsUrl: '/order/ztOrder/exportXls',
         importExcelUrl: 'order/ztOrder/importExcel',
+      },
+      queryParam: {
+        status: '0',
       },
       dictOptions: {},
       superFieldList: [],
@@ -407,6 +414,7 @@ export default {
   },
   created() {
     this.queryParam.state = '0'
+    this.handleChange()
     this.getSuperFieldList()
   },
   computed: {
@@ -419,8 +427,26 @@ export default {
         return item.state === '0'
       })
     },
+    username() {
+      return this.$store.state.user.info.username
+    },
+    // typeColumns() {
+    //   // return this.columns
+    //   console.log('watch',this.queryParam.state)
+
+    // },
   },
   methods: {
+    handleChange() {
+      console.log('this.queryParam', this.queryParam)
+
+      if (this.queryParam.state === '1' || this.queryParam.state === '2' || this.queryParam.state === '3') {
+        this.typeColumns = this.columns
+      } else {
+        this.typeColumns = this.columns.filter((item) => !(item.title === '接单供应商'))
+      }
+      this.loadData()
+    },
     preview(item, preview, twoFile) {
       console.log('preview', item, preview, twoFile)
       item.threeDFile = item.files.split(',').filter((item) => item.includes('.stl'))[0]
@@ -503,6 +529,7 @@ export default {
       event.target.parentNode.innerHTML = '<div class="no-image"><i class="anticon anticon-picture"></i></div>'
     },
     init(id) {
+      this.items = []
       getAction('/order/ztOrder/getInfoById', { id }).then((res) => {
         if (res.success) {
           console.log('res', res)
@@ -512,6 +539,7 @@ export default {
             const list = res.result.ztOrderGoodsList
             if (list && list.length > 0) {
               this.items = list.map((item) => {
+                // this.items = list.map((item) => {
                 console.log('item', item)
                 // const specifications = this.chulist(item.ljbj)
                 // console.log('specifications', specifications)
@@ -532,6 +560,7 @@ export default {
               })
               console.log('items', this.items)
             } else {
+              // this.items = []
               this.items = []
             }
           }
@@ -558,15 +587,48 @@ export default {
       }
     },
     handleEdit2(record) {
+      this.cartEdit = false
       this.expandedRowKeys = []
+      // this.$refs.cartModal.init(record.id)
+      this.$refs.cartModal.orderDisabled = false
       this.$refs.cartModal.init(record.id)
+    },
+    handleDetail(record) {
+      this.cartEdit = true
+      this.expandedRowKeys = []
+      this.$refs.cartModal.orderDisabled = false
+      this.$refs.cartModal.init(record.id)
+    },
+    // 确认供应商
+    ConfirmSupplier(record) {
+      this.cartEdit = true
+      this.expandedRowKeys = []
+      this.$refs.cartModal.orderDisabled = true
+      this.$refs.cartModal.init(record.id)
+      // this.cartEdit = true
+      // this.$confirm({
+      //   content: `是否确认该供应商`,
+      //   onOk: () => {
+      //     postAction(`/order/ztOrder/confirmGys?id=${record.id}&orderNum=${record.orderNum}&gys=${record.gysId}`).then(
+      //       (res) => {
+      //         console.log('res', res)
+      //         if (res.success) {
+      //           this.$message.success('操作成功')
+      //           this.loadData()
+      //         } else {
+      //           this.$message.error(res.message)
+      //         }
+      //       }
+      //     )
+      //   },
+      // })
     },
     initDictConfig() {},
     getSuperFieldList() {
       let fieldList = []
       fieldList.push({ type: 'string', value: 'orderNum', text: '订单号', dictCode: '' })
       fieldList.push({ type: 'string', value: 'state', text: '状态', dictCode: 'order_state' })
-      fieldList.push({ type: 'string', value: 'gysId', text: '供应商', dictCode: '' })
+      fieldList.push({ type: 'string', value: 'gysId_dictText', text: '供应商', dictCode: '' })
       fieldList.push({ type: 'date', value: 'jfTime', text: '交付时间' })
       fieldList.push({ type: 'string', value: 'bz', text: '备注', dictCode: '' })
       this.superFieldList = fieldList

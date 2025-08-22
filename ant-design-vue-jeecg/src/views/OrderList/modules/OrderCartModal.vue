@@ -39,30 +39,54 @@
                   <a-icon type="picture" />
                 </div>
               </div> -->
+              <div class="product-image-wrapper">
+                <div class="product-image">
+                  <img
+                    v-if="record.image"
+                    @click.stop.prevent="preview(record)"
+                    :src="getImgView(record.image)"
+                    :alt="record.name"
+                    @error="handleImageError"
+                    class="product-img"
+                  />
+                  <div v-else class="no-image">
+                    <a-icon type="picture" />
+                  </div>
+                </div>
+              </div>
               <div class="product-details">
                 <div class="product-name" :title="record.ljbj.name">
                   {{ record.ljbj.name }}
                 </div>
                 <div class="product-specs">
-                  <div v-if="record.specifications.mat" class="spec-item">
-                    <span class="spec-label">材料:</span>
-                    <span class="spec-value">{{ record.specifications.mat }}</span>
-                  </div>
-                  <div v-if="record.specifications.bmccd" class="spec-item">
+                  <div v-if="record.ljbj.bmcl_dictText" class="spec-item">
                     <span class="spec-label">表面处理:</span>
-                    <span class="spec-value">{{ record.specifications.bmccd }}</span>
+                    <span class="spec-value">{{ record.ljbj.bmcl_dictText }}</span>
                   </div>
-                  <div v-if="record.specifications.rcl" class="spec-item">
+                  <div v-if="record.ljbj.cl_dictText" class="spec-item">
+                    <span class="spec-label">材料:</span>
+                    <span class="spec-value">{{ record.ljbj.cl_dictText }}</span>
+                  </div>
+
+                  <div v-if="record.ljbj.rcl_dictText" class="spec-item">
                     <span class="spec-label">热处理:</span>
-                    <span class="spec-value">{{ record.specifications.rcl }}</span>
+                    <span class="spec-value">{{ record.ljbj.rcl_dictText }}</span>
                   </div>
-                  <div v-if="record.specifications.jd" class="spec-item">
+                  <div v-if="record.ljbj.jd_dictText" class="spec-item">
                     <span class="spec-label">精度:</span>
-                    <span class="spec-value">{{ record.specifications.jd }}</span>
+                    <span class="spec-value">{{ record.ljbj.jd_dictText }}</span>
                   </div>
-                  <div v-if=" record.ljbj.zzJg" class="spec-item">
+                  <div v-if="record.ljbj.bmccd_dictText" class="spec-item">
+                    <span class="spec-label">表面粗糙度:</span>
+                    <span class="spec-value">{{ record.ljbj.bmccd_dictText }}</span>
+                  </div>
+                  <div v-if="record.ljbj.bz" class="spec-item">
+                    <span class="spec-label">备注:</span>
+                    <span class="spec-value">{{ record.ljbj.bz }}</span>
+                  </div>
+                  <div v-if="record.ljbj.zzJg" class="spec-item">
                     <span class="spec-label">单价（￥）:</span>
-                    <span class="spec-value">{{  record.ljbj.zzJg }}</span>
+                    <span class="spec-value">{{ record.ljbj.zzJg }}</span>
                   </div>
                 </div>
               </div>
@@ -72,6 +96,7 @@
           <!-- 单价列 -->
           <template slot="price" slot-scope="text, record">
             <a-input-number
+              :disabled="Disabled"
               :value="record.dj"
               :min="0"
               :max="999999"
@@ -89,10 +114,11 @@
           <!-- 数量列 -->
           <template slot="quantity" slot-scope="text, record">
             <div class="quantity-control">
-              <a-button size="small" @click="decreaseQuantity(record.id)" :disabled="record.num <= 1">
+              <a-button size="small" :disabled="Disabled || record.num <= 1" @click="decreaseQuantity(record.id)">
                 <a-icon type="minus" />
               </a-button>
               <a-input-number
+                :disabled="Disabled"
                 :value="record.num"
                 :min="1"
                 :max="999"
@@ -100,7 +126,7 @@
                 @change="(value) => updateQuantityByInput(record.id, value)"
                 class="quantity-input"
               />
-              <a-button size="small" @click="increaseQuantity(record.id)">
+              <a-button :disabled="Disabled" size="small" @click="increaseQuantity(record.id)">
                 <a-icon type="plus" />
               </a-button>
             </div>
@@ -113,6 +139,7 @@
           <!-- 操作列 -->
           <template slot="action" slot-scope="text, record">
             <a-popconfirm
+              v-if="!Disabled"
               title="确定要删除这个商品吗？"
               @confirm="removeItem(record.id)"
               okText="确定"
@@ -128,22 +155,58 @@
 
         <!-- 购物车统计信息 -->
         <div class="cart-summary">
-          <div class="summary-info">
-            <div class="summary-item">
-              <span class="label">订单号:</span>
-              <a-input
-                disabled
-                v-model="model.orderNum"
-                size="small"
-                placeholder="请输入订单号"
-                class="summary-input"
-              />
+          <!-- 确认供应商 -->
+          <template v-if="orderDisabled">
+            <div class="summary-info">
+              <div class="summary-item">
+                <span class="label">订单号:</span>
+                <a-select v-model="model.orderNum" showSearch :filterOption="filterOption" style="width: 120px">
+                  <a-select-option :value="item.orderNum" v-for="item in erpOrderList" :key="item.orderNum">
+                    {{ item.name }}
+                  </a-select-option>
+                </a-select>
+                <!-- <a-input v-model="model.orderNum" size="small" placeholder="请输入订单号" class="summary-input" /> -->
+              </div>
             </div>
-          </div>
+            <div class="summary-info">
+              <div class="summary-item">
+                <span class="label">供应商:</span>
+                <a-select v-model="model.zdGys" showSearch :filterOption="filterOption" style="width: 120px">
+                  <a-select-option :disabled="item.disabled" :value="item.id" v-for="item in gysList" :key="item.orderNum">
+                    {{ item.name }}
+                  </a-select-option>
+                </a-select>
+                <!-- <a-date-picker
+                  v-model="model.jfTime"
+                  size="small"
+                  placeholder="请选择交付时间"
+                  class="summary-input"
+                  :showTime="true"
+                  format="YYYY-MM-DD"
+                  valueFormat="YYYY-MM-DD"
+                /> -->
+              </div>
+            </div>
+          </template>
+          <template>
+            <div class="summary-info">
+              <div class="summary-item">
+                <span class="label">订单号:</span>
+                <a-input
+                  disabled
+                  v-model="model.orderNum"
+                  size="small"
+                  placeholder=""
+                  class="summary-input"
+                />
+              </div>
+            </div>
+          </template>
           <div class="summary-info">
             <div class="summary-item">
               <span class="label">交付时间:</span>
               <a-date-picker
+                :disabled="Disabled"
                 v-model="model.jfTime"
                 size="small"
                 placeholder="请选择交付时间"
@@ -154,10 +217,12 @@
               />
             </div>
           </div>
+
           <div class="summary-info">
             <div class="summary-item">
               <span class="label">备注:</span>
               <a-textarea
+                :disabled="Disabled"
                 v-model="model.bz"
                 size="small"
                 placeholder="请输入备注信息"
@@ -191,10 +256,15 @@
           </div>
           <div class="footer-right">
             <a-button @click="handleCancel" style="margin-right: 8px"> 关闭 </a-button>
-            <a-button type="primary" @click="handleSubmit" :loading="submitting" :disabled="isEmpty">
+            <a-button v-if="!Disabled" type="primary" @click="handleSubmit" :loading="submitting" :disabled="isEmpty">
               <!-- <a-icon type="check" /> -->
               编辑订单
             </a-button>
+            <template v-if="orderDisabled">
+              <a-button type="primary" @click="handleSubmit" :loading="submitting" :disabled="isEmpty">
+                提交订单
+              </a-button>
+            </template>
           </div>
         </div>
       </div>
@@ -204,20 +274,21 @@
 
 <script>
 import { mapState, mapGetters, mapActions } from 'vuex'
-import { submitOrder, editOrder } from '@/api/cart'
+import { submitOrder, editOrder, confirmGys } from '@/api/cart'
 import { deleteAction, getAction, downFile, getFileAccessHttpUrl } from '@/api/manage'
 
 export default {
   name: 'CartModal',
   props: {
-    // visible: {
-    //   type: Boolean,
-    //   default: false,
-    // },
+    Disabled: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
       visible: false,
+      orderDisabled: false,
       submitting: false,
       orderNum: '', // 订单号
       jfTime: null, // 交付时间
@@ -276,6 +347,8 @@ export default {
           scopedSlots: { customRender: 'action' },
         },
       ],
+      erpOrderList: [],
+      gysList: [],
     }
   },
   computed: {
@@ -297,21 +370,25 @@ export default {
   methods: {
     // ...mapActions('cart', ['updateQuantity', 'removeItem', 'clearCart']),
     init(id) {
+      // 获取订单信息
       getAction('/order/ztOrder/getInfoById', { id }).then((res) => {
         if (res.success) {
-          console.log('res', res)
           if (res.result) {
             this.model = res.result
-            console.log('res.result.ztOrderGoodsList', res.result.ztOrderGoodsList)
             const list = res.result.ztOrderGoodsList
+            this.getGysList(this.model.gysId)
             if (list && list.length > 0) {
               this.items = list.map((item) => {
                 console.log('item', item)
-                const specifications = this.chulist(item.ljbj)
-                console.log('specifications', specifications)
+                const image = item.ljbj.tuzFile
+                  .split(',')
+                  .filter((item) => item.includes('.png') || item.includes('.jpg'))[0]
+                item.ljbj.threeDFile = item.ljbj.files
+                item.ljbj.mc = image
                 return {
                   ...item,
-                  specifications,
+                  image,
+                  threeDFile: item.ljbj.files,
                 }
               })
               console.log('items', this.items)
@@ -319,31 +396,63 @@ export default {
               this.items = []
             }
           }
-          // this.items = res.result.ztOrderGoodsList
+        } else {
+          this.items = []
+        }
+      })
+      // 获取Erp订单列表
+      getAction('/order/ztOrder/getErpOrderList').then((res) => {
+        console.log('res', res)
+        if (res.success) {
+          this.erpOrderList = res.result
+          console.log('erpOrderList', this.erpOrderList)
+        } else {
+          this.erpOrderList = []
+          this.$message.error(res.message)
         }
       })
       this.visible = true
     },
-    chulist(record) {
-      console.log('record', record)
-      try {
-        const obj = JSON.parse(record.sbJson)
-        return (
-          obj.tuZhi || {
-            bmccd: '',
-            finish: '',
-            jd: 0.0,
-            mat: '',
-            pcs: 0,
-            rcl: '',
-          }
-        )
-      } catch (error) {
-        console.error('解析AI数据失败:', error)
+    // 获取供应商列表
+    getGysList(gysId) {
+      const params = {
+        pageNo: 1,
+        pageSize: 999,
       }
+      getAction('/supplier/ztSupplier/list?column=createTime&order=desc', params).then((res) => {
+        console.log('res', res)
+        if (res.success) {
+          const list = res.result.records
+          const gysIds = gysId.split(',')
+          if (list.length > 0) {
+            this.gysList = list.map((item) => {
+              const disabled = !gysIds.includes(item.id)
+              return {
+                ...item,
+                disabled,
+              }
+            })
+          }
+          console.log('gysList', this.gysList)
+        } else {
+          this.gysList = []
+          this.$message.error(res.message)
+        }
+      })
+    },
+    
+    preview(record) {
+      this.$emit('preview', record.ljbj, true, true)
+      // preview(record.ljbj, true, true)
+    },
+    filterOption(input, option) {
+      return option.componentOptions.children[0].text
+        .toLowerCase()
+        .includes(input.toLowerCase())
     },
     handleCancel() {
       this.visible = false
+      this.model = {}
       this.$emit('update:visible', false)
     },
     increaseQuantity(productId) {
@@ -414,21 +523,18 @@ export default {
         // Vue.ls.set('shopping_cart', state.items)
       }
     },
-
-    // handlePriceBlur(productId, value) {
-    //   // 失焦时处理空值或无效值
-    //   if (!value || value.trim() === '' || isNaN(parseFloat(value))) {
-    //     this.updatePrice(productId, 0)
-    //   }
-    // },
-
     async handleSubmit() {
       // if (this.isEmpty) {
       //   this.$message.warning('购物车为空，无法提交订单')
       //   return
       // }
-      if (!this.model.orderNum) {
+      if (this.orderDisabled && !this.model.orderNum) {
         this.$message.warning('订单号不能为空')
+        return
+      }
+
+      if (this.orderDisabled && !this.model.zdGys) {
+        this.$message.warning('供应商不能为空')
         return
       }
       if (!this.model.jfTime) {
@@ -449,7 +555,16 @@ export default {
         bz: this.model.bz, // 订单备注
         version: this.model.version,
       }
+      if (this.model.zdGys) {
+        orderData.zdGys = this.model.zdGys
+      } else {
+        orderData.zdGys = ''
+      }
+      this.orderDisabled ? this.handleConfirmGys(orderData) : this.handleEditOrder(orderData)
       console.log('order', orderData)
+    },
+    handleEditOrder(orderData) {
+      console.log('handleEditOrder', orderData)
       editOrder(orderData)
         .then((res) => {
           console.log('res', res)
@@ -459,12 +574,14 @@ export default {
             this.model.orderNum = ''
             this.model.jfTime = null
             this.model.bz = ''
+            this.zdGys = ''
+            this.model = {}
             // 关闭模态框
             this.handleCancel()
             // 触发订单提交事件
             this.$emit('order-submitted', orderData)
           } else {
-            this.$message.error(res.message + ',请刷新页面')
+            this.$message.error(res.message)
           }
         })
         .catch((err) => {
@@ -473,40 +590,33 @@ export default {
         .finally(() => {
           this.submitting = false
         })
-      // try {
-      //   // 构建订单数据
-      //   console.log('items', this.items)
-      //   const orderData = {
-      //     id: this.model.id,
-      //     ztOrderGoodsList: [...this.items],
-      //     // totalCount: this.totalCount,
-      //     // totalPrice: this.totalPrice,
-      //     // orderTime: new Date().toISOString(),
-      //     orderNum: this.model.orderNum, // 订单号
-      //     jfTime: this.model.jfTime, // 交付时间
-      //     bz: this.model.bz, // 订单备注
-      //   }
-      //   console.log('order', orderData)
-
-      //   // 调用API提交订单
-      //   try {
-      //     const response = await editOrder(orderData)
-      //     console.log('response', response)
-      //     if (!response.success) {
-      //       throw new Error(response.message || '提交订单失败')
-      //     } else {
-      //       this.$message.error(response.message)
-      //     }
-      //   } catch (apiError) {
-      //     this.$message.error(error)
-      //     return
-      //   }
-      // } catch (error) {
-      //   console.error('提交订单失败:', error)
-      //   this.$message.error('提交订单失败，请重试')
-      // } finally {
-      //   this.submitting = false
-      // }
+    },
+    handleConfirmGys(orderData) {
+      confirmGys(orderData)
+        .then((res) => {
+          console.log('res', res)
+          if (res.success) {
+            this.$message.success(res.message)
+            // 清空订单信息  -- 提交成功后才会去除填写的信息
+            this.model.orderNum = ''
+            this.model.jfTime = null
+            this.model.bz = ''
+            this.model.zdGys = ''
+            this.model = {}
+            // 关闭模态框
+            this.handleCancel()
+            // 触发订单提交事件
+            this.$emit('order-submitted', orderData)
+          } else {
+            this.$message.error(res.message)
+          }
+        })
+        .catch((err) => {
+          console.log('err', err)
+        })
+        .finally(() => {
+          this.submitting = false
+        })
     },
     getImgView(text) {
       if (text && text.indexOf(',') > 0) {
@@ -542,9 +652,10 @@ export default {
         gap: 12px;
 
         .product-image {
-          width: 60px;
-          height: 60px;
+          // width: 60px;
+          height: 95px;
           border-radius: 4px;
+          border: 1px solid #ccc;
           overflow: hidden;
           flex-shrink: 0;
 
@@ -565,7 +676,6 @@ export default {
             font-size: 24px;
           }
         }
-
         .product-details {
           flex: 1;
           min-width: 0;
@@ -634,7 +744,6 @@ export default {
       }
     }
 
-    
     .cart-summary {
       padding: 16px;
       background: #fafafa;
@@ -690,10 +799,10 @@ export default {
           }
         }
       }
-       .summary-info:nth-child(3){
+      .summary-info:nth-child(3) {
         width: 100%;
       }
-      .summary-info:nth-child(4){
+      .summary-info:nth-child(4) {
         width: 100%;
       }
     }
