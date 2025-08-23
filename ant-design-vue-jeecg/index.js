@@ -5,18 +5,26 @@ const fileNames = '00-df-jjzj-01_jig.stp,00-df-jjzj-02_jig.stp,00-df-jjzj-07_jig
 
 console.log(fileNames);
 
-const processFiles = () => {
-    for (const item of fileNames) {
-        try {
-            const response = axios.get('http://192.168.12.5:8000/getStpData', {
-                params: {
-                    path: path.join('C:\\Users\\test03\\Desktop\\stp\\', item)
-                }
-            });
+const processFiles = async () => {
+    const promises = fileNames.map(item => {
+        return axios.get('http://192.168.12.5:8000/getStpData', {
+            params: {
+                path: path.join('C:\\Users\\test03\\Desktop\\stp\\', item)
+            }
+        }).then(response => {
             console.log(`处理文件 ${item} 成功:`, response.data);
-        } catch (error) {
+            return { file: item, success: true, data: response.data };
+        }).catch(error => {
             console.error(`处理文件 ${item} 失败:`, error.message);
-        }
+            return { file: item, success: false, error: error.message };
+        });
+    });
+
+    try {
+        const results = await Promise.all(promises);
+        console.log('所有文件处理完成:', results);
+    } catch (error) {
+        console.error('批量处理失败:', error);
     }
 };
 
