@@ -16,7 +16,7 @@
 </template>
 
 <script>
-import bothSidesSolt from '@views/resultMenu/bothSidesSolt'
+import bothSidesSolt from '@views/resultMenu/bothSidesSoltCopy'
 import OrderList from './modules/OrderList.vue'
 import OrderDetails from './modules/OrderDetails.vue'
 import PreviewFileAndEdit from '@views/QuotationDetails/PreviewFileAndEdit.vue'

@@ -32,9 +32,32 @@
         style="border: none"
         class="custom-menu"
       >
-        <a-menu-item v-for="item in dataSource" :key="item.id">
-          <!-- {{ item.dh }} - -->
-          {{ item.kh_dictText }}
+        <a-menu-item v-for="item in dataSource" :key="item.id" class="order-menu-item">
+          <div class="order-item-content">
+            <div class="order-header">
+              <div class="order-number">
+                <a-icon type="file-text" class="order-icon" />
+                <span class="order-text">{{ item.dh || '暂无订单号' }}</span>
+              </div>
+              <!-- <div class="order-status">
+                <a-tag :color="getStatusColor(item)" size="small">
+                  {{ getStatusText(item) }}
+                </a-tag>
+              </div> -->
+            </div>
+            <div class="customer-info">
+              <a-icon type="user" class="customer-icon" />
+              <span class="customer-text">{{ item.kh_dictText || '暂无客户信息' }}</span>
+            </div>
+            <!-- <div class="order-meta" v-if="item.createTime || item.updateTime">
+              <div class="meta-item">
+                <a-icon type="clock-circle" class="meta-icon" />
+                <span class="meta-text">
+                  {{ formatTime(item.createTime || item.updateTime) }}
+                </span>
+              </div>
+            </div> -->
+          </div>
         </a-menu-item>
       </a-menu>
     </template>
@@ -48,7 +71,7 @@
 import '@/assets/less/TableExpand.less'
 import { mixinDevice } from '@/utils/mixin'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
-import { getAction, postAction, putAction } from '@/api/manage'
+import { getAction } from '@/api/manage'
 export default {
   name: 'OrderList',
   mixins: [JeecgListMixin, mixinDevice],
@@ -138,6 +161,72 @@ export default {
       //   window.localStorage.setItem('itemInfo', JSON.stringify(item))
       //   this.$router.push({ name: 'QuotationDetails', params: { id: item.id } })
     },
+    // 获取状态文本
+    getStatusText(item) {
+      if (item.state_dictText) {
+        return item.state_dictText
+      }
+      // 根据state字段值返回对应文本
+      switch (item.state) {
+        case '0':
+          return '待处理'
+        case '1':
+          return '进行中'
+        case '2':
+          return '已完成'
+        case '3':
+          return '已取消'
+        default:
+          return '待处理'
+      }
+    },
+    // 获取状态颜色
+    getStatusColor(item) {
+      if (item.state_dictText) {
+        // 根据状态文本返回颜色
+        const statusText = item.state_dictText
+        if (statusText.includes('完成')) return 'green'
+        if (statusText.includes('进行') || statusText.includes('处理中')) return 'orange'
+        if (statusText.includes('取消') || statusText.includes('失败')) return 'red'
+        return 'blue'
+      }
+      // 根据state字段值返回对应颜色
+      switch (item.state) {
+        case '0':
+          return 'blue'
+        case '1':
+          return 'orange'
+        case '2':
+          return 'green'
+        case '3':
+          return 'red'
+        default:
+          return 'blue'
+      }
+    },
+    // 格式化时间
+    formatTime(time) {
+      if (!time) return ''
+      const date = new Date(time)
+      const now = new Date()
+      const diff = now - date
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24))
+
+      if (days === 0) {
+        const hours = Math.floor(diff / (1000 * 60 * 60))
+        if (hours === 0) {
+          const minutes = Math.floor(diff / (1000 * 60))
+          return minutes <= 0 ? '刚刚' : `${minutes}分钟前`
+        }
+        return `${hours}小时前`
+      } else if (days === 1) {
+        return '昨天'
+      } else if (days < 7) {
+        return `${days}天前`
+      } else {
+        return time.length > 10 ? time.substr(0, 10) : time
+      }
+    },
     initDictConfig() {},
     getSuperFieldList() {
       let fieldList = []
@@ -160,6 +249,7 @@ export default {
         if (res.success) {
           //update-begin---author:zhangyafei    Date:20201118  for：适配不分页的数据列表------------
           this.dataSource = res.result.records || res.result
+          // this.dataSource = []
           if (this.dataSource && this.dataSource.length > 0) {
             this.handleClick(this.dataSource[0], 'id')
           } else {
@@ -183,33 +273,159 @@ export default {
 </script>
 <style scoped>
 @import '~@assets/less/common.less';
+
 /* 优化菜单整体 */
 .custom-menu {
-  border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   background: #fff;
-  /* padding: 8px 0; */
+  border: 1px solid #f0f0f0;
+  overflow: hidden;
+}
+
+/* 订单菜单项 */
+.custom-menu .order-menu-item {
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 0;
+  height: auto !important;
+  line-height: normal !important;
+  border-bottom: 1px solid #f5f5f5;
+  transition: all 0.3s ease;
+}
+
+.custom-menu .order-menu-item:last-child {
+  border-bottom: none;
+}
+
+/* 订单项内容容器 */
+.order-item-content {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 订单头部信息 */
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* 订单号样式 */
+.order-number {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.order-icon {
+  color: #1890ff;
+  font-size: 16px;
+}
+
+.order-text {
+  font-weight: 600;
+  font-size: 15px;
+  color: #262626;
+}
+
+/* 订单状态 */
+.order-status {
+  flex-shrink: 0;
+}
+
+/* 客户信息样式 */
+.customer-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 24px;
+}
+
+.customer-icon {
+  color: #52c41a;
   font-size: 14px;
 }
 
-/* 普通菜单项 */
-.custom-menu .ant-menu-item {
-  /* padding: 10px 16px !important; */
-  /* margin: 4px 8px; */
-  border-radius: 6px;
-  transition: all 0.3s;
+.customer-text {
+  color: #595959;
+  font-size: 14px;
+}
+
+/* 订单元数据样式 */
+.order-meta {
+  padding-left: 24px;
+  border-top: 1px solid #f5f5f5;
+  padding-top: 8px;
+  margin-top: 4px;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.meta-icon {
+  color: #8c8c8c;
+  font-size: 12px;
+}
+
+.meta-text {
+  color: #8c8c8c;
+  font-size: 12px;
 }
 
 /* 悬停效果 */
-/* .custom-menu .ant-menu-item:hover {
-  background: #f0fdf4 !important;
-  color: #16a34a !important;
-} */
+.custom-menu .order-menu-item:hover {
+  background: linear-gradient(135deg, #f6ffed 0%, #f0f9ff 100%) !important;
+  transform: translateX(2px);
+  box-shadow: inset 4px 0 0 #1890ff;
+}
+
+.custom-menu .order-menu-item:hover .order-text {
+  color: #1890ff;
+}
+
+.custom-menu .order-menu-item:hover .customer-text {
+  color: #262626;
+}
 
 /* 选中效果 */
-/* .custom-menu .ant-menu-item-selected {
-  background: #dcfce7 !important; 
-  color: #15803d !important;
-  font-weight: 600;
-} */
+.custom-menu .ant-menu-item-selected {
+  background: linear-gradient(135deg, #e6f7ff 0%, #f6ffed 100%) !important;
+  border-left: 4px solid #1890ff !important;
+  transform: translateX(2px);
+}
+
+.custom-menu .ant-menu-item-selected .order-text {
+  color: #1890ff !important;
+  font-weight: 700;
+}
+
+.custom-menu .ant-menu-item-selected .customer-text {
+  color: #262626 !important;
+  font-weight: 500;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .order-item-content {
+    padding: 12px 16px;
+    gap: 8px;
+  }
+
+  .order-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .customer-info {
+    padding-left: 0;
+  }
+}
 </style>

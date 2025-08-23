@@ -118,6 +118,7 @@ export default {
     //   this.previewVisible = false
     // },
     init(item) {
+      this.errInfo = ''
       this.model = item
       this.url = this.getImgView(item.threeDFile)
       this.visible2 = true

@@ -120,7 +120,15 @@
                   </p>
                 </a-upload-dragger>
               </div>
-              <div class="btn" @click="handleClickExportXls">
+              <!-- <div class="btn" @click="handleClickExportXls">
+                <div><a-icon type="export" /></div>
+                导出全部报价单
+              </div> -->
+              <div
+                class="btn"
+                :class="{ 'btn-disabled': !isExportEnabled }"
+                @click="isExportEnabled ? handleClickExportXls() : null"
+              >
                 <div><a-icon type="export" /></div>
                 导出全部报价单
               </div>
@@ -205,6 +213,13 @@ export default {
     // 支持格式的显示文本
     supportedFormatsText() {
       return getSupportedFormatsText()
+    },
+    isExportEnabled() {
+      const progress = this.calculatePercentage(
+        this.itemInfo.totalNum,
+        this.itemInfo.zdbjNum * 0.5 + this.itemInfo.ybjNum
+      )
+      return progress === 100
     },
   },
   watch: {
@@ -1108,6 +1123,16 @@ export default {
   background: #1890ff;
   padding: 10px;
   border-radius: 10px;
+  cursor: pointer;
+}
+.btn-disabled {
+  opacity: 0.5;
+  cursor: not-allowed !important;
+  pointer-events: none;
+}
+
+.btn-disabled:hover {
+  cursor: not-allowed !important;
 }
 .title {
   padding-left: 10px;
