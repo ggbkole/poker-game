@@ -40,8 +40,6 @@
         </a-menu>
         <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
       </a-dropdown>
-
-      <a-button @click="requestTest">test</a-button>
     </div>
     <!-- table区域-begin -->
     <div>
@@ -476,18 +474,6 @@ export default {
     // },
   },
   methods: {
-    requestTest() {
-      const fileNames =
-        '00-df-jjzj-01_jig.stp,00-df-jjzj-02_jig.stp,00-df-jjzj-07_jig.stp,00-df-jjzj-12_jig.stp,00-df-jjzj-15_jig.stp,00-zft-dcsl-005_jig_prt.stp,00-zft-dcsl-048_jig_prt.stp,00-zft-dcsl-049_jig_prt.stp,00-zft-dcsl-050_jig_prt.stp,00-zft-dcsl-059_jig_prt.stp,00-zft-dcsl-060_jig_prt.stp,00-zmg-mmi-033_jig.stp,01-1424aacq-001_jig.stp'.split(
-          ','
-        )
-      console.log(fileNames)
-      fileNames.forEach((item) => {
-        getAction('http://192.168.12.5:8000/api/getStpData', {
-          path: 'C:\\Users\\test03\\Desktop\\stp\\' + item,
-        })
-      })
-    },
     handleChange() {
       console.log('this.queryParam', this.queryParam)
 

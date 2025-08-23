@@ -28,7 +28,9 @@
                 @on-error="loadError"
                 @on-progress="progress"
               />
-    <p style="position: absolute;top: 50%;left: 50%;transform: translate(-50%, -50%);" v-if="errInfo">{{ errInfo }}</p>
+              <p style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%)" v-if="errInfo">
+                {{ errInfo }}
+              </p>
             </div>
           </a-spin>
 
@@ -162,6 +164,22 @@ export default {
       return getFileAccessHttpUrl(text)
     },
     close() {
+      console.log('11111', this.preview)
+      if (!this.preview) {
+        //编辑模式
+        this.$emit('confirmClose')
+      } else {
+        // 预览模式直接关闭
+        this.$emit('confirmClose', true)
+        this.successClose()
+      }
+      // this.url = ''
+      // this.visible2 = false
+      // this.spinning = false
+      // this.isShow = true
+      // this.$emit('close', true)
+    },
+    successClose() {
       this.url = ''
       this.visible2 = false
       this.spinning = false

@@ -166,12 +166,16 @@
                   </a-select-option>
                 </a-select> -->
                 <a-input v-model="model.orderNum" size="small" placeholder="请输入订单号" class="summary-input" />
+                <a-button type="primary" size="small" @click="handlePrintPurchaseOrder">
+                  <a-icon type="printer" />
+                  采购订单
+                </a-button>
               </div>
             </div>
             <div class="summary-info">
               <div class="summary-item">
                 <span class="label">供应商:</span>
-                <a-select v-model="model.zdGys" showSearch :filterOption="filterOption" style="width: 120px">
+                <a-select v-model="model.zdGys" showSearch :filterOption="filterOption" style="min-width: 200px">
                   <a-select-option
                     :disabled="item.disabled"
                     :value="item.id"
@@ -193,7 +197,7 @@
               </div>
             </div>
           </template>
-          <template>
+          <template v-else>
             <div class="summary-info">
               <div class="summary-item">
                 <span class="label">订单号:</span>
@@ -268,6 +272,13 @@
         </div>
       </div>
     </div>
+
+    <!-- 采购订单打印组件 -->
+    <purchase-order-print
+      :visible.sync="printModalVisible"
+      :orderData="printOrderData"
+      :supplierName="getSupplierName()"
+    />
   </a-modal>
 </template>
 
@@ -275,9 +286,13 @@
 import { mapState, mapGetters, mapActions } from 'vuex'
 import { submitOrder, editOrder, confirmGys } from '@/api/cart'
 import { deleteAction, getAction, downFile, getFileAccessHttpUrl } from '@/api/manage'
+import PurchaseOrderPrint from './PurchaseOrderPrint.vue'
 
 export default {
   name: 'CartModal',
+  components: {
+    PurchaseOrderPrint,
+  },
   props: {
     Disabled: {
       type: Boolean,
@@ -348,6 +363,9 @@ export default {
       ],
       erpOrderList: [],
       gysList: [],
+      // 打印相关数据
+      printModalVisible: false,
+      printOrderData: {},
     }
   },
   computed: {
@@ -374,7 +392,8 @@ export default {
         if (res.success) {
           if (res.result) {
             this.model = res.result
-            if (order) { //确认供应商清空订单号 
+            if (order) {
+              //确认供应商清空订单号
               this.model.orderNum = ''
             }
             const list = res.result.ztOrderGoodsList
@@ -628,6 +647,35 @@ export default {
     handleImageError(event) {
       event.target.style.display = 'none'
       event.target.parentNode.innerHTML = '<div class="no-image"><i class="anticon anticon-picture"></i></div>'
+    },
+
+    // 处理采购订单打印
+    handlePrintPurchaseOrder() {
+      if (!this.model.orderNum) {
+        this.$message.warning('请先输入订单号')
+        return
+      }
+
+      // 准备打印数据
+      this.printOrderData = {
+        orderNum: this.model.orderNum,
+        jfTime: this.model.jfTime,
+        bz: this.model.bz,
+        items: this.items || [],
+        totalAmount: this.totalPrice.toFixed(2)
+      }
+
+      // 显示打印预览
+      this.printModalVisible = true
+    },
+
+    // 获取供应商名称
+    getSupplierName() {
+      if (!this.model.zdGys || !this.gysList.length) {
+        return ''
+      }
+      const supplier = this.gysList.find(item => item.id === this.model.zdGys)
+      return supplier ? supplier.name : ''
     },
   },
 }

@@ -46,12 +46,16 @@ export default {
   },
   methods: {
     getOrderId(data) {
-      this.orderId = data
-      this.$refs.orderDetailsRef.queryParam.mainId = data
-      this.$refs.orderDetailsRef.mainId = data
-      // console.log('this.$refs.orderDetailsRef.mainId',this.$refs.orderDetailsRef.mainId)
-      // console.log('this.$refs.orderDetailsRef.queryParam.mainId', this.$refs.orderDetailsRef.queryParam.mainId)
-      this.$refs.orderDetailsRef.loadData()
+      if (data) {
+        this.orderId = data
+        this.$refs.orderDetailsRef.queryParam.mainId = data
+        this.$refs.orderDetailsRef.mainId = data
+        // console.log('this.$refs.orderDetailsRef.mainId',this.$refs.orderDetailsRef.mainId)
+        // console.log('this.$refs.orderDetailsRef.queryParam.mainId', this.$refs.orderDetailsRef.queryParam.mainId)
+        this.$refs.orderDetailsRef.loadData()
+      } else {
+        this.$refs.orderDetailsRef.dataSource = []
+      }
     },
     handleEdit(item, preview, twoFile) {
       item.threeDFile = item.files.split(',').filter((item) => item.includes('.stl'))[0]

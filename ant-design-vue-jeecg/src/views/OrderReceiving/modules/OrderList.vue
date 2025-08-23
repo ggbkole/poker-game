@@ -92,7 +92,7 @@ export default {
       superFieldList: [],
     }
   },
-  activated(){
+  activated() {
     this.queryParam.state = '1'
     this.loadData()
   },
@@ -124,10 +124,15 @@ export default {
   },
   methods: {
     handleClick(record, field = 'key') {
-      console.log('record', record)
-      this.selectedKeys = [record[field]]
-      console.log('selectedKeys', this.selectedKeys)
-      this.$emit('change', record[field])
+      if (record) {
+        console.log('record', record)
+        this.selectedKeys = [record[field]]
+        console.log('selectedKeys', this.selectedKeys)
+        this.$emit('change', record[field])
+      } else {
+        this.selectedKeys = []
+        this.$emit('change', false)
+      }
     },
     handleDetail(item) {
       //   window.localStorage.setItem('itemInfo', JSON.stringify(item))
@@ -157,6 +162,8 @@ export default {
           this.dataSource = res.result.records || res.result
           if (this.dataSource && this.dataSource.length > 0) {
             this.handleClick(this.dataSource[0], 'id')
+          } else {
+            this.handleClick('', 'id')
           }
           if (res.result.total) {
             this.ipagination.total = res.result.total

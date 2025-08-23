@@ -239,7 +239,31 @@
                 </div>
               </div>
               <div style="display: flex; justify-content: flex-end; flex-direction: row">
-                <a-button style="width: 88px; height: 32px" type="primary" @click="finishEditPrice">保存</a-button>
+                <template v-if="visibleConfirm">
+                  <a-popconfirm
+                    title="是否要保存价格？"
+                    :visible="visibleConfirm"
+                    ok-text="是"
+                    cancel-text="否"
+                    @confirm="confirmSubmit"
+                    @cancel="cancelSubmit"
+                  >
+                    <a-button
+                      :disabled="Number(model.dj) ? false : true"
+                      style="width: 88px; height: 32px"
+                      type="primary"
+                      >保存</a-button
+                    >
+                  </a-popconfirm>
+                </template>
+                <a-button
+                  v-else
+                  :disabled="Number(model.dj) ? false : true"
+                  style="width: 88px; height: 32px"
+                  type="primary"
+                  @click="finishEditPrice"
+                  >保存</a-button
+                >
               </div>
             </div>
           </div>
@@ -253,6 +277,7 @@ import { ModelStl } from 'vue-3d-model'
 import AllPreview from '../../components/common/AllPreview.vue'
 import { httpAction, getAction } from '@/api/manage'
 import { toFixed } from '@/utils/util'
+import { number } from 'echarts'
 
 export default {
   name: 'PreviewFile',
@@ -273,6 +298,8 @@ export default {
   data() {
     return {
       visible2: false,
+      visibleConfirm: false,
+      computeBjFlag: false,
       searchText: '',
       url: '',
       model: {
@@ -348,7 +375,6 @@ export default {
   computed: {
     // 将秒转换为分钟显示
     jgTimeInMinutes() {
-      console.log('this.model.jgTime', this.model.jgTime)
       return this.model.jgTime ? (Number(this.model.jgTime) / 60).toFixed(2) : 0
     },
   },
@@ -369,7 +395,6 @@ export default {
       }
     },
     NumberToFixed(value) {
-      console.log('value', value)
       if (isFinite(value)) {
         return Number(value).toFixed(2)
       } else {
@@ -379,6 +404,8 @@ export default {
     init(item) {
       this.model = { ...item }
       this.model.dj = this.NumberToFixed(this.model.zfy / this.model.num)
+      this.visibleConfirm = false
+      this.computeBjFlag = false
       console.log('this.model', this.model)
       this.getDictCode()
     },
@@ -418,6 +445,7 @@ export default {
       // 触发表单验证
       this.$refs.form.validate((valid) => {
         if (valid) {
+          this.computeBjFlag = true
           that.confirmLoading = true
           let httpurl = ''
           let method = ''
@@ -471,7 +499,6 @@ export default {
                 that.$message.success(res.message)
                 console.log('res', res)
                 if (!flag) {
-                  this.$emit('close', true)
                   this.model = {}
                 } else {
                   this.model = res.result
@@ -483,6 +510,7 @@ export default {
                   })
                   this.model.dj = this.NumberToFixed(this.model.zfy / this.model.num)
                 }
+                this.$emit('close', true)
               } else {
                 that.$message.warning(res.message)
               }
@@ -498,13 +526,9 @@ export default {
       this.$emit('close', true)
     },
     handleOk() {},
-    handleClose(value) {
-      console.log(value)
-    },
     handleChange() {
       this.swapShow = !this.swapShow
     },
-
     shouldShowPlus(index, fildName) {
       // 仅当同时满足以下条件时显示：
       // 1. 当前是最后一个元素
@@ -533,64 +557,50 @@ export default {
     cancelEditPrice() {
       this.isEditingPrice = false
     },
-    // 保存最终成交价格
-    saveFinalPrice() {
-      const that = this
-      that.confirmLoading = true
-
-      // 构建提交数据
-      const submitData = {
-        id: this.model.id,
-        zzJg: this.model.zzJg,
+    confirm() {
+      if (!this.computeBjFlag) {
+        this.$emit('successClose')
+      } else {
+        this.visibleConfirm = true
       }
-
-      httpAction(this.url.updateFinalPrice, submitData, 'put')
-        .then((res) => {
-          if (res.success) {
-            that.$message.success('最终成交价格保存成功')
-            console.log('价格保存成功:', res)
-          } else {
-            that.$message.warning(res.message || '保存失败')
-          }
-        })
-        .catch((error) => {
-          console.error('保存价格失败:', error)
-          that.$message.error('保存失败，请重试')
-        })
-        .finally(() => {
-          that.confirmLoading = false
-        })
     },
-    // submitForm() {
+    confirmSubmit() {
+      this.visibleConfirm = false
+      console.log('confirmSubmit')
+      this.finishEditPrice()
+    },
+    cancelSubmit() {
+      this.visibleConfirm = false
+      this.$emit('successClose')
+      console.log('cancelSubmit')
+    },
+    // 保存最终成交价格
+    // saveFinalPrice() {
     //   const that = this
-    //   console.log(this)
-    //   console.log(1111111111111111)
-    //   // 触发表单验证
-    //   this.$refs.form.validate(valid => {
-    //     console.log('valid', valid)
-    //     if (valid) {
-    //       // that.confirmLoading = true;
-    //       // let httpurl = '';
-    //       // let method = '';
-    //       // if(!this.model.id){
-    //       //   httpurl+=this.url.add;
-    //       //   method = 'post';
-    //       // }else{
-    //       //   httpurl+=this.url.edit;
-    //       //    method = 'put';
-    //       // }
-    //       // httpAction(httpurl,this.model,method).then((res)=>{
-    //       //   if(res.success){
-    //       //     that.$message.success(res.message);
-    //       //     that.$emit('ok');
-    //       //   }else{
-    //       //     that.$message.warning(res.message);
-    //       //   }
-    //       // }).finally(() => {
-    //       //   that.confirmLoading = false;
-    //       // })
-    //     }
-    //   })
+    //   that.confirmLoading = true
+
+    //   // 构建提交数据
+    //   const submitData = {
+    //     id: this.model.id,
+    //     zzJg: this.model.zzJg,
+    //   }
+
+    //   httpAction(this.url.updateFinalPrice, submitData, 'put')
+    //     .then((res) => {
+    //       if (res.success) {
+    //         that.$message.success('最终成交价格保存成功')
+    //         console.log('价格保存成功:', res)
+    //       } else {
+    //         that.$message.warning(res.message || '保存失败')
+    //       }
+    //     })
+    //     .catch((error) => {
+    //       console.error('保存价格失败:', error)
+    //       that.$message.error('保存失败，请重试')
+    //     })
+    //     .finally(() => {
+    //       that.confirmLoading = false
+    //     })
     // },
     check() {
       this.form.validateFields((err) => {

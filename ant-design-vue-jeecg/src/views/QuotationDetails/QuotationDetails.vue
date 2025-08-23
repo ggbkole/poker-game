@@ -137,8 +137,15 @@
     </a-card>
 
     <!-- 3D文件编辑 / 文件预览 -->
-    <PreviewFileAndEdit ref="previewFileAndEditRef" :visible="visible" :preview="previewType" @close="closePreviewFile">
-      <OperatingArea ref="operatingAreaRef" @close="closePreviewFile" @changeTu="changeTu"> </OperatingArea>
+    <PreviewFileAndEdit
+      ref="previewFileAndEditRef"
+      :visible="visible"
+      :preview="previewType"
+      @close="closePreviewFile"
+      @confirmClose="confirmClose"
+    >
+      <OperatingArea ref="operatingAreaRef" @close="closePreviewFile" @changeTu="changeTu" @successClose="successClose">
+      </OperatingArea>
     </PreviewFileAndEdit>
     <!-- 费用信息 -->
     <Expense ref="expense"></Expense>
@@ -706,6 +713,18 @@ export default {
         // this.getDetails()
         this.initList(false)
       }
+    },
+    confirmClose(flag) {
+      if (flag) {
+        this.$refs.previewFileAndEditRef.successClose()
+      } else {
+        this.$refs.operatingAreaRef.confirm()
+      }
+      // this.$refs.previewFileAndEditRef.successClose()
+    },
+    successClose() {
+      console.log('successClose11')
+      this.$refs.previewFileAndEditRef.successClose()
     },
     getZttlBjdId() {
       console.log('111111')
