@@ -68,7 +68,7 @@
       <a-table
         ref="table"
         size="middle"
-        :scroll="{ x: true, y: 550 }"
+        :scroll="{ x: true }"
         rowKey="id"
         :columns="columns"
         :dataSource="dataSource"

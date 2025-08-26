@@ -4,7 +4,7 @@ import { message } from 'ant-design-vue'
 const cart = {
   namespaced: true,
   state: {
-    // 购物车商品列表
+    // 购物车零件列表
     items: [],
     // 购物车是否展开
     expanded: false,
@@ -13,7 +13,7 @@ const cart = {
   },
 
   getters: {
-    // 购物车商品总数量
+    // 购物车零件总数量
     totalCount: state => {
       return state.items.reduce((total, item) => total + item.quantity, 0)
     },
@@ -28,7 +28,7 @@ const cart = {
       return state.items.length === 0
     },
 
-    // 根据ID获取商品
+    // 根据ID获取零件
     getItemById: state => id => {
       return state.items.find(item => item.id === id)
     },
@@ -39,16 +39,16 @@ const cart = {
   },
 
   mutations: {
-    // 添加商品到购物车
+    // 添加零件到购物车
     ADD_ITEM(state, product) {
       const existingItem = state.items.find(item => item.id === product.id)
       console.log('message', message)
       if (existingItem) {
-        // 如果商品已存在，增加数量
+        // 如果零件已存在，增加数量
         // existingItem.quantity += product.quantity || 1
-        message.warning('该商品已存在购物车中')
+        message.warning('该零件已存在购物车中')
       } else {
-        // 如果商品不存在，添加新商品
+        // 如果零件不存在，添加新零件
         state.items.push({
           id: product.id,
           name: product.name,
@@ -79,7 +79,7 @@ const cart = {
       // Vue.ls.set('shopping_cart', state.items)
     },
 
-    // 从购物车移除商品
+    // 从购物车移除零件
     REMOVE_ITEM(state, productId) {
       const index = state.items.findIndex(item => item.id === productId)
       if (index > -1) {
@@ -88,12 +88,12 @@ const cart = {
       }
     },
 
-    // 更新商品数量
+    // 更新零件数量
     UPDATE_QUANTITY(state, { productId, quantity }) {
       const item = state.items.find(item => item.id === productId)
       if (item) {
         if (quantity <= 0) {
-          // 如果数量为0或负数，移除商品
+          // 如果数量为0或负数，移除零件
           const index = state.items.findIndex(item => item.id === productId)
           state.items.splice(index, 1)
         } else {
@@ -103,7 +103,7 @@ const cart = {
       }
     },
 
-    // 更新商品价格
+    // 更新零件价格
     UPDATE_PRICE(state, { productId, price }) {
       const item = state.items.find(item => item.id === productId)
       if (item) {
@@ -138,22 +138,22 @@ const cart = {
   },
 
   actions: {
-    // 添加商品到购物车
+    // 添加零件到购物车
     addItem({ commit }, product) {
       commit('ADD_ITEM', product)
     },
 
-    // 从购物车移除商品
+    // 从购物车移除零件
     removeItem({ commit }, productId) {
       commit('REMOVE_ITEM', productId)
     },
 
-    // 更新商品数量
+    // 更新零件数量
     updateQuantity({ commit }, payload) {
       commit('UPDATE_QUANTITY', payload)
     },
 
-    // 更新商品价格
+    // 更新零件价格
     updatePrice({ commit }, payload) {
       commit('UPDATE_PRICE', payload)
     },

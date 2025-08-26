@@ -48,7 +48,7 @@
                 <a-col :span="12">
                   <a-form-model-item label="热处理" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="rcl">
                     <j-dict-select-tag
-                    disabled
+                      disabled
                       type="list"
                       v-model="model.rcl"
                       dictCode="zt_rcl,type,id"
@@ -68,7 +68,7 @@
                 <a-col :span="12">
                   <a-form-model-item label="精度" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="jd">
                     <j-dict-select-tag
-                     disabled
+                      disabled
                       type="list"
                       v-model="model.jd"
                       dictCode="zt_jdcb,type,id"
@@ -79,7 +79,7 @@
                 <a-col :span="12">
                   <a-form-model-item label="表面粗糙度" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="bmccd">
                     <j-dict-select-tag
-                    disabled
+                      disabled
                       type="list"
                       v-model="model.bmccd"
                       dictCode="zt_ccd,type,id"
@@ -89,9 +89,13 @@
                 </a-col>
                 <a-col :span="12">
                   <a-form-model-item label="数量" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="num">
-                    <a-input-number 
-                    disabled
-                    :min="1" v-model="model.num" placeholder="请输入数量" style="width: 100%" />
+                    <a-input-number
+                      disabled
+                      :min="1"
+                      v-model="model.num"
+                      placeholder="请输入数量"
+                      style="width: 100%"
+                    />
                   </a-form-model-item>
                 </a-col>
                 <!-- <a-col :span="12">
@@ -117,7 +121,7 @@
                 <a-col :span="12">
                   <a-form-model-item label="加工时长(分钟)" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="jgTime">
                     <a-input-number
-                       disabled
+                      disabled
                       :value="jgTimeInMinutes"
                       @change="onJgTimeChange"
                       placeholder="请输入加工时长(分钟)"
@@ -237,7 +241,7 @@
               </div>
             </div> -->
 
-             <div class="order" style="padding-top: 5px">
+            <div class="order" style="padding-top: 5px">
               <div>
                 <div>
                   <span class="cost-label">单价(元)</span>
@@ -269,7 +273,7 @@
                 </div>
                 <div>
                   <span class="cost-label">最终成交总价(元)</span>
-                  
+
                   <span class="cost-value highlight">{{ NumberToFixed(model.zzJg * model.num) }}</span>
                 </div>
               </div>
@@ -569,7 +573,6 @@ export default {
       this.isEditingPrice = false
       // 调用接口保存数据
       this.submitForm(true)
-    
     },
     // 取消编辑价格
     cancelEditPrice() {
@@ -675,8 +678,9 @@ export default {
   align-items: center;
   gap: 10px;
   /* height: 38px; */
-  height: 60px;
-  background: #f8f9fa;
+  /* height: 60px; */
+  height: 8vh;
+  /* background: #f8f9fa; */
 }
 .order:nth-child(2) {
   padding-bottom: 5px;
@@ -737,7 +741,8 @@ export default {
   padding: 15px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
   /* height: 53.5vh; */
-  height: 56.5vh;
+  /* height: 56.5vh; */
+  height: 51.5vh;
   overflow: auto;
 }
 

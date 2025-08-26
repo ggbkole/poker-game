@@ -752,8 +752,9 @@ export default {
   align-items: center;
   gap: 10px;
   /* height: 38px; */
-  height: 60px;
-  background: #f8f9fa;
+  /* height: 60px; */
+  height: 8vh;
+  /* background: #f8f9fa; */
 }
 .order:nth-child(2) {
   padding-bottom: 5px;
@@ -814,7 +815,9 @@ export default {
   padding: 15px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
   /* height: 53.5vh; */
-  height: 56.5vh;
+  /* height: 56.5vh; */
+  /* height: 54.5vh; */
+  height: 51.5vh;
   overflow: auto;
 }
 
