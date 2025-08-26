@@ -242,6 +242,12 @@
           </a-button>
         </template>
 
+        <template slot="gysId_dictText" slot-scope="text, record">
+          <div class="wrap-text">
+            {{ text ? text : '暂无' }}
+          </div>
+        </template>
+
         <span slot="action" slot-scope="text, record">
           <!-- <a @click="handleEdit(record)">编辑</a> -->
           <!-- <template v-if="queryParam.state === '1'">
@@ -402,6 +408,8 @@ export default {
           title: '接单供应商',
           align: 'center',
           dataIndex: 'gysId_dictText',
+          width: 500,
+          scopedSlots: { customRender: 'gysId_dictText' },
         },
         {
           title: '交付时间',
@@ -973,5 +981,10 @@ export default {
   color: #999;
   font-style: italic;
   font-size: 12px;
+}
+.wrap-text {
+  white-space: normal; /* 默认即可，允许换行 */
+  word-wrap: break-word; /* 长单词/长链接自动换行 */
+  word-break: break-all; /* 中文/英文都可以强制断开 */
 }
 </style>

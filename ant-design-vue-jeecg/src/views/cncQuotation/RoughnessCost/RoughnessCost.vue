@@ -9,7 +9,7 @@
     <!-- 查询区域-END -->
 
     <!-- 操作按钮区域 -->
-    <div class="table-operator">
+    <div class="table-operator" v-if="!Reuse">
       <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
       <a-button type="primary" icon="download" @click="handleExportXls('粗糙度成本')">导出</a-button>
       <a-upload
@@ -56,9 +56,10 @@
         :dataSource="dataSource"
         :pagination="ipagination"
         :loading="loading"
-        :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange }"
+        :rowSelection="rowSelection"
         class="j-table-force-nowrap"
         @change="handleTableChange"
+        :customRow="rowClick"
       >
         <template slot="htmlSlot" slot-scope="text">
           <div v-html="text"></div>
@@ -118,12 +119,18 @@ export default {
   components: {
     ZtCcdModal,
   },
+  props: {
+    Reuse: {
+      type: Boolean,
+      default: () => false,
+    },
+  },
   data() {
     return {
       whiteName,
       description: '粗糙度成本管理页面',
       // 表头
-      columns: [
+      columnsDefault: [
         {
           title: '#',
           dataIndex: '',
@@ -174,8 +181,40 @@ export default {
     username() {
       return this.$store.state.user.info.username
     },
+    rowSelection() {
+      if (this.Reuse) {
+        return {
+          type: 'radio',
+          selectedRowKeys: this.selectedRowKeys,
+        }
+      }
+      return {
+        selectedRowKeys: this.selectedRowKeys,
+        onChange: this.onSelectChange,
+      }
+    },
+    columns() {
+      if (this.Reuse) {
+        return this.columnsDefault.filter((item) => item.dataIndex !== 'action')
+      }
+      return this.columnsDefault
+    },
   },
   methods: {
+    rowClick(record, index) {
+      let that = this
+      return {
+        on: {
+          click: () => {
+            if (this.Reuse) {
+              this.selectedRowKeys = [record.id]
+              this.selectionRows = [record]
+              that.$emit('selectMaterial', record)
+            }
+          },
+        },
+      }
+    },
     initDictConfig() {},
     getSuperFieldList() {
       let fieldList = []

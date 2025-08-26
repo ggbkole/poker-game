@@ -1,7 +1,7 @@
 <template>
   <a-card :bordered="false">
     <!-- 操作按钮区域 -->
-    <div class="operator">
+    <div class="operator"  v-if="!Reuse">
       <div class="table-operator">
         <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
         <a-button type="primary" icon="download" @click="handleExportXls('表面处理成本')">导出</a-button>
@@ -65,11 +65,7 @@
         style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center"
       >
         <div class="info-left" style="display: flex; flex: 1">
-          <j-input
-            style="width: 20%;  margin-right: 10px"
-            placeholder="模糊查询"
-            v-model="queryParam.name"
-          ></j-input>
+          <j-input style="width: 20%; margin-right: 10px" placeholder="模糊查询" v-model="queryParam.name"></j-input>
           <a-button type="primary" @click="loadData(1)">查询</a-button>
           <a-button style="margin-left: 8px" @click="searchReset">重置</a-button>
         </div>
@@ -91,9 +87,10 @@
         :dataSource="dataSource"
         :pagination="ipagination"
         :loading="loading"
-        :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange }"
+        :rowSelection="rowSelection"
         class="j-table-force-nowrap"
         @change="handleTableChange"
+        :customRow="rowClick"
       >
         <template slot="htmlSlot" slot-scope="text">
           <div v-html="text"></div>
@@ -222,12 +219,18 @@ export default {
     ZtBmclModal,
     WflModal,
   },
+  props: {
+    Reuse: {
+      type: Boolean,
+      default: () => false,
+    },
+  },
   data() {
     return {
       whiteName,
       description: '表面处理成本管理页面',
       // 表头
-      columns: [
+      columnsDefault: [
         {
           title: '#',
           dataIndex: '',
@@ -348,8 +351,40 @@ export default {
     username() {
       return this.$store.state.user.info.username
     },
+    rowSelection() {
+      if (this.Reuse) {
+        return {
+          type: 'radio',
+          selectedRowKeys: this.selectedRowKeys,
+        }
+      }
+      return {
+        selectedRowKeys: this.selectedRowKeys,
+        onChange: this.onSelectChange,
+      }
+    },
+    columns() {
+      if (this.Reuse) {
+        return this.columnsDefault.filter((item) => item.dataIndex !== 'action')
+      }
+      return this.columnsDefault
+    },
   },
   methods: {
+    rowClick(record, index) {
+      let that = this
+      return {
+        on: {
+          click: () => {
+            if (this.Reuse) {
+              this.selectedRowKeys = [record.id]
+              this.selectionRows = [record]
+              that.$emit('selectMaterial', record)
+            }
+          },
+        },
+      }
+    },
     handleAddAlias() {
       httpAction(
         '/ZtLxbm/ztLxbm/add',

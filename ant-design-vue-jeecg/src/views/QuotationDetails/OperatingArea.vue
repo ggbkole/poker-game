@@ -25,33 +25,45 @@
                 </a-col> -->
                 <a-col :span="12">
                   <a-form-model-item label="材料" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="cl">
-                    <j-dict-select-tag
-                      @change="getDictCode"
-                      type="list"
-                      v-model="model.cl"
-                      dictCode="zt_clcb,czmc,id"
-                      placeholder="请选择材料"
-                    />
+                    <div style="display: flex; align-items: center; gap: 10px">
+                      <j-dict-select-tag
+                        disabled
+                        @change="getDictCode"
+                        type="list"
+                        v-model="model.cl"
+                        dictCode="zt_clcb,czmc,id"
+                        placeholder="请选择材料"
+                      />
+                      <a-button size="small" @click="openModal('cl')">选择</a-button>
+                    </div>
                   </a-form-model-item>
                 </a-col>
                 <a-col :span="12">
                   <a-form-model-item label="表面处理" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="">
-                    <j-dict-select-tag
-                      type="list"
-                      v-model="model.bmcl"
-                      dictCode="zt_bmcl,name,id"
-                      placeholder="请选择表面处理"
-                    />
+                    <div style="display: flex; align-items: center; gap: 10px">
+                      <j-dict-select-tag
+                        disabled
+                        type="list"
+                        v-model="model.bmcl"
+                        dictCode="zt_bmcl,name,id"
+                        placeholder="请选择表面处理"
+                      />
+                      <a-button size="small" @click="openModal('bmcl')">选择</a-button>
+                    </div>
                   </a-form-model-item>
                 </a-col>
                 <a-col :span="12">
                   <a-form-model-item label="热处理" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="rcl">
-                    <j-dict-select-tag
-                      type="list"
-                      v-model="model.rcl"
-                      dictCode="zt_rcl,type,id"
-                      placeholder="请选择热处理"
-                    />
+                    <div style="display: flex; align-items: center; gap: 10px">
+                      <j-dict-select-tag
+                        disabled
+                        type="list"
+                        v-model="model.rcl"
+                        dictCode="zt_rcl,type,id"
+                        placeholder="请选择热处理"
+                      />
+                      <a-button size="small" @click="openModal('rcl')">选择</a-button>
+                    </div>
                   </a-form-model-item>
                 </a-col>
                 <a-col :span="12">
@@ -65,22 +77,30 @@
                 </a-col>
                 <a-col :span="12">
                   <a-form-model-item label="精度" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="jd">
-                    <j-dict-select-tag
-                      type="list"
-                      v-model="model.jd"
-                      dictCode="zt_jdcb,type,id"
-                      placeholder="请选择精度"
-                    />
+                    <div style="display: flex; align-items: center; gap: 10px">
+                      <j-dict-select-tag
+                        disabled
+                        type="list"
+                        v-model="model.jd"
+                        dictCode="zt_jdcb,type,id"
+                        placeholder="请选择精度"
+                      />
+                      <a-button size="small" @click="openModal('jd')">选择</a-button>
+                    </div>
                   </a-form-model-item>
                 </a-col>
                 <a-col :span="12">
                   <a-form-model-item label="表面粗糙度" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="bmccd">
-                    <j-dict-select-tag
-                      type="list"
-                      v-model="model.bmccd"
-                      dictCode="zt_ccd,type,id"
-                      placeholder="请选择表面粗糙度"
-                    />
+                    <div style="display: flex; align-items: center; gap: 10px">
+                      <j-dict-select-tag
+                        disabled
+                        type="list"
+                        v-model="model.bmccd"
+                        dictCode="zt_ccd,type,id"
+                        placeholder="请选择表面粗糙度"
+                      />
+                      <a-button size="small" @click="openModal('bmccd')">选择</a-button>
+                    </div>
                   </a-form-model-item>
                 </a-col>
                 <a-col :span="12">
@@ -270,18 +290,46 @@
         </div>
       </div>
     </div>
+
+    <!-- 选择弹框 -->
+    <a-modal title="选择" width="1200px" :zIndex="1002" :visible="dialogVisible" @cancel="handleCancel" @ok="handleOk">
+      <!-- 材料成本 -->
+      <MaterialCost v-if="currentRef === 'cl'" ref="clRef" :Reuse="true" />
+      <!-- 表面处理 -->
+      <SurfaceTreatmentCost v-if="currentRef === 'bmcl'" ref="bmclRef" :Reuse="true" />
+      <!-- 热处理 -->
+      <HeatTreatmentCost v-if="currentRef === 'rcl'" ref="rclRef" :Reuse="true" />
+      <!-- 精度成本 -->
+      <PrecisionCost v-if="currentRef === 'jd'" ref="jdRef" :Reuse="true" />
+      <!-- 粗糙度 -->
+      <RoughnessCost v-if="currentRef === 'bmccd'" ref="bmccdRef" :Reuse="true" />
+    </a-modal>
   </div>
 </template>
 <script>
 import { ModelStl } from 'vue-3d-model'
+
 import AllPreview from '../../components/common/AllPreview.vue'
+import MaterialCost from '@views/cncQuotation/MaterialCost/MaterialCost.vue' //材料成本
+import SurfaceTreatmentCost from '@views/cncQuotation/SurfaceTreatmentCost/SurfaceTreatmentCost.vue' //表面处理
+import HeatTreatmentCost from '@views/cncQuotation/HeatTreatmentCost/HeatTreatmentCost.vue' //热处理
+import PrecisionCost from '@views/cncQuotation/PrecisionCost/PrecisionCost.vue' //精度成本
+import RoughnessCost from '@views/cncQuotation/RoughnessCost/RoughnessCost.vue' //粗糙度
 import { httpAction, getAction } from '@/api/manage'
 import { toFixed } from '@/utils/util'
 import { number } from 'echarts'
 
 export default {
   name: 'PreviewFile',
-  components: { ModelStl, AllPreview },
+  components: {
+    ModelStl,
+    AllPreview,
+    MaterialCost,
+    SurfaceTreatmentCost,
+    HeatTreatmentCost,
+    PrecisionCost,
+    RoughnessCost,
+  },
   props: {
     visible: {
       type: Boolean,
@@ -297,6 +345,35 @@ export default {
   },
   data() {
     return {
+      currentRef: '',
+      refsMap: {
+        // 材料
+        cl: {
+          fieId: 'cl',
+          ref: 'clRef',
+        },
+        // 表面处理
+        bmcl: {
+          fieId: 'bmcl',
+          ref: 'bmclRef',
+        },
+        // 热处理
+        rcl: {
+          fieId: 'rcl',
+          ref: 'rclRef',
+        },
+        // 精度
+        jd: {
+          fieId: 'jd',
+          ref: 'jdRef',
+        },
+        // 粗糙度
+        bmccd: {
+          fieId: 'bmccd',
+          ref: 'bmccdRef',
+        },
+      },
+      dialogVisible: false,
       visible2: false,
       visibleConfirm: false,
       computeBjFlag: false,
@@ -379,6 +456,38 @@ export default {
     },
   },
   methods: {
+    openModal(tpye) {
+      this.dialogVisible = true
+      this.currentRef = tpye
+      this.$nextTick(() => {
+        const dom = this.refsMap[this.currentRef]
+        this.$refs[dom.ref].selectedRowKeys = []
+        this.$refs[dom.ref].selectionRows = []
+      })
+    },
+    handleOk() {
+      console.log('this.currentRef', this.currentRef)
+      const dom = this.refsMap[this.currentRef]
+      const keys = this.$refs[dom.ref].selectedRowKeys
+      const Rows = this.$refs[dom.ref].selectionRows
+
+      if (keys.length) {
+        this.model[dom.fieId] = keys[0]
+        // this.model[dom.fieId + '_dictText'] = Rows[0].czmc
+        console.log('this.model', this.model[dom.fieId])
+        if (this.currentRef === 'cl') {
+          this.getDictCode()
+        }
+      } else {
+        this.model[dom.fieId] = ''
+      }
+      console.log('keys', keys)
+      this.dialogVisible = false
+    },
+    handleCancel(e) {
+      console.log('dialogVisible cancel button')
+      this.dialogVisible = false
+    },
     // 处理加工时长分钟输入变化，转换为秒存储
     onJgTimeChange(minutes) {
       if (minutes !== null && minutes !== undefined) {
@@ -464,6 +573,7 @@ export default {
                   }
                 })
                 this.model.dj = this.NumberToFixed(this.model.zfy / this.model.num)
+                this.model.zzJg = this.model.dj
               } else {
                 that.$message.warning(res.message)
               }
@@ -525,7 +635,6 @@ export default {
       this.model = {}
       this.$emit('close', true)
     },
-    handleOk() {},
     handleChange() {
       this.swapShow = !this.swapShow
     },
@@ -789,5 +898,9 @@ export default {
   display: flex;
   justify-content: center;
   margin-top: 10px;
+}
+.a-button:focus {
+  outline: none !important;
+  box-shadow: none !important;
 }
 </style>

@@ -50,7 +50,7 @@
         <div class="info-left" style="display: flex; flex: 1">
           <div style="display: flex; align-items: center; gap: 10px">
             状态筛选
-             <a-radio-group v-model="urlType" @change="handleChange(urlType)" button-style="solid">
+            <a-radio-group v-model="urlType" @change="handleChange(urlType)" button-style="solid">
               <a-radio-button value="/supplier/order/getYfbOrderList"> 待接单 </a-radio-button>
               <a-radio-button value="/supplier/order/supplierOrderList"> 未确认订单 </a-radio-button>
               <a-radio-button value="/supplier/order/supplierExpireOrderList"> 已失效订单 </a-radio-button>
@@ -251,6 +251,12 @@
           </a-button>
         </template>
 
+        <template slot="gysId_dictText" slot-scope="text, record">
+          <div class="wrap-text">
+            {{ text ? text : '暂无' }}
+          </div>
+        </template>
+
         <span slot="action" slot-scope="text, record">
           <!-- {{record.gysId}} -->
           <a
@@ -261,10 +267,13 @@
             "
             >接单</a
           >
-          <a-divider type="vertical"  v-if="
+          <a-divider
+            type="vertical"
+            v-if="
               urlType === '/supplier/order/getYfbOrderList' &&
               !(record.gysId ? record.gysId.includes(userSupplierId) : false)
-            " />
+            "
+          />
           <a @click.stop="downZip(record)">下载</a>
           <!-- <a @click="handleEdit(record)">编辑</a> -->
           <!-- <a @click.stop="handleEdit2(record)">编辑</a>
@@ -416,11 +425,16 @@ export default {
           title: '接单供应商',
           align: 'center',
           dataIndex: 'gysId_dictText',
+          width: 500,
+          scopedSlots: { customRender: 'gysId_dictText' },
         },
         {
           title: '确认供应商',
           align: 'center',
           dataIndex: 'zdGys_dictText',
+          customRender: function (text) {
+            return text ? text : '暂无'
+          },
         },
         {
           title: '交付时间',
@@ -1150,5 +1164,10 @@ export default {
   color: #999;
   font-style: italic;
   font-size: 12px;
+}
+.wrap-text {
+  white-space: normal; /* 默认即可，允许换行 */
+  word-wrap: break-word; /* 长单词/长链接自动换行 */
+  word-break: break-all; /* 中文/英文都可以强制断开 */
 }
 </style>

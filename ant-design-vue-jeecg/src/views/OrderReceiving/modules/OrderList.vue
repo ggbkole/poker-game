@@ -37,7 +37,8 @@
             <div class="order-header">
               <div class="order-number">
                 <a-icon type="file-text" class="order-icon" />
-                <span class="order-text">{{ item.dh || '暂无订单号' }}</span>
+                <!-- <span class="order-text ellipsis">{{ item.dh || '暂无订单号' }}</span> -->
+                <JEllipsis class="order-text ellipsis" :value="item.dh" :length="99" />
               </div>
               <!-- <div class="order-status">
                 <a-tag :color="getStatusColor(item)" size="small">
@@ -332,6 +333,13 @@ export default {
   color: #262626;
 }
 
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 69%;
+}
+
 /* 订单状态 */
 .order-status {
   flex-shrink: 0;
@@ -381,7 +389,7 @@ export default {
 
 /* 悬停效果 */
 .custom-menu .order-menu-item:hover {
-  background: linear-gradient(135deg, #f6ffed 0%, #f0f9ff 100%) !important;
+  background: linear-gradient(135deg, #e6f7ff 0%, #e6f7ff 100%) !important;
   transform: translateX(2px);
   box-shadow: inset 4px 0 0 #1890ff;
 }
@@ -396,7 +404,7 @@ export default {
 
 /* 选中效果 */
 .custom-menu .ant-menu-item-selected {
-  background: linear-gradient(135deg, #e6f7ff 0%, #f6ffed 100%) !important;
+  background: linear-gradient(135deg, #e6f7ff 0%, #e6f7ff 100%) !important;
   border-left: 4px solid #1890ff !important;
   transform: translateX(2px);
 }

@@ -1,7 +1,7 @@
 <template>
   <a-card :bordered="false">
     <!-- 操作按钮区域 -->
-    <div class="operator">
+    <div class="operator" v-if="!Reuse">
       <div class="table-operator" style="margin-bottom: 0px">
         <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
         <a-button type="primary" icon="download" @click="handleExportXls('材料成本')">导出</a-button>
@@ -68,21 +68,22 @@
           <a style="margin-left: 24px" @click="onClearSelected">清空</a>
         </div>
       </div>
-
       <a-table
         ref="table"
         size="middle"
         :scroll="{ x: true }"
         bordered
         rowKey="id"
+        :rowSelection="rowSelection"
         :columns="columns"
-        :dataSource="dataSource"
+        :dataSource="dataSource"  
         :pagination="ipagination"
         :loading="loading"
-        :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange }"
         class="j-table-force-nowrap"
         @change="handleTableChange"
+        :customRow="rowClick"
       >
+        <!-- :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange }" -->
         <template slot="htmlSlot" slot-scope="text">
           <div v-html="text"></div>
         </template>
@@ -176,44 +177,44 @@
     <!-- 查看别名列表（抽屉） -->
     <div v-if="aliasVisible">
       <a-drawer
-      title="别名列表"
-      placement="right"
-      :width="800"
-      :closable="true"
-      :visible="aliasVisible"
-      @close="aliasVisible = false"
-      destroyOnClose
-    >
-      <a-button type="primary" @click="handleAddAlias" style="margin-bottom: 10px">新增</a-button>
-      <a-table
-        :columns="aliasColumns"
-        :dataSource="aliasData"
-        :loading="aliasLoading"
-        rowKey="id"
-        size="small"
-        :pagination="aliasPagination"
-        bordered
-        @change="handleAliasTableChange"
+        title="别名列表"
+        placement="right"
+        :width="800"
+        :closable="true"
+        :visible="aliasVisible"
+        @close="aliasVisible = false"
+        destroyOnClose
       >
-        <template slot="name" slot-scope="text, record">
-          <div v-if="editingRecord && editingRecord.id === record.id">
-            <a-input
-              v-model="editingName"
-              @blur="saveNameEdit(record)"
-              @pressEnter="saveNameEdit(record)"
-              ref="nameInput"
-              size="small"
-            />
-          </div>
-          <div v-else @click="startNameEdit(record)" style="cursor: pointer; padding: 4px">
-            {{ record.name }}
-          </div>
-        </template>
-        <template slot="aliasAction" slot-scope="text, record">
-          <a @click="removeAlias(record)">删除</a>
-        </template>
-      </a-table>
-    </a-drawer>
+        <a-button type="primary" @click="handleAddAlias" style="margin-bottom: 10px">新增</a-button>
+        <a-table
+          :columns="aliasColumns"
+          :dataSource="aliasData"
+          :loading="aliasLoading"
+          rowKey="id"
+          size="small"
+          :pagination="aliasPagination"
+          bordered
+          @change="handleAliasTableChange"
+        >
+          <template slot="name" slot-scope="text, record">
+            <div v-if="editingRecord && editingRecord.id === record.id">
+              <a-input
+                v-model="editingName"
+                @blur="saveNameEdit(record)"
+                @pressEnter="saveNameEdit(record)"
+                ref="nameInput"
+                size="small"
+              />
+            </div>
+            <div v-else @click="startNameEdit(record)" style="cursor: pointer; padding: 4px">
+              {{ record.name }}
+            </div>
+          </template>
+          <template slot="aliasAction" slot-scope="text, record">
+            <a @click="removeAlias(record)">删除</a>
+          </template>
+        </a-table>
+      </a-drawer>
     </div>
   </a-card>
 </template>
@@ -238,12 +239,18 @@ export default {
     WflModal,
     RightAction,
   },
+  props: {
+    Reuse: {
+      type: Boolean,
+      default: () => false,
+    },
+  },
   data() {
     return {
       whiteName,
       description: '材料成本管理页面',
       // 表头
-      columns: [
+      columnsDefault: [
         {
           title: '#',
           dataIndex: '',
@@ -378,8 +385,40 @@ export default {
     username() {
       return this.$store.state.user.info.username
     },
+    rowSelection() {
+      if (this.Reuse) {
+        return {
+          type: 'radio',
+          selectedRowKeys: this.selectedRowKeys,
+        }
+      }
+      return {
+        selectedRowKeys: this.selectedRowKeys,
+        onChange: this.onSelectChange,
+      }
+    },
+    columns() {
+      if (this.Reuse) {
+        return this.columnsDefault.filter((item) => item.dataIndex !== 'action')
+      }
+      return this.columnsDefault
+    },
   },
   methods: {
+    rowClick(record, index) {
+      let that = this
+      return {
+        on: {
+          click: () => {
+            if (this.Reuse) {
+              this.selectedRowKeys = [record.id]
+              this.selectionRows = [record]
+              that.$emit('selectMaterial', record)
+            }
+          },
+        },
+      }
+    },
     // 加载材质类型选项
     loadMaterialTypeOptions() {
       initDictOptions('clType').then((res) => {

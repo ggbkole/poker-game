@@ -28,7 +28,10 @@
                 @on-error="loadError"
                 @on-progress="progress"
               />
-              <p style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%)" v-if="errInfo">
+              <p
+                style="width: 100%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%)"
+                v-if="errInfo"
+              >
                 {{ errInfo }}
               </p>
             </div>
