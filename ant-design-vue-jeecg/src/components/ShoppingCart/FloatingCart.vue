@@ -51,9 +51,13 @@
             </div>
 
             <div class="item-info">
-              <div class="item-name" :title="item.name">
-                {{ item.name }}
+              <div class="item-name" :title="item.title">
+                {{ item.title }}
               </div>
+              <!-- <div class="item-name" :title="item.idCode">
+                {{ item.idCode }}
+              </div> -->
+
               <div class="item-specs">
                 <span v-if="item.specifications.cl_dictText"> 材料: {{ item.specifications.cl_dictText }} </span>
                 <span v-if="item.specifications.bmcl_dictText">
@@ -138,7 +142,7 @@ export default {
     toggleCart() {
       this.toggleExpanded()
       console.log('this.expanded', this.expanded)
-      console.log('items',this.items)
+      console.log('items', this.items)
       this.items.length === 0 && this.$emit('updateList')
     },
 

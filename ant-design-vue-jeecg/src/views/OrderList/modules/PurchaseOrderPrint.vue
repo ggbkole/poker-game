@@ -3,6 +3,7 @@
     :visible="visible"
     title="采购订单打印预览"
     :width="1200"
+    :zIndex="1500"
     :footer="null"
     @cancel="handleCancel"
     :destroyOnClose="true"
@@ -35,7 +36,7 @@
         <div class="info-row">
           <div class="info-item">
             <span class="label">采购单号:</span>
-            <span class="value">{{ orderData.orderNum || '' }}</span>
+            <span class="value">{{ orderData.cgdh || '' }}</span>
           </div>
           <div class="info-item">
             <span class="label">请购单号:</span>
@@ -43,12 +44,12 @@
           </div>
           <div class="info-item">
             <span class="label">委外工单号:</span>
-            <span class="value">5103-202508210166</span>
+            <span class="value"></span>
           </div>
-          <div class="info-item" style="flex: none; display: flex; justify-content: flex-end">
+          <!-- <div class="info-item" style="flex: none; display: flex; justify-content: flex-end">
             <span class="label">页次:</span>
             <span class="value" style="flex: none">1/1</span>
-          </div>
+          </div> -->
         </div>
       </div>
 
@@ -57,7 +58,7 @@
         <div class="info-row">
           <div class="info-item wide">
             <span class="label">供应商全称:</span>
-            <span class="value">{{ supplierName || '' }}</span>
+            <span class="value">{{ orderData.gysqc || '' }}</span>
           </div>
           <div class="info-item wide">
             <span class="label">收货机构:</span>
@@ -67,43 +68,44 @@
         <div class="info-row">
           <div class="info-item">
             <span class="label">联系人:</span>
-            <span class="value"></span>
+            <span class="value">{{ orderData.lxr || '' }}</span>
           </div>
           <div class="info-item">
             <span class="label">采购员:</span>
-            <span class="value">赵雅慧</span>
+            <span class="value">{{ orderData.cgy || '' }}</span>
           </div>
           <div class="info-item">
             <span class="label">税种:</span>
-            <span class="value">增值税13%</span>
+            <span class="value">{{ orderData.sz || '' }}</span>
           </div>
         </div>
         <div class="info-row">
           <div class="info-item">
             <span class="label">电话:</span>
-            <span class="value"></span>
+            <span class="value">{{ orderData.dh || '' }}</span>
           </div>
           <div class="info-item">
             <span class="label">电话:</span>
-            <span class="value">0755-28227752</span>
+            <span class="value">{{ '' || '' }}</span>
           </div>
           <div class="info-item">
             <span class="label">付款条件:</span>
-            <span class="value">月结75天</span>
+            <span class="value">{{ orderData.fktj || '' }}</span>
           </div>
         </div>
         <div class="info-row" style="margin-bottom: 0px">
           <div class="info-item">
             <span class="label">传真:</span>
-            <span class="value"></span>
+            <span class="value">{{ orderData.cz || '' }}</span>
           </div>
           <div class="info-item">
             <span class="label">传真:</span>
-            <span class="value">0755-29580078</span>
+            <span class="value">{{ '' || '' }}</span>
           </div>
           <div class="info-item">
             <span class="label">订单日期:</span>
-            <span class="value">{{ formatDate(orderData.jfTime) || '2025-08-22' }}</span>
+            <!-- <span class="value">{{ formatDate(orderData.ddDate) || '' }}</span> -->
+            <span class="value">{{ orderData.ddDate || '' }}</span>
           </div>
         </div>
       </div>
@@ -129,29 +131,26 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(item, index) in orderData.items" :key="index">
+            <tr v-for="(item, index) in orderData.erpOrderGoodsList" :key="index">
               <td>{{ index + 1 }}</td>
-              <td>{{ item.ljbj.code || '20100420055' }}</td>
+              <td>{{ item.ph || '' }}</td>
               <!-- <td>{{ item.ljbj.name || 'SAE2028-手机-小压力数据压合平台(联网)(原生编码)升级版' }}</td> -->
-              <td>{{ 'SAE2028-手机-小压力数据压合平台(联网)(原生编码)升级版' }}</td>
+              <td>{{ item.pm || '' }}</td>
               <!-- <td>{{ getSpecification(item) || '328*170*12/340*180*12' }}</td> -->
               <td>
                 <!-- {{ '328*170*12/340*180*12' }} -->
-                <div>328*170*12</div>
-                <div>340*180*12</div>
+                <div>{{ item.gg }}</div>
               </td>
-              <td>{{ item.num || 9 }}</td>
-              <td>pcs</td>
-              <td>{{ item.num || 9 }}</td>
-              <td>pcs</td>
-              <td>{{ item.dj || '150.00' }}</td>
-              <td>{{ (item.dj / 1.13).toFixed(2) || '132.74' }}</td>
-              <td>{{ (item.dj * item.num).toFixed(2) || '1350.00' }}</td>
-              <td>{{ formatDate(orderData.jfTime) || '2025-08-24' }}</td>
+              <td>{{ item.num || '' }}</td>
+              <td>{{ item.dw || '' }}</td>
+              <td>{{ item.jjsl || '' }}</td>
+              <td>{{ item.jjdw || '' }}</td>
+              <td>{{ item.dj || '' }}</td>
+              <td>{{ item.msdj ? item.msdj.toFixed(2) : '' || '' }}</td>
+              <td>{{ item.money || '' }}</td>
+              <td>{{ item.ydhr || '' }}</td>
               <td>{{ item.bz }}</td>
             </tr>
-          </tbody>
-          <tfoot>
             <tr>
               <td colspan="13" style="">
                 <div style="display: flex; gap: 20px; padding-right: 82px; justify-content: flex-end">
@@ -159,11 +158,18 @@
                   <span style="margin-right: 40px; text-align: center"> {{ totalAmount }}</span>
                 </div>
               </td>
-              <!-- <td colspan="10" style="text-align: right; font-weight: bold">合计:</td>
-              <td style="font-weight: bold">{{ totalAmount }}</td>
-              <td colspan="2"></td> -->
             </tr>
-          </tfoot>
+          </tbody>
+          <!-- <tfoot>
+            <tr>
+              <td colspan="13" style="">
+                <div style="display: flex; gap: 20px; padding-right: 82px; justify-content: flex-end">
+                  <span>合计</span>
+                  <span style="margin-right: 40px; text-align: center"> {{ totalAmount }}</span>
+                </div>
+              </td>
+            </tr>
+          </tfoot> -->
         </table>
       </div>
 
@@ -247,10 +253,6 @@ export default {
       type: Object,
       default: () => ({}),
     },
-    supplierName: {
-      type: String,
-      default: '',
-    },
   },
   computed: {
     // totalAmount() {
@@ -263,13 +265,15 @@ export default {
     //   return total.toFixed(2)
     // },
     totalAmount() {
-      if (!this.orderData.items || !Array.isArray(this.orderData.items)) {
+      if (!this.orderData.erpOrderGoodsList || !Array.isArray(this.orderData.erpOrderGoodsList)) {
         return '0.00'
       }
-      const total = this.orderData.items.reduce((sum, item) => {
-        return sum + item.dj * item.num
+      const total = this.orderData.erpOrderGoodsList.reduce((sum, item) => {
+        return sum + item.money
       }, 0)
-      return total.toFixed(2).replace(/(\d)(?=(\d{3})+\.)/g, '$1,')
+      // return total
+      return total.toFixed(2)
+      // .replace(/(\d)(?=(\d{3})+\.)/g, '$1,')
     },
   },
   methods: {
@@ -281,15 +285,15 @@ export default {
       const date = new Date(dateStr)
       return date.toISOString().split('T')[0]
     },
-    getSpecification(item) {
-      if (!item.ljbj) return ''
-      const specs = []
-      if (item.ljbj.bmcl_dictText) specs.push(`表面处理:${item.ljbj.bmcl_dictText}`)
-      if (item.ljbj.cl_dictText) specs.push(`材料:${item.ljbj.cl_dictText}`)
-      if (item.ljbj.rcl_dictText) specs.push(`热处理:${item.ljbj.rcl_dictText}`)
-      if (item.ljbj.jd_dictText) specs.push(`精度:${item.ljbj.jd_dictText}`)
-      return specs.join(' / ')
-    },
+    // getSpecification(item) {
+    //   if (!item.ljbj) return ''
+    //   const specs = []
+    //   if (item.ljbj.bmcl_dictText) specs.push(`表面处理:${item.ljbj.bmcl_dictText}`)
+    //   if (item.ljbj.cl_dictText) specs.push(`材料:${item.ljbj.cl_dictText}`)
+    //   if (item.ljbj.rcl_dictText) specs.push(`热处理:${item.ljbj.rcl_dictText}`)
+    //   if (item.ljbj.jd_dictText) specs.push(`精度:${item.ljbj.jd_dictText}`)
+    //   return specs.join(' / ')
+    // },
   },
 }
 </script>
@@ -297,6 +301,15 @@ export default {
 <style scoped lang="less">
 // 打印时隐藏不需要的元素
 @media print {
+  @page {
+    // margin: 20mm 20mm 30mm 20mm;
+    @top-right {
+      content: '页次:' counter(page) ' / ' counter(pages) ' ';
+      font-size: 12px;
+      font-family: 'Microsoft YaHei', Arial, sans-serif;
+    }
+  }
+
   .no-print {
     display: none !important;
   }

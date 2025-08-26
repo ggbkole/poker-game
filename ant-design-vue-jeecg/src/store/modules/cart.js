@@ -52,6 +52,8 @@ const cart = {
         state.items.push({
           id: product.id,
           name: product.name,
+          title: product.title,
+          idCode: product.idCode,
           price: product.zzJg || product.price || 0,
           quantity: product.num || 1,
           image: product.mc || product.threeDFileLst,

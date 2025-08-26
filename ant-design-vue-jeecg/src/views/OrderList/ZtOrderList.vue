@@ -116,10 +116,26 @@
                 </div>
               </div>
               <div class="product-details">
-                <div class="product-name" :title="record.ljbj.name">
+                <!-- 文件名 -->
+                <!-- <div class="product-name" :title="record.ljbj.name">
                   <a-tooltip :title="record.ljbj.name">
                     {{ record.ljbj.name }}
                   </a-tooltip>
+                </div> -->
+                <!-- 零件名 -->
+                <div class="product-name" :title="record.ljbj.title">
+                  <div>
+                    <a-tooltip :title="record.ljbj.title">
+                      <span style="font-size: 14px; color: #262626ad; font-weight: 500">零件名称: </span
+                      >{{ record.ljbj.title }}
+                    </a-tooltip>
+                  </div>
+                  <div>
+                    <a-tooltip :title="record.ljbj.idCode">
+                      <span style="font-size: 14px; color: #262626ad; font-weight: 500">试制号: </span
+                      >{{ record.ljbj.idCode }}
+                    </a-tooltip>
+                  </div>
                 </div>
                 <div class="product-specs">
                   <div v-if="record.ljbj.bmcl_dictText" class="spec-item">
@@ -606,6 +622,7 @@ export default {
                 // const obj = {
                 //   threeDFile: item.ljbj.files,
                 // }
+                this.filterData(item.ljbj)
                 return {
                   ...item,
                   image,
@@ -613,7 +630,7 @@ export default {
                   // specifications,
                 }
               })
-              console.log('items', this.items)
+              console.log('items---------', this.items)
             } else {
               // this.items = []
               this.items = []
@@ -622,6 +639,52 @@ export default {
           // this.items = res.result.ztOrderGoodsList
         }
       })
+    },
+    // 数据处理
+    filterData(item) {
+      console.log('')
+      // if (item.tuzFile) {
+      //   item.mc = item.tuzFile.split(',').filter((item) => item.includes('.png') || item.includes('.jpg'))[0]
+      //   item.twoDFile = item.tuzFile.split(',').filter((item) => item.includes('.png') || item.includes('.jpg'))[0]
+      // }
+      // if (item.files) {
+      //   item.threeDFileLst = item.files.split(',').filter((item) => item.includes('.png') || item.includes('.jpg'))[0]
+      // }
+      if (item.sbJson) {
+        const tuzhi = this.showTooltip(null, item)
+        if (tuzhi && tuzhi.idCode) {
+          item.idCode = tuzhi.idCode
+        } else {
+          item.idCode = ''
+        }
+      }
+    },
+    showTooltip(event, record) {
+      try {
+        const obj = JSON.parse(record.sbJson)
+        console.log('obj', obj)
+        console.log('tuZhi', obj.tuZhi)
+        // this.currentAiData = {}
+        // this.currentAiData = obj.tuZhi || {
+        //   bmccd: '',
+        //   finish: '',
+        //   jd: 0.0,
+        //   mat: '',
+        //   pcs: 0,
+        //   rcl: '',
+        // }
+        // if (this.currentAiData.finish) {
+        //   this.currentAiData.finish = this.currentAiData.finish.split(',')
+        //   console.log('currentAiData.finish', this.currentAiData.finish)
+        // }
+        // if (this.currentAiData.mat) {
+        //   this.currentAiData.mat = this.currentAiData.mat.split(',')
+        //   console.log('currentAiData.finish', this.currentAiData.mat)
+        // }
+        return obj.tuZhi
+      } catch (error) {
+        console.error('解析AI数据失败:', error)
+      }
     },
     chulist(record) {
       console.log('record', record)

@@ -114,8 +114,12 @@
               </div>
               <div class="product-details">
                 <div class="product-name" :title="record.ljbj.name">
-                  <a-tooltip :title="record.ljbj.name">
+                  <!-- <a-tooltip :title="record.ljbj.name">
                     {{ record.ljbj.name }}
+                  </a-tooltip> -->
+                  <a-tooltip :title="record.ljbj.title">
+                    <span style="font-size: 14px; color: #262626ad; font-weight: 500">零件名称: </span
+                    >{{ record.ljbj.title }}
                   </a-tooltip>
                 </div>
                 <div class="product-specs">

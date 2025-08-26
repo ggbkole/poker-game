@@ -46,17 +46,22 @@
                 </div>
               </div>
               <div class="product-details">
-                <div class="product-name" :title="record.name">
-                  {{ record.name }}
+                <div class="product-name" :title="record.title" style="margin-bottom: 0">
+                  零件名称:{{ record.title }}
                 </div>
+                <div class="product-name" :title="record.idCode">试制号:{{ record.idCode }}</div>
                 <div class="product-specs">
                   <div v-if="record.specifications.bmcl_dictText" class="spec-item">
                     <span class="spec-label">表面处理:</span>
-                    <span class="spec-value" style="color: rgb(82, 196, 26);">{{ record.specifications.bmcl_dictText }}</span>
+                    <span class="spec-value" style="color: rgb(82, 196, 26)">{{
+                      record.specifications.bmcl_dictText
+                    }}</span>
                   </div>
                   <div v-if="record.specifications.cl_dictText" class="spec-item">
                     <span class="spec-label">材料:</span>
-                    <span class="spec-value" style="color: rgb(82, 196, 26);">{{ record.specifications.cl_dictText }}</span>
+                    <span class="spec-value" style="color: rgb(82, 196, 26)">{{
+                      record.specifications.cl_dictText
+                    }}</span>
                   </div>
                   <div v-if="record.specifications.rcl_dictText" class="spec-item">
                     <span class="spec-label">热处理:</span>
@@ -66,7 +71,7 @@
                     <span class="spec-label">精度:</span>
                     <span class="spec-value">{{ record.specifications.jd_dictText }}</span>
                   </div>
-                     <div v-if="record.specifications.bmccd_dictText" class="spec-item">
+                  <div v-if="record.specifications.bmccd_dictText" class="spec-item">
                     <span class="spec-label">表面粗糙度:</span>
                     <span class="spec-value">{{ record.specifications.bmccd_dictText }}</span>
                   </div>

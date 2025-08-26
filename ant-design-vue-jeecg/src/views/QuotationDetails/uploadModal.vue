@@ -413,7 +413,8 @@ export default {
   right: 0;
   top: 55%;
   border-radius: 50%;
-  background-color: #1890ff52;
+  /* background-color: #1890ff52; */
+  background-color: #1890ff0f;
   z-index: 1111;
 }
 /deep/ .ant-progress-inner {

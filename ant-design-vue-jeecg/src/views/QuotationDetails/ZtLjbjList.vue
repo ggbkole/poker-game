@@ -68,7 +68,7 @@
       <a-table
         ref="table"
         size="middle"
-        :scroll="{ x: true }"
+        :scroll="{ x: true, y: 550 }"
         rowKey="id"
         :columns="columns"
         :dataSource="dataSource"
@@ -243,6 +243,16 @@
           <div class="info" style="width: 11vw">
             <div class="info-item">
               <div class="info-icon"></div>
+              <span class="info-label"> 零件名称</span>
+              <j-ellipsis :value="record.title" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
+            </div>
+            <div class="info-item">
+              <div class="info-icon"></div>
+              <span class="info-label"> 试制号</span>
+              <j-ellipsis :value="record.idCode" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
+            </div>
+            <div class="info-item">
+              <div class="info-icon"></div>
               <span class="info-label"> 文件名</span>
               <j-ellipsis :value="record.name" :length="20"></j-ellipsis>
             </div>
@@ -309,6 +319,14 @@
           >
             <template slot="content">
               <div class="ai-descriptions">
+                <div class="ai-item">
+                  <span class="ai-label">零件名称:</span>
+                  <j-ellipsis class="ai-value" :value="currentAiData.title" :length="20"></j-ellipsis>
+                </div>
+                <div class="ai-item">
+                  <span class="ai-label">试制号:</span>
+                  <j-ellipsis class="ai-value" :value="currentAiData.idCode" :length="20"></j-ellipsis>
+                </div>
                 <div class="ai-item">
                   <span class="ai-label">表面粗糙度:</span>
                   <!-- <span class="ai-value">{{ currentAiData.bmccd || '-' }}</span> -->
@@ -676,6 +694,14 @@ export default {
       if (item.files) {
         item.threeDFileLst = item.files.split(',').filter((item) => item.includes('.png') || item.includes('.jpg'))[0]
       }
+      if (item.sbJson) {
+        const tuzhi = this.showTooltip(null, item)
+        if (tuzhi && tuzhi.idCode) {
+          item.idCode = tuzhi.idCode
+        } else {
+          item.idCode = ''
+        }
+      }
     },
     // calculatePercentage(fy, dj) {
     //   // 单价
@@ -744,6 +770,9 @@ export default {
     showTooltip(event, record) {
       try {
         const obj = JSON.parse(record.sbJson)
+        console.log('obj', obj)
+        console.log('tuZhi', obj.tuZhi)
+        this.currentAiData = {}
         this.currentAiData = obj.tuZhi || {
           bmccd: '',
           finish: '',
@@ -760,6 +789,7 @@ export default {
           this.currentAiData.mat = this.currentAiData.mat.split(',')
           console.log('currentAiData.finish', this.currentAiData.mat)
         }
+        return obj.tuZhi
       } catch (error) {
         console.error('解析AI数据失败:', error)
       }

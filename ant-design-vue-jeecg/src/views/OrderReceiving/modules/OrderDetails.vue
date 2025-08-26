@@ -4,7 +4,7 @@
       <a-table
         ref="table"
         size="middle"
-        :scroll="{ x: true }"
+        :scroll="{ x: true, y: 750 }"
         rowKey="id"
         :columns="columns"
         :dataSource="dataSource"
@@ -146,6 +146,16 @@
           <div class="info" style="width: 11vw">
             <div class="info-item">
               <div class="info-icon"></div>
+              <span class="info-label"> 零件名称</span>
+              <j-ellipsis :value="record.title" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
+            </div>
+            <div class="info-item">
+              <div class="info-icon"></div>
+              <span class="info-label"> 试制号</span>
+              <j-ellipsis :value="record.idCode" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
+            </div>
+            <div class="info-item">
+              <div class="info-icon"></div>
               <span class="info-label"> 文件名</span>
               <j-ellipsis :value="record.name" :length="20"></j-ellipsis>
             </div>
@@ -198,7 +208,12 @@
         </template>
 
         <span slot="action" slot-scope="text, record" style="display: flex; flex-direction: column; gap: 12px">
-          <a-button :disabled="record.hasOrder === '1' || getAllKeys.includes(record.id)" type="primary" size="small" @click="addToCart(record)">
+          <a-button
+            :disabled="record.hasOrder === '1' || getAllKeys.includes(record.id)"
+            type="primary"
+            size="small"
+            @click="addToCart(record)"
+          >
             加入购物车
           </a-button>
           <!-- <a @click="addToCart(record)">加入购物车</a> -->
@@ -520,6 +535,15 @@ export default {
       if (item.files) {
         item.threeDFileLst = item.files.split(',').filter((item) => item.includes('.png') || item.includes('.jpg'))[0]
       }
+      console.log('item.sbJson', item.sbJson)
+      if (item.sbJson) {
+        const tuzhi = this.showTooltip(null, item)
+        if (tuzhi && tuzhi.idCode) {
+          item.idCode = tuzhi.idCode
+        } else {
+          item.idCode = ''
+        }
+      }
     },
 
     calculatePercentage(totalPrice, itemPrice) {
@@ -579,6 +603,7 @@ export default {
           this.currentAiData.mat = this.currentAiData.mat.split(',')
           console.log('currentAiData.finish', this.currentAiData.mat)
         }
+        return obj.tuZhi
       } catch (error) {
         console.error('解析AI数据失败:', error)
       }

@@ -1,191 +1,206 @@
 <template>
-  <a-modal
-    :visible="visible"
-    :title="modalTitle"
-    :width="1000"
-    :footer="null"
-    @cancel="handleCancel"
-    :destroyOnClose="true"
-    class="cart-modal"
-  >
-    <div class="cart-modal-content">
-      <!-- 空购物车状态 -->
-      <div v-if="isEmpty" class="empty-cart">
-        <a-empty description="购物车为空">
-          <template #image>
-            <a-icon type="shopping-cart" style="font-size: 64px; color: #d9d9d9" />
-          </template>
-          <a-button type="primary" @click="handleCancel"> 关闭 </a-button>
-        </a-empty>
-      </div>
+  <div>
+    <a-modal
+      :visible="visible"
+      :title="modalTitle"
+      :width="1000"
+      :footer="null"
+      @cancel="handleCancel"
+      :destroyOnClose="true"
+      class="cart-modal"
+    >
+      <div class="cart-modal-content">
+        <!-- 空购物车状态 -->
+        <div v-if="isEmpty" class="empty-cart">
+          <a-empty description="购物车为空">
+            <template #image>
+              <a-icon type="shopping-cart" style="font-size: 64px; color: #d9d9d9" />
+            </template>
+            <a-button type="primary" @click="handleCancel"> 关闭 </a-button>
+          </a-empty>
+        </div>
 
-      <!-- 购物车商品列表 -->
-      <div v-else>
-        <!-- 商品列表表格 -->
-        <a-table
-          :columns="columns"
-          :dataSource="items"
-          :pagination="false"
-          :scroll="{ y: 400 }"
-          rowKey="id"
-          class="cart-table"
-        >
-          <!-- 商品信息列 -->
-          <template slot="product" slot-scope="text, record">
-            <div class="product-info">
-              <!-- <div class="product-image">
+        <!-- 购物车商品列表 -->
+        <div v-else>
+          <!-- 商品列表表格 -->
+          <a-table
+            :columns="columns"
+            :dataSource="items"
+            :pagination="false"
+            :scroll="{ y: 400 }"
+            rowKey="id"
+            class="cart-table"
+          >
+            <!-- 商品信息列 -->
+            <template slot="product" slot-scope="text, record">
+              <div class="product-info">
+                <!-- <div class="product-image">
                 <img v-if="record.image" :src="getImgView(record.image)" :alt="record.name" @error="handleImageError" />
                 <div v-else class="no-image">
                   <a-icon type="picture" />
                 </div>
               </div> -->
-              <div class="product-image-wrapper">
-                <div class="product-image">
-                  <img
-                    v-if="record.image"
-                    @click.stop.prevent="preview(record)"
-                    :src="getImgView(record.image)"
-                    :alt="record.name"
-                    @error="handleImageError"
-                    class="product-img"
-                  />
-                  <div v-else class="no-image">
-                    <a-icon type="picture" />
+                <div class="product-image-wrapper">
+                  <div class="product-image">
+                    <img
+                      v-if="record.image"
+                      @click.stop.prevent="preview(record)"
+                      :src="getImgView(record.image)"
+                      :alt="record.name"
+                      @error="handleImageError"
+                      class="product-img"
+                    />
+                    <div v-else class="no-image">
+                      <a-icon type="picture" />
+                    </div>
                   </div>
                 </div>
-              </div>
-              <div class="product-details">
-                <div class="product-name" :title="record.ljbj.name">
+                <div class="product-details">
+                  <!-- <div class="product-name" :title="record.ljbj.name">
                   {{ record.ljbj.name }}
-                </div>
-                <div class="product-specs">
-                  <div v-if="record.ljbj.bmcl_dictText" class="spec-item">
-                    <span class="spec-label">表面处理:</span>
-                    <span class="spec-value">{{ record.ljbj.bmcl_dictText }}</span>
+                </div> -->
+                  <!-- <div class="product-name" :title="record.ljbj.title">
+                  {{ record.ljbj.title }}
+                </div> -->
+                  <div class="product-name" :title="record.ljbj.title" style="margin-bottom: 0">
+                    零件名称:{{ record.ljbj.title }}
                   </div>
-                  <div v-if="record.ljbj.cl_dictText" class="spec-item">
-                    <span class="spec-label">材料:</span>
-                    <span class="spec-value">{{ record.ljbj.cl_dictText }}</span>
-                  </div>
+                  <div class="product-name" :title="record.ljbj.idCode">试制号:{{ record.ljbj.idCode }}</div>
+                  <!-- <div class="product-name" :title="record.ljbj.idCode">
+                  {{ record.ljbj.idCode }}
+                </div> -->
+                  <div class="product-specs">
+                    <div v-if="record.ljbj.bmcl_dictText" class="spec-item">
+                      <span class="spec-label">表面处理:</span>
+                      <span class="spec-value">{{ record.ljbj.bmcl_dictText }}</span>
+                    </div>
+                    <div v-if="record.ljbj.cl_dictText" class="spec-item">
+                      <span class="spec-label">材料:</span>
+                      <span class="spec-value">{{ record.ljbj.cl_dictText }}</span>
+                    </div>
 
-                  <div v-if="record.ljbj.rcl_dictText" class="spec-item">
-                    <span class="spec-label">热处理:</span>
-                    <span class="spec-value">{{ record.ljbj.rcl_dictText }}</span>
-                  </div>
-                  <div v-if="record.ljbj.jd_dictText" class="spec-item">
-                    <span class="spec-label">精度:</span>
-                    <span class="spec-value">{{ record.ljbj.jd_dictText }}</span>
-                  </div>
-                  <div v-if="record.ljbj.bmccd_dictText" class="spec-item">
-                    <span class="spec-label">表面粗糙度:</span>
-                    <span class="spec-value">{{ record.ljbj.bmccd_dictText }}</span>
-                  </div>
-                  <div v-if="record.ljbj.bz" class="spec-item">
-                    <span class="spec-label">备注:</span>
-                    <span class="spec-value">{{ record.ljbj.bz }}</span>
-                  </div>
-                  <div v-if="record.ljbj.zzJg" class="spec-item">
-                    <span class="spec-label">单价（￥）:</span>
-                    <span class="spec-value">{{ record.ljbj.zzJg }}</span>
+                    <div v-if="record.ljbj.rcl_dictText" class="spec-item">
+                      <span class="spec-label">热处理:</span>
+                      <span class="spec-value">{{ record.ljbj.rcl_dictText }}</span>
+                    </div>
+                    <div v-if="record.ljbj.jd_dictText" class="spec-item">
+                      <span class="spec-label">精度:</span>
+                      <span class="spec-value">{{ record.ljbj.jd_dictText }}</span>
+                    </div>
+                    <div v-if="record.ljbj.bmccd_dictText" class="spec-item">
+                      <span class="spec-label">表面粗糙度:</span>
+                      <span class="spec-value">{{ record.ljbj.bmccd_dictText }}</span>
+                    </div>
+                    <div v-if="record.ljbj.bz" class="spec-item">
+                      <span class="spec-label">备注:</span>
+                      <span class="spec-value">{{ record.ljbj.bz }}</span>
+                    </div>
+                    <div v-if="record.ljbj.zzJg" class="spec-item">
+                      <span class="spec-label">单价（￥）:</span>
+                      <span class="spec-value">{{ record.ljbj.zzJg }}</span>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          </template>
+            </template>
 
-          <!-- 单价列 -->
-          <template slot="price" slot-scope="text, record">
-            <a-input-number
-              :disabled="Disabled"
-              :value="record.dj"
-              :min="0"
-              :max="999999"
-              :precision="2"
-              size="small"
-              @change="(value) => updatePrice(record.id, value)"
-              class="price-input"
-              :formatter="(value) => `¥ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')"
-              :parser="(value) => value.replace(/¥\s?|(,*)/g, '')"
-              placeholder="0.00"
-            />
-            <!-- @blur="(e) => handlePriceBlur(record.id, e.target.value)" -->
-          </template>
-
-          <!-- 数量列 -->
-          <template slot="quantity" slot-scope="text, record">
-            <div class="quantity-control">
-              <a-button size="small" :disabled="Disabled || record.num <= 1" @click="decreaseQuantity(record.id)">
-                <a-icon type="minus" />
-              </a-button>
+            <!-- 单价列 -->
+            <template slot="price" slot-scope="text, record">
               <a-input-number
                 :disabled="Disabled"
-                :value="record.num"
-                :min="1"
-                :max="999"
+                :value="record.dj"
+                :min="0"
+                :max="999999"
+                :precision="2"
                 size="small"
-                @change="(value) => updateQuantityByInput(record.id, value)"
-                class="quantity-input"
+                @change="(value) => updatePrice(record.id, value)"
+                class="price-input"
+                :formatter="(value) => `¥ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')"
+                :parser="(value) => value.replace(/¥\s?|(,*)/g, '')"
+                placeholder="0.00"
               />
-              <a-button :disabled="Disabled" size="small" @click="increaseQuantity(record.id)">
-                <a-icon type="plus" />
-              </a-button>
-            </div>
-          </template>
+              <!-- @blur="(e) => handlePriceBlur(record.id, e.target.value)" -->
+            </template>
 
-          <!-- 小计列 -->
-          <template slot="subtotal" slot-scope="text, record">
-            <span class="subtotal-text">¥{{ (record.dj * record.num).toFixed(2) }}</span>
-          </template>
-          <!-- 操作列 -->
-          <template slot="action" slot-scope="text, record">
-            <a-popconfirm
-              v-if="!Disabled"
-              title="确定要删除这个商品吗？"
-              @confirm="removeItem(record.id)"
-              okText="确定"
-              cancelText="取消"
-            >
-              <a-button type="link" size="small" class="remove-btn">
-                <a-icon type="delete" />
-                删除
-              </a-button>
-            </a-popconfirm>
-          </template>
-        </a-table>
+            <!-- 数量列 -->
+            <template slot="quantity" slot-scope="text, record">
+              <div class="quantity-control">
+                <a-button size="small" :disabled="Disabled || record.num <= 1" @click="decreaseQuantity(record.id)">
+                  <a-icon type="minus" />
+                </a-button>
+                <a-input-number
+                  :disabled="Disabled"
+                  :value="record.num"
+                  :min="1"
+                  :max="999"
+                  size="small"
+                  @change="(value) => updateQuantityByInput(record.id, value)"
+                  class="quantity-input"
+                />
+                <a-button :disabled="Disabled" size="small" @click="increaseQuantity(record.id)">
+                  <a-icon type="plus" />
+                </a-button>
+              </div>
+            </template>
 
-        <!-- 购物车统计信息 -->
-        <div class="cart-summary">
-          <!-- 确认供应商 -->
-          <template v-if="orderDisabled">
-            <div class="summary-info">
-              <div class="summary-item">
-                <span class="label">订单号:</span>
-                <!-- <a-select v-model="model.orderNum" showSearch :filterOption="filterOption" style="width: 120px">
+            <!-- 小计列 -->
+            <template slot="subtotal" slot-scope="text, record">
+              <span class="subtotal-text">¥{{ (record.dj * record.num).toFixed(2) }}</span>
+            </template>
+            <!-- 操作列 -->
+            <template slot="action" slot-scope="text, record">
+              <a-popconfirm
+                v-if="!Disabled"
+                title="确定要删除这个商品吗？"
+                @confirm="removeItem(record.id)"
+                okText="确定"
+                cancelText="取消"
+              >
+                <a-button type="link" size="small" class="remove-btn">
+                  <a-icon type="delete" />
+                  删除
+                </a-button>
+              </a-popconfirm>
+            </template>
+          </a-table>
+
+          <!-- 购物车统计信息 -->
+          <div class="cart-summary">
+            <!-- 确认供应商 -->
+            <template v-if="orderDisabled">
+              <div class="summary-info" style="width: 63%">
+                <div class="summary-item">
+                  <span class="label">订单号:</span>
+                  <!-- <a-select v-model="model.orderNum" showSearch :filterOption="filterOption" style="width: 120px">
                   <a-select-option :value="item.orderNum" v-for="item in erpOrderList" :key="item.orderNum">
                     {{ item.orderNum }}
                   </a-select-option>
                 </a-select> -->
-                <a-input v-model="model.orderNum" size="small" placeholder="请输入订单号" class="summary-input" />
-                <a-button type="primary" size="small" @click="handlePrintPurchaseOrder">
-                  <a-icon type="printer" />
-                  采购订单
-                </a-button>
+                  <a-input v-model="model.orderNum" size="small" placeholder="请输入订单号" class="summary-input" />
+                  <a-button type="primary" size="small" @click="handleSelectOrder">
+                    <a-icon type="unordered-list" />
+                    选择订单
+                  </a-button>
+                  <a-button type="primary" size="small" @click="handlePrintPurchaseOrder">
+                    <a-icon type="printer" />
+                    查看采购单
+                  </a-button>
+                </div>
               </div>
-            </div>
-            <div class="summary-info">
-              <div class="summary-item">
-                <span class="label">供应商:</span>
-                <a-select v-model="model.zdGys" showSearch :filterOption="filterOption" style="min-width: 200px">
-                  <a-select-option
-                    :disabled="item.disabled"
-                    :value="item.id"
-                    v-for="item in gysList"
-                    :key="item.orderNum"
-                  >
-                    {{ item.name }}
-                  </a-select-option>
-                </a-select>
-                <!-- <a-date-picker
+              <div class="summary-info" style="width: 32%">
+                <div class="summary-item">
+                  <span class="label">供应商:</span>
+                  <a-select v-model="model.zdGys" showSearch :filterOption="filterOption" style="min-width: 200px">
+                    <a-select-option
+                      :disabled="item.disabled"
+                      :value="item.id"
+                      v-for="item in gysList"
+                      :key="item.orderNum"
+                    >
+                      {{ item.name }}
+                    </a-select-option>
+                  </a-select>
+                  <!-- <a-date-picker
                   v-model="model.jfTime"
                   size="small"
                   placeholder="请选择交付时间"
@@ -194,92 +209,101 @@
                   format="YYYY-MM-DD"
                   valueFormat="YYYY-MM-DD"
                 /> -->
+                </div>
               </div>
-            </div>
-          </template>
-          <template v-else>
+            </template>
+            <template v-else>
+              <div class="summary-info">
+                <div class="summary-item">
+                  <span class="label">订单号:</span>
+                  <a-input disabled v-model="model.orderNum" size="small" placeholder="" class="summary-input" />
+                </div>
+              </div>
+            </template>
             <div class="summary-info">
               <div class="summary-item">
-                <span class="label">订单号:</span>
-                <a-input disabled v-model="model.orderNum" size="small" placeholder="" class="summary-input" />
+                <span class="label">交付时间:</span>
+                <a-date-picker
+                  :disabled="Disabled"
+                  v-model="model.jfTime"
+                  size="small"
+                  placeholder="请选择交付时间"
+                  class="summary-input"
+                  :showTime="true"
+                  format="YYYY-MM-DD"
+                  valueFormat="YYYY-MM-DD"
+                />
               </div>
             </div>
-          </template>
-          <div class="summary-info">
-            <div class="summary-item">
-              <span class="label">交付时间:</span>
-              <a-date-picker
-                :disabled="Disabled"
-                v-model="model.jfTime"
-                size="small"
-                placeholder="请选择交付时间"
-                class="summary-input"
-                :showTime="true"
-                format="YYYY-MM-DD"
-                valueFormat="YYYY-MM-DD"
-              />
+
+            <div class="summary-info">
+              <div class="summary-item">
+                <span class="label">备注:</span>
+                <a-textarea
+                  :disabled="Disabled"
+                  v-model="model.bz"
+                  size="small"
+                  placeholder="请输入备注信息"
+                  class="summary-textarea"
+                  :rows="2"
+                  :maxLength="200"
+                />
+              </div>
+            </div>
+            <div class="summary-info">
+              <div class="summary-item">
+                <span class="label">商品总数:</span>
+                <span class="value">{{ totalCount }} 件</span>
+              </div>
+              <div class="summary-item total">
+                <span class="label">总计:</span>
+                <span class="value">¥{{ totalPrice.toFixed(2) }}</span>
+              </div>
             </div>
           </div>
 
-          <div class="summary-info">
-            <div class="summary-item">
-              <span class="label">备注:</span>
-              <a-textarea
-                :disabled="Disabled"
-                v-model="model.bz"
-                size="small"
-                placeholder="请输入备注信息"
-                class="summary-textarea"
-                :rows="2"
-                :maxLength="200"
-              />
-            </div>
-          </div>
-          <div class="summary-info">
-            <div class="summary-item">
-              <span class="label">商品总数:</span>
-              <span class="value">{{ totalCount }} 件</span>
-            </div>
-            <div class="summary-item total">
-              <span class="label">总计:</span>
-              <span class="value">¥{{ totalPrice.toFixed(2) }}</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- 底部操作按钮 -->
-        <div class="cart-footer">
-          <div class="footer-left">
-            <!-- <a-popconfirm title="确定要清空购物车吗？" @confirm="handleClearCart" okText="确定" cancelText="取消">
+          <!-- 底部操作按钮 -->
+          <div class="cart-footer">
+            <div class="footer-left">
+              <!-- <a-popconfirm title="确定要清空购物车吗？" @confirm="handleClearCart" okText="确定" cancelText="取消">
               <a-button>
                 <a-icon type="delete" />
                 清空购物车
               </a-button>
             </a-popconfirm> -->
-          </div>
-          <div class="footer-right">
-            <a-button @click="handleCancel" style="margin-right: 8px"> 关闭 </a-button>
-            <a-button v-if="!Disabled" type="primary" @click="handleSubmit" :loading="submitting" :disabled="isEmpty">
-              <!-- <a-icon type="check" /> -->
-              编辑订单
-            </a-button>
-            <template v-if="orderDisabled">
-              <a-button type="primary" @click="handleSubmit" :loading="submitting" :disabled="isEmpty">
-                提交订单
+            </div>
+            <div class="footer-right">
+              <a-button @click="handleCancel" style="margin-right: 8px"> 关闭 </a-button>
+              <a-button v-if="!Disabled" type="primary" @click="handleSubmit" :loading="submitting" :disabled="isEmpty">
+                <!-- <a-icon type="check" /> -->
+                编辑订单
               </a-button>
-            </template>
+              <template v-if="orderDisabled">
+                <a-button type="primary" @click="handleSubmit" :loading="submitting" :disabled="!model.zdGys">
+                  提交订单
+                </a-button>
+              </template>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </a-modal>
 
     <!-- 采购订单打印组件 -->
-    <purchase-order-print
-      :visible.sync="printModalVisible"
-      :orderData="printOrderData"
-      :supplierName="getSupplierName()"
-    />
-  </a-modal>
+    <purchase-order-print :visible.sync="printModalVisible" :orderData="printOrderData" />
+
+    <!-- 选择弹框 -->
+    <a-modal
+      title="选择订单"
+      width="90vw"
+      :zIndex="1002"
+      :visible="dialogVisible"
+      @cancel="handleOrderCancel"
+      @ok="handleOrderOk"
+    >
+      <ErpOrderList v-if="dialogVisible" :Reuse="true" ref="erpOrderListRef" />
+    </a-modal>
+  </div>
 </template>
 
 <script>
@@ -287,11 +311,13 @@ import { mapState, mapGetters, mapActions } from 'vuex'
 import { submitOrder, editOrder, confirmGys } from '@/api/cart'
 import { deleteAction, getAction, downFile, getFileAccessHttpUrl } from '@/api/manage'
 import PurchaseOrderPrint from './PurchaseOrderPrint.vue'
+import ErpOrderList from '@/components/erpList/ErpOrderList.vue'
 
 export default {
   name: 'CartModal',
   components: {
     PurchaseOrderPrint,
+    ErpOrderList,
   },
   props: {
     Disabled: {
@@ -302,6 +328,7 @@ export default {
   data() {
     return {
       visible: false,
+      dialogVisible: false,
       orderDisabled: false,
       submitting: false,
       orderNum: '', // 订单号
@@ -406,6 +433,7 @@ export default {
                   .filter((item) => item.includes('.png') || item.includes('.jpg'))[0]
                 item.ljbj.threeDFile = item.ljbj.files
                 item.ljbj.mc = image
+                this.filterData(item.ljbj)
                 return {
                   ...item,
                   image,
@@ -433,6 +461,25 @@ export default {
       //   }
       // })
       this.visible = true
+    },
+    // 数据处理
+    filterData(item) {
+      if (item.sbJson) {
+        const tuzhi = this.showTooltip(null, item)
+        if (tuzhi && tuzhi.idCode) {
+          item.idCode = tuzhi.idCode
+        } else {
+          item.idCode = ''
+        }
+      }
+    },
+    showTooltip(event, record) {
+      try {
+        const obj = JSON.parse(record.sbJson)
+        return obj.tuZhi
+      } catch (error) {
+        console.error('解析AI数据失败:', error)
+      }
     },
     // 获取供应商列表
     getGysList(gysId) {
@@ -648,23 +695,49 @@ export default {
       event.target.style.display = 'none'
       event.target.parentNode.innerHTML = '<div class="no-image"><i class="anticon anticon-picture"></i></div>'
     },
-
+    // handleCancel(e) {
+    //   console.log('dialogVisible cancel button')
+    //   this.dialogVisible = false
+    // },
+    handleOrderOk() {
+      const keys = this.$refs.erpOrderListRef.selectedRowKeys
+      const Rows = this.$refs.erpOrderListRef.selectionRows
+      if (keys.length) {
+        this.model.orderNum = Rows[0].cgdh
+        this.getErpOrderInfo(this.model.orderNum)
+      } else {
+        this.$message.warning('请选择一条订单')
+        return
+      }
+      this.dialogVisible = false
+    },
+    getErpOrderInfo(orderNum) {
+      getAction('/order/ztOrder/getErpOrderInfo', { orderNum }).then((res) => {
+        if (res.success) {
+          this.printOrderData = res.result
+          console.log('erpOrderInfo', this.printOrderData)
+        } else {
+          this.$message.error(res.message)
+        }
+      })
+    },
+    handleOrderCancel() {
+      this.dialogVisible = false
+    },
+    // 选择订单
+    handleSelectOrder() {
+      this.dialogVisible = true
+      this.$nextTick(() => {
+        this.$refs.erpOrderListRef.selectedRowKeys = []
+        this.$refs.erpOrderListRef.selectionRows = []
+      })
+    },
     // 处理采购订单打印
     handlePrintPurchaseOrder() {
       if (!this.model.orderNum) {
         this.$message.warning('请先输入订单号')
         return
       }
-
-      // 准备打印数据
-      this.printOrderData = {
-        orderNum: this.model.orderNum,
-        jfTime: this.model.jfTime,
-        bz: this.model.bz,
-        items: this.items || [],
-        totalAmount: this.totalPrice.toFixed(2)
-      }
-
       // 显示打印预览
       this.printModalVisible = true
     },
@@ -674,7 +747,7 @@ export default {
       if (!this.model.zdGys || !this.gysList.length) {
         return ''
       }
-      const supplier = this.gysList.find(item => item.id === this.model.zdGys)
+      const supplier = this.gysList.find((item) => item.id === this.model.zdGys)
       return supplier ? supplier.name : ''
     },
   },

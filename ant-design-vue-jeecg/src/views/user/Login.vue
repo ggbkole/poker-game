@@ -308,17 +308,32 @@ export default {
 
     //登录成功
     async loginSuccess() {
-      try {
-        await getVariableList()
-      } finally {
-        this.$router.push({ path: '/dashboard/analysis' }).catch(() => {
-          console.log('登录跳转首页出错,这个错误从哪里来的')
-        })
-        this.$notification.success({
-          message: '欢迎',
-          description: `${timeFix()}，欢迎回来`,
-        })
-      }
+      getVariableList()
+      console.log('getVariableList')
+      this.$router.push({ path: '/dashboard/analysis' }).catch(() => {
+        console.log('登录跳转首页出错,这个错误从哪里来的')
+      })
+      this.$notification.success({
+        message: '欢迎',
+        description: `${timeFix()}，欢迎回来`,
+      })
+      console.log('router')
+
+      // try {
+      // } finally {
+      // }
+
+      // try {
+      //   await getVariableList()
+      // } finally {
+      //   this.$router.push({ path: '/dashboard/analysis' }).catch(() => {
+      //     console.log('登录跳转首页出错,这个错误从哪里来的')
+      //   })
+      //   this.$notification.success({
+      //     message: '欢迎',
+      //     description: `${timeFix()}，欢迎回来`,
+      //   })
+      // }
       // this.jump()
     },
     jump() {
