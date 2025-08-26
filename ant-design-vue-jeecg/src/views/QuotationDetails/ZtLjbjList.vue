@@ -9,66 +9,52 @@
     <!-- 查询区域-END -->
 
     <!-- 操作按钮区域 -->
-    <div class="table-operator" style="display: flex">
-      <div class="flex">
-        <div class="title">零件列表</div>
-        <div class="select">
-          <!-- <a-select default-value="全部状态" style="width: 120px" @change="handleChange">
-            <a-select-option :value="item.value" v-for="item in statusList" :key="item.value">
-              {{ item.title }}
-            </a-select-option>
-          </a-select> -->
-
-          <a-radio-group button-style="solid" v-model="currantType" @change="handleChange">
-            <a-radio-button :value="item.value" v-for="item in statusList" :key="item.value">
-              {{ item.title }}
-            </a-radio-button>
-          </a-radio-group>
-        </div>
-      </div>
-      <a-button @click="init" type="primary" icon="">刷新</a-button>
-
-      <!-- <a-button @click="Examine(selectionRows[0])" type="primary" icon="" :disabled="true">审核</a-button> -->
-      <!-- <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
-          <a-button type="primary" icon="download" @click="handleExportXls('零件列表')">导出</a-button>
-          <a-upload
-            name="file"
-            :showUploadList="false"
-            :multiple="false"
-            :headers="tokenHeader"
-            :action="importExcelUrl"
-            @change="handleImportExcel"
-          >
-            <a-button type="primary" icon="import">导入</a-button>
-          </a-upload> -->
-      <!-- 高级查询区域 -->
-      <!-- <j-super-query
-        :fieldList="superFieldList"
-        ref="superQueryModal"
-        @handleSuperQuery="handleSuperQuery"
-      ></j-super-query> -->
-
-      <a-dropdown v-if="selectedRowKeys.length > 0">
-        <a-menu slot="overlay">
-          <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />批量删除</a-menu-item>
-        </a-menu>
-        <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
-      </a-dropdown>
-    </div>
 
     <!-- table区域-begin -->
     <div>
-      <div class="ant-alert ant-alert-info" style="margin-bottom: 16px">
+      <!-- <div class="ant-alert ant-alert-info" style="margin-bottom: 16px">
         <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
         <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
         >项
         <a style="margin-left: 24px" @click="onClearSelected">清空</a>
+      </div> -->
+
+      <div
+        class="ant-alert ant-alert-info"
+        style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center"
+      >
+        <div class="info-left" style="display: flex; flex: 1">
+          <div class="flex">
+            <div class="title">零件列表</div>
+            <div class="select">
+              <a-radio-group button-style="solid" v-model="currantType" @change="handleChange">
+                <a-radio-button :value="item.value" v-for="item in statusList" :key="item.value">
+                  {{ item.title }}
+                </a-radio-button>
+              </a-radio-group>
+            </div>
+          </div>
+          <a-button @click="init" type="primary" icon="">刷新</a-button>
+          <a-dropdown v-if="selectedRowKeys.length > 0">
+            <a-menu slot="overlay">
+              <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />批量删除</a-menu-item>
+            </a-menu>
+            <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
+          </a-dropdown>
+          <div class="table-operator" style="display: flex"></div>
+        </div>
+        <div class="info-right">
+          <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
+          <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
+          >项
+          <a style="margin-left: 24px" @click="onClearSelected">清空</a>
+        </div>
       </div>
       <!-- dataSource -->
       <a-table
         ref="table"
         size="middle"
-        :scroll="{ x: true }"
+        :scroll="{ x: true, y: tableHeight }"
         rowKey="id"
         :columns="columns"
         :dataSource="dataSource"
@@ -567,6 +553,7 @@ export default {
       statusList: [],
       currantType: '',
       currentAiData: {},
+      tableHeight: 400, //
     }
   },
   created() {
@@ -589,7 +576,25 @@ export default {
       deep: true,
     },
   },
+  mounted() {
+    this.calculateTableHeight()
+    window.addEventListener('resize', this.calculateTableHeight)
+  },
+  beforeDestroy() {
+    window.removeEventListener('resize', this.calculateTableHeight)
+  },
   methods: {
+    calculateTableHeight() {
+      // 计算可用高度：窗口高度 - 头部 - 查询区域 - 操作按钮 - 分页器 - 其他边距
+      const windowHeight = window.innerHeight
+      // const headerHeight = 64 // 根据实际头部高度调整
+      // const searchHeight = 80 // 查询区域高度
+      // const operatorHeight = 60 // 操作按钮区域高度
+      // const paginationHeight = 60 // 分页器高度
+      // const margin = 40 // 其他边距
+      // this.tableHeight = windowHeight - 52 - 59 - 93 - 12 - 24 - 112 - 24 - 52 - 46 - 48 - 56 - 17
+      this.tableHeight = windowHeight - 52 - 59 - 93 - 12 - 24 - 112 - 24 - 52 - 46 - 30
+    },
     init() {
       const ztbjId = window.localStorage.getItem('zttlBjdId')
       if (ztbjId) {
@@ -820,6 +825,12 @@ export default {
 </script>
 <style scoped lange="less">
 @import '~@assets/less/common.less';
+.zt-ljbj-list {
+  /* height: calc(100vh - 52px - 59px - 93px - 12px); */
+  /* height: calc(100vh - 52px - 59px - 93px - 12px - 24px - 112px - 24px); */
+  /* height: calc(100vh - 52px - 59px - 93px - 12px - 24px - 112px - 24px); */
+  /* overflow: auto; */
+}
 .flex {
   display: flex;
   align-items: center;
@@ -834,7 +845,7 @@ export default {
 }
 .select {
   margin-right: 10px;
-  margin-bottom: 10px;
+  /* margin-bottom: 10px; */
   display: flex;
   gap: 10px;
 }

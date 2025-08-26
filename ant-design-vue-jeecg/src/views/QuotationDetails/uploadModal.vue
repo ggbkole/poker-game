@@ -155,7 +155,7 @@ export default {
     ...mapState('uploadState', ['fileList', 'progressValue', 'fileIsShow', 'errorMessages', 'itemId']),
     total() {
       const totalList = this.fileList.filter((item) => !(item.status === 2 && item.stop))
-      console.log('totalList',totalList)
+      console.log('totalList', totalList)
       const value = totalList.filter((item) => item.status === 5).length
       const total = value / totalList.length
       if (isFinite(total)) {
@@ -286,6 +286,7 @@ export default {
       this.openModal(false)
     },
     openModal2() {
+      this.$bus.$emit('getNewData')
       this.openModal(true)
     },
     getProgressColor(percent) {

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <a-card style="border: none">
+    <a-card style="border: none" class="home_box">
       <a-spin :spinning="spinning">
         <div class="QuotationDetails">
           <div class="quotation-info">
@@ -371,37 +371,41 @@ export default {
         this.openModal(false)
       }
     })
+    this.$bus.$on('getNewData', () => {
+      console.log('getNewData')
+      this.getZttlBjdId()
+    })
     // 20秒检查一次
-    this.timer = setInterval(() => {
-      console.log('this.zipFileList', this.zipFileList)
-      if (this.zipFileList.length > 0) {
-        // 判断有没有超时识别
-        const arr = this.zipFileList.forEach((item) => {
-          const threeMinutes = 3 * 60 * 1000
-          // const threeMinutes = 10 * 1000
-          if (item.status === 1) {
-            if (Math.abs(item.timestamp - new Date().getTime()) > threeMinutes) {
-              item.status = 5
-              console.log('超过三分钟了！')
-              return true
-            } else {
-              console.log('还没有超过三分钟！')
-            }
-          }
-        })
-        const result = this.zipFileList.every((item) => item.status === 5)
-        if (result) {
-          // this.zipFileList = []
-          // this.updateList([]) //更新vuex数据
-          // this.openModal(false)
-          // this.initList()
-          // // this.getDetails() 停止
-          // this.endTime = 0
-          // this.startTime = 0
-        }
-        console.log('超arr', arr)
-      }
-    }, 20 * 1000)
+    // this.timer = setInterval(() => {
+    //   console.log('this.zipFileList', this.zipFileList)
+    //   if (this.zipFileList.length > 0) {
+    //     // 判断有没有超时识别
+    //     const arr = this.zipFileList.forEach((item) => {
+    //       const threeMinutes = 3 * 60 * 1000
+    //       // const threeMinutes = 10 * 1000
+    //       if (item.status === 1) {
+    //         if (Math.abs(item.timestamp - new Date().getTime()) > threeMinutes) {
+    //           item.status = 5
+    //           console.log('超过三分钟了！')
+    //           return true
+    //         } else {
+    //           console.log('还没有超过三分钟！')
+    //         }
+    //       }
+    //     })
+    //     const result = this.zipFileList.every((item) => item.status === 5)
+    //     if (result) {
+    //       // this.zipFileList = []
+    //       // this.updateList([]) //更新vuex数据
+    //       // this.openModal(false)
+    //       // this.initList()
+    //       // // this.getDetails() 停止
+    //       // this.endTime = 0
+    //       // this.startTime = 0
+    //     }
+    //     console.log('超arr', arr)
+    //   }
+    // }, 20 * 1000)
   },
   destroyed: function () {
     // 在组件卸载前清除定时器
@@ -414,6 +418,7 @@ export default {
     // 离开页面生命周期函数
     this.websocketOnclose()
     this.$bus.$off('event-upload')
+    this.$bus.$off('getNewData')
   },
   methods: {
     ...mapActions('uploadState', ['updateList', 'openModal', 'addErrorMessage', 'clearErrorMessages', 'setItemid']),
@@ -1016,6 +1021,9 @@ export default {
 </script>
 
 <style scoped>
+.home_box {
+  height: calc(100vh - 52px - 59px - 34px);
+}
 .QuotationDetails {
   height: 100%;
   width: 100%;
