@@ -128,6 +128,7 @@
 
 <script>
 import '@/assets/less/TableExpand.less'
+import { SuperQuery } from '@/utils/superQueryUtil'
 import { mixinDevice } from '@/utils/mixin'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 import ZtKhBjModal from './modules/ZtKhBjModal'
@@ -160,6 +161,11 @@ export default {
           title: '单号',
           align: 'center',
           dataIndex: 'dh',
+        },
+        {
+          title: '状态',
+          align: 'center',
+          dataIndex: 'state_dictText',
         },
         {
           title: '客户信息',
@@ -209,13 +215,19 @@ export default {
     }
   },
   created() {
-    this.queryParam.state = '0'
+    // this.queryParam.state = '0'
+    let str = SuperQuery.getSuperQuery(
+      SuperQuery.QueryType.and, //  查询类型 下发所有都满足and  下发任何一条满足 OR
+      SuperQuery.queryItem('state', '2', SuperQuery.FieldType.String, SuperQuery.FieldRule.不等于)
+    )
+    this.url.list = `/ZtKhBj/ztKhBj/list?${str}`
+    console.log('str', str)
     this.loadData()
     this.getSuperFieldList()
   },
   activated() {
     console.log('activated')
-    this.queryParam.state = '0'
+    // this.queryParam.state = '0'
     this.loadData()
   },
   computed: {
@@ -301,6 +313,7 @@ export default {
       let fieldList = []
       fieldList.push({ type: 'string', value: 'dh', text: '单号', dictCode: '' })
       fieldList.push({ type: 'string', value: 'kh', text: '客户信息', dictCode: '' })
+      // fieldList.push({ type: 'state', value: 'state', text: '状态', dictCode: 'bjzbzt' })
       this.superFieldList = fieldList
     },
   },

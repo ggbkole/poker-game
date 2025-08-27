@@ -2,7 +2,7 @@
   <a-modal
     :visible="visible"
     title="采购订单打印预览"
-    :width="1200"
+    :width="794"
     :zIndex="1500"
     :footer="null"
     @cancel="handleCancel"
@@ -15,11 +15,21 @@
         <a-icon type="printer" />
         打印
       </a-button>
-      <a-button @click="handleCancel" style="margin-left: 8px"> 关闭 </a-button>
+
+      <a-button v-if="downloadZip" @click="downZip(orderData)" type="primary" size="large" style="margin-left: 8px">
+        <a-icon type="download" />
+        下载图纸及采购订单
+      </a-button>
+
+      <a-button v-else @click="exportPDF" type="primary" size="large" style="margin-left: 8px">
+        <a-icon type="download" />
+        下载PDF
+      </a-button>
+      <!-- <a-button @click="handleCancel" style="margin-left: 8px"> 关闭 </a-button> -->
     </div>
 
     <!-- 打印内容 -->
-    <div id="purchaseOrderContent" class="purchase-order-content">
+    <div id="purchaseOrderContent" ref="purchaseOrderContent" class="purchase-order-content">
       <!-- 公司头部信息 -->
       <div class="company-header">
         <div class="company-logo">
@@ -62,7 +72,8 @@
           </div>
           <div class="info-item wide">
             <span class="label">收货机构:</span>
-            <span class="value">深圳市龙华区五和大道308号侨安科技园C栋</span>
+            <span class="value">{{ orderData.shjg || '' }}</span>
+            <!-- <span class="value">深圳市龙华区五和大道308号侨安科技园C栋</span> -->
           </div>
         </div>
         <div class="info-row">
@@ -223,7 +234,8 @@
               <!-- <div class="signature-line"></div> -->
             </div>
             <div class="signature-item">
-              <span class="signature-label">审核:</span>
+              <span class="signature-label" style="margin-right: 60px">审核:</span>
+              <img src="@/assets/order/chapter.png" alt="" />
               <!-- <div class="signature-line"></div> -->
             </div>
           </div>
@@ -242,6 +254,14 @@
 </template>
 
 <script>
+// import html2pdf from 'html2pdf.js'
+import html2canvas from 'html2canvas'
+import jsPDF from 'jspdf'
+import html2pdf from 'html2pdf.js'
+import { getAction } from '@/api/manage'
+import { JeecgListMixin } from '@/mixins/JeecgListMixin'
+import JSZip from 'jszip'
+
 export default {
   name: 'PurchaseOrderPrint',
   props: {
@@ -253,6 +273,16 @@ export default {
       type: Object,
       default: () => ({}),
     },
+    downloadZip: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  mixins: [JeecgListMixin],
+  data() {
+    return {
+      disableMixinCreated: true,
+    }
   },
   computed: {
     // totalAmount() {
@@ -277,6 +307,145 @@ export default {
     },
   },
   methods: {
+    async downZip(record) {
+      console.log('downZip', record)
+      try {
+        this.$message.loading('正在准备下载文件...', 0)
+
+        const res = await getAction('/order/ztOrder/getInfoById', { id: this.orderData.mainId })
+        if (res.success && res.result) {
+          console.log('res.result', res.result)
+          const list = res.result.ztOrderGoodsList
+          if (list && list.length > 0) {
+            const files = []
+
+            // 收集所有需要下载的文件
+            for (let i = 0; i < list.length; i++) {
+              const item = list[i]
+              const ljbj = item.ljbj
+              const folderName = item.ljbj.title || `零件${i + 1}` // 使用零件名字段作为文件夹名
+
+              // 处理图纸文件
+              if (ljbj.tuzFile) {
+                const tuzFiles = [ljbj.tuzFile.split(',')[0]]
+                tuzFiles.forEach((file, index) => {
+                  if (file.trim()) {
+                    files.push({
+                      url: this.getImgView(file.trim()),
+                      name: `${folderName}/图纸${index + 1}_${this.getFileName(file.trim())}`,
+                      type: 'image',
+                    })
+                  }
+                })
+              }
+
+              // 处理3D文件
+              if (ljbj.files) {
+                const threeDFiles = [ljbj.files.split(',')[0]]
+                threeDFiles.forEach((file, index) => {
+                  if (file.trim()) {
+                    files.push({
+                      url: this.getImgView(file.trim()),
+                      name: `${folderName}/3D文件${index + 1}_${this.getFileName(file.trim())}`,
+                      type: '3d',
+                    })
+                  }
+                })
+              }
+            }
+
+            console.log('准备下载的文件:', files)
+
+            if (files.length > 0) {
+              await this.createAndDownloadZip(files, `${record.orderNum || '零件图纸'}.zip`)
+            } else {
+              this.$message.warning('没有找到可下载的文件')
+            }
+          } else {
+            this.$message.warning('订单中没有零件信息')
+          }
+        } else {
+          this.$message.error('获取订单信息失败')
+        }
+      } catch (error) {
+        console.error('下载失败:', error)
+        this.$message.error('下载失败，请重试')
+      } finally {
+        this.$message.destroy()
+      }
+    },
+    // 创建并下载zip文件
+    async createAndDownloadZip(files, zipFileName) {
+      const zip = new JSZip()
+      let successCount = 0
+      let failCount = 0
+
+      // 添加文件到zip
+      for (const file of files) {
+        try {
+          const fileData = await this.downloadFileAsBlob(file.url)
+          zip.file(file.name, fileData)
+          successCount++
+        } catch (error) {
+          console.error(`下载文件失败: ${file.name}`, error)
+          failCount++
+        }
+      }
+      const pdfBlob = await this.exportPDF(false)
+      zip.file('采购订单.pdf', pdfBlob)
+
+      if (successCount === 0) {
+        this.$message.error('所有文件下载失败')
+        return
+      }
+
+      if (failCount > 0) {
+        this.$message.warning(`${failCount} 个文件下载失败，将下载其余 ${successCount} 个文件`)
+      }
+
+      // 生成zip文件
+      const zipBlob = await zip.generateAsync({
+        type: 'blob',
+        compression: 'DEFLATE',
+        compressionOptions: {
+          level: 6,
+        },
+      })
+
+      // 下载zip文件
+      this.downloadBlob(zipBlob, zipFileName)
+      this.$message.success(`成功下载 ${successCount} 个文件`)
+    },
+    exportPDF(save = true) {
+      const content = this.$refs.purchaseOrderContent
+      if (!content) {
+        console.error('未找到要导出的DOM节点')
+        return
+      }
+      const opt = {
+        margin: 10, // 边距
+        filename: 'myDocument.pdf', // 文件名
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true }, // 提高清晰度
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      }
+      if (save) {
+        html2pdf().set(opt).from(content).save()
+        return
+      }
+      return new Promise((resolve, reject) => {
+        html2pdf()
+          .set(opt)
+          .from(content)
+          .outputPdf('blob')
+          .then((blob) => {
+            resolve(blob)
+          })
+          .catch((error) => {
+            reject(error)
+          })
+      })
+    },
     handleCancel() {
       this.$emit('update:visible', false)
     },
@@ -285,15 +454,37 @@ export default {
       const date = new Date(dateStr)
       return date.toISOString().split('T')[0]
     },
-    // getSpecification(item) {
-    //   if (!item.ljbj) return ''
-    //   const specs = []
-    //   if (item.ljbj.bmcl_dictText) specs.push(`表面处理:${item.ljbj.bmcl_dictText}`)
-    //   if (item.ljbj.cl_dictText) specs.push(`材料:${item.ljbj.cl_dictText}`)
-    //   if (item.ljbj.rcl_dictText) specs.push(`热处理:${item.ljbj.rcl_dictText}`)
-    //   if (item.ljbj.jd_dictText) specs.push(`精度:${item.ljbj.jd_dictText}`)
-    //   return specs.join(' / ')
-    // },
+    // 从文件路径获取文件名
+    getFileName(filePath) {
+      if (!filePath) return 'unknown'
+      const parts = filePath.split('/')
+      return parts[parts.length - 1] || 'unknown'
+    },
+    // 从URL下载文件为Blob
+    async downloadFileAsBlob(url) {
+      const response = await fetch(url, {
+        method: 'GET',
+        // headers: {
+        //   'Authorization': this.$store.getters.token ? `Bearer ${this.$store.getters.token}` : ''
+        // }
+      })
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`)
+      }
+      return await response.blob()
+    },
+    // 下载Blob文件
+    downloadBlob(blob, fileName) {
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.style.display = 'none'
+      link.href = url
+      link.setAttribute('download', fileName)
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(url)
+    },
   },
 }
 </script>
@@ -614,6 +805,7 @@ export default {
         justify-content: space-around;
       }
       .signature-item {
+        position: relative;
         display: flex;
         align-items: center;
         margin-bottom: 15px;

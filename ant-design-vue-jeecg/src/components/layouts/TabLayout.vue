@@ -24,7 +24,8 @@
         <span slot="tab" :pagekey="page.fullPath">{{ page.meta.title }}</span>
       </a-tab-pane>
     </a-tabs>
-    <div style="margin: 12px 12px 0">
+    <!-- <div style="margin: 12px 12px 0;border:1px solid #ccc;height:80vh;overflow-y: auto;"> -->
+    <div style="margin: 12px 12px 0;height:86vh;overflow-y: auto;">
       <!-- 11111111111111111111111111111111 -->
       <!-- update-begin-author:taoyan date:20201221 for:此处删掉transition标签 不知道为什么加上后 页面路由切换的时候即1及菜单切到2及菜单的时候 两个菜单页面会同时出现300-500秒左右 -->
       <keep-alive v-if="multipage">

@@ -34,7 +34,15 @@
         <div class="info-left" style="display: flex; flex: 1">
           <j-input style="width: 20%; margin-right: 10px" placeholder="模糊查询" v-model="queryParam.cgdh"></j-input>
           <a-button type="primary" @click="loadData(1)">查询</a-button>
-          <a-button style="margin-left: 8px" @click="searchReset">重置</a-button>
+          <a-button style="margin-left: 8px; margin-right: 10px" @click="searchReset">重置</a-button>
+
+          <a-radio-group default-value="7" v-model="currentDate" button-style="solid" @change="handleChange">
+            <a-radio-button value="全部">全部</a-radio-button>
+            <a-radio-button value="7">最近七天</a-radio-button>
+            <a-radio-button value="15">最近半月</a-radio-button>
+            <a-radio-button value="30">最近一月</a-radio-button>
+            <a-radio-button value="90">最近三月</a-radio-button>
+          </a-radio-group>
         </div>
         <!-- <div class="info-right">
           <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
@@ -97,7 +105,7 @@ import { mixinDevice } from '@/utils/mixin'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 import { deleteAction, getAction, downFile, getFileAccessHttpUrl } from '@/api/manage'
 import PurchaseOrderPrint from '@/views/OrderList/modules/PurchaseOrderPrint.vue'
-console.log('PurchaseOrderPrint', PurchaseOrderPrint)
+import * as dayjs from 'dayjs'
 
 export default {
   name: 'ErpOrderList',
@@ -114,10 +122,14 @@ export default {
   data() {
     return {
       description: 'erp订单表管理页面',
-      disableMixinCreated:true,
+      disableMixinCreated: false,
       printModalVisible: false,
       printOrderData: {},
       erpOrderInfo: {},
+      currentDate: '7',
+      queryParam: {
+        ddDate: this.getDaysAgo(7), // 默认七天
+      },
       // 表头
       columnsDefault: [
         {
@@ -250,6 +262,7 @@ export default {
   methods: {
     handlePreviewOrder(record) {
       this.getErpOrderInfo(record.cgdh)
+      this.printOrderData = {}
     },
     getErpOrderInfo(orderNum) {
       getAction('/order/ztOrder/getErpOrderInfo', { orderNum }).then((res) => {
@@ -330,6 +343,25 @@ export default {
         },
       }
     },
+    searchReset() {
+      this.queryParam = {}
+      this.currentDate = '7'
+      this.loadData(1)
+    },
+    handleChange(e) {
+      console.log('日期筛选改变:', e.target.value)
+      if (this.currentDate === '全部') {
+        this.queryParam.ddDate = ''
+        this.loadData(1)
+        return
+      }
+      this.queryParam.ddDate = this.getDaysAgo(this.currentDate)
+      // 自动触发查询
+      this.loadData(1)
+    },
+    getDaysAgo(days, format = 'YYYY-MM-DD') {
+      return dayjs().subtract(days, 'day').format(format)
+    },
     initDictConfig() {},
     getSuperFieldList() {
       let fieldList = []
@@ -355,7 +387,7 @@ export default {
 @import '~@assets/less/common.less';
 
 /* 禁用行的样式 */
-/deep/ .disabled-row{
+/deep/ .disabled-row {
   background-color: #f5f5f5 !important;
   color: #bfbfbf !important;
   cursor: not-allowed !important;

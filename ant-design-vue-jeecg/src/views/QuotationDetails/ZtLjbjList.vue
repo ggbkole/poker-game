@@ -36,9 +36,11 @@
           </div>
           <a-button @click="init" type="primary" icon="">刷新</a-button>
           <a-dropdown v-if="selectedRowKeys.length > 0">
-            <a-menu slot="overlay">
-              <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />批量删除</a-menu-item>
-            </a-menu>
+            <template v-if="!disableStatus">
+              <a-menu slot="overlay">
+                <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />批量删除</a-menu-item>
+              </a-menu>
+            </template>
             <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
           </a-dropdown>
           <div class="table-operator" style="display: flex"></div>
@@ -368,7 +370,7 @@
                 <a @click="handleDetail(record)">详情</a>
               </a-menu-item>
 
-              <a-menu-item>
+              <a-menu-item v-if="!disableStatus">
                 <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
                   <a>删除</a>
                 </a-popconfirm>
@@ -402,6 +404,12 @@ export default {
   components: {
     ZtLjbjModal,
     ZtLjbjDetails,
+  },
+  props: {
+    disableStatus: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
@@ -837,7 +845,7 @@ export default {
 }
 .title {
   padding-left: 10px;
-  margin-bottom: 10px;
+  /* margin-bottom: 10px; */
   margin-right: 10px;
   font-weight: 700;
   font-size: 16px;

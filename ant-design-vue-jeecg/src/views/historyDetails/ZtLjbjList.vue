@@ -197,6 +197,16 @@
 
         <template slot="bjxx" slot-scope="text, record">
           <div class="info" style="width: 11vw">
+              <div class="info-item">
+              <div class="info-icon"></div>
+              <span class="info-label"> 零件名称</span>
+              <j-ellipsis :value="record.title" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
+            </div>
+            <div class="info-item">
+              <div class="info-icon"></div>
+              <span class="info-label"> 试制号</span>
+              <j-ellipsis :value="record.idCode" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
+            </div>
             <div class="info-item">
               <div class="info-icon"></div>
               <span class="info-label"> 文件名</span>

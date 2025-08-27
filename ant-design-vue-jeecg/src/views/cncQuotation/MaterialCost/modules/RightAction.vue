@@ -120,7 +120,6 @@ export default {
       let getUrl =
         '/variableRescord/sysVariableRecord/list?_t=1749541304&superQueryParams=%255B%257B%2522rule%2522:%2522eq%2522,%2522type%2522:%2522string%2522,%2522dictCode%2522:%2522%2522,%2522extendOption%2522:%255B%2522Y%2522,%2522N%2522%255D,%2522val%2522:%2522mpyl%2522,%2522field%2522:%2522code%2522%257D%255D&superQueryMatchType=and&column=createTime&order=desc&field=id,,,model,type_dictText,code,json,remarks,action&pageNo=1&pageSize=10'
       getAction(getUrl).then(res => {
-        console.log('111111111', res)
         if (res.success && res.result) {
           if (res.result.records.length) {
             this.defaultForm = res.result.records[0]

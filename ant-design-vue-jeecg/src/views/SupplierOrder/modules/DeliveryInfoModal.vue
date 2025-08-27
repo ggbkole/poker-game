@@ -67,7 +67,7 @@ export default {
     show(record) {
       this.visible = true
       // this.form.id = record.id
-      this.form.partName = record.ljbj ? record.ljbj.name : '未知零件'
+      this.form.partName = record.ljbj ? record.ljbj.title : '未知零件'
       this.maxNum =  999999
       // this.form.num = record.num || 1
       this.form.num = ''

@@ -101,6 +101,7 @@
               <div class="upload upload_box">
                 <!-- 批量-- -->
                 <a-upload-dragger
+                  :disabled="disableStatus"
                   style="height: 100px"
                   name="file"
                   :accept="acceptFileTypes"
@@ -136,6 +137,7 @@
           </div>
         </div>
         <ZtLjbjList
+          :disableStatus="disableStatus"
           ref="ZtLjbjListRef"
           @dataSource="getCompData"
           @handleModelEdit="handleEdit"
@@ -146,13 +148,14 @@
 
     <!-- 3D文件编辑 / 文件预览 -->
     <PreviewFileAndEdit
+      
       ref="previewFileAndEditRef"
       :visible="visible"
       :preview="previewType"
       @close="closePreviewFile"
       @confirmClose="confirmClose"
     >
-      <OperatingArea ref="operatingAreaRef" @close="closePreviewFile" @changeTu="changeTu" @successClose="successClose">
+      <OperatingArea :disableStatus="disableStatus" ref="operatingAreaRef" @close="closePreviewFile" @changeTu="changeTu" @successClose="successClose">
       </OperatingArea>
     </PreviewFileAndEdit>
     <!-- 费用信息 -->
@@ -263,6 +266,7 @@ export default {
     return {
       description: '报价详情',
       dataList2: [],
+      disableStatus: false, // 是否派单状态
       // 从配置文件导入的常量
       SUPPORTED_FILE_TYPES,
       CASE_SENSITIVE,
@@ -692,6 +696,7 @@ export default {
           const { records } = res.result
           if (records.length) {
             this.itemInfo = records[0]
+            this.disableStatus = this.itemInfo.state === '1' ? true : false
           }
         }
         // this.itemInfo =  {}

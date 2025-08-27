@@ -143,7 +143,9 @@
               </a-row>
             </a-form-model>
             <div class="flex-center">
-              <a-button type="primary" @click="computeBj()" style="margin-bottom: 6px"> 计算价格</a-button>
+              <a-button type="primary" :disabled="disableStatus" @click="computeBj()" style="margin-bottom: 6px">
+                计算价格</a-button
+              >
               <!-- <a-button type="primary" @click="submitForm(true)" style="margin-bottom: 6px;"> 计算价格并保存</a-button> -->
             </div>
           </div>
@@ -228,21 +230,28 @@
                 </div>
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
                   <span class="cost-label">最终成交单价(元)</span>
-                  <span v-if="!isEditingPrice" class="cost-value highlight editable-price" @click="startEditPrice">
-                    {{ model.zzJg ? NumberToFixed(this.model.zzJg) : NumberToFixed(this.model.dj) }}
-                  </span>
-                  <div v-else style="display: flex; align-items: center; gap: 8px">
-                    <a-input-number
-                      v-model="model.zzJg"
-                      @blur="editDone"
-                      ref="priceInput"
-                      placeholder="最终成交价"
-                      :min="0"
-                      :step="0.1"
-                      :precision="2"
-                      style="width: 120px"
-                    />
-                  </div>
+                  <template v-if="disableStatus">
+                    <span class="cost-value highlight editable-price">
+                      {{ model.zzJg ? NumberToFixed(this.model.zzJg) : NumberToFixed(this.model.dj) }}
+                    </span>
+                  </template>
+                  <template v-else>
+                    <span v-if="!isEditingPrice" class="cost-value highlight editable-price" @click="startEditPrice">
+                      {{ model.zzJg ? NumberToFixed(this.model.zzJg) : NumberToFixed(this.model.dj) }}
+                    </span>
+                    <div v-else style="display: flex; align-items: center; gap: 8px">
+                      <a-input-number
+                        v-model="model.zzJg"
+                        @blur="editDone"
+                        ref="priceInput"
+                        placeholder="最终成交价"
+                        :min="0"
+                        :step="0.1"
+                        :precision="2"
+                        style="width: 120px"
+                      />
+                    </div>
+                  </template>
                 </div>
               </div>
               <div>
@@ -258,8 +267,8 @@
                   </span>
                 </div>
               </div>
-              <div style="display: flex; justify-content: flex-end; flex-direction: row">
-                <template v-if="visibleConfirm">
+              <div style="display: flex; justify-content: flex-end; flex-direction: row" v-if="!disableStatus">
+                 <template v-if="visibleConfirm">
                   <a-popconfirm
                     title="是否要保存价格？"
                     :visible="visibleConfirm"
@@ -341,6 +350,10 @@ export default {
         return []
       },
       required: false,
+    },
+    disableStatus: {
+      type: Boolean,
+      default: false,
     },
   },
   data() {

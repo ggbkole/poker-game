@@ -88,155 +88,216 @@
         :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange }"
         @change="handleTableChange"
       >
-        <a-table
-          slot="expandedRowRender"
-          slot-scope="text"
-          :columns="innerColumns"
-          :data-source="items"
-          class="cart-table enhanced-table"
-          :pagination="false"
-          :showHeader="true"
-        >
-          <!-- 零件信息列 -->
-          <template slot="product" slot-scope="text, record">
-            <div class="product-info">
-              <div class="product-image-wrapper">
-                <div class="product-image">
-                  <img
-                    v-if="record.image"
-                    @click.stop.prevent="preview(record.ljbj, true, true)"
-                    :src="getImgView(record.image)"
-                    :alt="record.name"
-                    @error="handleImageError"
-                    class="product-img"
-                  />
-                  <div v-else class="no-image">
-                    <a-icon type="picture" />
+        <div slot="expandedRowRender">
+          <a-table
+            :columns="innerColumns"
+            :data-source="items"
+            class="cart-table enhanced-table"
+            :pagination="false"
+            :showHeader="true"
+          >
+            <!-- 零件信息列 -->
+            <template slot="product" slot-scope="text, record">
+              <div class="product-info">
+                <div class="product-image-wrapper">
+                  <div class="product-image">
+                    <img
+                      v-if="record.image"
+                      @click.stop.prevent="preview(record.ljbj, true, true)"
+                      :src="getImgView(record.image)"
+                      :alt="record.name"
+                      @error="handleImageError"
+                      class="product-img"
+                    />
+                    <div v-else class="no-image">
+                      <a-icon type="picture" />
+                    </div>
+                  </div>
+                </div>
+                <div class="product-details">
+                  <!-- 文件名 -->
+                  <!-- <div class="product-name" :title="record.ljbj.name">
+                    <a-tooltip :title="record.ljbj.name">
+                      {{ record.ljbj.name }}
+                    </a-tooltip>
+                  </div> -->
+                  <!-- 零件名 -->
+                  <div class="product-name" :title="record.ljbj.title">
+                    <div>
+                      <a-tooltip :title="record.ljbj.title">
+                        <span style="font-size: 14px; color: #262626ad; font-weight: 500">零件名称: </span
+                        >{{ record.ljbj.title }}
+                      </a-tooltip>
+                    </div>
+                    <div>
+                      <a-tooltip :title="record.ljbj.idCode">
+                        <span style="font-size: 14px; color: #262626ad; font-weight: 500">试制号: </span
+                        >{{ record.ljbj.idCode }}
+                      </a-tooltip>
+                    </div>
+                  </div>
+                  <div class="product-specs">
+                    <div v-if="record.ljbj.bmcl_dictText" class="spec-item">
+                      <a-tag color="green" class="spec-tag">
+                        <span class="spec-label">表面处理</span>
+                        <span class="spec-value">{{ record.ljbj.bmcl_dictText }}</span>
+                      </a-tag>
+                    </div>
+                    <div v-if="record.ljbj.cl_dictText" class="spec-item">
+                      <a-tag color="blue" class="spec-tag">
+                        <span class="spec-label">材料</span>
+                        <span class="spec-value">{{ record.ljbj.cl_dictText }}</span>
+                      </a-tag>
+                    </div>
+                    <div v-if="record.ljbj.rcl_dictText" class="spec-item">
+                      <a-tag color="orange" class="spec-tag">
+                        <span class="spec-label">热处理</span>
+                        <span class="spec-value">{{ record.ljbj.rcl_dictText }}</span>
+                      </a-tag>
+                    </div>
+                    <div v-if="record.ljbj.jd_dictText" class="spec-item">
+                      <a-tag color="purple" class="spec-tag">
+                        <span class="spec-label">精度</span>
+                        <span class="spec-value">{{ record.ljbj.jd_dictText }}</span>
+                      </a-tag>
+                    </div>
+                    <div v-if="record.ljbj.bmccd_dictText" class="spec-item">
+                      <a-tag color="purple" class="spec-tag">
+                        <span class="spec-label">表面粗糙度</span>
+                        <span class="spec-value">{{ record.ljbj.bmccd_dictText }}</span>
+                      </a-tag>
+                    </div>
+                    <div v-if="record.ljbj.bz" class="spec-item">
+                      <a-tag color="purple" class="spec-tag">
+                        <span class="spec-label">备注</span>
+                        <span class="spec-value">{{ record.ljbj.bz }}</span>
+                      </a-tag>
+                    </div>
+                    <div v-if="record.ljbj.zzJg" class="spec-item price-spec">
+                      <a-tag color="red" class="spec-tag price-tag">
+                        <span class="spec-label">单价</span>
+                        <span class="spec-value">¥{{ record.ljbj.zzJg }}</span>
+                      </a-tag>
+                    </div>
                   </div>
                 </div>
               </div>
-              <div class="product-details">
-                <!-- 文件名 -->
-                <!-- <div class="product-name" :title="record.ljbj.name">
-                  <a-tooltip :title="record.ljbj.name">
-                    {{ record.ljbj.name }}
-                  </a-tooltip>
-                </div> -->
-                <!-- 零件名 -->
-                <div class="product-name" :title="record.ljbj.title">
-                  <div>
-                    <a-tooltip :title="record.ljbj.title">
-                      <span style="font-size: 14px; color: #262626ad; font-weight: 500">零件名称: </span
-                      >{{ record.ljbj.title }}
+            </template>
+
+            <!-- 单价列 -->
+            <template slot="price" slot-scope="text, record">
+              <div class="price-display">
+                <span class="price-symbol">¥</span>
+                <span class="price-amount">{{ record.dj }}</span>
+              </div>
+            </template>
+
+            <!-- 数量列 -->
+            <template slot="quantity" slot-scope="text, record">
+              <div class="quantity-display">
+                <a-badge :count="record.num" :numberStyle="{ backgroundColor: '#52c41a' }">
+                  <div class="quantity-box">
+                    <a-icon type="inbox" />
+                  </div>
+                </a-badge>
+              </div>
+            </template>
+
+            <!-- 小计列 -->
+            <template slot="subtotal" slot-scope="text, record">
+              <div class="subtotal-display">
+                <div class="subtotal-amount">
+                  <span class="currency">¥</span>
+                  <span class="amount">{{ (record.dj * record.num).toFixed(2) }}</span>
+                </div>
+                <div class="calculation-hint">{{ record.dj }} × {{ record.num }}</div>
+              </div>
+            </template>
+
+            <!-- 交付记录 -->
+            <template slot="ztGoodsJfList" slot-scope="text, record">
+              <div class="delivery-records">
+                <div v-if="!record.ztGoodsJfList || record.ztGoodsJfList.length === 0" class="no-records">
+                  暂无交付记录
+                </div>
+                <div v-else>
+                  <div v-for="(item, index) in record.ztGoodsJfList" :key="item.id" class="delivery-item">
+                    <a-tooltip :title="item.bz || ''" placement="top">
+                      <a-tag color="blue" class="delivery-tag">
+                        <div class="delivery-info">
+                          <div>交付时间: {{ item.jfTime }}</div>
+                          <div>数量: {{ item.num }}</div>
+                          <div v-if="item.bz" class="bz-text">备注: {{ item.bz }}</div>
+                        </div>
+                      </a-tag>
                     </a-tooltip>
                   </div>
-                  <div>
-                    <a-tooltip :title="record.ljbj.idCode">
-                      <span style="font-size: 14px; color: #262626ad; font-weight: 500">试制号: </span
-                      >{{ record.ljbj.idCode }}
-                    </a-tooltip>
-                  </div>
-                </div>
-                <div class="product-specs">
-                  <div v-if="record.ljbj.bmcl_dictText" class="spec-item">
-                    <a-tag color="green" class="spec-tag">
-                      <span class="spec-label">表面处理</span>
-                      <span class="spec-value">{{ record.ljbj.bmcl_dictText }}</span>
-                    </a-tag>
-                  </div>
-                  <div v-if="record.ljbj.cl_dictText" class="spec-item">
-                    <a-tag color="blue" class="spec-tag">
-                      <span class="spec-label">材料</span>
-                      <span class="spec-value">{{ record.ljbj.cl_dictText }}</span>
-                    </a-tag>
-                  </div>
-                  <div v-if="record.ljbj.rcl_dictText" class="spec-item">
-                    <a-tag color="orange" class="spec-tag">
-                      <span class="spec-label">热处理</span>
-                      <span class="spec-value">{{ record.ljbj.rcl_dictText }}</span>
-                    </a-tag>
-                  </div>
-                  <div v-if="record.ljbj.jd_dictText" class="spec-item">
-                    <a-tag color="purple" class="spec-tag">
-                      <span class="spec-label">精度</span>
-                      <span class="spec-value">{{ record.ljbj.jd_dictText }}</span>
-                    </a-tag>
-                  </div>
-                  <div v-if="record.ljbj.bmccd_dictText" class="spec-item">
-                    <a-tag color="purple" class="spec-tag">
-                      <span class="spec-label">表面粗糙度</span>
-                      <span class="spec-value">{{ record.ljbj.bmccd_dictText }}</span>
-                    </a-tag>
-                  </div>
-                  <div v-if="record.ljbj.bz" class="spec-item">
-                    <a-tag color="purple" class="spec-tag">
-                      <span class="spec-label">备注</span>
-                      <span class="spec-value">{{ record.ljbj.bz }}</span>
-                    </a-tag>
-                  </div>
-                  <div v-if="record.ljbj.zzJg" class="spec-item price-spec">
-                    <a-tag color="red" class="spec-tag price-tag">
-                      <span class="spec-label">单价</span>
-                      <span class="spec-value">¥{{ record.ljbj.zzJg }}</span>
-                    </a-tag>
-                  </div>
                 </div>
               </div>
-            </div>
-          </template>
+            </template>
+          </a-table>
 
-          <!-- 单价列 -->
-          <template slot="price" slot-scope="text, record">
-            <div class="price-display">
-              <span class="price-symbol">¥</span>
-              <span class="price-amount">{{ record.dj }}</span>
-            </div>
-          </template>
-
-          <!-- 数量列 -->
-          <template slot="quantity" slot-scope="text, record">
-            <div class="quantity-display">
-              <a-badge :count="record.num" :numberStyle="{ backgroundColor: '#52c41a' }">
-                <div class="quantity-box">
-                  <a-icon type="inbox" />
+          <!-- 统计信息 -->
+          <div class="order-summary">
+            <a-row :gutter="12" class="summary-row">
+              <a-col :span="5">
+                <div class="summary-card total-items">
+                  <div class="summary-icon">
+                    <a-icon type="inbox" />
+                  </div>
+                  <div class="summary-content">
+                    <div class="summary-label">总件数</div>
+                    <div class="summary-value">{{ totalQuantity }}</div>
+                  </div>
                 </div>
-              </a-badge>
-            </div>
-          </template>
-
-          <!-- 小计列 -->
-          <template slot="subtotal" slot-scope="text, record">
-            <div class="subtotal-display">
-              <div class="subtotal-amount">
-                <span class="currency">¥</span>
-                <span class="amount">{{ (record.dj * record.num).toFixed(2) }}</span>
-              </div>
-              <div class="calculation-hint">{{ record.dj }} × {{ record.num }}</div>
-            </div>
-          </template>
-
-          <!-- 交付记录 -->
-          <template slot="ztGoodsJfList" slot-scope="text, record">
-            <div class="delivery-records">
-              <div v-if="!record.ztGoodsJfList || record.ztGoodsJfList.length === 0" class="no-records">
-                暂无交付记录
-              </div>
-              <div v-else>
-                <div v-for="(item, index) in record.ztGoodsJfList" :key="item.id" class="delivery-item">
-                  <a-tooltip :title="item.bz || ''" placement="top">
-                    <a-tag color="blue" class="delivery-tag">
-                      <div class="delivery-info">
-                        <div>交付时间: {{ item.jfTime }}</div>
-                        <div>数量: {{ item.num }}</div>
-                        <div v-if="item.bz" class="bz-text">备注: {{ item.bz }}</div>
-                      </div>
-                    </a-tag>
-                  </a-tooltip>
+              </a-col>
+              <a-col :span="5">
+                <div class="summary-card delivered-items">
+                  <div class="summary-icon">
+                    <a-icon type="check-circle" />
+                  </div>
+                  <div class="summary-content">
+                    <div class="summary-label">已交付数量</div>
+                    <div class="summary-value">{{ totalDeliveredQuantity }}</div>
+                  </div>
                 </div>
-              </div>
-            </div>
-          </template>
-        </a-table>
+              </a-col>
+              <a-col :span="5">
+                <div class="summary-card pending-items">
+                  <div class="summary-icon">
+                    <a-icon type="clock-circle" />
+                  </div>
+                  <div class="summary-content">
+                    <div class="summary-label">未交付数量</div>
+                    <div class="summary-value">{{ totalPendingQuantity }}</div>
+                  </div>
+                </div>
+              </a-col>
+              <a-col :span="5">
+                <div class="summary-card total-price">
+                  <div class="summary-icon">
+                    <a-icon type="dollar" />
+                  </div>
+                  <div class="summary-content">
+                    <div class="summary-label">总金额</div>
+                    <div class="summary-value">¥{{ totalPrice }}</div>
+                  </div>
+                </div>
+              </a-col>
+              <a-col :span="4">
+                <div class="summary-card avg-price">
+                  <div class="summary-icon">
+                    <a-icon type="calculator" />
+                  </div>
+                  <div class="summary-content">
+                    <div class="summary-label">平均单价</div>
+                    <div class="summary-value">¥{{ averagePrice }}</div>
+                  </div>
+                </div>
+              </a-col>
+            </a-row>
+          </div>
+        </div>
         <template slot="htmlSlot" slot-scope="text">
           <div v-html="text"></div>
         </template>
@@ -490,6 +551,46 @@ export default {
     },
     username() {
       return this.$store.state.user.info.username
+    },
+    // 总件数
+    totalQuantity() {
+      if (!this.items || this.items.length === 0) return 0
+      return this.items.reduce((total, item) => {
+        return total + (parseInt(item.num) || 0)
+      }, 0)
+    },
+    // 总金额
+    totalPrice() {
+      if (!this.items || this.items.length === 0) return '0.00'
+      const total = this.items.reduce((sum, item) => {
+        const price = parseFloat(item.dj) || 0
+        const quantity = parseInt(item.num) || 0
+        return sum + price * quantity
+      }, 0)
+      return total.toFixed(2)
+    },
+    // 平均单价
+    averagePrice() {
+      if (!this.items || this.items.length === 0) return '0.00'
+      const totalAmount = parseFloat(this.totalPrice)
+      const totalQty = this.totalQuantity
+      if (totalQty === 0) return '0.00'
+      return (totalAmount / totalQty).toFixed(2)
+    },
+    // 已交付总数量
+    totalDeliveredQuantity() {
+      if (!this.items || this.items.length === 0) return 0
+      return this.items.reduce((total, item) => {
+        if (!item.ztGoodsJfList || item.ztGoodsJfList.length === 0) return total
+        const deliveredQty = item.ztGoodsJfList.reduce((sum, jfItem) => {
+          return sum + (parseInt(jfItem.num) || 0)
+        }, 0)
+        return total + deliveredQty
+      }, 0)
+    },
+    // 未交付总数量
+    totalPendingQuantity() {
+      return this.totalQuantity - this.totalDeliveredQuantity
     },
     // typeColumns() {
     //   // return this.columns
@@ -1049,5 +1150,108 @@ export default {
   white-space: normal; /* 默认即可，允许换行 */
   word-wrap: break-word; /* 长单词/长链接自动换行 */
   word-break: break-all; /* 中文/英文都可以强制断开 */
+}
+
+/* 订单统计样式 */
+.order-summary {
+  margin-top: 16px;
+  padding: 16px;
+  background: #f8f9fa;
+  border-radius: 6px;
+  border: 1px solid #e9ecef;
+
+  .summary-row {
+    margin: 0;
+  }
+
+  .summary-card {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    background: white;
+    border-radius: 6px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s ease;
+    border-left: 4px solid transparent;
+
+    &:hover {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      transform: translateY(-1px);
+    }
+
+    &.total-items {
+      border-left-color: #52c41a;
+
+      .summary-icon {
+        background: #f6ffed;
+        color: #52c41a;
+      }
+    }
+
+    &.delivered-items {
+      border-left-color: #13c2c2;
+
+      .summary-icon {
+        background: #e6fffb;
+        color: #13c2c2;
+      }
+    }
+
+    &.pending-items {
+      border-left-color: #faad14;
+
+      .summary-icon {
+        background: #fffbe6;
+        color: #faad14;
+      }
+    }
+
+    &.total-price {
+      border-left-color: #1890ff;
+
+      .summary-icon {
+        background: #e6f7ff;
+        color: #1890ff;
+      }
+    }
+
+    &.avg-price {
+      border-left-color: #fa8c16;
+
+      .summary-icon {
+        background: #fff7e6;
+        color: #fa8c16;
+      }
+    }
+
+    .summary-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 12px;
+      font-size: 18px;
+    }
+
+    .summary-content {
+      flex: 1;
+
+      .summary-label {
+        font-size: 12px;
+        color: #8c8c8c;
+        margin-bottom: 4px;
+        font-weight: 500;
+      }
+
+      .summary-value {
+        font-size: 18px;
+        font-weight: 600;
+        color: #262626;
+        line-height: 1;
+      }
+    }
+  }
 }
 </style>

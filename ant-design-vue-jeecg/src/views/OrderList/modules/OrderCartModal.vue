@@ -181,7 +181,8 @@
                     <a-icon type="unordered-list" />
                     选择订单
                   </a-button>
-                  <a-button type="primary" size="small" @click="handlePrintPurchaseOrder">
+                  <!-- <a-button type="primary" size="small" @click="handlePrintPurchaseOrder"> -->
+                  <a-button type="primary" size="small" @click="handlePrintPurchaseOrder2">
                     <a-icon type="printer" />
                     查看采购单
                   </a-button>
@@ -191,13 +192,10 @@
                 <div class="summary-item">
                   <span class="label">供应商:</span>
                   <a-select v-model="model.zdGys" showSearch :filterOption="filterOption" style="min-width: 200px">
-                    <a-select-option
-                      :disabled="item.disabled"
-                      :value="item.id"
-                      v-for="item in gysList"
-                      :key="item.orderNum"
-                    >
-                      {{ item.name }}
+                    <a-select-option v-for="item in gysList" :key="item.orderNum" :value="item.id" :label="item.name">
+                      <div :class="{ select_text: item.has }"  class="option-text">
+                        {{ item.name }}
+                      </div>
                     </a-select-option>
                   </a-select>
                   <!-- <a-date-picker
@@ -217,6 +215,10 @@
                 <div class="summary-item">
                   <span class="label">订单号:</span>
                   <a-input disabled v-model="model.orderNum" size="small" placeholder="" class="summary-input" />
+                  <a-button type="primary" size="small" :disabled="!model.orderNum" @click="handlePrintPurchaseOrder2">
+                    <a-icon type="printer" />
+                    查看采购单
+                  </a-button>
                 </div>
               </div>
             </template>
@@ -298,6 +300,7 @@
       width="90vw"
       :zIndex="1002"
       :visible="dialogVisible"
+      :destroyOnClose="false"
       @cancel="handleOrderCancel"
       @ok="handleOrderOk"
     >
@@ -424,6 +427,7 @@ export default {
               this.model.orderNum = ''
             }
             const list = res.result.ztOrderGoodsList
+            // this.getGysList(this.model.gysId)
             this.getGysList(this.model.gysId)
             if (list && list.length > 0) {
               this.items = list.map((item) => {
@@ -485,23 +489,30 @@ export default {
     getGysList(gysId) {
       const params = {
         pageNo: 1,
-        pageSize: 999,
+        pageSize: 9999,
       }
       getAction('/supplier/ztSupplier/list?column=createTime&order=desc', params).then((res) => {
-        console.log('res', res)
+        console.log('res-------------', res)
         if (res.success) {
           const list = res.result.records
-          const gysIds = gysId.split(',')
+          let gysIds
+          if (gysId) {
+            gysIds = gysId.split(',')
+          }
+          this.gysList = list
+          console.log('gysList', this.gysList)
           if (list.length > 0) {
             this.gysList = list.map((item) => {
-              const disabled = !gysIds.includes(item.id)
+              const has = gysIds.includes(item.id)
               return {
                 ...item,
-                disabled,
+                has,
               }
             })
+          } else {
+            this.gysList = []
           }
-          console.log('gysList', this.gysList)
+          // console.log('gysList', this.gysList)
         } else {
           this.gysList = []
           this.$message.error(res.message)
@@ -514,7 +525,9 @@ export default {
       // preview(record.ljbj, true, true)
     },
     filterOption(input, option) {
-      return option.componentOptions.children[0].text.toLowerCase().includes(input.toLowerCase())
+      var label =
+        (option.componentOptions && option.componentOptions.propsData && option.componentOptions.propsData.label) || ''
+      return label.toLowerCase().includes(input.toLowerCase())
     },
     handleCancel() {
       this.visible = false
@@ -711,11 +724,12 @@ export default {
       }
       this.dialogVisible = false
     },
-    getErpOrderInfo(orderNum) {
+    getErpOrderInfo(orderNum, fn) {
       getAction('/order/ztOrder/getErpOrderInfo', { orderNum }).then((res) => {
         if (res.success) {
           this.printOrderData = res.result
           console.log('erpOrderInfo', this.printOrderData)
+          fn && fn()
         } else {
           this.$message.error(res.message)
         }
@@ -740,6 +754,17 @@ export default {
       }
       // 显示打印预览
       this.printModalVisible = true
+    },
+    // 处理采购订单打印
+    handlePrintPurchaseOrder2() {
+      if (!this.model.orderNum) {
+        this.$message.warning('请先输入订单号')
+        return
+      }
+      this.getErpOrderInfo(this.model.orderNum, () => {
+        // 显示打印预览
+        this.printModalVisible = true
+      })
     },
 
     // 获取供应商名称
@@ -945,5 +970,14 @@ export default {
       }
     }
   }
+}
+.select_text {
+  color: #00a3ff;
+}
+.option-text{
+   overflow: hidden;       /* 超出隐藏 */
+  text-overflow: ellipsis;/* 省略号 */
+  white-space: nowrap;    /* 不换行 */
+  max-width: 180px;       /* 给个最大宽度 */
 }
 </style>

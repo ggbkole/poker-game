@@ -33,13 +33,13 @@
         <a-menu slot="overlay">
           <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />删除</a-menu-item>
         </a-menu>
-        <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down"/></a-button>
+        <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
       </a-dropdown>
     </div>
 
     <!-- table区域-begin -->
     <div>
-      <div class="ant-alert ant-alert-info" style="margin-bottom: 16px;">
+      <div class="ant-alert ant-alert-info" style="margin-bottom: 16px">
         <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
         <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
         >项
@@ -65,18 +65,18 @@
           <div v-html="text"></div>
         </template>
         <template slot="imgSlot" slot-scope="text, record">
-          <span v-if="!text" style="font-size: 12px;font-style: italic;">无图片</span>
+          <span v-if="!text" style="font-size: 12px; font-style: italic">无图片</span>
           <img
             v-else
             :src="getImgView(text)"
             :preview="record.id"
             height="25px"
             alt=""
-            style="max-width:80px;font-size: 12px;font-style: italic;"
+            style="max-width: 80px; font-size: 12px; font-style: italic"
           />
         </template>
         <template slot="fileSlot" slot-scope="text">
-          <span v-if="!text" style="font-size: 12px;font-style: italic;">无文件</span>
+          <span v-if="!text" style="font-size: 12px; font-style: italic">无文件</span>
           <a-button v-else :ghost="true" type="primary" icon="download" size="small" @click="downloadFile(text)">
             下载
           </a-button>
@@ -92,7 +92,7 @@
           <br />
           进度 {{ record.zdbjNum * 0.5 + record.ybjNum }} -->
           <a-progress
-            style="width: 110px;"
+            style="width: 110px"
             :percent="calculatePercentage(record.totalNum, record.zdbjNum * 0.5 + record.ybjNum)"
             size="small"
           />
@@ -103,7 +103,7 @@
 
           <a-divider type="vertical" />
           <a-dropdown>
-            <a class="ant-dropdown-link">更多 <a-icon type="down"/></a>
+            <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
             <a-menu slot="overlay">
               <!-- <a-menu-item>
                 <a @click="handleDetail(record)">详情</a>
@@ -134,7 +134,7 @@ export default {
   name: 'historyQuotationBjList',
   mixins: [JeecgListMixin, mixinDevice],
   components: {
-    ZtKhBjModal
+    ZtKhBjModal,
   },
   data() {
     return {
@@ -148,41 +148,46 @@ export default {
           key: 'rowIndex',
           width: 60,
           align: 'center',
-          customRender: function(t, r, index) {
+          customRender: function (t, r, index) {
             return parseInt(index) + 1
-          }
+          },
         },
         {
           title: '单号',
           align: 'center',
-          dataIndex: 'dh'
+          dataIndex: 'dh',
+        },
+        {
+          title: '状态',
+          align: 'center',
+          dataIndex: 'state_dictText',
         },
         {
           title: '客户信息',
           align: 'center',
-          dataIndex: 'kh_dictText'
+          dataIndex: 'kh_dictText',
         },
         {
           title: '已审核报价数量',
           align: 'center',
-          dataIndex: 'ybjNum'
+          dataIndex: 'ybjNum',
         },
         {
           title: '零件数量',
           align: 'center',
-          dataIndex: 'ljNum'
+          dataIndex: 'ljNum',
         },
         {
           title: '总费用',
           align: 'center',
-          dataIndex: 'fyTotal'
+          dataIndex: 'fyTotal',
         },
         {
           title: '进度',
           align: 'center',
           dataIndex: 'progress',
           width: 150,
-          scopedSlots: { customRender: 'progress' }
+          scopedSlots: { customRender: 'progress' },
         },
         {
           title: '操作',
@@ -190,18 +195,18 @@ export default {
           align: 'center',
           fixed: 'right',
           width: 147,
-          scopedSlots: { customRender: 'action' }
-        }
+          scopedSlots: { customRender: 'action' },
+        },
       ],
       url: {
         list: '/ZtKhBj/ztKhBj/list',
         delete: '/ZtKhBj/ztKhBj/delete',
         deleteBatch: '/ZtKhBj/ztKhBj/deleteBatch',
         exportXlsUrl: '/ZtKhBj/ztKhBj/exportXls',
-        importExcelUrl: 'ZtKhBj/ztKhBj/importExcel'
+        importExcelUrl: 'ZtKhBj/ztKhBj/importExcel',
       },
       dictOptions: {},
-      superFieldList: []
+      superFieldList: [],
     }
   },
   created() {
@@ -213,33 +218,33 @@ export default {
     console.log('activated')
   },
   computed: {
-    importExcelUrl: function() {
+    importExcelUrl: function () {
       return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
     },
     // 人工审核完成状态才能归档
-    filterDisabled: function() {
+    filterDisabled: function () {
       if (!this.selectionRows.length) return false
-      return this.selectionRows.every(item => {
+      return this.selectionRows.every((item) => {
         const value = isFinite(item.totalNum / item.ybjNum) ? item.totalNum / item.ybjNum === 1 : false
         console.log(value)
         return value
       })
-    }
+    },
   },
   methods: {
     handleArchiving() {
-      const ids = this.selectionRows.map(item => item.id)
+      const ids = this.selectionRows.map((item) => item.id)
       console.log('ids', ids)
       this.processIds(ids)
     },
     async processIds(ids) {
-      const promises = ids.map(item => {
+      const promises = ids.map((item) => {
         return getAction(`/ZtKhBj/ztKhBj/gdById?id=${item}`)
       })
       try {
         const result = await Promise.all(promises)
         console.log('Result:', result)
-        if (result.every(item => item.success)) {
+        if (result.every((item) => item.success)) {
           this.$message.success(result[0].message)
           this.loadData(0)
         } else {
@@ -266,12 +271,12 @@ export default {
     customRow(record) {
       return {
         on: {
-          dblclick: event => {
+          dblclick: (event) => {
             console.log('record', record)
             this.handleDetail(record)
             console.log('双击行:', event)
-          }
-        }
+          },
+        },
       }
     },
     handleDetail(item) {
@@ -285,8 +290,8 @@ export default {
       fieldList.push({ type: 'string', value: 'dh', text: '单号', dictCode: '' })
       fieldList.push({ type: 'string', value: 'kh', text: '客户信息', dictCode: '' })
       this.superFieldList = fieldList
-    }
-  }
+    },
+  },
 }
 </script>
 <style scoped>
