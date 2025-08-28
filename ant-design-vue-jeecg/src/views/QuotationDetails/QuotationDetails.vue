@@ -1,7 +1,7 @@
 <template>
-  <div>
-    <a-card style="border: none" class="home_box">
-      <a-spin :spinning="spinning">
+  <div class="big_box">
+    <a-card style="border: none" class="home_box" :bodyStyle="{ height: '100%' }">
+      <a-spin :spinning="spinning" class="spnning-H">
         <div class="QuotationDetails">
           <div class="quotation-info">
             <div class="quotation-left">
@@ -137,6 +137,7 @@
           </div>
         </div>
         <ZtLjbjList
+          style="height: calc(100% - 112px); overflow: auto"
           :disableStatus="disableStatus"
           ref="ZtLjbjListRef"
           @dataSource="getCompData"
@@ -148,14 +149,19 @@
 
     <!-- 3D文件编辑 / 文件预览 -->
     <PreviewFileAndEdit
-      
       ref="previewFileAndEditRef"
       :visible="visible"
       :preview="previewType"
       @close="closePreviewFile"
       @confirmClose="confirmClose"
     >
-      <OperatingArea :disableStatus="disableStatus" ref="operatingAreaRef" @close="closePreviewFile" @changeTu="changeTu" @successClose="successClose">
+      <OperatingArea
+        :disableStatus="disableStatus"
+        ref="operatingAreaRef"
+        @close="closePreviewFile"
+        @changeTu="changeTu"
+        @successClose="successClose"
+      >
       </OperatingArea>
     </PreviewFileAndEdit>
     <!-- 费用信息 -->
@@ -765,7 +771,7 @@ export default {
         }
       }
       const itemStr = window.localStorage.getItem('itemInfo')
-      console.log('itemStr', itemStr)
+      // console.log('itemStr', itemStr)
       if (itemStr) {
         // 有值，解析 JSON
         const item = JSON.parse(itemStr)
@@ -1026,11 +1032,18 @@ export default {
 </script>
 
 <style scoped>
+.big_box {
+  height: 100%;
+}
 .home_box {
-  height: calc(100vh - 52px - 59px - 34px);
+  height: 100%;
+  /* height: calc(100vh - 52px - 59px - 34px); */
+}
+.spnning-H {
+  height: 100%;
 }
 .QuotationDetails {
-  height: 100%;
+  /* height: 100%; */
   width: 100%;
   display: flex;
 }
@@ -1203,5 +1216,8 @@ export default {
   border-bottom: 1px solid transparent;
   padding-right: 6px;
   font-weight: 400;
+}
+/deep/ .home_box .ant-spin-nested-loading .ant-spin-container {
+  height: 100%;
 }
 </style>

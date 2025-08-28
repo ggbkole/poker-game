@@ -106,8 +106,9 @@
 
             <!-- 单价列 -->
             <template slot="price" slot-scope="text, record">
+                <!-- :disabled="Disabled" -->
               <a-input-number
-                :disabled="Disabled"
+                disabled
                 :value="record.dj"
                 :min="0"
                 :max="999999"

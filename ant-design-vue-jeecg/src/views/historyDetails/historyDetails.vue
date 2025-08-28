@@ -309,26 +309,26 @@ export default {
     this.initWebSocket()
     this.heartCheckFun()
     // 20秒检查一次
-    this.timer = setInterval(() => {
-      console.log('this.zipFileList', this.zipFileList)
-      if (this.zipFileList.length > 0) {
-        // 判断有没有超时识别
-        const arr = this.zipFileList.forEach(item => {
-          const threeMinutes = 3 * 60 * 1000
-          // const threeMinutes = 10 * 1000
-          if (item.status === 1) {
-            if (Math.abs(item.timestamp - new Date().getTime()) > threeMinutes) {
-              item.status = 5
-              console.log('超过三分钟了！')
-              return true
-            } else {
-              console.log('还没有超过三分钟！')
-            }
-          }
-        })
-        console.log('超arr', arr)
-      }
-    }, 20 * 1000)
+    // this.timer = setInterval(() => {
+    //   console.log('this.zipFileList', this.zipFileList)
+    //   if (this.zipFileList.length > 0) {
+    //     // 判断有没有超时识别
+    //     const arr = this.zipFileList.forEach(item => {
+    //       const threeMinutes = 3 * 60 * 1000
+    //       // const threeMinutes = 10 * 1000
+    //       if (item.status === 1) {
+    //         if (Math.abs(item.timestamp - new Date().getTime()) > threeMinutes) {
+    //           item.status = 5
+    //           console.log('超过三分钟了！')
+    //           return true
+    //         } else {
+    //           console.log('还没有超过三分钟！')
+    //         }
+    //       }
+    //     })
+    //     console.log('超arr', arr)
+    //   }
+    // }, 20 * 1000)
     // setTimeout(() => {
     //   this.visible = true
     // }, 3000)
@@ -408,21 +408,21 @@ export default {
               if (item.timer) {
                 clearInterval(item.timer)
               }
-              item.timer = setInterval(() => {
-                console.log('this', this)
-                console.log(`${item.msgId}定时器`, item)
-                console.log(++item.percent)
-                console.log('item', item.percent)
-                console.log('index', index)
-                console.log('that.zipFileList[index].percent', that.zipFileList[index].percent)
+              // item.timer = setInterval(() => {
+              //   console.log('this', this)
+              //   console.log(`${item.msgId}定时器`, item)
+              //   console.log(++item.percent)
+              //   console.log('item', item.percent)
+              //   console.log('index', index)
+              //   console.log('that.zipFileList[index].percent', that.zipFileList[index].percent)
 
-                if (item.percent < 100) {
-                  item.percent++
-                } else {
-                  clearInterval(item.timer)
-                }
-                that.zipFileList[index].percent = item.percent
-              }, 1000)
+              //   if (item.percent < 100) {
+              //     item.percent++
+              //   } else {
+              //     clearInterval(item.timer)
+              //   }
+              //   that.zipFileList[index].percent = item.percent
+              // }, 1000)
             }
           }
         })

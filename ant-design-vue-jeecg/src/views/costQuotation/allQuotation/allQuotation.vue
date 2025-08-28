@@ -35,7 +35,7 @@
       >
       <a-dropdown v-if="selectedRowKeys.length > 0">
         <a-menu slot="overlay">
-          <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />删除</a-menu-item>
+          <a-menu-item :disabled="disabledDelete" key="1" @click="batchDel"><a-icon type="delete" />删除</a-menu-item>
         </a-menu>
         <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
       </a-dropdown>
@@ -111,11 +111,25 @@
               <a-menu-item>
                 <a @click="handleDetail(record)">详情</a>
               </a-menu-item>
-              <a-menu-item>
+              <template v-if="record.state === '0'">
+                <a-menu-item>
+                  <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
+                    <a>删除</a>
+                  </a-popconfirm>
+                </a-menu-item>
+              </template>
+              <template v-else-if="record.state === '1' && username === whiteName">
+                <a-menu-item>
+                  <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
+                    <a>删除</a>
+                  </a-popconfirm>
+                </a-menu-item>
+              </template>
+              <!-- <a-menu-item v-if="record.state === '1' && username === whiteName">
                 <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
                   <a>删除</a>
                 </a-popconfirm>
-              </a-menu-item>
+              </a-menu-item> -->
             </a-menu>
           </a-dropdown>
         </span>
@@ -166,6 +180,11 @@ export default {
           title: '状态',
           align: 'center',
           dataIndex: 'state_dictText',
+        },
+         {
+          title: '创建时间',
+          align: 'center',
+          dataIndex: 'createTime',
         },
         {
           title: '客户信息',
@@ -245,6 +264,13 @@ export default {
         console.log(value)
         return value
       })
+    },
+    disabledDelete() {
+      if (this.username === whiteName) {
+        return false
+      } else {
+        return !this.selectionRows.every((item) => item.state === '0')
+      }
     },
   },
   methods: {

@@ -223,14 +223,21 @@
 
             <!-- 操作列 -->
             <template slot="action" slot-scope="text, record">
-              <a-button
-                v-if="filterOrderNum(record.num, record.ztGoodsJfList)"
-                type="primary"
-                size="small"
-                @click="submit(record)"
-                >提交交付信息</a-button
-              >
-              <a-tag v-else>已完成交付</a-tag>
+              <template v-if="urlType === urlList[3].value">
+                <a-button
+                  v-if="filterOrderNum(record.num, record.ztGoodsJfList)"
+                  type="primary"
+                  size="small"
+                  @click="submit(record)"
+                  >提交交付信息</a-button
+                >
+                <a-tag v-else>已完成交付</a-tag>
+              </template>
+              <template>
+                <a-button type="primary" size="small" @click="handleQuote(record)" style="margin-right:10px;">报价</a-button>
+                <a-button type="primary" size="small" @click="ztGysLjbjList(record.id)">查看报价</a-button>
+                <!-- <a-divider type="vertical" /> -->
+              </template>
             </template>
           </a-table>
 
@@ -327,21 +334,21 @@
           <a
             @click.stop="AcceptOrder(record)"
             v-if="urlType === urlList[0].value && !(record.gysId ? record.gysId.includes(userSupplierId) : false)"
-            >报价</a
-          >
-          <a-divider
-            type="vertical"
-            v-if="urlType === urlList[0].value && !(record.gysId ? record.gysId.includes(userSupplierId) : false)"
-          />
-          <a
-            @click.stop="AcceptOrder(record)"
-            v-if="urlType === urlList[0].value && !(record.gysId ? record.gysId.includes(userSupplierId) : false)"
             >接单</a
           >
           <a-divider
             type="vertical"
             v-if="urlType === urlList[0].value && !(record.gysId ? record.gysId.includes(userSupplierId) : false)"
           />
+          <!-- <a
+            @click.stop="handleQuote(record)"
+            v-if="urlType === urlList[0].value && !(record.gysId ? record.gysId.includes(userSupplierId) : false)"
+            >报价</a
+          >
+          <a-divider
+            type="vertical"
+            v-if="urlType === urlList[0].value && !(record.gysId ? record.gysId.includes(userSupplierId) : false)"
+          /> -->
 
           <!-- 已确认订单 -->
           <a @click.stop="downZip(record)">下载图纸</a>
@@ -372,6 +379,10 @@
     <order-cart-modal ref="cartModal" @ok="modalFormOk" />
     <!-- 交付信息弹框 -->
     <delivery-info-modal ref="deliveryModal" @ok="handleExpand(true, { id: expandedRowKeys[0] })" />
+    <!-- 报价弹窗 -->
+    <quote-modal ref="quoteModal" @ok="handleQuoteOk" />
+    <!-- 查看报价弹窗 -->
+    <view-quote-modal ref="viewQuoteModal" />
     <!-- 3D文件编辑 / 文件预览 -->
     <PreviewFileAndEdit ref="previewFileAndEditRef" :visible="visible" :preview="previewType" @close="closePreviewFile">
     </PreviewFileAndEdit>
@@ -389,7 +400,8 @@ import '@/assets/less/TableExpand.less'
 import { postAction, getAction } from '../../api/manage'
 import PreviewFileAndEdit from '@views/QuotationDetails/PreviewFileAndEdit.vue'
 import PurchaseOrderPrint from '@/views/OrderList/modules/PurchaseOrderPrint.vue'
-
+import QuoteModal from './modules/QuoteModal.vue'
+import ViewQuoteModal from './modules/ViewQuoteModal.vue'
 import JSZip from 'jszip'
 
 export default {
@@ -399,6 +411,8 @@ export default {
     ZtOrderModal,
     OrderCartModal,
     DeliveryInfoModal,
+    QuoteModal,
+    ViewQuoteModal,
     PreviewFileAndEdit,
     PurchaseOrderPrint,
   },
@@ -662,6 +676,15 @@ export default {
         },
       })
     },
+    // 处理报价
+    handleQuote(record) {
+      console.log('报价订单:', record)
+      this.$refs.quoteModal.show(record)
+    },
+    // 报价成功回调
+    handleQuoteOk() {
+      this.loadData(1, this.urlType)
+    },
     submit(record) {
       console.log(record)
       this.$refs.deliveryModal.show(record)
@@ -820,16 +843,20 @@ export default {
       this.loadData(1, url)
       // 确认的订单才有操作
       if (url === '/supplier/order/supplierConfirmOrderList') {
-        console.log(11111)
+        console.log(1)
         this.innerTypeColumns = this.innerColumns
         console.log('innerTypeColumns--------------', this.innerTypeColumns)
+      } else if (url === this.urlList[0].value) {
+        console.log(2)
+        this.innerTypeColumns = this.innerColumns.filter((item) => !(item.title === '交付记录'))
       } else {
+        console.log(3)
         this.innerTypeColumns = this.innerColumns.filter(
           (item) => !(item.title === '操作' || item.title === '交付记录')
         )
       }
       this.expandedRowKeys = [] // 收起时清空
-      console.log('innerTypeColumns', this.innerTypeColumns)
+      // console.log('innerTypeColumns', this.innerTypeColumns)
     },
     preview(item, preview, twoFile) {
       console.log('preview', item, preview, twoFile)
@@ -929,12 +956,14 @@ export default {
                   .filter((item) => item.includes('.png') || item.includes('.jpg'))[0]
                 item.ljbj.threeDFile = item.ljbj.files
                 item.ljbj.mc = image
+                // this.ztGysLjbjList(item.id)
                 return {
                   ...item,
                   image,
                   threeDFile: item.ljbj.files,
                 }
               })
+
               console.log('items', this.items)
             } else {
               this.items = []
@@ -942,6 +971,48 @@ export default {
           }
         }
       })
+      // getAction(`/order/ztOrderGysMsg/list?orderId=${id}`).then(res=>{
+      //   console.log('res',res)
+      // })
+    },
+    ztGysLjbjList(id) {
+      getAction(`/order/ztGysLjbj/list?mainId=${id}`)
+        .then((res) => {
+          if (res.success) {
+            // 使用实际返回的数据，如果没有数据则使用模拟数据
+            const quoteList = res.result && res.result.length > 0 ? res.result : [
+              {
+                id: '1961059203018817537',
+                createBy: 'kfadmin',
+                createTime: '2025-08-28 21:32:03',
+                mainId: '1959140653781893122',
+                supplierId: '1959790502307090433',
+                bj: 30.0,
+                bz: '30可以做',
+                supplierId_dictText: 'kfadmin',
+              },
+              {
+                id: '1961059865693683714',
+                createBy: 'kfadmin',
+                createTime: '2025-08-28 21:34:41',
+                mainId: '1959140653781893122',
+                supplierId: '1959790502307090433',
+                bj: 200.0,
+                bz: '200可以做',
+                supplierId_dictText: 'kfadmin',
+              },
+            ]
+
+            // 显示报价查看弹窗
+            this.$refs.viewQuoteModal.show(quoteList, id)
+          } else {
+            this.$message.error(res.message || '获取报价信息失败')
+          }
+        })
+        .catch((error) => {
+          console.error('获取报价信息失败:', error)
+          this.$message.error('获取报价信息失败，请重试')
+        })
     },
     chulist(record) {
       console.log('record', record)

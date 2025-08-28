@@ -1,5 +1,6 @@
 <template>
-  <a-card :bordered="false" class="zt-ljbj-list">
+  <!-- <a-card :bordered="false" class="zt-ljbj-list"> -->
+  <div class="ztljbj-list" ref="myBox">
     <!-- 查询区域 -->
     <div class="table-page-search-wrapper">
       <a-form layout="inline" @keyup.enter.native="searchQuery">
@@ -237,7 +238,7 @@
             <div class="info-item">
               <div class="info-icon"></div>
               <span class="info-label"> 试制号</span>
-              <j-ellipsis :value="record.idCode" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
+              <j-ellipsis :value="record.szh" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
             </div>
             <div class="info-item">
               <div class="info-icon"></div>
@@ -383,7 +384,8 @@
 
     <zt-ljbj-modal ref="modalForm" @ok="modalFormOk"></zt-ljbj-modal>
     <ZtLjbjDetails ref="ZtLjbjDetailsRef" @preview="preview"> </ZtLjbjDetails>
-  </a-card>
+  </div>
+  <!-- </a-card> -->
 </template>
 
 <script>
@@ -585,24 +587,13 @@ export default {
     },
   },
   mounted() {
-    this.calculateTableHeight()
-    window.addEventListener('resize', this.calculateTableHeight)
+    this.$nextTick(() => {
+      this.tableHeight  = this.$refs.myBox.offsetHeight - 106.5 - 65
+      console.log('height', this.tableHeight)
+    })
   },
-  beforeDestroy() {
-    window.removeEventListener('resize', this.calculateTableHeight)
-  },
+  beforeDestroy() {},
   methods: {
-    calculateTableHeight() {
-      // 计算可用高度：窗口高度 - 头部 - 查询区域 - 操作按钮 - 分页器 - 其他边距
-      const windowHeight = window.innerHeight
-      // const headerHeight = 64 // 根据实际头部高度调整
-      // const searchHeight = 80 // 查询区域高度
-      // const operatorHeight = 60 // 操作按钮区域高度
-      // const paginationHeight = 60 // 分页器高度
-      // const margin = 40 // 其他边距
-      // this.tableHeight = windowHeight - 52 - 59 - 93 - 12 - 24 - 112 - 24 - 52 - 46 - 48 - 56 - 17
-      this.tableHeight = windowHeight - 52 - 59 - 93 - 12 - 24 - 112 - 24 - 52 - 46 - 30
-    },
     init() {
       const ztbjId = window.localStorage.getItem('zttlBjdId')
       if (ztbjId) {
@@ -783,8 +774,6 @@ export default {
     showTooltip(event, record) {
       try {
         const obj = JSON.parse(record.sbJson)
-        console.log('obj', obj)
-        console.log('tuZhi', obj.tuZhi)
         this.currentAiData = {}
         this.currentAiData = obj.tuZhi || {
           bmccd: '',
@@ -796,11 +785,9 @@ export default {
         }
         if (this.currentAiData.finish) {
           this.currentAiData.finish = this.currentAiData.finish.split(',')
-          console.log('currentAiData.finish', this.currentAiData.finish)
         }
         if (this.currentAiData.mat) {
           this.currentAiData.mat = this.currentAiData.mat.split(',')
-          console.log('currentAiData.finish', this.currentAiData.mat)
         }
         return obj.tuZhi
       } catch (error) {

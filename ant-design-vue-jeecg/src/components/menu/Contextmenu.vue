@@ -41,6 +41,10 @@ export default {
     window.addEventListener('mousedown', e => this.closeMenu(e))
     window.addEventListener('contextmenu', e => this.setPosition(e))
   },
+  beforeDestroy () {
+    window.removeEventListener('mousedown', e => this.closeMenu(e))
+    window.removeEventListener('contextmenu', e => this.setPosition(e))
+  },
   methods: {
     closeMenu (e) {
       if (this.visible === true && ['menuitemicon', 'menuitem'].indexOf(e.target.getAttribute('role')) < 0) {

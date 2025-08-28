@@ -24,6 +24,16 @@
                   </a-form-model-item>
                 </a-col> -->
                 <a-col :span="12">
+                  <a-form-model-item label="零件名称" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="cl">
+                    <a-input v-model="model.title" placeholder="请输入材质名称"></a-input>
+                  </a-form-model-item>
+                </a-col>
+                <a-col :span="12">
+                  <a-form-model-item label="试制号" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="">
+                    <a-input v-model="model.szh" placeholder="请输入材质名称"></a-input>
+                  </a-form-model-item>
+                </a-col>
+                <a-col :span="12">
                   <a-form-model-item label="材料" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="cl">
                     <div style="display: flex; align-items: center; gap: 10px">
                       <j-dict-select-tag
@@ -120,12 +130,61 @@
                 </a-col> -->
                 <a-col :span="12">
                   <a-form-model-item label="表面积(dm3)" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="bmj">
-                    <a-input-number disabled v-model="model.bmj" placeholder="请输入表面积(dm3)" style="width: 100%" />
+                    <a-input-number v-model="model.bmj" placeholder="请输入表面积(dm3)" style="width: 100%" />
                   </a-form-model-item>
                 </a-col>
                 <a-col :span="12">
-                  <a-form-model-item label="毛坯尺寸(mm)" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="mpcc">
-                    <a-input disabled v-model="model.mpcc" placeholder="请输入毛坯尺寸(mm)"></a-input>
+                  <a-form-model-item
+                    label="毛坯尺寸(mm)"
+                    :labelCol="{
+                      xs: { span: 24 },
+                      sm: { span: 8 },
+                    }"
+                    :wrapperCol="{
+                      xs: { span: 24 },
+                      sm: { span: 16 },
+                    }"
+                    prop="mpcc"
+                  >
+                    <a-input-group compact>
+                      <a-input v-model="model.mpccLength" placeholder="长" style="width: 20%" @input="updateMpcc" />
+                      <a-input
+                        style="
+                          width: 10%;
+                          text-align: center;
+                          background-color: #fafafa;
+                          border-left: 0;
+                          border-right: 0;
+                          pointer-events: none;
+                        "
+                        placeholder="x"
+                        disabled
+                      />
+                      <a-input
+                        v-model="model.mpccWidth"
+                        placeholder="宽"
+                        style="width: 20%; border-left: 0; border-right: 0"
+                        @input="updateMpcc"
+                      />
+                      <a-input
+                        style="
+                          width: 10%;
+                          text-align: center;
+                          background-color: #fafafa;
+                          border-left: 0;
+                          border-right: 0;
+                          pointer-events: none;
+                        "
+                        placeholder="x"
+                        disabled
+                      />
+                      <a-input
+                        v-model="model.mpccHeight"
+                        placeholder="高"
+                        style="width: 20%; border-left: 0"
+                        @input="updateMpcc"
+                      />
+                    </a-input-group>
                   </a-form-model-item>
                 </a-col>
                 <a-col :span="12">
@@ -268,7 +327,7 @@
                 </div>
               </div>
               <div style="display: flex; justify-content: flex-end; flex-direction: row" v-if="!disableStatus">
-                 <template v-if="visibleConfirm">
+                <template v-if="visibleConfirm">
                   <a-popconfirm
                     title="是否要保存价格？"
                     :visible="visibleConfirm"
@@ -397,6 +456,9 @@ export default {
         rclList: [{}],
         fymxList: [],
         zzJg: '',
+        mpccLength: '', // 毛坯尺寸-长
+        mpccWidth: '', // 毛坯尺寸-宽
+        mpccHeight: '', // 毛坯尺寸-高
       },
       value: '',
       swapShow: true,
@@ -468,7 +530,32 @@ export default {
       return this.model.jgTime ? (Number(this.model.jgTime) / 60).toFixed(2) : 0
     },
   },
+  watch: {
+    // 监听mpcc值变化，自动分解到三个输入框
+    'model.mpcc': {
+      handler(newVal) {
+        if (newVal && typeof newVal === 'string' && newVal.includes('x')) {
+          const parts = newVal.split('x')
+          if (parts.length === 3) {
+            this.model.mpccLength = parts[0] || ''
+            this.model.mpccWidth = parts[1] || ''
+            this.model.mpccHeight = parts[2] || ''
+          }
+        }
+      },
+      immediate: true,
+    },
+  },
   methods: {
+    // 更新毛坯尺寸组合值
+    updateMpcc() {
+      const { mpccLength, mpccWidth, mpccHeight } = this.model
+      if (mpccLength && mpccWidth && mpccHeight) {
+        this.model.mpcc = `${mpccLength}x${mpccWidth}x${mpccHeight}`
+      } else {
+        this.model.mpcc = ''
+      }
+    },
     openModal(tpye) {
       this.dialogVisible = true
       this.currentRef = tpye
@@ -565,6 +652,19 @@ export default {
     computeBj() {
       const that = this
       // 触发表单验证
+      httpAction(this.url.edit, this.model, 'put')
+        .then((res) => {
+          if (res.success) {
+            console.log('res', res)
+            // that.$message.success(res.message)
+            // that.$emit('ok')
+          } else {
+            // that.$message.warning(res.message)
+          }
+        })
+        .finally(() => {
+          that.confirmLoading = false
+        })
       this.$refs.form.validate((valid) => {
         if (valid) {
           this.computeBjFlag = true
@@ -578,7 +678,10 @@ export default {
               if (res.success) {
                 that.$message.success(res.message)
                 console.log('res', res)
-                this.model = res.result
+                this.model = {
+                  ...this.model,
+                  ...res.result,
+                }
                 this.model.fymxList = this.model.fymxList.map((item) => {
                   return {
                     ...item,
@@ -830,7 +933,8 @@ export default {
   /* height: 53.5vh; */
   /* height: 56.5vh; */
   /* height: 54.5vh; */
-  height: 51.5vh;
+  /* height: 51.5vh; */
+  height: 48.5vh;
   overflow: auto;
 }
 

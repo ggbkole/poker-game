@@ -91,6 +91,7 @@
           <!-- 单价列 -->
           <template slot="price" slot-scope="text, record">
             <a-input-number
+              disabled
               :value="record.price"
               :min="0"
               :max="999999"
