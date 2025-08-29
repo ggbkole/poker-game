@@ -424,7 +424,7 @@ export default {
       }
       const opt = {
         margin: 10, // 边距
-        filename: 'myDocument.pdf', // 文件名
+        filename: '采购订单.pdf', // 文件名
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true }, // 提高清晰度
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },

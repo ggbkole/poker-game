@@ -50,6 +50,7 @@
         <div class="info-left" style="display: flex; flex: 1">
           <div style="display: flex; align-items: center; gap: 10px">
             状态筛选
+            <!-- dictOptions -->
             <!-- 排列筛选 -->
             <j-dict-select-tag
               v-model="queryParam.state"
@@ -235,6 +236,13 @@
                 </div>
               </div>
             </template>
+
+            <!-- 操作列 -->
+            <template slot="action" slot-scope="text, record">
+              <template>
+                <a-button type="primary" size="small" @click="ztGysLjbjList(record.id)">查看报价</a-button>
+              </template>
+            </template>
           </a-table>
 
           <!-- 统计信息 -->
@@ -369,6 +377,8 @@
       @ok="modalFormOk"
       @order-submitted="loadData()"
     />
+    <!-- 查看报价弹窗 -->
+    <view-quote-modal ref="viewQuoteModal" />
     <!-- 3D文件编辑 / 文件预览 -->
     <PreviewFileAndEdit ref="previewFileAndEditRef" :visible="visible" :preview="previewType" @close="closePreviewFile">
     </PreviewFileAndEdit>
@@ -382,7 +392,9 @@ import OrderCartModal from './modules/OrderCartModal.vue'
 import '@/assets/less/TableExpand.less'
 import { postAction, getAction } from '../../api/manage'
 import PreviewFileAndEdit from '@views/QuotationDetails/PreviewFileAndEdit.vue'
+import ViewQuoteModal from '@views/SupplierOrder/modules/ViewQuoteModal.vue'
 import { whiteName } from '@/utils/util'
+import { ajaxGetDictItems } from '@/api/api'
 
 export default {
   name: 'ZtOrderList',
@@ -390,6 +402,7 @@ export default {
   components: {
     ZtOrderModal,
     OrderCartModal,
+    ViewQuoteModal,
     PreviewFileAndEdit,
   },
   data() {
@@ -399,7 +412,8 @@ export default {
       description: '订单表管理页面',
       cartEdit: false,
       innerData: [],
-      innerColumns: [
+      innerColumns: [],
+      innerColumnsDefault: [
         {
           title: '#',
           dataIndex: '',
@@ -538,6 +552,7 @@ export default {
     this.queryParam.state = '0'
     this.handleChange()
     this.getSuperFieldList()
+    this.getDictItems()
   },
   computed: {
     importExcelUrl: function () {
@@ -599,10 +614,57 @@ export default {
     // },
   },
   methods: {
+    getDictItems() {
+      ajaxGetDictItems('order_state').then((res) => {
+        if (res.success) {
+          this.dictOptions = res.result
+        }
+      })
+    },
+    ztGysLjbjList(id) {
+      // getAction(`/supplier/order/userlist?mainId=${id}`)
+      getAction(`/order/ztGysLjbj/list?mainId=${id}`)
+        .then((res) => {
+          if (res.success) {
+            // 使用实际返回的数据，如果没有数据则使用模拟数据
+            let quoteList = res.result && res.result.length > 0 ? res.result : []
+            // 显示报价查看弹窗
+            this.$refs.viewQuoteModal.show(quoteList, id)
+          } else {
+            this.$message.error(res.message || '获取报价信息失败')
+          }
+        })
+        .catch((error) => {
+          console.error('获取报价信息失败:', error)
+          this.$message.error('获取报价信息失败，请重试')
+        })
+    },
     handleChange() {
       console.log('this.queryParam', this.queryParam)
-
-      if (this.queryParam.state === '1' || this.queryParam.state === '2' || this.queryParam.state === '3') {
+      this.innerColumns = [...this.innerColumnsDefault]
+      if (this.queryParam.state === '1') {
+        const arr = [...this.columns]
+        console.log('arr', arr)
+        const newItem = {
+          title: '确认供应商',
+          dataIndex: 'zdGys_dictText',
+          key: 'zdGys_dictText',
+          align: 'center',
+        }
+        arr.splice(4, 0, newItem)
+        this.typeColumns = arr
+        this.innerColumns = [
+          ...this.innerColumnsDefault,
+          {
+            title: '操作',
+            dataIndex: 'action',
+            key: 'action',
+            width: 100,
+            align: 'center',
+            scopedSlots: { customRender: 'action' },
+          },
+        ]
+      } else if (this.queryParam.state === '2' || this.queryParam.state === '3') {
         const arr = [...this.columns]
         console.log('arr', arr)
         const newItem = {

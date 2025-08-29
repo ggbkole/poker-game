@@ -41,7 +41,8 @@
 <style scoped>
 #home_new {
   width: 100%;
-  height: calc(100vh - 52px - 59px - 93px - 12px);
+  height: 100%;
+  /* height: calc(100vh - 52px - 59px - 93px - 12px); */
   background: #fff;
   background: url('../../assets/background3.jpg') 0 0 no-repeat;
   background-size: 100% 100%;

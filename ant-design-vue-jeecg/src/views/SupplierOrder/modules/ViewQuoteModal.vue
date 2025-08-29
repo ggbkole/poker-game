@@ -1,12 +1,5 @@
 <template>
-  <a-modal
-    :title="title"
-    :width="1000"
-    :visible="visible"
-    :footer="null"
-    @cancel="handleCancel"
-    :destroyOnClose="true"
-  >
+  <a-modal :title="title" :width="1000" :visible="visible" :footer="null" @cancel="handleCancel" :destroyOnClose="true">
     <div class="quote-view-container">
       <!-- 报价列表 -->
       <div class="quote-list">
@@ -25,7 +18,7 @@
               <a-avatar :size="32" icon="user" />
               <div class="supplier-details">
                 <div class="supplier-name">{{ record.supplierId_dictText || '未知供应商' }}</div>
-                <div class="supplier-id">ID: {{ record.supplierId }}</div>
+                <!-- <div class="supplier-id">ID: {{ record.supplierId }}</div> -->
               </div>
             </div>
           </template>
@@ -58,30 +51,26 @@
           <!-- 操作列 -->
           <template slot="action" slot-scope="text, record">
             <a-space>
-              <a-button type="primary" size="small" @click="selectQuote(record)">
-                选择此报价
-              </a-button>
-              <a-button size="small" @click="viewDetails(record)">
-                查看详情
-              </a-button>
+              <a-button type="primary" size="small" @click="selectQuote(record)"> 选择此报价 </a-button>
+              <a-button size="small" @click="viewDetails(record)"> 查看详情 </a-button>
             </a-space>
           </template>
         </a-table>
       </div>
 
       <!-- 空状态 -->
-      <div v-if="quoteList.length === 0" class="empty-state">
+      <!-- <div v-if="quoteList.length === 0" class="empty-state">
         <a-empty description="暂无报价信息">
           <a-button type="primary" @click="handleCancel">关闭</a-button>
         </a-empty>
-      </div>
+      </div> -->
 
       <!-- 筛选后无数据 -->
-      <div v-else-if="filteredQuoteList.length === 0" class="empty-state">
+      <!-- <div v-else-if="filteredQuoteList.length === 0" class="empty-state">
         <a-empty description="没有符合条件的报价">
           <a-button @click="resetFilters">重置筛选条件</a-button>
         </a-empty>
-      </div>
+      </div> -->
     </div>
   </a-modal>
 </template>
@@ -101,28 +90,30 @@ export default {
       searchText: '',
       sortBy: 'price_asc',
       maxPrice: null,
-      filteredQuoteList:[],
+      filteredQuoteList: [],
       columns: [
         {
           title: '供应商',
-          dataIndex: 'supplier',
-          key: 'supplier',
-          width: 200,
-          scopedSlots: { customRender: 'supplier' },
+          dataIndex: 'createBy',
+          key: 'createBy',
+          align: 'center',
+          scopedSlots: { customRender: 'createBy' },
         },
         {
-          title: '报价金额',
-          dataIndex: 'price',
-          key: 'price',
+          title: '报价金额（元）',
+          dataIndex: 'bj',
+          key: 'bj',
           width: 120,
           align: 'center',
-          scopedSlots: { customRender: 'price' },
+          // scopedSlots: { customRender: 'price' },
           sorter: (a, b) => (a.bj || 0) - (b.bj || 0),
         },
         {
           title: '报价内容',
           dataIndex: 'content',
           key: 'content',
+          width: 300,
+          align: 'center',
           scopedSlots: { customRender: 'content' },
         },
         {
@@ -145,9 +136,7 @@ export default {
       ],
     }
   },
-  computed: {
-
-  },
+  computed: {},
   methods: {
     show(quoteList, mainId) {
       this.visible = true
@@ -186,10 +175,20 @@ export default {
         width: 600,
         content: (
           <div>
-            <p><strong>供应商：</strong>{record.supplierId_dictText}</p>
-            <p><strong>报价金额：</strong>¥{record.bj}</p>
-            <p><strong>报价时间：</strong>{this.formatTime(record.createTime)}</p>
-            <p><strong>报价内容：</strong></p>
+            <p>
+              <strong>供应商：</strong>
+              {record.supplierId_dictText}
+            </p>
+            <p>
+              <strong>报价金额：</strong>¥{record.bj}
+            </p>
+            <p>
+              <strong>报价时间：</strong>
+              {this.formatTime(record.createTime)}
+            </p>
+            <p>
+              <strong>报价内容：</strong>
+            </p>
             <div style="background: #f5f5f5; padding: 12px; border-radius: 4px; margin-top: 8px;">
               {record.bz || '暂无备注'}
             </div>

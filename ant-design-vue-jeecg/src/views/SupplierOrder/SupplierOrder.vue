@@ -1,5 +1,5 @@
 <template>
-  <a-card :bordered="false">
+  <a-card :bordered="false" style="height: 100%">
     <!-- 查询区域 -->
     <div class="table-page-search-wrapper">
       <a-form layout="inline" @keyup.enter.native="searchQuery">
@@ -233,10 +233,11 @@
                 >
                 <a-tag v-else>已完成交付</a-tag>
               </template>
-              <template>
-                <a-button type="primary" size="small" @click="handleQuote(record)" style="margin-right:10px;">报价</a-button>
+              <template v-else>
+                <a-button type="primary" size="small" @click="handleQuote(record)" style="margin-right: 10px"
+                  >报价</a-button
+                >
                 <a-button type="primary" size="small" @click="ztGysLjbjList(record.id)">查看报价</a-button>
-                <!-- <a-divider type="vertical" /> -->
               </template>
             </template>
           </a-table>
@@ -976,32 +977,13 @@ export default {
       // })
     },
     ztGysLjbjList(id) {
-      getAction(`/order/ztGysLjbj/list?mainId=${id}`)
+      // getAction(`/order/ztGysLjbj/list?mainId=${id}`)
+      getAction(`/supplier/order/userlist?mainId=${id}`)
         .then((res) => {
           if (res.success) {
             // 使用实际返回的数据，如果没有数据则使用模拟数据
-            const quoteList = res.result && res.result.length > 0 ? res.result : [
-              {
-                id: '1961059203018817537',
-                createBy: 'kfadmin',
-                createTime: '2025-08-28 21:32:03',
-                mainId: '1959140653781893122',
-                supplierId: '1959790502307090433',
-                bj: 30.0,
-                bz: '30可以做',
-                supplierId_dictText: 'kfadmin',
-              },
-              {
-                id: '1961059865693683714',
-                createBy: 'kfadmin',
-                createTime: '2025-08-28 21:34:41',
-                mainId: '1959140653781893122',
-                supplierId: '1959790502307090433',
-                bj: 200.0,
-                bz: '200可以做',
-                supplierId_dictText: 'kfadmin',
-              },
-            ]
+            let quoteList = res.result && res.result.length > 0 ? res.result : []
+        
 
             // 显示报价查看弹窗
             this.$refs.viewQuoteModal.show(quoteList, id)

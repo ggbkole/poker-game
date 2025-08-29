@@ -651,6 +651,11 @@ export default {
     },
     computeBj() {
       const that = this
+
+      if (this.model.szh.includes('错误')) {
+        that.$message.warning('请检查试制号')
+        return
+      }
       // 触发表单验证
       httpAction(this.url.edit, this.model, 'put')
         .then((res) => {

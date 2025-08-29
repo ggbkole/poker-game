@@ -21,6 +21,7 @@
       </div> -->
 
       <div
+        v-if="disableUpdateUser"
         class="ant-alert ant-alert-info"
         style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center"
       >
@@ -126,7 +127,10 @@
         </template>
         <template slot="imgSlot" slot-scope="text, record">
           <!-- 数据处理 更改字段 符合之前的列表显示 -->
-          <div style="display: flex; justify-content: space-between; width: 26vw">
+          <div
+            style="display: flex; justify-content: space-between; width: 26vw"
+            :class="{ moxin: !disableUpdateUser }"
+          >
             <div style="display: flex; align-items: center">
               <div class="file_img">
                 <span v-if="!record && !record" style="font-size: 12px; font-style: italic">无图片</span>
@@ -153,7 +157,7 @@
                 />
               </div>
             </div>
-            <div class="info info_file" style="width: 140px">
+            <div class="info info_file" style="width: 140px" v-if="disableUpdateUser">
               <div class="info-item">
                 <span class="info-label">表面积(dm3)</span>
                 <j-ellipsis :value="record.bmj" :length="10"></j-ellipsis>
@@ -250,22 +254,27 @@
               <span class="info-label"> 数量(件)</span>
               <j-ellipsis :value="record.num" :length="20"></j-ellipsis>
             </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 单价(元)</span>
-              <j-ellipsis class="price_font" :value="NumberToFixed(record.zfy / record.num)" :length="20"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 总价(元)</span>
-              <j-ellipsis class="price_font" :value="record.zfy" :length="20"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <!-- <span class="info-label"> 最终成交总价(元)</span> -->
-              <span class="info-label"> 最终成交单价(元)</span>
-              <j-ellipsis class="price_font" :value="record.zzJg" :length="20"></j-ellipsis>
-            </div>
+            <template v-if="disableStatus">
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 单价(元)</span>
+                <j-ellipsis
+                  class="price_font"
+                  :value="NumberToFixed(record.zfy / record.num)"
+                  :length="20"
+                ></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 总价(元)</span>
+                <j-ellipsis class="price_font" :value="record.zfy" :length="20"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 最终成交单价(元)</span>
+                <j-ellipsis class="price_font" :value="record.zzJg" :length="20"></j-ellipsis>
+              </div>
+            </template>
             <div class="info-item">
               <div class="info-icon"></div>
               <span class="info-label"> 时间 </span>
@@ -412,6 +421,10 @@ export default {
       type: Boolean,
       default: false,
     },
+    disableUpdateUser: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
@@ -419,7 +432,7 @@ export default {
       description: '零件报价附表管理页面',
       disableMixinCreated: true,
       // 表头
-      columns: [
+      columnsDefalut: [
         {
           title: '#',
           dataIndex: '',
@@ -443,19 +456,6 @@ export default {
           dataIndex: 'bjxx',
           scopedSlots: { customRender: 'bjxx' },
         },
-        // {
-        //   title: '文件名',
-        //   align: 'center',
-        //   dataIndex: 'file',
-        //   width: 80,
-        //   scopedSlots: { customRender: 'file' }
-        // },
-        // {
-        //   title: '文件列表',
-        //   align: 'center',
-        //   dataIndex: 'files',
-        //   scopedSlots: { customRender: 'fileSlot' }
-        // },
         {
           title: '模型/图纸',
           align: 'center',
@@ -479,61 +479,6 @@ export default {
           dataIndex: 'zb',
           scopedSlots: { customRender: 'zb' },
         },
-        // {
-        //   title: '材料',
-        //   align: 'center',
-        //   dataIndex: 'cl_dictText'
-        // },
-        // {
-        //   title: '表面处理',
-        //   align: 'center',
-        //   dataIndex: 'bmcl_dictText'
-        // },
-        // {
-        //   title: '热处理',
-        //   align: 'center',
-        //   dataIndex: 'rcl_dictText'
-        // },
-        // {
-        //   title: '机床',
-        //   align: 'center',
-        //   dataIndex: 'jc_dictText'
-        // },
-        // {
-        //   title: '精度',
-        //   align: 'center',
-        //   dataIndex: 'jd_dictText'
-        // },
-        // {
-        //   title: '表面粗糙度',
-        //   align: 'center',
-        //   dataIndex: 'bmccd_dictText'
-        // },
-        // {
-        //   title: '数量',
-        //   align: 'center',
-        //   dataIndex: 'num'
-        // },
-        // {
-        //   title: '实际体积（cm3）',
-        //   align: 'center',
-        //   dataIndex: 'sjtj'
-        // },
-        // {
-        //   title: '表面积(dm3)',
-        //   align: 'center',
-        //   dataIndex: 'bmj'
-        // },
-        // {
-        //   title: '毛坯尺寸(mm)',
-        //   align: 'center',
-        //   dataIndex: 'mpcc'
-        // },
-        // {
-        //   title: '毛坯尺寸(mm)',
-        //   align: 'center',
-        //   dataIndex: 'jgTime'
-        // },
         {
           title: '操作',
           dataIndex: 'action',
@@ -577,6 +522,43 @@ export default {
     username() {
       return this.$store.state.user.info.username
     },
+    columns() {
+      return this.disableUpdateUser
+        ? this.columnsDefalut
+        : [
+            {
+              title: '#',
+              dataIndex: '',
+              key: 'rowIndex',
+              width: 60,
+              align: 'center',
+              customRender: function (t, r, index) {
+                return parseInt(index) + 1
+              },
+            },
+            {
+              title: '状态',
+              align: 'center',
+              width: 100,
+              dataIndex: 'state_dictText',
+              scopedSlots: { customRender: 'state' },
+            },
+            {
+              // width: 250,
+              title: '报价信息',
+              align: 'center',
+              width: 250,
+              dataIndex: 'bjxx',
+              scopedSlots: { customRender: 'bjxx' },
+            },
+            {
+              title: '模型/图纸',
+              align: 'center',
+              dataIndex: 'bmclmc',
+              scopedSlots: { customRender: 'imgSlot' },
+            },
+          ]
+    },
   },
   watch: {
     dataSource: {
@@ -588,7 +570,11 @@ export default {
   },
   mounted() {
     this.$nextTick(() => {
-      this.tableHeight  = this.$refs.myBox.offsetHeight - 106.5 - 65
+      this.tableHeight = this.$refs.myBox.offsetHeight - 106.5 - 65
+      console.log('disableStatus')
+      if (!this.disableUpdateUser) {
+        this.tableHeight = this.$refs.myBox.offsetHeight - 106.5
+      }
       console.log('height', this.tableHeight)
     })
   },
@@ -957,6 +943,10 @@ export default {
   text-align: right;
   flex: 1;
   margin-left: 12px;
+}
+.moxin {
+  justify-content: center !important;
+  width: 56vw !important;
 }
 </style>
 

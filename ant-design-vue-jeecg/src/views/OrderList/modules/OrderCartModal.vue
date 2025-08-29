@@ -504,7 +504,12 @@ export default {
           console.log('gysList', this.gysList)
           if (list.length > 0) {
             this.gysList = list.map((item) => {
-              const has = gysIds.includes(item.id)
+              let has
+              if (gysIds) {
+                has = gysIds.includes(item.id)
+              } else {
+                false
+              }
               return {
                 ...item,
                 has,

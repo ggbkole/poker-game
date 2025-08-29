@@ -4,7 +4,7 @@
       <a-spin :spinning="spinning" class="spnning-H">
         <div class="QuotationDetails">
           <div class="quotation-info">
-            <div class="quotation-left">
+            <div class="quotation-left" v-if="!disableUpdateUser">
               <a-descriptions title="" style="margin-top: 10px">
                 <a-descriptions-item label="报价单号">
                   <!-- <span>{{ itemInfo.bjdh }} </span> -->
@@ -57,46 +57,6 @@
                 </div>
               </div>
             </div>
-            <div class="quotation-left" v-if="false">
-              <div class="item">
-                <div>
-                  <span>报价单号 </span> <span>{{ itemInfo.bjdh }} </span>
-                </div>
-                <div>
-                  <span>客户信息 </span>
-                  <span>
-                    <j-ellipsis :value="itemInfo.khxx" :length="10"></j-ellipsis>
-                  </span>
-                </div>
-              </div>
-              <div class="item">
-                <div>
-                  <span>零件数量 </span>
-                  <span>
-                    <j-ellipsis :value="itemInfo.ljsl" :length="10"></j-ellipsis>
-                  </span>
-                </div>
-                <div class="progress_box">
-                  <div style="width: 100px">报价进度</div>
-                  <a-progress :percent="100" size="small" />
-                </div>
-              </div>
-
-              <div class="item">
-                <div>
-                  <span>已报价数量 </span>
-                  <span>
-                    <j-ellipsis :value="itemInfo.ybjsl" :length="10"></j-ellipsis>
-                  </span>
-                </div>
-              </div>
-              <div class="item" style="text-align: center">
-                <div class="">总费用(元)</div>
-                <div class="total">
-                  {{ itemInfo.zfy }}
-                </div>
-              </div>
-            </div>
             <div class="quotation-right">
               <div class="upload upload_box">
                 <!-- 批量-- -->
@@ -126,6 +86,7 @@
                 导出全部报价单
               </div> -->
               <div
+                v-if="!disableUpdateUser"
                 class="btn"
                 :class="{ 'btn-disabled': !isExportEnabled }"
                 @click="isExportEnabled ? handleClickExportXls() : null"
@@ -137,6 +98,7 @@
           </div>
         </div>
         <ZtLjbjList
+          :disableUpdateUser="!disableUpdateUser"
           style="height: calc(100% - 112px); overflow: auto"
           :disableStatus="disableStatus"
           ref="ZtLjbjListRef"
@@ -270,6 +232,7 @@ export default {
   },
   data() {
     return {
+      disableUpdateUser: false,
       description: '报价详情',
       dataList2: [],
       disableStatus: false, // 是否派单状态
@@ -353,6 +316,19 @@ export default {
     }
   },
   created() {
+    const buttonAuth = window.sessionStorage.getItem('LOGIN_USER_BUTTON_AUTH')
+    if (buttonAuth) {
+      const list = JSON.parse(buttonAuth)
+      console.log('list', list)
+      if (list && list.length > 0) {
+        list.filter((item) => {
+          if (item.action === 'upload:file') {
+            this.disableUpdateUser = true
+          }
+        })
+      }
+    }
+    console.log('buttonAuth', buttonAuth)
     // console.log('created', this.$router)
     // console.log('route', this.$route)
   },

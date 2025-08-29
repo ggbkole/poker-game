@@ -1,5 +1,5 @@
 <template>
-  <a-card :bordered="false">
+  <a-card :bordered="false" style="min-height: 100%">
     <!-- 查询区域 -->
     <div class="table-page-search-wrapper">
       <a-form layout="inline" @keyup.enter.native="searchQuery">
@@ -11,34 +11,36 @@
     <!-- 操作按钮区域 -->
     <div class="table-operator">
       <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
-      <a-button type="primary" icon="download" @click="handleExportXls('客户报价主表')">导出</a-button>
-      <a-upload
-        v-if="username === whiteName"
-        name="file"
-        :showUploadList="false"
-        :multiple="false"
-        :headers="tokenHeader"
-        :action="importExcelUrl"
-        @change="handleImportExcel"
-      >
-        <a-button type="primary" icon="import">导入</a-button>
-      </a-upload>
-      <!-- 高级查询区域 -->
-      <j-super-query
-        :fieldList="superFieldList"
-        ref="superQueryModal"
-        @handleSuperQuery="handleSuperQuery"
-      ></j-super-query>
-      <a-button type="primary" icon="switcher" :disabled="!filterDisabled" @click="handleArchiving(2)">归档</a-button>
-      <a-button type="primary" icon="switcher" :disabled="!filterDisabled" @click="handleArchiving(1)"
-        >提交派单</a-button
-      >
-      <a-dropdown v-if="selectedRowKeys.length > 0">
-        <a-menu slot="overlay">
-          <a-menu-item :disabled="disabledDelete" key="1" @click="batchDel"><a-icon type="delete" />删除</a-menu-item>
-        </a-menu>
-        <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
-      </a-dropdown>
+      <template v-if="!disableUpdateUser">
+        <a-button type="primary" icon="download" @click="handleExportXls('客户报价主表')">导出</a-button>
+        <a-upload
+          v-if="username === whiteName"
+          name="file"
+          :showUploadList="false"
+          :multiple="false"
+          :headers="tokenHeader"
+          :action="importExcelUrl"
+          @change="handleImportExcel"
+        >
+          <a-button type="primary" icon="import">导入</a-button>
+        </a-upload>
+        <!-- 高级查询区域 -->
+        <j-super-query
+          :fieldList="superFieldList"
+          ref="superQueryModal"
+          @handleSuperQuery="handleSuperQuery"
+        ></j-super-query>
+        <a-button type="primary" icon="switcher" :disabled="!filterDisabled" @click="handleArchiving(2)">归档</a-button>
+        <a-button type="primary" icon="switcher" :disabled="!filterDisabled" @click="handleArchiving(1)"
+          >提交派单</a-button
+        >
+        <a-dropdown v-if="selectedRowKeys.length > 0">
+          <a-menu slot="overlay">
+            <a-menu-item :disabled="disabledDelete" key="1" @click="batchDel"><a-icon type="delete" />删除</a-menu-item>
+          </a-menu>
+          <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
+        </a-dropdown>
+      </template>
     </div>
 
     <!-- table区域-begin -->
@@ -102,36 +104,37 @@
           />
         </template>
         <span slot="action" slot-scope="text, record">
-          <a @click="handleEdit(record)">编辑</a>
-
-          <a-divider type="vertical" />
-          <a-dropdown>
-            <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
-            <a-menu slot="overlay">
-              <a-menu-item>
-                <a @click="handleDetail(record)">详情</a>
-              </a-menu-item>
-              <template v-if="record.state === '0'">
+          <template v-if="!disableUpdateUser">
+            <a @click="handleEdit(record)">编辑</a>
+            <a-divider type="vertical" />
+            <a-dropdown>
+              <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
+              <a-menu slot="overlay">
                 <a-menu-item>
-                  <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
-                    <a>删除</a>
-                  </a-popconfirm>
+                  <a @click="handleDetail(record)">详情</a>
                 </a-menu-item>
-              </template>
-              <template v-else-if="record.state === '1' && username === whiteName">
-                <a-menu-item>
-                  <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
-                    <a>删除</a>
-                  </a-popconfirm>
-                </a-menu-item>
-              </template>
-              <!-- <a-menu-item v-if="record.state === '1' && username === whiteName">
+                <template v-if="record.state === '0'">
+                  <a-menu-item>
+                    <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
+                      <a>删除</a>
+                    </a-popconfirm>
+                  </a-menu-item>
+                </template>
+                <template v-else-if="record.state === '1' && username === whiteName">
+                  <a-menu-item>
+                    <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
+                      <a>删除</a>
+                    </a-popconfirm>
+                  </a-menu-item>
+                </template>
+                <!-- <a-menu-item v-if="record.state === '1' && username === whiteName">
                 <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
                   <a>删除</a>
                 </a-popconfirm>
               </a-menu-item> -->
-            </a-menu>
-          </a-dropdown>
+              </a-menu>
+            </a-dropdown>
+          </template>
         </span>
       </a-table>
     </div>
@@ -181,7 +184,7 @@ export default {
           align: 'center',
           dataIndex: 'state_dictText',
         },
-         {
+        {
           title: '创建时间',
           align: 'center',
           dataIndex: 'createTime',
@@ -231,9 +234,24 @@ export default {
       },
       dictOptions: {},
       superFieldList: [],
+      disableUpdateUser: false,
     }
   },
   created() {
+    // 判断是否上传权限
+    const buttonAuth = window.sessionStorage.getItem('LOGIN_USER_BUTTON_AUTH')
+    if (buttonAuth) {
+      const list = JSON.parse(buttonAuth)
+      console.log('list', list)
+      if (list && list.length > 0) {
+        list.filter((item) => {
+          if (item.action === 'upload:file') {
+            this.disableUpdateUser = true
+          }
+        })
+      }
+    }
+
     // this.queryParam.state = '0'
     let str = SuperQuery.getSuperQuery(
       SuperQuery.QueryType.and, //  查询类型 下发所有都满足and  下发任何一条满足 OR

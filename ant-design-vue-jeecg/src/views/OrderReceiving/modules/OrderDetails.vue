@@ -1,10 +1,11 @@
 <template>
-  <a-card :bordered="false" class="zt-ljbj-list">
-    <div>
+  <!-- <a-card :bordered="false" style="padding:"> -->
+  <div class="orderDetails" ref="orderDetailsRef">
+    <div style="height: 100%">
       <a-table
         ref="table"
         size="middle"
-        :scroll="{ x: true, y: 750 }"
+        :scroll="{ x: true, y: tableHeight }"
         rowKey="id"
         :columns="columns"
         :dataSource="dataSource"
@@ -283,7 +284,8 @@
     <!-- 购物车组件 -->
     <FloatingCart @show-cart-modal="showCartModal" @updateList="loadData" />
     <CartModal :visible.sync="cartModalVisible" @order-submitted="handleOrderSubmitted" />
-  </a-card>
+  </div>
+  <!-- </a-card> -->
 </template>
 
 <script>
@@ -321,6 +323,7 @@ export default {
       disableMixinCreated: true,
       cartModalVisible: false,
       mainId: '',
+      tableHeight: 500,
       // 表头
       columns: [
         {
@@ -416,6 +419,13 @@ export default {
   },
   created() {
     this.getSuperFieldList()
+  },
+  mounted() {
+    this.$nextTick(() => {
+      this.tableHeight = this.$refs.orderDetailsRef.offsetHeight - 65 - 46
+      // this.tableHeight = this.$refs.orderDetailsRef.offsetHeight - 106.5 - 65
+      console.log('height----------', this.tableHeight)
+    })
   },
   computed: {
     ...mapGetters('cart', ['getAllKeys']),
@@ -535,7 +545,7 @@ export default {
       if (item.files) {
         item.threeDFileLst = item.files.split(',').filter((item) => item.includes('.png') || item.includes('.jpg'))[0]
       }
-      console.log('item.sbJson', item.sbJson)
+      // console.log('item.sbJson', item.sbJson)
       if (item.sbJson) {
         const tuzhi = this.showTooltip(null, item)
         if (tuzhi && tuzhi.idCode) {
@@ -656,6 +666,9 @@ export default {
 </script>
 <style scoped lange="less">
 @import '~@assets/less/common.less';
+.orderDetails {
+  height: 100%;
+}
 .flex {
   display: flex;
   align-items: center;

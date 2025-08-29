@@ -124,6 +124,7 @@ export default {
 .middle {
   width: 85%;
   margin-left: 20px;
+  height: calc(100vh - 52px - 59px - 93px - 12px) !important;
 }
 h2 {
   font-weight: bold;
