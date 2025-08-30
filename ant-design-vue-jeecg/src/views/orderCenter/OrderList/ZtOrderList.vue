@@ -51,6 +51,7 @@
           <div style="display: flex; align-items: center; gap: 10px">
             状态筛选
             <!-- dictOptions -->
+            <!-- {{ queryParam.state }} -->
             <!-- 排列筛选 -->
             <j-dict-select-tag
               v-model="queryParam.state"
@@ -72,6 +73,7 @@
           <a style="margin-left: 24px" @click="onClearSelected">清空</a>
         </div>
       </div>
+      <!-- :columns="typeColumns" -->
       <a-table
         ref="table"
         size="middle"
@@ -80,7 +82,7 @@
         class="j-table-force-nowrap main-table"
         @expand="handleExpand"
         :scroll="{ x: true }"
-        :columns="typeColumns"
+        :columns="columnsAll[queryParam.state].columns"
         :dataSource="dataSource"
         :pagination="ipagination"
         :loading="loading"
@@ -91,7 +93,7 @@
       >
         <div slot="expandedRowRender">
           <a-table
-            :columns="innerColumns"
+            :columns="columnsAll[queryParam.state].innerColumns"
             :data-source="items"
             class="cart-table enhanced-table"
             :pagination="false"
@@ -346,6 +348,7 @@
           <!-- {{ queryParam.state }} -->
           <!-- <a @click.stop="ConfirmSupplier(record)">确认供应商</a> -->
           <template v-if="queryParam.state === '1'">
+            <!-- {{  }} -->
             <a @click.stop="ConfirmSupplier(record)">确认供应商</a>
           </template>
           <template v-else>
@@ -400,7 +403,7 @@ import PreviewFileAndEdit from '@views/QuotationDetails/PreviewFileAndEdit.vue'
 import ViewQuoteModal from '@views/SupplierOrder/modules/ViewQuoteModal.vue'
 import { whiteName } from '@/utils/util'
 import { ajaxGetDictItems } from '@/api/api'
-
+import columnsAll from './modules/columns-setting'
 export default {
   name: 'ZtOrderList',
   mixins: [JeecgListMixin],
@@ -413,6 +416,7 @@ export default {
   data() {
     return {
       whiteName,
+      columnsAll,
       disableMixinCreated: true,
       description: '订单表管理页面',
       cartEdit: false,
@@ -633,7 +637,7 @@ export default {
   methods: {
     filterSh(list) {
       if (list && list.length > 0) {
-        return list[0].state === '0' ? list[0].bz : ''
+        return list[list.length - 1].state === '0' ? list[list.length - 1].bz : ''
       } else {
         return ''
       }
@@ -665,55 +669,62 @@ export default {
     },
     handleChange() {
       console.log('this.queryParam', this.queryParam)
-      this.innerColumns = [...this.innerColumnsDefault]
-      if (this.queryParam.state === '1') {
-        const arr = [...this.columns]
-        console.log('arr', arr)
-        const newItem = {
-          title: '确认供应商',
-          dataIndex: 'zdGys_dictText',
-          key: 'zdGys_dictText',
-          align: 'center',
-        }
-        arr.splice(4, 0, newItem)
-        this.typeColumns = arr
-        this.innerColumns = [
-          ...this.innerColumnsDefault,
-          {
-            title: '操作',
-            dataIndex: 'action',
-            key: 'action',
-            width: 100,
-            align: 'center',
-            scopedSlots: { customRender: 'action' },
-          },
-        ]
-      } else if (this.queryParam.state === '2' || this.queryParam.state === '3') {
-        const arr = [...this.columns]
-        console.log('arr', arr)
-        const newItem = {
-          title: '确认供应商',
-          dataIndex: 'zdGys_dictText',
-          key: 'zdGys_dictText',
-          align: 'center',
-        }
-        arr.splice(4, 0, newItem)
-        // this.typeColumns = this.columns
-        this.typeColumns = arr
-      } else {
-        console.log('000000000000', this.columns)
-        const arr = this.columns.filter((item) => !(item.title === '接单供应商'))
-        const newItem = {
-          title: '审核备注',
-          dataIndex: 'shList',
-          key: 'shList',
-          align: 'center',
-          scopedSlots: { customRender: 'shList' },
-        }
-        arr.splice(6, 0, newItem)
-        this.typeColumns = arr
-        // this.typeColumns = this.columns.filter((item) => !(item.title === '接单供应商'))
-      }
+      // this.innerColumns = [...this.innerColumnsDefault]
+      // if (this.queryParam.state === '1') {
+      //   const arr = [...this.columns]
+      //   console.log('arr', arr)
+      //   const newItem = {
+      //     title: '确认供应商',
+      //     dataIndex: 'zdGys_dictText',
+      //     key: 'zdGys_dictText',
+      //     align: 'center',
+      //   }
+      //   arr.splice(4, 0, newItem)
+      //   this.typeColumns = [
+      //     ...arr,
+      //     {
+      //       title: '审核备注',
+      //       dataIndex: 'shList',
+      //       key: 'shList',
+      //       align: 'center',
+      //       scopedSlots: { customRender: 'shList' },
+      //     },
+      //   ]
+      //   this.innerColumns = [
+      //     ...this.innerColumnsDefault,
+      //     {
+      //       title: '操作',
+      //       dataIndex: 'action',
+      //       key: 'action',
+      //       width: 100,
+      //       align: 'center',
+      //       scopedSlots: { customRender: 'action' },
+      //     },
+      //   ]
+      // } else if (this.queryParam.state === '2' || this.queryParam.state === '3') {
+      //   const arr = [...this.columns]
+      //   console.log('arr', arr)
+      //   const newItem = {
+      //     title: '确认供应商',
+      //     dataIndex: 'zdGys_dictText',
+      //     key: 'zdGys_dictText',
+      //     align: 'center',
+      //   }
+      //   arr.splice(4, 0, newItem)
+      //   this.typeColumns = arr
+      // } else {
+      //   console.log('000000000000', this.columns)
+      //   const arr = this.columns.filter((item) => !(item.title === '接单供应商'))
+      //   const newItem = {
+      //     title: '审核备注',
+      //     dataIndex: 'shList',
+      //     key: 'shList',
+      //     align: 'center',
+      //     scopedSlots: { customRender: 'shList' },
+      //   }
+      //   arr.splice(6, 0, newItem)
+      //   this.typeColumns = arr
+      // }
       this.loadData()
     },
     preview(item, preview, twoFile) {

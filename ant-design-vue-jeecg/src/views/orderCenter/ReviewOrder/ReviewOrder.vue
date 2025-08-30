@@ -84,7 +84,7 @@
         class="j-table-force-nowrap main-table"
         @expand="handleExpand"
         :scroll="{ x: true }"
-        :columns="typeColumns"
+        :columns="columnsAll[queryParam.shNode].columns"
         :dataSource="dataSource"
         :pagination="ipagination"
         :loading="loading"
@@ -95,7 +95,7 @@
       >
         <div slot="expandedRowRender">
           <a-table
-            :columns="innerColumns"
+            :columns="columnsAll[queryParam.shNode].innerColumns"
             :data-source="items"
             class="cart-table enhanced-table"
             :pagination="false"
@@ -417,7 +417,7 @@ import ViewQuoteModal from '@views/SupplierOrder/modules/ViewQuoteModal.vue'
 import ReviewOrderModal from './modules/ReviewOrderModal.vue'
 import { whiteName } from '@/utils/util'
 import { ajaxGetDictItems } from '@/api/api'
-
+import columnsAll from './modules/columns-setting'
 export default {
   name: 'ZtOrderList',
   mixins: [JeecgListMixin],
@@ -431,6 +431,7 @@ export default {
   data() {
     return {
       whiteName,
+      columnsAll,
       disableMixinCreated: true,
       description: '订单表管理页面',
       cartEdit: false,
@@ -669,64 +670,27 @@ export default {
     },
     filterSh(list) {
       if (list && list.length > 0) {
-        return list[0].state === '0' ? list[0].bz : ''
+        return list[list.length - 1].state === '0' ? list[list.length - 1].bz : ''
       } else {
         return ''
       }
     },
     handleChange() {
       console.log('this.queryParam', this.queryParam)
-      this.innerColumns = [...this.innerColumnsDefault]
-      this.typeColumns = [...this.typeColumns]
-      if (this.queryParam.shNode === 'fb') {
-        const arr = [...this.columns]
-        const newItem = {
-          title: '审核备注',
-          dataIndex: 'shList',
-          key: 'shList',
-          align: 'center',
-          scopedSlots: { customRender: 'shList' },
-        }
-        arr.splice(6, 0, newItem)
-        this.typeColumns = arr
-      } else {
-      }
-      // if (this.queryParam.state === '1') {
+      // this.innerColumns = [...this.innerColumnsDefault]
+      // this.typeColumns = [...this.typeColumns]
+      // if (this.queryParam.shNode === 'fb') {
       //   const arr = [...this.columns]
-      //   console.log('arr', arr)
       //   const newItem = {
-      //     title: '确认供应商',
-      //     dataIndex: 'zdGys_dictText',
-      //     key: 'zdGys_dictText',
+      //     title: '审核备注',
+      //     dataIndex: 'shList',
+      //     key: 'shList',
       //     align: 'center',
+      //     scopedSlots: { customRender: 'shList' },
       //   }
-      //   arr.splice(4, 0, newItem)
-      //   this.typeColumns = arr
-      //   this.innerColumns = [
-      //     ...this.innerColumnsDefault,
-      //     {
-      //       title: '操作',
-      //       dataIndex: 'action',
-      //       key: 'action',
-      //       width: 100,
-      //       align: 'center',
-      //       scopedSlots: { customRender: 'action' },
-      //     },
-      //   ]
-      // } else if (this.queryParam.state === '2' || this.queryParam.state === '3') {
-      //   const arr = [...this.columns]
-      //   console.log('arr', arr)
-      //   const newItem = {
-      //     title: '确认供应商',
-      //     dataIndex: 'zdGys_dictText',
-      //     key: 'zdGys_dictText',
-      //     align: 'center',
-      //   }
-      //   arr.splice(4, 0, newItem)
-      //   // this.typeColumns = this.columns
+      //   arr.splice(6, 0, newItem)
       //   this.typeColumns = arr
       // } else {
-      //   this.typeColumns = this.columns.filter((item) => !(item.title === '接单供应商'))
       // }
       this.loadData()
     },

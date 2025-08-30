@@ -25,6 +25,8 @@
         class="ant-alert ant-alert-info"
         style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center"
       >
+        <!-- {{ disableStatus }} :disableStatus <br />
+        {{ disableUpdateUser }} :disableUpdateUser -->
         <div class="info-left" style="display: flex; flex: 1">
           <div class="flex">
             <div class="title">零件列表</div>
@@ -37,14 +39,16 @@
             </div>
           </div>
           <a-button @click="init" type="primary" icon="">刷新</a-button>
-          <a-dropdown v-if="selectedRowKeys.length > 0">
-            <template v-if="!disableStatus">
-              <a-menu slot="overlay">
-                <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />批量删除</a-menu-item>
-              </a-menu>
-            </template>
-            <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
-          </a-dropdown>
+          <template v-if="!disableStatus">
+            <a-dropdown v-if="selectedRowKeys.length > 0">
+              <template>
+                <a-menu slot="overlay">
+                  <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />批量删除</a-menu-item>
+                </a-menu>
+              </template>
+              <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
+            </a-dropdown>
+          </template>
           <div class="table-operator" style="display: flex"></div>
         </div>
         <div class="info-right">
@@ -254,7 +258,7 @@
               <span class="info-label"> 数量(件)</span>
               <j-ellipsis :value="record.num" :length="20"></j-ellipsis>
             </div>
-            <template v-if="disableStatus">
+            <template v-if="disableUpdateUser">
               <div class="info-item">
                 <div class="info-icon"></div>
                 <span class="info-label"> 单价(元)</span>

@@ -243,7 +243,8 @@ export default {
       dataSource,
       statusList,
       // uploadAction: window._CONFIG['domianURL'] + '/sys/common/upload',
-      uploadAction: window._CONFIG['domianURL'] + '/ZtKhBj/ztLjbj/aiZipUpload',
+      // uploadAction: window._CONFIG['domianURL'] + '/ZtKhBj/ztLjbj/aiZipUpload',
+      uploadAction: '/ZtKhBj/ztLjbj/aiZipUpload',
       zttlBjdId: '',
       uploadData: {
         id: '',
