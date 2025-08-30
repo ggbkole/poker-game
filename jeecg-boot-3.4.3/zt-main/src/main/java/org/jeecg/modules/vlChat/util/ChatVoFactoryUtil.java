@@ -2,10 +2,13 @@ package org.jeecg.modules.vlChat.util;
 
 import com.alibaba.fastjson.JSONObject;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.StringUtils;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.jeecg.common.exception.JeecgBootException;
 import org.jeecg.common.util.RestUtil;
+import org.jeecg.modules.ZtKhBj.util.QRCodeReaderUtil;
+import org.jeecg.modules.ZtKhBj.vo.QrPurchaseOrder;
 import org.jeecg.modules.util.ImageCropperUtil;
 import org.jeecg.modules.util.StrCommonUtil;
 import org.jeecg.modules.vlChat.annotation.ApiChat;
@@ -29,8 +32,6 @@ import java.util.regex.Pattern;
  */
 @Slf4j
 public class ChatVoFactoryUtil {
-
-
     /**
      * 获取实体类的字段列表
      * @param clazz
@@ -158,21 +159,63 @@ public class ChatVoFactoryUtil {
         if (tuZhi==null){
             tuZhi = new TuZhi();
         }
-        if (tuZhi.getPcs()==null || tuZhi.getPcs()<=0){
-            tuZhi.setPcs(1);
-        }
+//        if (tuZhi.getPcs()==null || tuZhi.getPcs()<=0){
+//            tuZhi.setPcs(1);
+//        }
         tuzhiData.setTuZhi(tuZhi);
         tuzhiData.setFileImgPath(path);
+        // 提取精度区域的图片
+        String base64Jd = ImageCropperUtil.imageCropperJd(path);
+        JdImg jdData = getTuData(url, base64Jd, JdImg.class);
+        tuZhi.setJd(jdData.getJd());
 
         // 再次提取
         String base64 = ImageCropperUtil.imageCropperLowerRight(path);
         ClBmcl clBmclItem = getTuData(url, base64, ClBmcl.class);
-        assert clBmclItem != null;
-
+        // 识别数量
+        NumImg numData = getTuData(url, base64, NumImg.class);
+        if (numData.getPcs()==null || numData.getPcs()<=0){
+            numData.setPcs(1);
+        }
+        // 提取 试制号 所在区域的图片
+        String szhBase64 = ImageCropperUtil.imageCropperSzh(path);
+        IdCode tuData = getTuData(url, szhBase64, IdCode.class);
+        String idCode = CodeExtractor.extractCode(tuData.getCode());
+        tuZhi.setIdCode(idCode);
+//        System.out.println(idCode+":"+tuData.getCode());
         String finish = StrCommonUtil.stringSplitAdd(tuZhi.getFinish(), clBmclItem.getFinish());
         tuZhi.setFinish(finish);
         String mat = StrCommonUtil.stringSplitAdd(tuZhi.getMat(), clBmclItem.getMat());
         tuZhi.setMat(mat);
+        tuZhi.setPcs(numData.gainTotal());
+        tuZhi.setTitle(clBmclItem.getTitle());
+
+        // 根据二维码 提取内容
+        String qrCodeBase64 = ImageCropperUtil.imageCropperQrcode(path);
+        QrPurchaseOrder qrPurchaseOrder = QRCodeReaderUtil.qrCodeByBase64(qrCodeBase64);
+        if (qrPurchaseOrder!=null){
+            // 材料
+            String material = qrPurchaseOrder.getMaterial();
+            if (StringUtils.isNotBlank(material)){
+                tuZhi.setMat(material);
+            }
+            // 试制号
+            String purchaseNo = qrPurchaseOrder.getPurchaseNo();
+            if (StringUtils.isNotBlank(purchaseNo)){
+                tuZhi.setIdCode(purchaseNo);
+            }
+            // 零件名称
+            String name = qrPurchaseOrder.getName();
+            if (StringUtils.isNotBlank(name)){
+                tuZhi.setTitle(name);
+            }
+            // 设置图号
+            String partDrawingNo = qrPurchaseOrder.getPartDrawingNo();
+            if (StringUtils.isNotBlank(partDrawingNo)){
+                tuZhi.setTuNo(partDrawingNo);
+            }
+        }
+
         return tuzhiData;
     }
 
@@ -312,6 +355,11 @@ public class ChatVoFactoryUtil {
 
 
 
+
+
+
+
+
     /**
      * 获取图片数据
      * @param args
@@ -319,10 +367,11 @@ public class ChatVoFactoryUtil {
 //    public static void main(String[] args) {
 //        //TuZhi imgData = getImgData("http://prj.gdzt.net.cn:7010/ollamaApi/chat", "D:/imgText/111.pdf", "D:/imgText");
 //
-//        File file = new File("C:\\Users\\13603\\Desktop\\临时文件\\cs11.stp");
-//        StpData stpData = getStpData("http://127.0.0.1:8000/api/getStpData", file);
+////        File file = new File("C:\\Users\\13603\\Desktop\\临时文件\\cs11.stp");
+////        StpData stpData = getStpData("http://127.0.0.1:8000/api/getStpData", file);
+////
+////        System.out.println(stpData);
 //
-//        System.out.println(stpData);
 //    }
 
 

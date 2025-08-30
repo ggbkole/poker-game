@@ -1,6 +1,8 @@
 package org.jeecg.modules.ZtKhBj.controller;
 
 import java.io.File;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
@@ -37,6 +39,7 @@ import org.jeecg.modules.ZtKhBj.util.FileProcessUtil;
 import org.jeecg.modules.ZtKhBj.vo.MsgJson;
 import org.jeecg.modules.aspect.annotation.ZtAutoDict;
 import org.jeecg.modules.aspect.annotation.ZtDict;
+import org.jeecg.modules.config.JmUtil;
 import org.jeecg.modules.config.TaskData;
 import org.jeecg.modules.enums.SocketLinkTypeEnum;
 import org.jeecg.modules.excel.util.ZtExcelExportUtil;
@@ -52,6 +55,7 @@ import org.jeecgframework.poi.excel.entity.ImportParams;
 import org.jeecgframework.poi.excel.view.JeecgEntityExcelView;
 import org.jeecg.common.system.base.controller.JeecgController;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
@@ -77,6 +81,9 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 
 	 @Autowired
 	 private WebSocketSendUtil webSocketSendUtil;
+
+	 @Autowired
+	 private JmUtil jmUtil;
 
 
 	/**
@@ -271,6 +278,14 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 		 File zipfile = null;
 		 try {
 			 zipfile = ShpFileUtil.convert(file,id);
+			 // 解密压缩包
+			 Boolean flag = jmUtil.jmZip(zipfile.getAbsolutePath());
+			 if (!flag){
+				 msgJson.setMsg("文件解密错误");
+				 msgJson.setState(5);
+				 String jsonString = JSONObject.toJSONString(msgJson);
+				 return Result.error(jsonString);
+			 }
 		 } catch (IOException e) {
 			 //throw new RuntimeException(e);
 			 e.printStackTrace();
@@ -499,6 +514,10 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 		 item.setMz(ljbj.getMz());
 		 item.setJz(ljbj.getJz());
 
+		 BigDecimal bd = BigDecimal.valueOf(ljbj.getZzJg()).setScale(2, RoundingMode.HALF_UP);
+		 double dj = bd.doubleValue();
+		 item.setDj(dj);
+
 		 // 设置图片
 		 String files = ljbj.getFiles();
 		 String jpgPath ="";
@@ -519,29 +538,33 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 		 item.setJd(ljbj.getJd());
 		 item.setBmccd(ljbj.getBmccd());
 
-		 List<ZtFymx> fymxList = Optional.ofNullable(ljbj.getFymxList()).orElse(new ArrayList<>());
-		 StringBuilder fyInfo = new StringBuilder();
+//		 List<ZtFymx> fymxList = Optional.ofNullable(ljbj.getFymxList()).orElse(new ArrayList<>());
+//		 StringBuilder fyInfo = new StringBuilder();
 
-		 Double zfy = 0.0;
-		 for (ZtFymx ztFymx : fymxList) {
-			 String name = FyTypeEnum.getTextByValue(ztFymx.getType());
-			 ztFymx.setName(name);
-			 zfy += ztFymx.getFy();
+		 Double zfy = ljbj.getZzJg() * ljbj.getNum();
 
-			String temp = ztFymx.getName()+": "+ztFymx.getFy()+";\n";
-			fyInfo.append(temp);
-		 }
-		 item.setFyxq(fyInfo.toString());
+
+
+//		 for (ZtFymx ztFymx : fymxList) {
+//			 String name = FyTypeEnum.getTextByValue(ztFymx.getType());
+//			 ztFymx.setName(name);
+//			 zfy += ztFymx.getFy();
+//
+//			String temp = ztFymx.getName()+": "+ztFymx.getFy()+";\n";
+//			fyInfo.append(temp);
+//		 }
+//		 item.setFyxq(fyInfo.toString());
 
 		 // 计算总费用
-		 item.setZfy(zfy);
-		 if (zfy>0){
-			 item.setDj(ljbj.getZfy()/ljbj.getNum());
-		 }else {
-			 item.setDj(0.0);
-		 }
+//		 item.setZfy(zfy);
+//		 if (zfy>0){
+//			 item.setDj(ljbj.getZfy()/ljbj.getNum());
+//		 }else {
+//			 item.setDj(0.0);
+//		 }
+		 zfy = BigDecimal.valueOf(zfy).setScale(2, RoundingMode.HALF_UP).doubleValue();
 		 item.setNum(ljbj.getNum());
-		 item.setZfy(ljbj.getZfy());
+		 item.setZfy(zfy);
 		 return item;
 	 }
 

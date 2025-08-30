@@ -9,8 +9,12 @@ import java.util.stream.Collectors;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import org.apache.commons.lang.StringUtils;
 import org.jeecg.common.aspect.annotation.ZtOutSideUser;
+import org.jeecg.common.aspect.annotation.ZtPermissionData;
+import org.jeecg.modules.enums.YnEnum;
 import org.jeecg.modules.order.Enums.OrderStateEnums;
+import org.jeecg.modules.order.vo.OrderSh;
 import org.jeecg.modules.order.vo.ZtOrderNum;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
@@ -77,8 +81,14 @@ public class ZtOrderController {
 		QueryWrapper<ZtOrder> queryWrapper = QueryGenerator.initQueryWrapper(ztOrder, req.getParameterMap());
 		Page<ZtOrder> page = new Page<ZtOrder>(pageNo, pageSize);
 		IPage<ZtOrder> pageList = ztOrderService.page(page, queryWrapper);
+		// 查询数据
+		List<ZtOrder> records = Optional.ofNullable(pageList.getRecords()).orElse(new ArrayList<>());
+		// 组装审核信息
+		ztOrderService.setShMsg(records);
 		return Result.OK(pageList);
 	}
+
+
 	
 	/**
 	 *   添加
@@ -112,10 +122,31 @@ public class ZtOrderController {
 	 @ApiOperation(value="订单表-批量提交发布订单", notes="订单表-批量提交发布订单")
 	 //@RequiresPermissions("org.jeecg.modules:zt_order:deleteBatch")
 	 @PostMapping(value = "/submitFb")
-	 public Result<String> submitFb(@RequestParam(name="ids",required=true) String ids) {
-		 this.ztOrderService.submitFb(Arrays.asList(ids.split(",")));
-		 return Result.OK("批量提交发布订单成功！");
+	 public Result<String> submitFb(@RequestParam(name="ids",required=true) String ids,
+									@ZtPermissionData(id = "1",pageComponent="orderCenter/ReviewOrder/ReviewOrder") String isSh) {
+		 if (YnEnum.YES.getValue().equals(isSh)) {
+			 this.ztOrderService.submitFb(Arrays.asList(ids.split(",")));
+			 return Result.OK("批量提交发布订单成功！");
+		 }
+		 this.ztOrderService.submitFbSh(Arrays.asList(ids.split(",")));
+		 return Result.OK("批量提交发布订单审核成功！");
 	 }
+
+	 /**
+	  *  批量提交发布订单
+	  *
+	  * @param ids
+	  * @return
+	  */
+	 @AutoLog(value = "订单表-批量提交发布审核")
+	 @ApiOperation(value="订单表-批量提交发布审核", notes="订单表-批量提交发布审核")
+	 //@RequiresPermissions("org.jeecg.modules:zt_order:deleteBatch")
+	 @PostMapping(value = "/submitFbSh")
+	 public Result<String> submitFbSh(@RequestParam(name="ids",required=true) String ids) {
+		 this.ztOrderService.submitFbSh(Arrays.asList(ids.split(",")));
+		 return Result.OK("批量提交发布订单审核成功！");
+	 }
+
 
 
 	 /**
@@ -127,15 +158,61 @@ public class ZtOrderController {
 	 @ApiOperation(value="订单表-确认供应商", notes="订单表-确认供应商")
 	 //@RequiresPermissions("org.jeecg.modules:zt_order:deleteBatch")
 	 @PostMapping(value = "/confirmGys")
-	 public Result<String> confirmGys(@RequestBody ZtOrder order) {
+	 public Result<String> confirmGys(@RequestBody ZtOrder order,@ZtPermissionData(id = "1",pageComponent="orderCenter/ReviewOrder/ReviewOrder") String isSh) {
 		 // 校验订单
 		 ZtOrder item = ztOrderService.getById(order.getId());
 		 if (item== null){
 			 return Result.error("错误不存在该订单");
 		 }
-		 this.ztOrderService.confirmGys(order);
+		 if (YnEnum.YES.getValue().equals(isSh)) {
+			 this.ztOrderService.confirmGys(order);
+			 return Result.OK("提交确认供应商成功！");
+		 }
+
+		 this.ztOrderService.confirmGysSh(order);
+		 return Result.OK("提交确认供应商成功，待审核！");
+	 }
+
+	 /**
+	  *
+	  * @param order
+	  * @return
+	  */
+	 @AutoLog(value = "订单表-确认供应商提交审核")
+	 @ApiOperation(value="订单表-确认供应商提交审核", notes="订单表-确认供应商提交审核")
+	 //@RequiresPermissions("org.jeecg.modules:zt_order:deleteBatch")
+	 @PostMapping(value = "/confirmGysSh")
+	 public Result<String> confirmGysSh(@RequestBody ZtOrder order) {
+		 // 校验订单
+		 ZtOrder item = ztOrderService.getById(order.getId());
+		 if (item== null){
+			 return Result.error("错误不存在该订单");
+		 }
+		 this.ztOrderService.confirmGysSh(order);
 		 return Result.OK("提交成功！");
 	 }
+
+
+	 /**
+	  * 订单审核
+	  * @param orderSh
+	  * @return
+	  */
+	 @AutoLog(value = "订单表-审核订单")
+	 @ApiOperation(value="订单表-审核订单", notes="订单表-审核订单")
+	 //@RequiresPermissions("org.jeecg.modules:zt_order:deleteBatch")
+	 @PostMapping(value = "/orderSh")
+	 public Result<String> orderSh(@RequestBody OrderSh orderSh,@ZtPermissionData(id = "1",pageComponent="orderCenter/ReviewOrder/ReviewOrder") String isSh) {
+		 if (!YnEnum.YES.getValue().equals(isSh)) {
+			 return Result.OK("无审核权限");
+		 }
+		 // 订单发布 和订单确认供应商的审核
+		 ztOrderService.orderSh(orderSh);
+		 return Result.OK("审核成功");
+	 }
+
+
+
 
 
 	
@@ -156,7 +233,13 @@ public class ZtOrderController {
 		if(ztOrderEntity==null) {
 			return Result.error("未找到对应数据");
 		}
-		ztOrderService.updateMain(ztOrder, ztOrderPage.getZtOrderGoodsList());
+		ztOrder.setCreateTime(ztOrderEntity.getCreateTime());
+		if (StringUtils.isEmpty(ztOrderEntity.getState())) {
+			ztOrder.setState(ztOrderEntity.getState());
+		}
+		ztOrder.setUpdateTime(new Date());
+		ztOrderService.updateOrder(ztOrder, ztOrderPage.getZtOrderGoodsList());
+		//ztOrderService.updateMain(ztOrder, ztOrderPage.getZtOrderGoodsList());
 		return Result.OK("编辑成功!");
 	}
 	
@@ -242,21 +325,49 @@ public class ZtOrderController {
 	  */
 	 @ApiOperation(value="订单表-获取erp系统的订单号", notes="订单表-获取erp系统的订单号")
 	 @GetMapping(value = "/getErpOrderList")
-	 public Result<?> getErpOrderList() {
-		 List<ZtOrderNum> erpOrderList = ztOrderService.getErpOrderList();
-		 QueryWrapper<ZtOrder> queryWrapper = new QueryWrapper<>();
-		 queryWrapper.lambda().eq(ZtOrder::getState,OrderStateEnums.QRDD.getValue());
-		 List<ZtOrder> orderList = Optional.ofNullable(ztOrderService.list(queryWrapper)).orElse(new ArrayList<>());
-		 List<String> orderNumList = orderList.stream().map(ZtOrder::getOrderNum).collect(Collectors.toList());
-		 erpOrderList = erpOrderList.stream().filter(erpOrder -> !orderNumList.contains(erpOrder.getOrderNum())).collect(Collectors.toList());
-		 return Result.OK(erpOrderList);
+	 public Result<?> getErpOrderList(ZtOrderNum orderNum,
+									  @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
+									  @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
+									  HttpServletRequest req) {
+
+		 QueryWrapper<ZtOrderNum> queryWrapper = QueryGenerator.initQueryWrapper(orderNum, req.getParameterMap());
+		 Page<ZtOrderNum> page = new Page<ZtOrderNum>(pageNo, pageSize);
+		 IPage<ZtOrderNum> pageList = ztOrderService.erpPage(page, queryWrapper);
+		 List<ZtOrderNum> records = Optional.ofNullable(pageList.getRecords()).orElse(new ArrayList<>()) ;
+		 if (records.isEmpty()) {
+			 return Result.OK(pageList);
+		 }
+		 List<String> cgOrderIds = records.stream().map(ZtOrderNum::getCgdh).collect(Collectors.toList());
+
+		 // 本系统的订单列表
+		 QueryWrapper<ZtOrder> orderQueryWrapper = new QueryWrapper<>();
+		 orderQueryWrapper.lambda().eq(ZtOrder::getState,OrderStateEnums.QRDD.getValue()).in(ZtOrder::getOrderNum,cgOrderIds);
+		 List<ZtOrder> orderList = Optional.ofNullable(ztOrderService.list(orderQueryWrapper)).orElse(new ArrayList<>());
+		 Set<String> orderSet = orderList.stream().map(ZtOrder::getOrderNum).collect(Collectors.toSet());
+
+		 // 如果本系统已绑定单号
+		 for (ZtOrderNum record : records) {
+			 boolean contains = orderSet.contains(record.getCgdh());
+			 record.setFlag(contains);
+		 }
+		 return Result.OK(pageList);
 	 }
 
 
+	 /**
+	  * 获取erp 系统的订单号
+	  * @return
+	  */
+	 @ApiOperation(value="订单表-根据订单号获取erp系统采购单详细信息", notes="订单表-根据订单号获取erp系统采购单详细信息")
+	 @GetMapping(value = "/getErpOrderInfo")
+	 @ZtOutSideUser
+	 public Result<?> getErpOrderInfo(@RequestParam(name="orderNum",required=true) String orderNum) {
+		 ZtOrderNum orderNumItem = ztOrderService.getOrderNumByOrderId(orderNum);
+		 return Result.OK(orderNumItem);
+	 }
 
 
-	
-	/**
+	 /**
 	 * 通过id查询
 	 *
 	 * @param id

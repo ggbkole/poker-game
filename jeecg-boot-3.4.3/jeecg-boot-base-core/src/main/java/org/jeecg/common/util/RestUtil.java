@@ -110,8 +110,8 @@ public class RestUtil {
         requestFactory.setHttpClient(httpClient);
 
         // 6. 设置超时时间（可选）
-        requestFactory.setConnectTimeout(20*60*1000);
-        requestFactory.setReadTimeout(20*60*1000);
+        requestFactory.setConnectTimeout(30*60*1000);
+        requestFactory.setReadTimeout(30*60*1000);
 
         // 7. 创建RestTemplate
         RT = new RestTemplate(requestFactory);
@@ -248,7 +248,7 @@ public class RestUtil {
      * @return ResponseEntity<responseType>
      */
     public static <T> ResponseEntity<T> request(String url, HttpMethod method, HttpHeaders headers, JSONObject variables, Object params, Class<T> responseType) {
-        log.info(" RestUtil  --- request ---  url = "+ url);
+//        log.info(" RestUtil  --- request ---  url = "+ url);
         if (StringUtils.isEmpty(url)) {
             throw new RuntimeException("url 不能为空");
         }

@@ -47,31 +47,31 @@ public class ZtLjbjExport {
     private Double  jz;
 
     /**材料*/
-    @Excel(name = "材料", width = 15, dictTable = "zt_clcb", dicText = "czmc", dicCode = "czmc" ,groupName = "加工要求")
+    @Excel(name = "材料", width = 15, dictTable = "zt_clcb", dicText = "czmc", dicCode = "id" ,groupName = "加工要求")
     private java.lang.String cl;
 
     /**表面处理*/
-    @Excel(name = "表面处理", width = 15, dictTable = "zt_bmcl", dicText = "name", dicCode = "name" ,groupName = "加工要求")
+    @Excel(name = "表面处理", width = 15, dictTable = "zt_bmcl", dicText = "name", dicCode = "id" ,groupName = "加工要求")
     private java.lang.String bmcl;
 
 
     /**热处理*/
-    @Excel(name = "热处理", width = 15, dictTable = "zt_rcl", dicText = "type", dicCode = "type" ,groupName = "加工要求")
+    @Excel(name = "热处理", width = 15, dictTable = "zt_rcl", dicText = "type", dicCode = "id" ,groupName = "加工要求")
     private java.lang.String rcl;
 
 
     /**机床*/
-    @Excel(name = "机床", width = 15, dictTable = "zt_jccb", dicText = "xh", dicCode = "xh" ,groupName = "加工要求")
+    @Excel(name = "机床", width = 15, dictTable = "zt_jccb", dicText = "xh", dicCode = "id" ,groupName = "加工要求")
     private java.lang.String jc;
 
 
     /**精度*/
-    @Excel(name = "精度", width = 15, dictTable = "zt_jdcb", dicText = "type", dicCode = "type" ,groupName = "加工要求")
+    @Excel(name = "精度", width = 15, dictTable = "zt_jdcb", dicText = "type", dicCode = "id" ,groupName = "加工要求")
     private java.lang.String jd;
 
 
     /**表面粗糙度*/
-    @Excel(name = "表面粗糙度", width = 15, dictTable = "zt_ccd", dicText = "type", dicCode = "type" ,groupName = "加工要求")
+    @Excel(name = "表面粗糙度", width = 15, dictTable = "zt_ccd", dicText = "type", dicCode = "id" ,groupName = "加工要求")
     private java.lang.String bmccd;
 
 

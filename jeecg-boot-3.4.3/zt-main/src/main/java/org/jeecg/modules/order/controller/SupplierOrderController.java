@@ -10,15 +10,18 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.aspect.annotation.AutoDict;
+import org.jeecg.common.aspect.annotation.AutoLog;
 import org.jeecg.common.aspect.annotation.ZtOutSideUser;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.modules.aspect.annotation.ZtAutoDict;
 import org.jeecg.modules.order.Enums.OrderStateEnums;
 import org.jeecg.modules.order.entity.ZtGoodsJf;
+import org.jeecg.modules.order.entity.ZtGysLjbj;
 import org.jeecg.modules.order.entity.ZtOrder;
-import org.jeecg.modules.order.entity.ZtOrderGoods;
+import org.jeecg.modules.order.service.IZtGysLjbjService;
 import org.jeecg.modules.order.service.IZtOrderService;
+import org.jeecg.modules.order.vo.ZtOrderNum;
 import org.jeecg.modules.supplier.entity.ZtSupplier;
 import org.jeecg.modules.supplier.service.IZtSupplierService;
 import org.jeecg.modules.validation.AddAction;
@@ -27,6 +30,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -41,6 +45,12 @@ public class SupplierOrderController {
 
     @Autowired
     private IZtSupplierService ztSupplierService;
+
+    /**
+     * 供应商 零件报价
+     */
+    @Autowired
+    private IZtGysLjbjService ztGysLjbjService;
 
     /**
      * 供应商-获取已发布的订单列表
@@ -58,8 +68,15 @@ public class SupplierOrderController {
                                                 @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
                                                 @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
                                                 HttpServletRequest req) {
+        LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+        ZtSupplier supplier = ztSupplierService.getSupplierByUserId(sysUser.getId());
+        IPage<ZtOrder> pageListTemp = new Page<>(pageNo, pageSize);
+        if (supplier==null){
+            return Result.OK(pageListTemp);
+        }
         QueryWrapper<ZtOrder> queryWrapper = QueryGenerator.initQueryWrapper(ztOrder, req.getParameterMap());
-        queryWrapper.lambda().eq(ZtOrder::getState,OrderStateEnums.YFB.getValue());
+        // 查询已发布状态的数据 且排除掉我接过单的
+        queryWrapper.lambda().eq(ZtOrder::getState,OrderStateEnums.YFB.getValue()).and(wrapper -> wrapper.apply("FIND_IN_SET ('"+supplier.getId()+"',gys_id) = 0").or().isNull(ZtOrder::getGysId).or().eq(ZtOrder::getGysId, "") );
         Page<ZtOrder> page = new Page<ZtOrder>(pageNo, pageSize);
         IPage<ZtOrder> pageList = ztOrderService.page(page, queryWrapper);
         return Result.OK(pageList);
@@ -148,6 +165,56 @@ public class SupplierOrderController {
 
 
     /**
+     *   添加
+     *
+     * @param ztGysLjbj
+     * @return
+     */
+    @AutoLog(value = "供应商零件报价-添加")
+    @ApiOperation(value="供应商零件报价-添加", notes="供应商零件报价-添加")
+    //@RequiresPermissions("org.jeecg.modules:zt_gys_ljbj:add")
+    @PostMapping(value = "/goodsBjAdd")
+    @ZtOutSideUser
+    public Result<String> goodsBjAdd(@RequestBody @Validated({AddAction.class}) ZtGysLjbj ztGysLjbj) {
+        LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+        ZtSupplier supplier = ztSupplierService.getSupplierByUserId(sysUser.getId());
+        if (supplier==null){
+            return Result.error("错误当前用户，不是供应商");
+        }
+        ztGysLjbj.setSupplierId(supplier.getId());
+        ztGysLjbjService.save(ztGysLjbj);
+        return Result.OK("添加成功！");
+    }
+
+
+
+    /**
+     * 分页列表查询
+     *
+     * @param ztGysLjbj
+     * @param req
+     * @return
+     */
+    //@AutoLog(value = "供应商零件报价-分页列表查询")
+    @ApiOperation(value="供应商零件报价-查询自己用户的报价信息", notes="供应商零件报价-查询自己用户的报价信息")
+    @GetMapping(value = "/userlist")
+    @ZtOutSideUser
+    public Result<?> userlist(ZtGysLjbj ztGysLjbj,HttpServletRequest req) {
+        LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+        ZtSupplier supplier = ztSupplierService.getSupplierByUserId(sysUser.getId());
+        if (supplier==null){
+            return Result.OK(new ArrayList<>());
+        }
+        QueryWrapper<ZtGysLjbj> queryWrapper = QueryGenerator.initQueryWrapper(ztGysLjbj, req.getParameterMap());
+        queryWrapper.lambda().eq(ZtGysLjbj::getSupplierId, supplier.getId());
+        List<ZtGysLjbj> list = ztGysLjbjService.list(queryWrapper);
+        return Result.OK(list);
+    }
+
+
+
+
+    /**
      * 获取当前用户的供应商
      * @return
      */
@@ -159,6 +226,7 @@ public class SupplierOrderController {
         ZtSupplier supplier = ztSupplierService.getSupplierByUserId(sysUser.getId());
         return Result.OK(supplier);
     }
+
 
 
 

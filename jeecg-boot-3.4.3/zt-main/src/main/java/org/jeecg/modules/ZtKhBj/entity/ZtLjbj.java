@@ -67,6 +67,16 @@ public class ZtLjbj implements Serializable {
 	@ApiModelProperty(value = "名称")
 	private java.lang.String name;
 
+	/**零件名*/
+	@Excel(name = "零件名", width = 15)
+	@ApiModelProperty(value = "零件名")
+	private java.lang.String title;
+
+	/**试制号*/
+	@Excel(name = "试制号", width = 15)
+	@ApiModelProperty(value = "试制号")
+	private java.lang.String szh;
+
 
 	/**状态*/
 	@Excel(name = "状态", width = 15, dicCode = "bjzt")

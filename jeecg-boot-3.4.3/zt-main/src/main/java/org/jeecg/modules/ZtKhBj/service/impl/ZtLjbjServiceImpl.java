@@ -34,6 +34,8 @@ import org.jeecg.modules.bjConfig.util.CbMatchUtil;
 import org.jeecg.modules.config.TaskData;
 import org.jeecg.modules.enums.SocketLinkTypeEnum;
 import org.jeecg.modules.message.websocket.WebSocketSendUtil;
+import org.jeecg.modules.order.mapper.ErpSzhInfoMapper;
+import org.jeecg.modules.order.vo.ErpSzhInfo;
 import org.jeecg.modules.util.StrCommonUtil;
 import org.jeecg.modules.util.TableBeanUtil;
 import org.jeecg.modules.vlChat.annotation.BjNotBlank;
@@ -120,6 +122,12 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
      */
     @Autowired
     private ZtLjbjMapper ztLjbjMapper;
+
+    /**
+     * 数据源是erp系统
+     */
+    @Autowired
+    private ErpSzhInfoMapper erpSzhInfoMapper;
 
     /**
      * 执行
@@ -305,6 +313,12 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         String file3dPaths = StrCommonUtil.stringSplitAdd(stp3dPath, stl3dPath,img3dPath);
         ljbj.setFiles(file3dPaths);
         ljbj.setTuzFile(file2dPaths);
+
+        // 设置零件名称 和试制号
+        ljbj.setTitle(tuZhi.getTitle());
+
+        // 检查试制号是否存在，如果不存在则 错误
+        ljbj.setSzh( checkSzh(tuZhi.getIdCode()) );
 
         // 匹配识别到的数据 并填加数据
         List<CbMatchInterface> cbMatchList = cbMatchUtil.getSortedByCustomPriority();
@@ -800,4 +814,27 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         this.setFymxList(list);
         return list;
     }
+
+
+    /**
+     * 检查试制号 如果出现匹配不到 会拼接错误关键字
+     * @param code
+     * @return
+     */
+    private String checkSzh(String code){
+        try {
+            QueryWrapper<ErpSzhInfo> queryWrapper = new QueryWrapper<>();
+            queryWrapper.lambda().eq(ErpSzhInfo::getSzh,code);
+            List<ErpSzhInfo> erpSzhInfos = Optional.ofNullable( erpSzhInfoMapper.selectList(queryWrapper)).orElse(new ArrayList<>());
+            if (erpSzhInfos.isEmpty()){
+                return "错误"+code;
+            }
+            return code;
+        }catch (Exception e){
+            e.printStackTrace();
+             return  code;
+        }
+    }
+
+
 }
