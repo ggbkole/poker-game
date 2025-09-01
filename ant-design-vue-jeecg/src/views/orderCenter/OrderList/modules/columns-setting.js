@@ -1,6 +1,19 @@
+
+const filterSh = (list) => {
+    if (list && list.length > 0) {
+        return list[list.length - 1].state === '0' ? list[list.length - 1].bz : ''
+    } else {
+        return ''
+    }
+}
 const columnsAll = {
     0: {
         columns: [
+            // {
+            //     title: 'id',
+            //     align: 'center',
+            //     dataIndex: 'id',
+            // },
             {
                 title: '#',
                 dataIndex: '',
@@ -21,17 +34,31 @@ const columnsAll = {
                 align: 'center',
                 dataIndex: 'state_dictText',
             },
+            // {
+            //     title: '审核状态',
+            //     align: 'center',
+            //     dataIndex: 'shNode',
+            //     customRender: function (t, r, index) {
+
+            //         if (!t) { // 未受理
+            //             return '未受理'
+            //         } else {
+            //             console.log('index', index)
+            //             console.log('r', r.shList)
+            //             const last = r.shList[r.shList.length - 1]
+            //             console.log('last' + index, last)
+            //             if (last[0]) {
+
+            //             }
+            //             return t === 'fb' ? '发布审核' : '供应商审核'
+            //         }
+            //     },
+            // },
             {
                 title: '审核状态',
                 align: 'center',
                 dataIndex: 'shNode',
-                customRender: function (t, r, index) {
-                    if (!t) {
-                        return ''
-                    } else {
-                        return t === 'fb' ? '发布审核' : '供应商审核'
-                    }
-                },
+                scopedSlots: { customRender: 'shNode' },
             },
             // {
             //     title: '接单供应商',
@@ -159,18 +186,18 @@ const columnsAll = {
                 dataIndex: 'shNode',
                 customRender: function (t, r, index) {
                     if (!t) {
-                        return ''
+                        return '未提交'
+
                     } else {
-                        return t === 'fb' ? '发布审核' : '供应商审核'
+                        if (r.shNode === 'qrgys' && filterSh(r.shList)) {
+                            return '未通过 '
+                        } else {
+                            return t === 'fb' ? '发布审核' : '待审核'
+                        }
                     }
                 },
             },
-            {
-                title: '确认供应商',
-                dataIndex: 'zdGys_dictText',
-                key: 'zdGys_dictText',
-                align: 'center',
-            },
+
             {
                 title: '接单供应商',
                 align: 'center',
@@ -178,7 +205,12 @@ const columnsAll = {
                 width: 500,
                 scopedSlots: { customRender: 'gysId_dictText' },
             },
-
+            // {
+            //     title: '确认供应商',
+            //     dataIndex: 'zdGys_dictText',
+            //     key: 'zdGys_dictText',
+            //     align: 'center',
+            // },
             {
                 title: '交付时间',
                 align: 'center',
@@ -192,13 +224,13 @@ const columnsAll = {
                 align: 'center',
                 dataIndex: 'bz',
             },
-            // {
-            //     title: '审核备注',
-            //     dataIndex: 'shList',
-            //     key: 'shList',
-            //     align: 'center',
-            //     scopedSlots: { customRender: 'shList' },
-            // },
+            {
+                title: '审核备注',
+                dataIndex: 'shList',
+                key: 'shList',
+                align: 'center',
+                scopedSlots: { customRender: 'shList' },
+            },
             {
                 title: '操作',
                 dataIndex: 'action',
@@ -313,19 +345,18 @@ const columnsAll = {
                 },
             },
             {
-                title: '确认供应商',
-                dataIndex: 'zdGys_dictText',
-                key: 'zdGys_dictText',
-                align: 'center',
-            },
-            {
                 title: '接单供应商',
                 align: 'center',
                 dataIndex: 'gysId_dictText',
                 width: 500,
                 scopedSlots: { customRender: 'gysId_dictText' },
             },
-
+            {
+                title: '确认供应商',
+                dataIndex: 'zdGys_dictText',
+                key: 'zdGys_dictText',
+                align: 'center',
+            },
             {
                 title: '交付时间',
                 align: 'center',

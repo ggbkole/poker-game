@@ -76,7 +76,7 @@
         rowKey="id"
         :rowSelection="rowSelection"
         :columns="columns"
-        :dataSource="dataSource"  
+        :dataSource="dataSource"
         :pagination="ipagination"
         :loading="loading"
         class="j-table-force-nowrap"
@@ -230,6 +230,7 @@ import { getAction, putAction, httpAction, deleteAction } from '@api/manage'
 import { whiteName } from '@/utils/util'
 import { initDictOptions } from '@/components/dict/JDictSelectUtil'
 import { debounce } from 'lodash-es'
+import { axios } from '@/utils/request'
 
 export default {
   name: 'ZtClcbList',
@@ -417,6 +418,54 @@ export default {
             }
           },
         },
+      }
+    },
+    handleExportXls(fileName) {
+      if (!fileName || typeof fileName != 'string') {
+        fileName = '导出文件'
+      }
+      let param = this.getQueryParams()
+      if (this.selectedRowKeys && this.selectedRowKeys.length > 0) {
+        param['selections'] = this.selectedRowKeys.join(',')
+      }
+      console.log('导出参数', param)
+      this.downFile(this.url.exportXlsUrl, param, 'get').then((data) => {
+        if (!data) {
+          this.$message.warning('文件下载失败')
+          return
+        }
+        if (typeof window.navigator.msSaveBlob !== 'undefined') {
+          window.navigator.msSaveBlob(new Blob([data], { type: 'application/vnd.ms-excel' }), fileName + '.xls')
+        } else {
+          let url = window.URL.createObjectURL(new Blob([data], { type: 'application/vnd.ms-excel' }))
+          let link = document.createElement('a')
+          link.style.display = 'none'
+          link.href = url
+          link.setAttribute('download', fileName + '.xls')
+          document.body.appendChild(link)
+          link.click()
+          document.body.removeChild(link) //下载完成移除元素
+          window.URL.revokeObjectURL(url) //释放掉blob对象
+        }
+      })
+    },
+    downFile(url, parameter = {}, method) {
+      console.log('parameter', parameter)
+      console.log('method', method)
+      if (method == 'get') {
+        return axios({
+          url: url,
+          params: parameter,
+          method: method,
+          responseType: 'blob',
+        })
+      } else {
+        return axios({
+          url: url,
+          method: method,
+          data: parameter,
+          responseType: 'blob',
+        })
       }
     },
     // 加载材质类型选项

@@ -88,7 +88,7 @@
         :loading="loading"
         :expandedRowKeys="expandedRowKeys"
         :expandRowByClick="true"
-        :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange }"
+        :rowSelection="rowSelection"
         @change="handleTableChange"
       >
         <div slot="expandedRowRender">
@@ -336,6 +336,9 @@
           </div>
         </template>
 
+        <template slot="shNode" slot-scope="text, record">
+          {{ filterShNode(text, record) }}
+        </template>
         <template slot="shList" slot-scope="text, record">
           {{ filterSh(text) }}
         </template>
@@ -347,9 +350,13 @@
           </template> -->
           <!-- {{ queryParam.state }} -->
           <!-- <a @click.stop="ConfirmSupplier(record)">确认供应商</a> -->
+          <!-- <template v-if="queryParam.state === '1' && record.shNode !== 'qrgys'"> -->
           <template v-if="queryParam.state === '1'">
-            <!-- {{  }} -->
-            <a @click.stop="ConfirmSupplier(record)">确认供应商</a>
+            <!--  && record.shNode !== 'qrgys' -->
+            <a v-if="record.shNode !== 'qrgys'" @click.stop="ConfirmSupplier(record)">确认供应商</a>
+            <a v-if="record.shNode === 'qrgys' && filterSh(record.shList)" @click.stop="ConfirmSupplier(record)"
+              >确认供应商</a
+            >
           </template>
           <template v-else>
             <a v-if="record.state === '0'" @click.stop="handleEdit2(record)">编辑</a>
@@ -509,9 +516,12 @@ export default {
           align: 'center',
           dataIndex: 'shNode',
           customRender: function (t, r, index) {
+            console.log('index', index)
+            console.log('r', r)
             if (!t) {
               return ''
             } else {
+              console.log('rrrrrrr', r)
               return t === 'fb' ? '发布审核' : '供应商审核'
             }
           },
@@ -554,7 +564,7 @@ export default {
         importExcelUrl: 'order/ztOrder/importExcel',
       },
       queryParam: {
-        status: '0',
+        state: '0',
       },
       dictOptions: {},
       superFieldList: [],
@@ -587,6 +597,13 @@ export default {
     },
     username() {
       return this.$store.state.user.info.username
+    },
+    rowSelection() {
+      if (this.queryParam.state === '0') {
+        return { selectedRowKeys: this.selectedRowKeys, onChange: this.onSelectChange }
+      } else {
+        return null
+      }
     },
     // 总件数
     totalQuantity() {
@@ -635,6 +652,28 @@ export default {
     // },
   },
   methods: {
+    filterShNode(t, row) {
+      if (!t) {
+        // 未受理
+        return '未受理'
+      } else {
+        console.log('r', row.shList)
+        const item = row.shList[row.shList.length - 1]
+        console.log('item', item)
+        if (item) {
+          console.log('last----' + item.id, item)
+          if (item.state === '0' && item.type === 'fb') {
+            return '不通过'
+          } else {
+            return '审核中'
+          }
+          // if (last[0].state === '0') {
+          //   return '不通过'
+          // }
+        }
+        // return t === 'fb' ? '发布审核' : '供应商审核'
+      }
+    },
     filterSh(list) {
       if (list && list.length > 0) {
         return list[list.length - 1].state === '0' ? list[list.length - 1].bz : ''
@@ -650,11 +689,10 @@ export default {
       })
     },
     ztGysLjbjList(id) {
-      // getAction(`/supplier/order/userlist?mainId=${id}`)
-      getAction(`/order/ztGysLjbj/list?mainId=${id}`)
+      // getAction(`/supplier/order/userlist?mainId=${id}&column=createTime&order=desc`)
+      getAction(`/order/ztGysLjbj/list?mainId=${id}&column=createTime&order=desc`)
         .then((res) => {
           if (res.success) {
-            // 使用实际返回的数据，如果没有数据则使用模拟数据
             let quoteList = res.result && res.result.length > 0 ? res.result : []
             // 显示报价查看弹窗
             this.$refs.viewQuoteModal.show(quoteList, id)

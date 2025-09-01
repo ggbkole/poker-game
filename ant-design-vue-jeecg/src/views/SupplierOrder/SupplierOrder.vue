@@ -977,13 +977,11 @@ export default {
       // })
     },
     ztGysLjbjList(id) {
-      // getAction(`/order/ztGysLjbj/list?mainId=${id}`)
-      getAction(`/supplier/order/userlist?mainId=${id}`)
+      // getAction(`/order/ztGysLjbj/list?mainId=${id}&column=createTime&order=desc`)
+      getAction(`/supplier/order/userlist?mainId=${id}&column=createTime&order=desc`)
         .then((res) => {
           if (res.success) {
-            // 使用实际返回的数据，如果没有数据则使用模拟数据
             let quoteList = res.result && res.result.length > 0 ? res.result : []
-        
 
             // 显示报价查看弹窗
             this.$refs.viewQuoteModal.show(quoteList, id)

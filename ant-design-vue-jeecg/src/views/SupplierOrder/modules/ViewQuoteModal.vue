@@ -103,7 +103,7 @@ export default {
           title: '报价金额（元）',
           dataIndex: 'bj',
           key: 'bj',
-          width: 120,
+          width: 200,
           align: 'center',
           // scopedSlots: { customRender: 'price' },
           sorter: (a, b) => (a.bj || 0) - (b.bj || 0),

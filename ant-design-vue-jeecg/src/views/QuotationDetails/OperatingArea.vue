@@ -78,11 +78,15 @@
                 </a-col>
                 <a-col :span="12">
                   <a-form-model-item label="机床" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="jc">
-                    <a-select v-model="model.jc" placeholder="请选择机床">
-                      <a-select-option :value="item.id" v-for="item in selectList" :key="item.id">
-                        {{ item.xh }}
-                      </a-select-option>
-                    </a-select>
+                    <div style="display: flex; align-items: center; gap: 10px">
+                      <a-select disabled v-model="model.jc" placeholder="请选择机床">
+                        <a-select-option :value="item.id" v-for="item in selectList" :key="item.id">
+                          {{ item.xh }}
+                        </a-select-option>
+                      </a-select>
+                      <!-- {{ model.jc }} -->
+                      <a-button size="small" @click="openModal('jc')">选择</a-button>
+                    </div>
                   </a-form-model-item>
                 </a-col>
                 <a-col :span="12">
@@ -189,6 +193,48 @@
                 </a-col>
                 <a-col :span="12">
                   <a-form-model-item label="加工时长(分钟)" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="jgTime">
+                    <a-popover
+                      title="加工时长(分钟)"
+                      placement="left"
+                      v-if="model.ljJgccList && model.ljJgccList.length"
+                    >
+                      <template slot="content">
+                        <div class="ai-descriptions">
+                          <div class="ai-item" v-for="item in model.ljJgccList" :key="item.id">
+                            <span class="ai-label">{{ item.name }}:</span>
+                            <j-ellipsis
+                              class="ai-value"
+                              :value="jgTimeInMinutesShow(item.jgTime) + ' 分钟'"
+                              :length="20"
+                            ></j-ellipsis>
+                          </div>
+                          <!-- <div class="ai-item">
+                            <span class="ai-label">试制号:</span>
+                            <j-ellipsis class="ai-value" :value="22222" :length="20"></j-ellipsis>
+                          </div> -->
+                        </div>
+                      </template>
+                      <a-input-number
+                        :value="jgTimeInMinutes"
+                        @change="onJgTimeChange"
+                        placeholder="请输入加工时长(分钟)"
+                        :precision="2"
+                        :min="0"
+                        style="width: 100%"
+                      />
+                    </a-popover>
+                    <template v-else>
+                      <a-input-number
+                        :value="jgTimeInMinutes"
+                        @change="onJgTimeChange"
+                        placeholder="请输入加工时长(分钟)"
+                        :precision="2"
+                        :min="0"
+                        style="width: 100%"
+                      />
+                    </template>
+                  </a-form-model-item>
+                  <!-- <a-form-model-item label="加工时长(分钟)" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="jgTime">
                     <a-input-number
                       :value="jgTimeInMinutes"
                       @change="onJgTimeChange"
@@ -197,7 +243,7 @@
                       :min="0"
                       style="width: 100%"
                     />
-                  </a-form-model-item>
+                  </a-form-model-item> -->
                 </a-col>
               </a-row>
             </a-form-model>
@@ -234,6 +280,7 @@
               <div>
                 <a-table :columns="columns" :data-source="model.fymxList" :pagination="false" rowKey="number">
                   <span slot="name" slot-scope="text">{{ text }}</span>
+                  <template slot="fy" slot-scope="text"> {{ text }} （{{ NumberToFixed(text / model.num) }}）</template>
                 </a-table>
               </div>
               <!-- <div class="cost-row">
@@ -371,6 +418,8 @@
       <PrecisionCost v-if="currentRef === 'jd'" ref="jdRef" :Reuse="true" />
       <!-- 粗糙度 -->
       <RoughnessCost v-if="currentRef === 'bmccd'" ref="bmccdRef" :Reuse="true" />
+      <!-- 机床 -->
+      <MachineCost :selectList="selectList" v-if="currentRef === 'jc'" ref="jcRef" :Reuse="true" />
     </a-modal>
   </div>
 </template>
@@ -383,6 +432,7 @@ import SurfaceTreatmentCost from '@views/cncQuotation/SurfaceTreatmentCost/Surfa
 import HeatTreatmentCost from '@views/cncQuotation/HeatTreatmentCost/HeatTreatmentCost.vue' //热处理
 import PrecisionCost from '@views/cncQuotation/PrecisionCost/PrecisionCost.vue' //精度成本
 import RoughnessCost from '@views/cncQuotation/RoughnessCost/RoughnessCost.vue' //粗糙度
+import MachineCost from '@/views/cncQuotation/MachineCost/MachineCostSelect.vue'
 import { httpAction, getAction } from '@/api/manage'
 import { toFixed } from '@/utils/util'
 import { number } from 'echarts'
@@ -393,6 +443,7 @@ export default {
     ModelStl,
     AllPreview,
     MaterialCost,
+    MachineCost,
     SurfaceTreatmentCost,
     HeatTreatmentCost,
     PrecisionCost,
@@ -444,6 +495,10 @@ export default {
           fieId: 'bmccd',
           ref: 'bmccdRef',
         },
+        jc: {
+          fieId: 'jc',
+          ref: 'jcRef',
+        },
       },
       dialogVisible: false,
       visible2: false,
@@ -481,9 +536,10 @@ export default {
           width: 120,
         },
         {
-          title: '费用',
+          title: '总费用（单价）',
           align: 'center',
           dataIndex: 'fy',
+          scopedSlots: { customRender: 'fy' },
         },
         {
           title: '计算公式',
@@ -563,6 +619,9 @@ export default {
         const dom = this.refsMap[this.currentRef]
         this.$refs[dom.ref].selectedRowKeys = []
         this.$refs[dom.ref].selectionRows = []
+        if (tpye === 'jc') {
+          this.$refs[dom.ref].dataSource = []
+        }
       })
     },
     handleOk() {
@@ -592,9 +651,20 @@ export default {
     onJgTimeChange(minutes) {
       if (minutes !== null && minutes !== undefined) {
         this.model.jgTime = Math.round(minutes * 60) // 转换为秒并四舍五入
+        return Math.round(minutes * 60)
       } else {
         this.model.jgTime = 0
       }
+    },
+    onJgTimeChangeShow(minutes) {
+      if (minutes !== null && minutes !== undefined) {
+        return Math.round(minutes * 60) // 转换为秒并四舍五入
+      } else {
+        return 0
+      }
+    },
+    jgTimeInMinutesShow(value) {
+      return value ? (Number(value) / 60).toFixed(2) : 0
     },
     changeEditPrice(val) {
       if (val !== null && val !== undefined) {
@@ -611,12 +681,21 @@ export default {
       }
     },
     init(item) {
-      this.model = { ...item }
-      this.model.dj = this.NumberToFixed(this.model.zfy / this.model.num)
+      console.log('init---------', item)
+      getAction(`/ZtKhBj/ztLjbj/queryById?id=${item.id}`).then((res) => {
+        console.log('res-----------', res.result)
+        if (res.result) {
+          this.model = res.result
+          this.model.dj = this.NumberToFixed(this.model.zfy / this.model.num)
+          console.log('this.ljJgccList', this.model.ljJgccList)
+          this.getDictCode() //获取机床code
+        }
+      })
+
+      console.log('this.mode---------------------', this.model)
       this.visibleConfirm = false
       this.computeBjFlag = false
       console.log('this.model', this.model)
-      this.getDictCode()
     },
     getDictCode() {
       if (this.model.mpcc && this.model.cl) {
