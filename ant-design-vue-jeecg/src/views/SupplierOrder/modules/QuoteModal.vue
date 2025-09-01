@@ -12,7 +12,7 @@
     <a-spin :spinning="confirmLoading">
       <a-form-model ref="form" :model="model" :rules="validatorRules" :label-col="labelCol" :wrapper-col="wrapperCol">
         <!-- 报价内容 -->
-        <a-card title="报价信息" size="small">
+        <a-card title="" size="small">
           <a-form-model-item label="报价金额（元）" prop="bj">
             <a-input-number v-model="model.bj" placeholder="请输入报价金额" :min="0" :precision="2" style="width: 100%">
               <template slot="addonAfter">元</template>

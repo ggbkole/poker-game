@@ -76,7 +76,7 @@
           <a style="margin-left: 24px" @click="onClearSelected">清空</a>
         </div>
       </div>
-      <a-table
+      <!-- <a-table
         ref="table"
         size="middle"
         bordered
@@ -91,6 +91,22 @@
         :expandedRowKeys="expandedRowKeys"
         :expandRowByClick="true"
         :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange }"
+        @change="handleTableChange"
+      > -->
+        <a-table
+        ref="table"
+        size="middle"
+        bordered
+        rowKey="id"
+        class="j-table-force-nowrap main-table"
+        @expand="handleExpand"
+        :scroll="{ x: true }"
+        :columns="columnsAll[queryParam.shNode].columns"
+        :dataSource="dataSource"
+        :pagination="ipagination"
+        :loading="loading"
+        :expandedRowKeys="expandedRowKeys"
+        :expandRowByClick="true"
         @change="handleTableChange"
       >
         <div slot="expandedRowRender">

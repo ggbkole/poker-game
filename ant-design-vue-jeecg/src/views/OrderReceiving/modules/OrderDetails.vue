@@ -78,7 +78,7 @@
               </div>
               <div class="info-item">
                 <span class="info-label">毛坯尺寸(mm) </span>
-                <j-ellipsis :value="record.mpcc" :length="10"></j-ellipsis>
+                <j-ellipsis :value="record.mpcc" :length="14"></j-ellipsis>
               </div>
               <div class="info-item">
                 <span class="info-label">毛重(kg)</span>
@@ -343,7 +343,7 @@ export default {
         //   scopedSlots: { customRender: 'state' },
         // },
         {
-          // width: 250,
+          width: 210,
           title: '报价信息',
           align: 'center',
           dataIndex: 'bjxx',
@@ -363,24 +363,28 @@ export default {
         //   scopedSlots: { customRender: 'fileSlot' }
         // },
         {
+          // width: 532,
           title: '模型/图纸',
           align: 'center',
           dataIndex: 'bmclmc',
           scopedSlots: { customRender: 'imgSlot' },
         },
         {
+          width: 200,
           title: '加工要求',
           align: 'center',
           dataIndex: 'jgyq',
           scopedSlots: { customRender: 'jgyq' },
         },
         {
+          width: 172,
           title: '费用（元）',
           align: 'center',
           dataIndex: 'fy',
           scopedSlots: { customRender: 'fy' },
         },
         {
+          width: 76,
           title: '占比（%）',
           dataIndex: 'zb',
           scopedSlots: { customRender: 'zb' },

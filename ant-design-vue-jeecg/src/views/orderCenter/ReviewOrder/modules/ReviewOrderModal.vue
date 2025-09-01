@@ -12,7 +12,7 @@
     <a-spin :spinning="confirmLoading">
       <a-form-model ref="form" :model="model" :rules="validatorRules" :label-col="labelCol" :wrapper-col="wrapperCol">
         <!-- 报价内容 -->
-        <a-card title="审核信息" size="small">
+        <a-card title="" size="small">
           <a-form-model-item label="审核" prop="state">
             <a-radio-group v-model="model.state">
               <a-radio value="1"> 通过 </a-radio>
@@ -62,7 +62,7 @@ export default {
   name: 'ReviewOrderModal',
   data() {
     return {
-      title: '审核',
+      title: '审核信息',
       visible: false,
       confirmLoading: false,
       labelCol: {

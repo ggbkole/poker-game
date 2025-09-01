@@ -87,7 +87,7 @@ module.exports = {
   devServer: {
     port: 8890,
     proxy: {
-      '/zt-bjtlnew': {
+      '/zt-bjtlnew1': {
         target: 'http://192.168.12.5:8083', // 请求本地 需要jeecg-boot后台项目
         ws: true,
         changeOrigin: true,
