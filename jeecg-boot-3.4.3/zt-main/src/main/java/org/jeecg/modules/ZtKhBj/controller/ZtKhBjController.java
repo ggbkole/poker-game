@@ -20,6 +20,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 
+import org.jeecg.modules.bjConfig.util.OrderNumberGenerator;
 import org.jeecg.modules.excel.util.ZtExcelExportUtil;
 import org.jeecg.modules.validation.AddAction;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
@@ -92,8 +93,8 @@ public class ZtKhBjController extends JeecgController<ZtKhBj, IZtKhBjService> {
 	@PostMapping(value = "/add")
 	public Result<String> add(@RequestBody @Validated({AddAction.class}) ZtKhBj ztKhBj) {
 		// 设置单号
-		long timeId = System.currentTimeMillis();
-		ztKhBj.setDh(timeId+"");
+		String orderId = OrderNumberGenerator.generateOrderNumber();
+		ztKhBj.setDh(orderId);
 		ztKhBjService.save(ztKhBj);
 		return Result.OK("添加成功！");
 	}

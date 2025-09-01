@@ -1,9 +1,13 @@
 package org.jeecg.modules.order.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.jeecg.modules.order.entity.ZtGoodsJf;
 import org.jeecg.modules.order.entity.ZtOrderGoods;
 import org.jeecg.modules.order.entity.ZtOrder;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.jeecg.modules.order.vo.OrderSh;
 import org.jeecg.modules.order.vo.ZtOrderNum;
 import org.jeecg.modules.order.vo.ZtOrderPage;
 
@@ -86,6 +90,12 @@ public interface IZtOrderService extends IService<ZtOrder> {
 	 */
 	void submitFb(List<String> list);
 
+	/**
+	 * 提交发布审核
+	 * @param list
+	 */
+	void submitFbSh(List<String> list);
+
 	void submitFb(String id);
 
 	/**
@@ -93,13 +103,6 @@ public interface IZtOrderService extends IService<ZtOrder> {
 	 * @param order
 	 */
 	void confirmGys(ZtOrder order);
-
-
-	/**
-	 * 获取erp强瑞系统的订单号
-	 * @return
-	 */
-	List<ZtOrderNum> getErpOrderList();
 
 
 	/**
@@ -119,4 +122,45 @@ public interface IZtOrderService extends IService<ZtOrder> {
 	 * @return
 	 */
 	List<ZtOrder> supplierExpireOrderList();
+
+	/**
+	 * erp 系统的 分页查询
+	 * @param page
+	 * @param queryWrapper
+	 * @return
+	 */
+	IPage<ZtOrderNum> erpPage(Page<ZtOrderNum> page, QueryWrapper<ZtOrderNum> queryWrapper);
+
+	/**
+	 * 根据采购单号 获取详细信息
+	 * @param orderId
+	 * @return
+	 */
+	ZtOrderNum getOrderNumByOrderId(String orderId);
+
+	/**
+	 * 更新订单数据
+	 * @param ztOrder
+	 * @param ztOrderGoodsList
+	 */
+	void updateOrder(ZtOrder ztOrder, List<ZtOrderGoods> ztOrderGoodsList);
+
+	/**
+	 * 提交供应商的审核
+	 * @param order
+	 */
+	void confirmGysSh(ZtOrder order);
+
+	/**
+	 * 组装审核信息
+	 * @param records
+	 */
+	void setShMsg(List<ZtOrder> records);
+
+
+	/**
+	 * 订单发布 和订单确认供应商的审核
+	 * @param orderSh
+	 */
+	void orderSh(OrderSh orderSh);
 }

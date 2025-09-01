@@ -15,4 +15,7 @@ public class ClBmcl {
 
     @ApiChat(value = "材料",type = "string",description = "提取图纸中【材料】或者【MAT'L:】明确标注的材料名称")
     private String mat;
+
+    @ApiChat(value = "零件名称",type = "string",description = "提取图纸中【零件】或者【TITLE:】对应的名称")
+    private String title;
 }

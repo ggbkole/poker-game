@@ -3,10 +3,9 @@ package org.jeecg.modules.order.entity;
 import java.io.Serializable;
 import java.io.UnsupportedEncodingException;
 import java.util.Date;
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
-import com.baomidou.mybatisplus.annotation.Version;
+import java.util.List;
+
+import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -86,4 +85,18 @@ public class ZtOrder implements Serializable {
 
     @Version
     private Integer version;
+
+    /**
+     * 审核节点  OrderShTypeEnums
+     */
+    /**审核节点*/
+    @Excel(name = "审核节点", width = 15)
+    @ApiModelProperty(value = "审核节点")
+    private String shNode;
+
+    /**
+     *
+     */
+    @TableField(exist = false)
+    private List<ZtOrderShMsg> shList;
 }

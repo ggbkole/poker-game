@@ -2,6 +2,8 @@ package org.jeecg.modules.order.service.impl;
 
 import com.baomidou.dynamic.datasource.annotation.DS;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.commons.lang.StringUtils;
 import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.api.vo.Result;
@@ -10,15 +12,22 @@ import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import org.jeecg.modules.ZtKhBj.service.IZtLjbjService;
 import org.jeecg.modules.enums.YnEnum;
+import org.jeecg.modules.order.Enums.OrderShTypeEnums;
 import org.jeecg.modules.order.Enums.OrderStateEnums;
 import org.jeecg.modules.order.entity.ZtGoodsJf;
 import org.jeecg.modules.order.entity.ZtOrder;
 import org.jeecg.modules.order.entity.ZtOrderGoods;
+import org.jeecg.modules.order.entity.ZtOrderShMsg;
+import org.jeecg.modules.order.mapper.ErpOrderGoodsMapper;
+import org.jeecg.modules.order.mapper.ErpOrderMapper;
 import org.jeecg.modules.order.mapper.ZtOrderGoodsMapper;
 import org.jeecg.modules.order.mapper.ZtOrderMapper;
 import org.jeecg.modules.order.service.IZtGoodsJfService;
 import org.jeecg.modules.order.service.IZtOrderGoodsService;
 import org.jeecg.modules.order.service.IZtOrderService;
+import org.jeecg.modules.order.service.IZtOrderShMsgService;
+import org.jeecg.modules.order.vo.ErpOrderGoods;
+import org.jeecg.modules.order.vo.OrderSh;
 import org.jeecg.modules.order.vo.ZtOrderNum;
 import org.jeecg.modules.order.vo.ZtOrderPage;
 import org.jeecg.modules.supplier.entity.ZtSupplier;
@@ -34,6 +43,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 import java.io.Serializable;
 import java.util.*;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Collectors;
 
 /**
@@ -64,11 +75,21 @@ public class ZtOrderServiceImpl extends ServiceImpl<ZtOrderMapper, ZtOrder> impl
 	@Autowired
 	private IZtLjbjService ztLjbjService;
 
+	// 在 ZtOrderService 中添加锁对象
+	private final Lock lock = new ReentrantLock();
+
+	/**
+	 * erp 系统数据源的库
+	 */
+	@Autowired
+	private ErpOrderMapper erpOrderMapper;
+	@Autowired
+	private ErpOrderGoodsMapper erpOrderGoodsMapper;
 
 
 	@Autowired
-	private JdbcTemplate jdbcTemplate;
-	
+	private IZtOrderShMsgService ztOrderShMsgService;
+
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public void saveMain(ZtOrder ztOrder, List<ZtOrderGoods> ztOrderGoodsList) {
@@ -234,14 +255,21 @@ public class ZtOrderServiceImpl extends ServiceImpl<ZtOrderMapper, ZtOrder> impl
 		if (distinctIds.size() != goodIds.size()) {
 			throw new JeecgBootException("错误存在同一个零件被同时添加");
 		}
-		QueryWrapper<ZtLjbj>  queryWrapper = new QueryWrapper<>();
-		queryWrapper.lambda().in(ZtLjbj::getId, distinctIds);
-		List<ZtLjbj> ljbjHasOrderList = Optional.ofNullable(ztLjbjService.getLjbjHasOrderList(queryWrapper)).orElse(new ArrayList<>()) ;
-		ljbjHasOrderList = ljbjHasOrderList.stream().filter(item -> YnEnum.YES.getValue().equals(item.getHasOrder())).collect(Collectors.toList());
-		if (!ljbjHasOrderList.isEmpty()) {
-			throw new JeecgBootException("错误,存在同一个零件被同时添加");
+		// 加锁
+		lock.lock();
+		try {
+			QueryWrapper<ZtLjbj>  queryWrapper = new QueryWrapper<>();
+			queryWrapper.lambda().in(ZtLjbj::getId, distinctIds);
+			List<ZtLjbj> ljbjHasOrderList = Optional.ofNullable(ztLjbjService.getLjbjHasOrderList(queryWrapper)).orElse(new ArrayList<>()) ;
+			ljbjHasOrderList = ljbjHasOrderList.stream().filter(item -> YnEnum.YES.getValue().equals(item.getHasOrder())).collect(Collectors.toList());
+			if (!ljbjHasOrderList.isEmpty()) {
+				throw new JeecgBootException("错误,存在同一个零件被同时添加");
+			}
+			this.saveMain(ztOrder, ztOrderGoodsList);
+		} finally {
+			// 确保锁释放
+			lock.unlock();
 		}
-		this.saveMain(ztOrder, ztOrderGoodsList);
 	}
 
 	@Override
@@ -252,15 +280,41 @@ public class ZtOrderServiceImpl extends ServiceImpl<ZtOrderMapper, ZtOrder> impl
 	}
 
 	/**
+	 * 提交发布审核
+	 * @param ids
+	 */
+	@Override
+	public void submitFbSh(List<String> ids) {
+		for (String id : ids) {
+			this.submitFbSh(id);
+		}
+	}
+
+	/**
 	 * 提交发布
 	 * @param id
 	 */
 	@Override
 	public void submitFb(String id) {
-		ZtOrder byId = new ZtOrder();
-		byId.setState(OrderStateEnums.YFB.getValue());
-		byId.setId(id);
-		this.updateById(byId);
+		ZtOrder updateOrder = new ZtOrder();
+		updateOrder.setState(OrderStateEnums.YFB.getValue());
+		updateOrder.setId(id);
+		updateOrder.setShNode("");
+		this.updateById(updateOrder);
+	}
+
+	/**
+	 * 提交发布审核
+	 * @param id
+	 */
+	@Transactional(rollbackFor = Exception.class)
+    public void submitFbSh(String id) {
+		// 提交审核订单
+		// 修改订单的审核节点是发布审核
+		ZtOrder order = this.getById(id);
+		order.setShNode(OrderShTypeEnums.FB.getValue());
+		this.updateById(order);
+		ztOrderShMsgService.addSh(OrderShTypeEnums.FB,id,null);
 	}
 
 
@@ -281,6 +335,7 @@ public class ZtOrderServiceImpl extends ServiceImpl<ZtOrderMapper, ZtOrder> impl
 		updateOrder.setZdGys(gysId);
 		updateOrder.setState(OrderStateEnums.QRDD.getValue());
 		updateOrder.setOrderNum(order.getOrderNum());
+		updateOrder.setShNode(order.getShNode());
 		boolean updateSuccess = this.updateById(updateOrder);
 		if (!updateSuccess) {
 			throw  new JeecgBootException("错误，订单修改错误！");
@@ -288,7 +343,103 @@ public class ZtOrderServiceImpl extends ServiceImpl<ZtOrderMapper, ZtOrder> impl
 	}
 
 
+	/**
+	 * 提交供应商的审核
+	 * @param order
+	 */
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public void confirmGysSh(ZtOrder order) {
+		String gysId = order.getZdGys();
+		ZtSupplier supplier = ztSupplierService.getById(gysId);
+		if (supplier==null){
+			throw  new JeecgBootException("不存在该供应商，错误");
+		}
+		String orderId = order.getId();
+		// 修改订单节点位置
+		ZtOrder orderItem = this.getById(orderId);
+		orderItem.setShNode(OrderShTypeEnums.QRGYS.getValue());
+		String orderNum = order.getOrderNum();
+		this.updateById(orderItem);
+		String expand = StrCommonUtil.stringSplitAdd(gysId, orderNum);
+		ztOrderShMsgService.addSh(OrderShTypeEnums.QRGYS,orderId,expand);
+	}
 
+	/**
+	 * 组装审核信息
+	 * @param records
+	 */
+	@Override
+	public void setShMsg(List<ZtOrder> records) {
+		List<String> orderIds = records.stream().map(ZtOrder::getId).collect(Collectors.toList());
+		if (orderIds.isEmpty()){
+			return;
+		}
+		QueryWrapper<ZtOrderShMsg> queryWrapper = new QueryWrapper<>();
+		queryWrapper.lambda().in(ZtOrderShMsg::getOrderId, orderIds);
+		List<ZtOrderShMsg> shList = Optional.ofNullable(ztOrderShMsgService.list(queryWrapper)).orElse(new ArrayList<>()) ;
+		Map<String, List<ZtOrderShMsg>> shMap = shList.stream().collect(Collectors.groupingBy(ZtOrderShMsg::getOrderId));
+		for (ZtOrder record : records) {
+			String id = record.getId();
+			List<ZtOrderShMsg> ztOrderShMsgs = shMap.get(id);
+			record.setShList(ztOrderShMsgs);
+		}
+	}
+
+
+	/**
+	 * 订单发布 和订单确认供应商的审核
+	 * @param orderSh
+	 */
+	@Override
+	public void orderSh(OrderSh orderSh) {
+		// 查询订单是否 处于需审核状态 OrderShTypeEnums
+		String shType = orderSh.getShType();
+		ZtOrder orderItem = this.getById(orderSh.getOrderId());
+		if (orderItem==null){
+			throw new JeecgBootException("错误，未找到该订单");
+		}
+		// 目前的审核节点
+		String shNode = orderItem.getShNode();
+		OrderShTypeEnums byValue = OrderShTypeEnums.getByValue(shNode);
+		if (byValue ==null){
+			throw new JeecgBootException("错误，该数据未提交审核");
+		}
+		ZtOrderShMsg shMsg = ztOrderShMsgService.getNowDateMsgbyOrderId(orderSh.getOrderId());
+		if (shMsg ==null){
+			throw new JeecgBootException("错误，该数据未提交审核");
+		}
+		if (StringUtils.isNotBlank(shMsg.getState())){
+			throw new JeecgBootException("错误，该数据已审核");
+		}
+
+		shMsg.setBz(orderSh.getBz());
+		shMsg.setState(orderSh.getState());
+		ztOrderShMsgService.updateById(shMsg);
+		// 如果是不通过 直接就
+		if (YnEnum.NO.getValue().equals(orderSh.getState())){
+			return;
+		}
+		// 如果是发布审核
+		if (OrderShTypeEnums.FB.equals(byValue)){
+			this.submitFb(orderSh.getOrderId());
+		}else if (OrderShTypeEnums.QRGYS.equals(byValue)){
+			// 获取拓展字段
+			String expand = shMsg.getExpand();
+			// 第一个是供应商id 第二个 是订单编号
+			List<String> split = StrCommonUtil.split(expand);
+			String gys = split.get(0);
+			String orderNum = split.get(1);
+
+			ZtOrder orderGys  = new ZtOrder();
+			orderGys.setId(orderSh.getOrderId());
+			orderGys.setZdGys(gys);
+			orderGys.setOrderNum(orderNum);
+			orderGys.setShNode("");
+			// 确认供应商
+			this.confirmGys(orderGys);
+		}
+	}
 
 	/**
 	 * 根据供应商id 查询订单列表
@@ -302,19 +453,6 @@ public class ZtOrderServiceImpl extends ServiceImpl<ZtOrderMapper, ZtOrder> impl
 		);
 		List<ZtOrder> list = this.list(queryWrapper);
 		return Optional.ofNullable(list).orElse(new ArrayList<>());
-	}
-
-
-	/**
-	 * 获取多数据源的数据
-	 * @return
-	 */
-	@Override
-	@DS("multi-datasource1")
-	public List<ZtOrderNum> getErpOrderList() {
-		String sql = "SELECT * FROM order_num";
-		// 自动映射（要求列名与属性名对应，order_num对应orderNum）
-		return jdbcTemplate.query(sql, BeanPropertyRowMapper.newInstance(ZtOrderNum.class));
 	}
 
 
@@ -421,4 +559,48 @@ public class ZtOrderServiceImpl extends ServiceImpl<ZtOrderMapper, ZtOrder> impl
 		List<ZtOrder> list = this.list(queryWrapper);
 		return Optional.ofNullable(list).orElse(new ArrayList<>());
 	}
+
+	/**
+	 * erp系统的分页查询
+	 * @param page
+	 * @param queryWrapper
+	 * @return
+	 */
+	@Override
+	public IPage<ZtOrderNum> erpPage(Page<ZtOrderNum> page, QueryWrapper<ZtOrderNum> queryWrapper) {
+		return erpOrderMapper.selectPage(page, queryWrapper);
+	}
+
+	@Override
+	public ZtOrderNum getOrderNumByOrderId(String orderId) {
+		QueryWrapper<ZtOrderNum> queryWrapper = new QueryWrapper<>();
+		queryWrapper.lambda().eq(ZtOrderNum::getCgdh,orderId);
+		ZtOrderNum ztOrderNum = erpOrderMapper.selectOne(queryWrapper);
+		if (ztOrderNum==null){
+			return null;
+		}
+		// 查询 子列表的信息
+		QueryWrapper<ErpOrderGoods> queryGoodsWrapper = new QueryWrapper<>();
+		queryGoodsWrapper.lambda().eq(ErpOrderGoods::getCgdh,orderId);
+		List<ErpOrderGoods> erpOrderGoods = erpOrderGoodsMapper.selectList(queryGoodsWrapper);
+		ztOrderNum.setErpOrderGoodsList(erpOrderGoods);
+		return ztOrderNum;
+	}
+
+	/**
+	 * 更新订单数据
+	 * @param ztOrder
+	 * @param ztOrderGoodsList
+	 */
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public void updateOrder(ZtOrder ztOrder, List<ZtOrderGoods> ztOrderGoodsList) {
+		// 删除订单 后重新添加订单
+		String id = ztOrder.getId();
+		ztOrderGoodsService.deleteByMainId(id);
+		ztOrderMapper.deleteById(id);
+		this.saveOrder(ztOrder, ztOrderGoodsList);
+	}
+
+
 }
