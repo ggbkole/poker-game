@@ -218,6 +218,14 @@ public class ZtLjbj implements Serializable {
 	private String hasOrder;
 
 
+	/**
+	 * 零件加工时长
+	 */
+	@TableField(exist = false)
+	private List<ZtLjJgcc> ljJgccList;
+
+
+
 
 
 

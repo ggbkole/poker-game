@@ -18,4 +18,7 @@ public class ClBmcl {
 
     @ApiChat(value = "零件名称",type = "string",description = "提取图纸中【零件】或者【TITLE:】对应的名称")
     private String title;
+
+    @ApiChat(value = "热处理",type = "string",description = "识别图纸中关于热处理工艺")
+    private String rcl;
 }

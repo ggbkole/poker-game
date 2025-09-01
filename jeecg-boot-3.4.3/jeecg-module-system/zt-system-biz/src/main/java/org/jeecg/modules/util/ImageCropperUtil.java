@@ -8,7 +8,9 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.util.ArrayList;
 import java.util.Base64;
+import java.util.List;
 
 /**
  * @author 13603
@@ -105,8 +107,9 @@ public class ImageCropperUtil {
             }
             // 3. 执行裁剪
             BufferedImage croppedImage = originalImage.getSubimage(startX, startY, cropWidth, cropHeight);
-//            File outputFile = new File("E:\\temp\\"+ IdWorker.getIdStr() +".png");
-//            ImageIO.write(croppedImage, "png", outputFile);
+
+            File outputFile = new File("E:\\temp\\"+IdWorker.getIdStr()+".png");
+            ImageIO.write(croppedImage, "png", outputFile);
 
             // 4. 转 Base64
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -140,7 +143,7 @@ public class ImageCropperUtil {
      * @return
      */
     public static String imageCropperSzh(String path) {
-        return cropImageByRatios(path, 0.016, 0.01, 0.7, 0.26);
+        return cropImageByRatios(path, 0.016, 0.40, 0.85, 0.28);
     }
 
 
@@ -166,6 +169,14 @@ public class ImageCropperUtil {
     }
 
 
+    /**
+     * 提取表面粗糙度 区域
+     * @param path
+     * @return
+     */
+    public static String imageCropperBmccd(String path) {
+        return cropImageByRatios(path, 0.0, 0.0, 0.75, 0.62);
+    }
 
 
 //    public static void main(String[] args) {
