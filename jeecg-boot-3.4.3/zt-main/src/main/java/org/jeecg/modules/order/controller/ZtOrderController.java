@@ -212,9 +212,6 @@ public class ZtOrderController {
 	 }
 
 
-
-
-
 	
 	/**
 	 *  编辑
@@ -234,7 +231,7 @@ public class ZtOrderController {
 			return Result.error("未找到对应数据");
 		}
 		ztOrder.setCreateTime(ztOrderEntity.getCreateTime());
-		if (StringUtils.isEmpty(ztOrderEntity.getState())) {
+		if (StringUtils.isEmpty(ztOrder.getState())) {
 			ztOrder.setState(ztOrderEntity.getState());
 		}
 		ztOrder.setUpdateTime(new Date());

@@ -1,6 +1,7 @@
 package org.jeecg.modules.vlChat.util;
 
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -8,11 +9,16 @@ import org.apache.pdfbox.rendering.PDFRenderer;
 import org.jeecg.common.exception.JeecgBootException;
 import org.jeecg.common.util.RestUtil;
 import org.jeecg.modules.ZtKhBj.util.QRCodeReaderUtil;
+import org.jeecg.modules.ZtKhBj.util.SzhUtil;
 import org.jeecg.modules.ZtKhBj.vo.QrPurchaseOrder;
+import org.jeecg.modules.order.mapper.ErpSzhInfoMapper;
+import org.jeecg.modules.order.vo.ErpSzhInfo;
 import org.jeecg.modules.util.ImageCropperUtil;
 import org.jeecg.modules.util.StrCommonUtil;
 import org.jeecg.modules.vlChat.annotation.ApiChat;
 import org.jeecg.modules.vlChat.vo.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -31,7 +37,12 @@ import java.util.regex.Pattern;
  * @author 13603
  */
 @Slf4j
+@Component
 public class ChatVoFactoryUtil {
+
+
+    @Autowired
+    private SzhUtil szhUtil;
     /**
      * 获取实体类的字段列表
      * @param clazz
@@ -145,7 +156,7 @@ public class ChatVoFactoryUtil {
      * @param outDir 输出的文件夹
      * @return
      */
-    public static TuzhiData getImgData(String url, String pdfPath, String outDir) {
+    public TuzhiData getImgData(String url, String pdfPath, String outDir) {
         List<String> imageUrls = null;
         TuzhiData tuzhiData = new TuzhiData();
         try {
@@ -155,7 +166,7 @@ public class ChatVoFactoryUtil {
         }
         String path = imageUrls.get(0);
 
-        TuZhi tuZhi = getTuzhi(url, path, TuZhi.class);
+        TuZhi tuZhi =  new TuZhi(); //getTuzhi(url, path, TuZhi.class);
         if (tuZhi==null){
             tuZhi = new TuZhi();
         }
@@ -169,6 +180,12 @@ public class ChatVoFactoryUtil {
         JdImg jdData = getTuData(url, base64Jd, JdImg.class);
         tuZhi.setJd(jdData.getJd());
 
+        // 提取表面粗糙度
+        String base64Bmccd = ImageCropperUtil.imageCropperBmccd(path);
+        BmccdVo bmccdVo = getTuData(url, base64Bmccd, BmccdVo.class);
+        tuZhi.setBmccd(bmccdVo.getBmccd());
+
+
         // 再次提取
         String base64 = ImageCropperUtil.imageCropperLowerRight(path);
         ClBmcl clBmclItem = getTuData(url, base64, ClBmcl.class);
@@ -178,13 +195,12 @@ public class ChatVoFactoryUtil {
             numData.setPcs(1);
         }
         // 提取 试制号 所在区域的图片
-        String szhBase64 = ImageCropperUtil.imageCropperSzh(path);
-        IdCode tuData = getTuData(url, szhBase64, IdCode.class);
-        String idCode = CodeExtractor.extractCode(tuData.getCode());
+        String idCode = szhUtil.getSzh(path);
         tuZhi.setIdCode(idCode);
 //        System.out.println(idCode+":"+tuData.getCode());
         String finish = StrCommonUtil.stringSplitAdd(tuZhi.getFinish(), clBmclItem.getFinish());
         tuZhi.setFinish(finish);
+        tuZhi.setRcl(clBmclItem.getRcl());
         String mat = StrCommonUtil.stringSplitAdd(tuZhi.getMat(), clBmclItem.getMat());
         tuZhi.setMat(mat);
         tuZhi.setPcs(numData.gainTotal());
@@ -232,7 +248,12 @@ public class ChatVoFactoryUtil {
             // 3. 打印有问题的JSON内容（调试级别）
             log.error("有问题的JSON内容: {}", imgData != null && imgData.getMessage() != null ?
                     imgData.getMessage().getContent() : "null");
-            return null;
+            try {
+                tuZhi = clazz.newInstance();
+            } catch (Exception ex) {
+                log.error("错误：{}",ex.getMessage());
+            }
+            return tuZhi;
         }
         return tuZhi;
     }
@@ -250,7 +271,12 @@ public class ChatVoFactoryUtil {
             // 3. 打印有问题的JSON内容（调试级别）
             log.error("有问题的JSON内容: {}", imgData != null && imgData.getMessage() != null ?
                     imgData.getMessage().getContent() : "null");
-            return null;
+            try {
+                tuZhi = clazz.newInstance();
+            } catch (Exception ex) {
+                log.error("错误：{}",ex.getMessage());
+            }
+            return tuZhi;
         }
         return tuZhi;
     }
@@ -323,7 +349,6 @@ public class ChatVoFactoryUtil {
 
     /**
      * 获取stp 解析的数据
-     * TODO 需实现端实现 加工时长 现在默认是966秒
      * @param url
      * @param file
      * @return
@@ -331,10 +356,62 @@ public class ChatVoFactoryUtil {
     public static StpData getStpData(String url, File file){
         JSONObject jsonObject = new JSONObject();
         jsonObject.put("path",file.getAbsolutePath());
-        JSONObject data = RestUtil.get(url, jsonObject);
-        JSONObject result = data.getJSONObject("result");
-        StpData stpData = result.toJavaObject(StpData.class);
-        //stpData.setTime(966);
+        StpData stpData = new StpData();
+
+//                 stpData = JSONObject.parseObject(" {\n" +
+//                "        \"img\": \"D:\\\\opt\\\\zt-bjtlnew\\\\upload\\\\1933110518094045188\\\\201012011839.jpg\",\n" +
+//                "        \"mpcc\": [\n" +
+//                "            240.00000000000003,\n" +
+//                "            8.000000007427637,\n" +
+//                "            150.00000000000003\n" +
+//                "        ],\n" +
+//                "        \"sjBmj\": 791.8178301280651,\n" +
+//                "        \"sjTj\": 268.0151044510399,\n" +
+//                "        \"stl\": \"D:\\\\opt\\\\zt-bjtlnew\\\\upload\\\\1933110518094045188\\\\201012011839.stl\",\n" +
+//                "        \"time\": 966\n" +
+//                "    }", StpData.class);
+
+        try {
+            JSONObject data = RestUtil.get(url, jsonObject);
+            JSONObject result = data.getJSONObject("result");
+            stpData  = result.toJavaObject(StpData.class);
+        }catch (Exception e){
+            e.printStackTrace();
+            log.error("错误：{}",e.getMessage());
+        }
+        // 检查数据
+        if (stpData.getSjTj()==null || stpData.getSjTj()<0){
+            stpData.setSjTj(0.0);
+        }
+        if (stpData.getTime()==null || stpData.getTime()<0){
+            stpData.setTime(0);
+        }
+        // 设置夹层时间 错误时设置默认值
+        List<JcVo> jcList = Optional.ofNullable(stpData.getJc()).orElse(new ArrayList<>());
+        for (JcVo item : jcList) {
+            if (item.getTime()==null || item.getTime()<0){
+                item.setTime(0);
+            }
+        }
+        stpData.setJc(jcList);
+
+        if (stpData.getMpcc()==null || stpData.getMpcc().isEmpty()){
+            List<Double> mpList = new ArrayList<>();
+            mpList.add(0.0);
+            mpList.add(0.0);
+            mpList.add(0.0);
+            stpData.setMpcc(mpList);
+        }
+        List<Double> mpcc = stpData.getMpcc();
+        for (int i = 0; i < mpcc.size(); i++) {
+            if (mpcc.get(i)<0){
+                mpcc.set(i,0.0);
+            }
+        }
+        if (stpData.getSjBmj()==null || stpData.getSjBmj()<0){
+            stpData.setSjBmj(0.0);
+        }
+
         return stpData;
     }
 
@@ -352,6 +429,10 @@ public class ChatVoFactoryUtil {
         bd = bd.setScale(num, RoundingMode.HALF_UP);
         return bd.doubleValue();
     }
+
+
+
+
 
 
 

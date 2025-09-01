@@ -24,6 +24,11 @@ public class StpData {
     private Integer time;
 
     /**
+     * 夹层
+     */
+    private List<JcVo>  jc;
+
+    /**
      * 毛坯尺寸(mm)
      */
     private List<Double> mpcc;

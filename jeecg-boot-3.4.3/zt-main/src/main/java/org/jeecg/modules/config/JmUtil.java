@@ -2,6 +2,7 @@ package org.jeecg.modules.config;
 
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import lombok.extern.slf4j.Slf4j;
 import org.jeecg.common.util.RestUtil;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -11,6 +12,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * 文件解密工具类（带登录状态管理）
  */
 @Component
+@Slf4j
 public class JmUtil {
 
     @Value("${zt.wapi.url}")  // 服务端地址
@@ -54,8 +56,11 @@ public class JmUtil {
         params.put("Name", name);
         params.put("Password", password);
         JSONObject response = RestUtil.post(url, params);
-        return "0".equals(response.get("error")) ?
-                (String) response.get("loginid") : null;
+        boolean success = "0".equals(response.get("error"));
+        if (!success){
+            log.info("请求结果："+response.toJSONString());
+        }
+        return success ? (String) response.get("loginid") : null;
     }
 
     // 检查是否过期
@@ -94,7 +99,11 @@ public class JmUtil {
         params.put("Param", fileParam);
 
         JSONObject response = RestUtil.post(url, params);
-        return "0".equals(response.get("error"));
+        boolean success = "0".equals(response.get("error"));
+        if (!success){
+            log.info("解密方法请求结果："+response.toJSONString());
+        }
+        return success;
     }
 
     /**

@@ -5,6 +5,7 @@ import org.jeecg.modules.util.ZipUtil;
 import org.jeecg.modules.vlChat.vo.StpData;
 import org.jeecg.modules.vlChat.vo.TuZhi;
 import org.jeecg.modules.vlChat.vo.TuzhiData;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -32,6 +33,9 @@ public class BjZipUtil {
     @Value(value = "${jeecg.path.upload}")
     private String uploadpath;
 
+    @Autowired
+    private ChatVoFactoryUtil chatVoFactoryUtil;
+
     /**
      * 获取zip压缩文件并解析图纸数据
      * @param file
@@ -53,22 +57,9 @@ public class BjZipUtil {
                 new IllegalArgumentException("解压结果中未找到STP文件")
         );
         // 提取图片数据
-        TuzhiData tuzhiData = ChatVoFactoryUtil.getImgData(chatUrl, pdfFilePath, dirPath);
+        TuzhiData tuzhiData = chatVoFactoryUtil.getImgData(chatUrl, pdfFilePath, dirPath);
         tuzhiData.setFileName(fileName);
-        // 提取stp数据
-//        StpData stpData = JSONObject.parseObject(" {\n" +
-//                "        \"img\": \"D:\\\\opt\\\\zt-bjtlnew\\\\upload\\\\1933110518094045188\\\\201012011839.jpg\",\n" +
-//                "        \"mpcc\": [\n" +
-//                "            240.00000000000003,\n" +
-//                "            8.000000007427637,\n" +
-//                "            150.00000000000003\n" +
-//                "        ],\n" +
-//                "        \"sjBmj\": 791.8178301280651,\n" +
-//                "        \"sjTj\": 268.0151044510399,\n" +
-//                "        \"stl\": \"D:\\\\opt\\\\zt-bjtlnew\\\\upload\\\\1933110518094045188\\\\201012011839.stl\",\n" +
-//                "        \"time\": 966\n" +
-//                "    }", StpData.class);
-
+        // 识别stp文件
         StpData stpData = ChatVoFactoryUtil.getStpData(ugUrl, new File(stpFilePath));
         // 设置pdf 和 stp 文件路径
         tuzhiData.setFile2DPath(pdfFilePath);

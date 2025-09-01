@@ -6,18 +6,21 @@ import com.google.zxing.*;
 import com.google.zxing.client.j2se.BufferedImageLuminanceSource;
 import com.google.zxing.common.HybridBinarizer;
 import com.google.zxing.qrcode.QRCodeReader;
+import net.sourceforge.tess4j.ITesseract;
+import net.sourceforge.tess4j.Tesseract;
+import net.sourceforge.tess4j.TesseractException;
 import org.apache.commons.lang.StringUtils;
 import org.jeecg.modules.ZtKhBj.vo.QrPurchaseOrder;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
-import java.io.ByteArrayInputStream;
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
+import java.io.*;
 import java.util.Base64;
 
 public class QRCodeReaderUtil {
+
+    // 语言库位置
+    private static final String LANGUAGE_DATA_PATH = "D:\\Tesseract-OCR\\tessdata";
 
     /**
      * 解析文件中的二维码内容
@@ -122,4 +125,27 @@ public class QRCodeReaderUtil {
 //        String jsonString = JSONObject.toJSONString(qrPurchaseOrder);
 //        System.out.println(jsonString);
 //    }
+
+    /**
+     * 通过base64 识别文字
+     * @param base64
+     * @return
+     */
+    public static String getOrcByBase64(String base64) {
+        byte[] imageBytes = Base64.getDecoder().decode(base64);
+        Tesseract tesseract = new Tesseract();
+        tesseract.setDatapath(LANGUAGE_DATA_PATH);
+        tesseract.setLanguage("chi_sim+eng");
+        try (InputStream inputStream = new ByteArrayInputStream(imageBytes)) {
+            BufferedImage image = ImageIO.read(inputStream);
+            return tesseract.doOCR(image);
+        } catch (TesseractException | IOException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+
+
+
 }
