@@ -104,7 +104,7 @@ import '@/assets/less/TableExpand.less'
 import { mixinDevice } from '@/utils/mixin'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 import { deleteAction, getAction, downFile, getFileAccessHttpUrl } from '@/api/manage'
-import PurchaseOrderPrint from '@/views/OrderList/modules/PurchaseOrderPrint.vue'
+import PurchaseOrderPrint from '@/views/orderCenter/OrderList/modules/PurchaseOrderPrint.vue'
 import * as dayjs from 'dayjs'
 
 export default {

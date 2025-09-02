@@ -1,5 +1,5 @@
 <template>
-  <a-card :bordered="false">
+  <a-card :bordered="false" style="min-height: 100%">
     <!-- 查询区域 -->
     <div class="table-page-search-wrapper">
       <a-form layout="inline" @keyup.enter.native="searchQuery">
@@ -50,17 +50,22 @@
         <div class="info-left" style="display: flex; flex: 1">
           <div style="display: flex; align-items: center; gap: 10px">
             状态筛选
-            <!-- dictOptions -->
+            <!-- {{ dictOptions }} -->
             <!-- {{ queryParam.state }} -->
             <!-- 排列筛选 -->
-            <j-dict-select-tag
+            <a-radio-group default-value="0" button-style="solid" @change="handleChange" v-model="orderType">
+              <a-radio-button :value="item.value" v-for="(item, index) in dictOptions" :key="index">
+                {{ item.text }}
+              </a-radio-button>
+            </a-radio-group>
+            <!-- <j-dict-select-tag
               v-model="queryParam.state"
               @change="handleChange"
               style="min-width: 120px"
               type="radioButton"
               placeholder="请选择状态"
               dict-code="order_state"
-            ></j-dict-select-tag>
+            ></j-dict-select-tag> -->
           </div>
 
           <!-- <a-button type="primary" @click="loadData(1)">查询</a-button> -->
@@ -82,7 +87,7 @@
         class="j-table-force-nowrap main-table"
         @expand="handleExpand"
         :scroll="{ x: true }"
-        :columns="columnsAll[queryParam.state].columns"
+        :columns="columnsAll[orderType].columns"
         :dataSource="dataSource"
         :pagination="ipagination"
         :loading="loading"
@@ -93,7 +98,7 @@
       >
         <div slot="expandedRowRender">
           <a-table
-            :columns="columnsAll[queryParam.state].innerColumns"
+            :columns="columnsAll[orderType].innerColumns"
             :data-source="items"
             class="cart-table enhanced-table"
             :pagination="false"
@@ -411,6 +416,7 @@ import ViewQuoteModal from '@views/SupplierOrder/modules/ViewQuoteModal.vue'
 import { whiteName } from '@/utils/util'
 import { ajaxGetDictItems } from '@/api/api'
 import columnsAll from './modules/columns-setting'
+import { initDictOptions } from '@/components/dict/JDictSelectUtil'
 export default {
   name: 'ZtOrderList',
   mixins: [JeecgListMixin],
@@ -566,7 +572,8 @@ export default {
       queryParam: {
         state: '0',
       },
-      dictOptions: {},
+      orderType: '0',
+      dictOptions: [],
       superFieldList: [],
       model: {},
       items: [],
@@ -685,6 +692,14 @@ export default {
       ajaxGetDictItems('order_state').then((res) => {
         if (res.success) {
           this.dictOptions = res.result
+          console.log('dictOptions', this.dictOptions)
+          const obj = {
+            label: '全部订单',
+            text: '全部订单',
+            title: '全部订单',
+            value: '-1',
+          }
+          this.dictOptions = [obj, ...this.dictOptions]
         }
       })
     },
@@ -705,8 +720,15 @@ export default {
           this.$message.error('获取报价信息失败，请重试')
         })
     },
-    handleChange() {
+    handleChange(val) {
+      console.log('val', val)
       console.log('this.queryParam', this.queryParam)
+      if (this.orderType === '-1') {
+        this.queryParam.state = ''
+      } else {
+        this.queryParam.state = this.orderType
+      }
+      this.loadData()
       // this.innerColumns = [...this.innerColumnsDefault]
       // if (this.queryParam.state === '1') {
       //   const arr = [...this.columns]
@@ -763,7 +785,6 @@ export default {
       //   arr.splice(6, 0, newItem)
       //   this.typeColumns = arr
       // }
-      this.loadData()
     },
     preview(item, preview, twoFile) {
       console.log('preview', item, preview, twoFile)

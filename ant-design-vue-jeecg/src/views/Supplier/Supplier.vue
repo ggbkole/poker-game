@@ -1,20 +1,21 @@
 <template>
-  <a-row :gutter="10">
-    <a-col :md="leftColMd" :sm="24" style="margin-bottom: 20px">
-      <a-card :bordered="false">
-        <!-- 查询区域 -->
-        <div class="table-page-search-wrapper">
-          <a-form layout="inline" @keyup.enter.native="searchQuery">
-            <a-row :gutter="24"> </a-row>
-          </a-form>
-        </div>
-        <!-- 查询区域-END -->
+  <div style="width: 99%; min-height: 100%; background-color: #fff">
+    <a-row :gutter="10">
+      <a-col :md="leftColMd" :sm="24" style="margin-bottom: 20px">
+        <a-card :bordered="false">
+          <!-- 查询区域 -->
+          <div class="table-page-search-wrapper">
+            <a-form layout="inline" @keyup.enter.native="searchQuery">
+              <a-row :gutter="24"> </a-row>
+            </a-form>
+          </div>
+          <!-- 查询区域-END -->
 
-        <!-- 操作按钮区域 -->
-        <div class="table-operator">
-          <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
-          <a-button type="primary" icon="download" @click="handleExportXls('供应商表')">导出</a-button>
-          <!-- <a-upload
+          <!-- 操作按钮区域 -->
+          <div class="table-operator">
+            <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
+            <a-button type="primary" icon="download" @click="handleExportXls('供应商表')">导出</a-button>
+            <!-- <a-upload
             name="file"
             :showUploadList="false"
             :multiple="false"
@@ -24,97 +25,97 @@
           >
             <a-button type="primary" icon="import">导入</a-button>
           </a-upload> -->
-          <!-- 高级查询区域 -->
-          <j-super-query
-            :fieldList="superFieldList"
-            ref="superQueryModal"
-            @handleSuperQuery="handleSuperQuery"
-          ></j-super-query>
-          <a-dropdown v-if="selectedRowKeys.length > 0">
-            <a-menu slot="overlay">
-              <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />删除</a-menu-item>
-            </a-menu>
-            <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
-          </a-dropdown>
-        </div>
-
-        <!-- table区域-begin -->
-        <div>
-          <div class="ant-alert ant-alert-info" style="margin-bottom: 16px">
-            <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
-            <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
-            >项
-            <a style="margin-left: 24px" @click="onClearSelected">清空</a>
+            <!-- 高级查询区域 -->
+            <j-super-query
+              :fieldList="superFieldList"
+              ref="superQueryModal"
+              @handleSuperQuery="handleSuperQuery"
+            ></j-super-query>
+            <a-dropdown v-if="selectedRowKeys.length > 0">
+              <a-menu slot="overlay">
+                <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />删除</a-menu-item>
+              </a-menu>
+              <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
+            </a-dropdown>
           </div>
 
-          <a-table
-            ref="table"
-            size="middle"
-            :scroll="{ x: true }"
-            bordered
-            rowKey="id"
-            :columns="columns"
-            :dataSource="dataSource"
-            :pagination="ipagination"
-            :loading="loading"
-            :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange, type: 'radio' }"
-            class="j-table-force-nowrap"
-            @change="handleTableChange"
-            :customRow="customRow"
-          >
-            <template slot="htmlSlot" slot-scope="text">
-              <div v-html="text"></div>
-            </template>
-            <template slot="imgSlot" slot-scope="text, record">
-              <span v-if="!text" style="font-size: 12px; font-style: italic">无图片</span>
-              <img
-                v-else
-                :src="getImgView(text)"
-                :preview="record.id"
-                height="25px"
-                alt=""
-                style="max-width: 80px; font-size: 12px; font-style: italic"
-              />
-            </template>
-            <template slot="fileSlot" slot-scope="text">
-              <span v-if="!text" style="font-size: 12px; font-style: italic">无文件</span>
-              <a-button v-else :ghost="true" type="primary" icon="download" size="small" @click="downloadFile(text)">
-                下载
-              </a-button>
-            </template>
+          <!-- table区域-begin -->
+          <div>
+            <div class="ant-alert ant-alert-info" style="margin-bottom: 16px">
+              <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
+              <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
+              >项
+              <a style="margin-left: 24px" @click="onClearSelected">清空</a>
+            </div>
 
-            <span slot="action" slot-scope="text, record">
-              <a @click="handleEdit(record)">编辑</a>
-              <a-divider type="vertical" />
-              <a @click="handleOpen(record)">用户</a>
-              <a-divider type="vertical" />
-              <a-dropdown>
-                <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
-                <a-menu slot="overlay">
-                  <a-menu-item>
-                    <a @click="handleDetail(record)">详情</a>
-                  </a-menu-item>
-                  <a-menu-item>
-                    <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
-                      <a>删除</a>
-                    </a-popconfirm>
-                  </a-menu-item>
-                </a-menu>
-              </a-dropdown>
-            </span>
-          </a-table>
-        </div>
+            <a-table
+              ref="table"
+              size="middle"
+              :scroll="{ x: true }"
+              bordered
+              rowKey="id"
+              :columns="columns"
+              :dataSource="dataSource"
+              :pagination="ipagination"
+              :loading="loading"
+              :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange, type: 'radio' }"
+              class="j-table-force-nowrap"
+              @change="handleTableChange"
+              :customRow="customRow"
+            >
+              <template slot="htmlSlot" slot-scope="text">
+                <div v-html="text"></div>
+              </template>
+              <template slot="imgSlot" slot-scope="text, record">
+                <span v-if="!text" style="font-size: 12px; font-style: italic">无图片</span>
+                <img
+                  v-else
+                  :src="getImgView(text)"
+                  :preview="record.id"
+                  height="25px"
+                  alt=""
+                  style="max-width: 80px; font-size: 12px; font-style: italic"
+                />
+              </template>
+              <template slot="fileSlot" slot-scope="text">
+                <span v-if="!text" style="font-size: 12px; font-style: italic">无文件</span>
+                <a-button v-else :ghost="true" type="primary" icon="download" size="small" @click="downloadFile(text)">
+                  下载
+                </a-button>
+              </template>
 
-        <zt-supplier-modal ref="modalForm" @ok="modalFormOk"></zt-supplier-modal>
-      </a-card>
-    </a-col>
-    <a-col :md="rightColMd" :sm="24" v-if="this.rightcolval == 1">
-      <a-card :bordered="false">
-        <div style="text-align: right">
-          <a-icon type="close-circle" @click="hideUserList" />
-        </div>
-        <!-- 查询区域 -->
-        <!-- <div class="table-page-search-wrapper">
+              <span slot="action" slot-scope="text, record">
+                <a @click="handleEdit(record)">编辑</a>
+                <a-divider type="vertical" />
+                <a @click="handleOpen(record)">用户</a>
+                <a-divider type="vertical" />
+                <a-dropdown>
+                  <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
+                  <a-menu slot="overlay">
+                    <a-menu-item>
+                      <a @click="handleDetail(record)">详情</a>
+                    </a-menu-item>
+                    <a-menu-item>
+                      <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
+                        <a>删除</a>
+                      </a-popconfirm>
+                    </a-menu-item>
+                  </a-menu>
+                </a-dropdown>
+              </span>
+            </a-table>
+          </div>
+
+          <zt-supplier-modal ref="modalForm" @ok="modalFormOk"></zt-supplier-modal>
+        </a-card>
+      </a-col>
+      <a-col :md="rightColMd" :sm="24" v-if="this.rightcolval == 1">
+        <a-card :bordered="false">
+          <div style="text-align: right">
+            <a-icon type="close-circle" @click="hideUserList" />
+          </div>
+          <!-- 查询区域 -->
+          <!-- <div class="table-page-search-wrapper">
           <a-form layout="inline">
             <a-row :gutter="24">
               <a-col :md="12" :sm="12">
@@ -131,50 +132,50 @@
             </a-row>
           </a-form>
         </div> -->
-        <!-- 操作按钮区域 -->
-        <div class="table-operator" :md="24" :sm="24">
-          <!-- <a-button @click="handleAdd2" type="primary" icon="plus" style="margin-top: 16px">新增用户</a-button> -->
-          <a-button @click="handleAddUserRole" type="primary" icon="plus" style="margin-top: 16px">已有用户</a-button>
+          <!-- 操作按钮区域 -->
+          <div class="table-operator" :md="24" :sm="24">
+            <!-- <a-button @click="handleAdd2" type="primary" icon="plus" style="margin-top: 16px">新增用户</a-button> -->
+            <a-button @click="handleAddUserRole" type="primary" icon="plus" style="margin-top: 16px">已有用户</a-button>
 
-          <a-dropdown v-if="selectedRowKeys2.length > 0">
-            <a-menu slot="overlay">
-              <a-menu-item key="1" @click="handleDelete2(selectedRowKeys2)">
-                <a-icon type="delete" />
-                删除
-              </a-menu-item>
-            </a-menu>
-            <a-button style="margin-left: 8px">
-              批量操作
-              <a-icon type="down" />
-            </a-button>
-          </a-dropdown>
-        </div>
-        <!-- table区域-begin -->
-        <div>
-          <div class="ant-alert ant-alert-info" style="margin-bottom: 16px">
-            <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
-            <a style="font-weight: 600">{{ selectedRowKeys2.length }}</a
-            >项
-            <a style="margin-left: 24px" @click="onClearSelected2">清空</a>
+            <a-dropdown v-if="selectedRowKeys2.length > 0">
+              <a-menu slot="overlay">
+                <a-menu-item key="1" @click="handleDelete2(selectedRowKeys2)">
+                  <a-icon type="delete" />
+                  删除
+                </a-menu-item>
+              </a-menu>
+              <a-button style="margin-left: 8px">
+                批量操作
+                <a-icon type="down" />
+              </a-button>
+            </a-dropdown>
           </div>
-          <a-table
-            style="height: 500px"
-            ref="table2"
-            bordered
-            size="middle"
-            rowKey="id"
-            :columns="columns2"
-            :dataSource="dataSource2"
-            :pagination="ipagination2"
-            :loading="loading2"
-            :rowSelection="{ selectedRowKeys: selectedRowKeys2, onChange: onSelectChange2 }"
-            @change="handleTableChange2"
-          >
-            <span slot="action" slot-scope="text, record">
-              <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete2([record.id])">
-                <a>删除</a>
-              </a-popconfirm>
-              <!-- <a @click="handleEdit2(record)">编辑</a>
+          <!-- table区域-begin -->
+          <div>
+            <div class="ant-alert ant-alert-info" style="margin-bottom: 16px">
+              <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
+              <a style="font-weight: 600">{{ selectedRowKeys2.length }}</a
+              >项
+              <a style="margin-left: 24px" @click="onClearSelected2">清空</a>
+            </div>
+            <a-table
+              style="height: 500px"
+              ref="table2"
+              bordered
+              size="middle"
+              rowKey="id"
+              :columns="columns2"
+              :dataSource="dataSource2"
+              :pagination="ipagination2"
+              :loading="loading2"
+              :rowSelection="{ selectedRowKeys: selectedRowKeys2, onChange: onSelectChange2 }"
+              @change="handleTableChange2"
+            >
+              <span slot="action" slot-scope="text, record">
+                <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete2([record.id])">
+                  <a>删除</a>
+                </a-popconfirm>
+                <!-- <a @click="handleEdit2(record)">编辑</a>
               <a-divider type="vertical" />
               <a-dropdown>
                 <a class="ant-dropdown-link"> 更多 <a-icon type="down" /> </a>
@@ -186,16 +187,17 @@
                   </a-menu-item>
                 </a-menu>
               </a-dropdown> -->
-            </span>
-          </a-table>
-        </div>
-        <!-- 表单区域 -->
-        <!-- <role-modal ref="modalForm" @ok="modalFormOk"></role-modal>
+              </span>
+            </a-table>
+          </div>
+          <!-- 表单区域 -->
+          <!-- <role-modal ref="modalForm" @ok="modalFormOk"></role-modal>
         <user-modal ref="modalForm2" @ok="modalFormOk2"></user-modal> -->
-        <Select-User-Modal ref="selectUserModal" @selectFinished="selectOK"></Select-User-Modal>
-      </a-card>
-    </a-col>
-  </a-row>
+          <Select-User-Modal ref="selectUserModal" @selectFinished="selectOK"></Select-User-Modal>
+        </a-card>
+      </a-col>
+    </a-row>
+  </div>
 </template>
 
 <script>

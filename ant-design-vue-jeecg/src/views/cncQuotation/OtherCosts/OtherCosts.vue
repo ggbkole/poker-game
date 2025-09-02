@@ -1,78 +1,68 @@
 <template>
-  <div>
-    <a-card style="border: none;">
-      <div class="otherCosts">
-        <div class="conter">
-          <div>
-            <div class="title-name">其他费用设置</div>
-            <div class="easyConsumptionBox">
-              <div class="lableName">
-                税率（%）
-              </div>
-              <div class="numberMYB">
-                <a-input-number size="large" style="width: 200px;" id="inputNumber" v-model="formData.sl" :min="0" />
-              </div>
+  <a-card style="border: none; min-height: 100%">
+    <div class="otherCosts">
+      <div class="conter">
+        <div>
+          <div class="title-name">其他费用设置</div>
+          <div class="easyConsumptionBox">
+            <div class="lableName">税率（%）</div>
+            <div class="numberMYB">
+              <a-input-number size="large" style="width: 200px" id="inputNumber" v-model="formData.sl" :min="0" />
             </div>
           </div>
-          <div>
-            <div class="title-name">管理费率&利润率费用设置</div>
-            <div class="easyConsumptionBox">
-              <div style="width: 200px;height: 38px;margin-right: 20px;margin-top: 11px;">
-                <a-select
-                  placeholder="请选择客户信息"
-                  v-model="khxx"
-                  style="width: 100%"
-                  option-filter-prop="children"
-                  show-search
-                  :filter-option="filterOption"
+        </div>
+        <div>
+          <div class="title-name">管理费率&利润率费用设置</div>
+          <div class="easyConsumptionBox">
+            <div style="width: 200px; height: 38px; margin-right: 20px; margin-top: 11px">
+              <a-select
+                placeholder="请选择客户信息"
+                v-model="khxx"
+                style="width: 100%"
+                option-filter-prop="children"
+                show-search
+                :filter-option="filterOption"
+              >
+                <!-- @change="handleChange" -->
+                <a-select-option
+                  v-for="(item, index) in OPTIONSList"
+                  :key="item.label"
+                  :value="item.value"
+                  @click="handleChange(index)"
                 >
-                  <!-- @change="handleChange" -->
-                  <a-select-option
-                    v-for="(item, index) in OPTIONSList"
-                    :key="item.label"
-                    :value="item.value"
-                    @click="handleChange(index)"
-                  >
-                    {{ item.label }}
-                  </a-select-option>
-                </a-select>
-              </div>
-              <div class="lableName">
-                管理费率&利润率(%)
-              </div>
-              <div class="numberMYB">
-                <a-input-number size="large" style="width: 200px;" id="inputNumber" v-model="lrl" disabled :min="0" />
-              </div>
-              <a-button v-if="false" style="margin-left: 10px;" type="primary" @click="handleClickItem">
-                配置
-              </a-button>
+                  {{ item.label }}
+                </a-select-option>
+              </a-select>
             </div>
+            <div class="lableName">管理费率&利润率(%)</div>
+            <div class="numberMYB">
+              <a-input-number size="large" style="width: 200px" id="inputNumber" v-model="lrl" disabled :min="0" />
+            </div>
+            <a-button v-if="false" style="margin-left: 10px" type="primary" @click="handleClickItem"> 配置 </a-button>
           </div>
+        </div>
 
-          <!-- <div>3</div> -->
-        </div>
-        <div class="iconBoxMYB">
-          <div class="title-name">
-            包装费（元）
-            <div class="numberMYB">
-              <a-input-number size="large" style="width: 200px;" id="inputNumber" v-model="formData.bzf" :min="0" />
-            </div>
-          </div>
-          <div class="title-name">
-            运输费（元）
-            <div class="numberMYB">
-              <a-input-number size="large" style="width: 200px;" id="inputNumber" v-model="formData.ysf" :min="0" />
-            </div>
+        <!-- <div>3</div> -->
+      </div>
+      <div class="iconBoxMYB">
+        <div class="title-name">
+          包装费（元）
+          <div class="numberMYB">
+            <a-input-number size="large" style="width: 200px" id="inputNumber" v-model="formData.bzf" :min="0" />
           </div>
         </div>
-        <div class="">
-          <a-button type="primary" @click="submit" style="margin-bottom: 10px; margin-left: 16px;">
-            保存
-          </a-button>
+        <div class="title-name">
+          运输费（元）
+          <div class="numberMYB">
+            <a-input-number size="large" style="width: 200px" id="inputNumber" v-model="formData.ysf" :min="0" />
+          </div>
         </div>
       </div>
-    </a-card>
-  </div>
+      <div class="">
+        <a-button type="primary" @click="submit" style="margin-bottom: 10px; margin-left: 16px"> 保存 </a-button>
+      </div>
+    </div>
+  </a-card>
 </template>
 
 <script>
@@ -95,12 +85,12 @@ export default {
         bzf: '',
         sl: '',
         ysf: '',
-        glfl: ''
+        glfl: '',
       },
       lrl: '', // 利润率
       khxx: '',
       defaultForm: {},
-      form: this.$form.createForm(this, { name: '', profit: '' })
+      form: this.$form.createForm(this, { name: '', profit: '' }),
     }
   },
   created() {
@@ -119,17 +109,17 @@ export default {
     getCustomerInfoList() {
       const params = {
         pageNo: 1,
-        pageSize: 999
+        pageSize: 999,
       }
-      getAction('/ZtKhxx/ztKhxx/list', params).then(res => {
+      getAction('/ZtKhxx/ztKhxx/list', params).then((res) => {
         console.log('res', res)
         if (res.success && res.code === 200) {
           const { records } = res.result
-          this.OPTIONSList = records.map(item => {
+          this.OPTIONSList = records.map((item) => {
             return {
               ...item,
               value: item.id,
-              label: item.name
+              label: item.name,
             }
           })
           if (this.OPTIONSList.length > 0) {
@@ -144,7 +134,7 @@ export default {
     },
     loadData() {
       let getUrl = '/variableRescord/sysVariableRecord/queryByCode?code=qtcb'
-      getAction(getUrl).then(res => {
+      getAction(getUrl).then((res) => {
         if (res.success && res.result) {
           let data = res.result
           this.dataItem.id = data.id
@@ -159,7 +149,7 @@ export default {
       // 携带参数查询
       const getUrl =
         '/variableRescord/sysVariableRecord/list?_t=1749107396&superQueryParams=%255B%257B%2522rule%2522:%2522eq%2522,%2522type%2522:%2522string%2522,%2522dictCode%2522:%2522%2522,%2522extendOption%2522:%255B%2522Y%2522,%2522N%2522%255D,%2522val%2522:%2522qtcb%2522,%2522field%2522:%2522code%2522%257D%255D&superQueryMatchType=and&column=createTime&order=desc&field=id,,,model,type_dictText,code,json,remarks,action&pageNo=1&pageSize=10'
-      getAction(getUrl).then(res => {
+      getAction(getUrl).then((res) => {
         console.log('defaultForm ', res)
         if (res.success && res.result) {
           if (res.result.records.length) {
@@ -181,10 +171,10 @@ export default {
       console.log('formData', this.formData)
       const data = {
         ...this.defaultForm,
-        json: JSON.stringify(this.formData)
+        json: JSON.stringify(this.formData),
       }
       console.log('data------', data)
-      putAction('/variableRescord/sysVariableRecord/edit', data).then(res => {
+      putAction('/variableRescord/sysVariableRecord/edit', data).then((res) => {
         if (res.success) {
           this.$message.success('保存成功')
           this.loadData()
@@ -194,7 +184,7 @@ export default {
       })
     },
     addHandleOk() {
-      this.form.validateFields(err => {
+      this.form.validateFields((err) => {
         if (!err) {
           console.info('success')
         }
@@ -206,8 +196,8 @@ export default {
       const pager = { ...this.pagination }
       pager.current = pagination.current
       this.pagination = pager
-    }
-  }
+    },
+  },
 }
 </script>
 

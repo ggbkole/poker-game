@@ -1,5 +1,5 @@
 <template>
-  <a-card style="border: none">
+  <a-card style="border: none;min-height:100%;" >
     <div class="all">
       <div class="left" :style="{ width: boxWidth }">
         <slot name="left"></slot>

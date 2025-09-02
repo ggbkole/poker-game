@@ -38,6 +38,8 @@
               </a-radio-group>
             </div>
           </div>
+          <a-input style="width: 200px" allow-clear v-model="queryParam.szh" placeholder="试制号" />
+          <a-input style="width: 200px; margin: 0 10px" allow-clear v-model="queryParam.title" placeholder="零件名称" />
           <a-button @click="init" type="primary" icon="">刷新</a-button>
           <template v-if="!disableStatus">
             <a-dropdown v-if="selectedRowKeys.length > 0">
@@ -412,7 +414,8 @@ import { ajaxGetDictItems } from '@api/api'
 import { httpAction, getAction, downFile } from '@/api/manage'
 import { whiteName } from '@/utils/util'
 import { floor, divide } from 'lodash'
-
+import { SuperQuery } from '@/utils/superQueryUtil'
+console.log('SuperQuery', SuperQuery)
 export default {
   name: 'ZtLjbjList',
   mixins: [JeecgListMixin, mixinDevice],
@@ -590,7 +593,21 @@ export default {
         this.zttlBjdId = ztbjId
       }
       this.queryParam.mainId = this.zttlBjdId
-      this.loadData(0)
+      console.log('currantType', this.currantType)
+      console.log('this.currantType', this.currantType)
+      console.log('this.currantType', !this.currantType)
+      if (!['0', '1', '2'].includes(this.currantType)) {
+        console.log(1111)
+        this.extraQueryParam.QueryParam.push(
+          SuperQuery.queryItem('state', '0,1,2', SuperQuery.FieldType.String, SuperQuery.FieldRule.在xx中)
+        )
+        this.extraQueryParam.QueryParam.MatchType = SuperQuery.QueryType.and
+      } else {
+        console.log(22222)
+        this.extraQueryParam.QueryParam = []
+      }
+      this.handleSuperQuery()
+      // this.loadData(0)
       // this.getSuperFieldList()
     },
     NumberToFixed(value) {
@@ -739,7 +756,8 @@ export default {
       this.selectedRowKeys = []
       this.selectionRows = []
       this.ipagination.current = 1
-      this.loadData()
+      // this.loadData()
+      this.init()
     },
     getDictList() {
       ajaxGetDictItems('bjzt').then((res) => {

@@ -1,7 +1,7 @@
 <template>
-  <a-card :bordered="false">
+  <a-card :bordered="false" style="min-height: 100%">
     <!-- 操作按钮区域 -->
-    <div class="operator"  v-if="!Reuse">
+    <div class="operator" v-if="!Reuse">
       <div class="table-operator">
         <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
         <a-button type="primary" icon="download" @click="handleExportXls('表面处理成本')">导出</a-button>

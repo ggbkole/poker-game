@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div style="min-height:100%;background: #fff">
     <MenuTagTable ref="menuTag" title="分类菜单" template-code="tjInfoCode" @myChange="tagChange">
       <ZtTjInfoList :menu-id="tagId" @getKey="getKey"></ZtTjInfoList>
     </MenuTagTable>

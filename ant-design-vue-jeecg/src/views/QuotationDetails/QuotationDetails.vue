@@ -282,8 +282,8 @@ export default {
       uploadShow: false,
       itemInfo: {
         dh: '',
-        ljNum: 0,
-        ybjNum: 0,
+        ljNum: '',
+        ybjNum: '',
         kh: '',
         bjjd: '',
       },
@@ -674,11 +674,13 @@ export default {
     getDetails() {
       const params = { id: this.itemInfo.id, pageNo: 1, pageSize: 10 }
       getAction('/ZtKhBj/ztKhBj/list', params).then((res) => {
-        // console.log('res----', res)
+        console.log('res----getDetails', res)
         if (res.code === 200) {
           const { records } = res.result
           if (records.length) {
             this.itemInfo = records[0]
+            console.log('itemInfo-----------', this.itemInfo)
+            window.localStorage.setItem('itemInfo', JSON.stringify(this.itemInfo))
             this.disableStatus = this.itemInfo.state === '1' ? true : false
           }
         }
@@ -753,7 +755,7 @@ export default {
         // 有值，解析 JSON
         const item = JSON.parse(itemStr)
         this.itemInfo = item
-        console.log('------------------------')
+        console.log('------------------------', item.itemInfo)
         this.getAiZipUploadList(item.id)
         this.setItemid(item.id)
       }

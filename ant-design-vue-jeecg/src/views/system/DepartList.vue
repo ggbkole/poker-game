@@ -1,5 +1,5 @@
 <template xmlns:background-color="http://www.w3.org/1999/xhtml">
-  <a-row :gutter="10">
+  <a-row :gutter="10" style="width:99%;min-height:100%;background-color: #fff">
     <a-col :md="12" :sm="24">
       <a-card :bordered="false">
 

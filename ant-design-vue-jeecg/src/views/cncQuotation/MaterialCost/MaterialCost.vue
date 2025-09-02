@@ -1,5 +1,5 @@
 <template>
-  <a-card :bordered="false">
+  <a-card :bordered="false" style="min-height: 100%">
     <!-- 操作按钮区域 -->
     <div class="operator" v-if="!Reuse">
       <div class="table-operator" style="margin-bottom: 0px">
