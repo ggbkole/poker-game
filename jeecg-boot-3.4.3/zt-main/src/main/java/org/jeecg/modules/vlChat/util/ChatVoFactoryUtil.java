@@ -170,9 +170,7 @@ public class ChatVoFactoryUtil {
         if (tuZhi==null){
             tuZhi = new TuZhi();
         }
-//        if (tuZhi.getPcs()==null || tuZhi.getPcs()<=0){
-//            tuZhi.setPcs(1);
-//        }
+
         tuzhiData.setTuZhi(tuZhi);
         tuzhiData.setFileImgPath(path);
         // 提取精度区域的图片
@@ -194,10 +192,7 @@ public class ChatVoFactoryUtil {
         if (numData.getPcs()==null || numData.getPcs()<=0){
             numData.setPcs(1);
         }
-        // 提取 试制号 所在区域的图片
-        String idCode = szhUtil.getSzh(path);
-        tuZhi.setIdCode(idCode);
-//        System.out.println(idCode+":"+tuData.getCode());
+
         String finish = StrCommonUtil.stringSplitAdd(tuZhi.getFinish(), clBmclItem.getFinish());
         tuZhi.setFinish(finish);
         tuZhi.setRcl(clBmclItem.getRcl());
@@ -206,7 +201,8 @@ public class ChatVoFactoryUtil {
         tuZhi.setPcs(numData.gainTotal());
         tuZhi.setTitle(clBmclItem.getTitle());
 
-        // 根据二维码 提取内容
+
+        // 根据二维码 提取内容 第一步 如果没有 才需要进行接下来的识别
         String qrCodeBase64 = ImageCropperUtil.imageCropperQrcode(path);
         QrPurchaseOrder qrPurchaseOrder = QRCodeReaderUtil.qrCodeByBase64(qrCodeBase64);
         if (qrPurchaseOrder!=null){
@@ -231,7 +227,11 @@ public class ChatVoFactoryUtil {
                 tuZhi.setTuNo(partDrawingNo);
             }
         }
-
+        if (StringUtils.isBlank(tuZhi.getIdCode())){
+            // 提取 试制号 所在区域的图片
+            String idCode = szhUtil.getSzh(path);
+            tuZhi.setIdCode(idCode);
+        }
         return tuzhiData;
     }
 
@@ -357,19 +357,6 @@ public class ChatVoFactoryUtil {
         JSONObject jsonObject = new JSONObject();
         jsonObject.put("path",file.getAbsolutePath());
         StpData stpData = new StpData();
-
-//                 stpData = JSONObject.parseObject(" {\n" +
-//                "        \"img\": \"D:\\\\opt\\\\zt-bjtlnew\\\\upload\\\\1933110518094045188\\\\201012011839.jpg\",\n" +
-//                "        \"mpcc\": [\n" +
-//                "            240.00000000000003,\n" +
-//                "            8.000000007427637,\n" +
-//                "            150.00000000000003\n" +
-//                "        ],\n" +
-//                "        \"sjBmj\": 791.8178301280651,\n" +
-//                "        \"sjTj\": 268.0151044510399,\n" +
-//                "        \"stl\": \"D:\\\\opt\\\\zt-bjtlnew\\\\upload\\\\1933110518094045188\\\\201012011839.stl\",\n" +
-//                "        \"time\": 966\n" +
-//                "    }", StpData.class);
 
         try {
             JSONObject data = RestUtil.get(url, jsonObject);

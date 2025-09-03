@@ -117,6 +117,11 @@ public interface IZtLjbjService extends IService<ZtLjbj> {
      */
     ZtLjbj getInfoById(String id);
 
+
+    ZtLjbj getInfoBySzhAndLjName(String szh, String ljName);
+
+    void setInfo(ZtLjbj item);
+
     ZtLjbj computeBj(ZtLjbj ztLjbj);
 
     void addSbZipData(TaskData taskData);
@@ -134,4 +139,6 @@ public interface IZtLjbjService extends IService<ZtLjbj> {
      * @param msgId
      */
     void stopAiZipUpload(String id, String msgId);
+
+
 }

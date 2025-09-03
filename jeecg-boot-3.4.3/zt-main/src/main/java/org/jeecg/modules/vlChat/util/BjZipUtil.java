@@ -1,7 +1,9 @@
 package org.jeecg.modules.vlChat.util;
 
 import com.alibaba.fastjson.JSONObject;
+import org.jeecg.modules.util.ImageCropperUtil;
 import org.jeecg.modules.util.ZipUtil;
+import org.jeecg.modules.vlChat.vo.ClBmcl;
 import org.jeecg.modules.vlChat.vo.StpData;
 import org.jeecg.modules.vlChat.vo.TuZhi;
 import org.jeecg.modules.vlChat.vo.TuzhiData;
@@ -58,13 +60,58 @@ public class BjZipUtil {
         );
         // 提取图片数据
         TuzhiData tuzhiData = chatVoFactoryUtil.getImgData(chatUrl, pdfFilePath, dirPath);
-        tuzhiData.setFileName(fileName);
+
         // 识别stp文件
         StpData stpData = ChatVoFactoryUtil.getStpData(ugUrl, new File(stpFilePath));
-        // 设置pdf 和 stp 文件路径
+//        // 设置pdf 和 stp 文件路径
         tuzhiData.setFile2DPath(pdfFilePath);
         tuzhiData.setFile3DPath(stpFilePath);
         tuzhiData.setStpData(stpData);
+        tuzhiData.setFileName(fileName);
+
+//        String mat = tuzhiData.getTuZhi().getMat();
+//        String fileImgPath = tuzhiData.getFileImgPath();
+//        tuzhiData = JSONObject.parseObject("{\n" +
+//                "    \"file2DPath\": \"/opt/zt-bjtlnew/upload\\\\1962773957827563522\\\\00-ZMG-MMI-003_JIG----20.pdf\",\n" +
+//                "    \"file3DPath\": \"/opt/zt-bjtlnew/upload\\\\1962773957827563522\\\\00-zmg-mmi-003_jig.stp\",\n" +
+//                "    \"fileImgPath\": \"/opt/zt-bjtlnew/upload\\\\1962773957827563522\\\\00-ZMG-MMI-003_JIG----20_1.png\",\n" +
+//                "    \"fileName\": \"00-zmg-mmi-003_jig@20\",\n" +
+//                "    \"stpData\": {\n" +
+//                "        \"img\": \"C:\\\\opt\\\\zt-bjtlnew\\\\upload\\\\1962773957827563522\\\\00-zmg-mmi-003_jig.jpg\",\n" +
+//                "        \"jc\": [\n" +
+//                "            {\n" +
+//                "                \"name\": \"A面\",\n" +
+//                "                \"time\": 549\n" +
+//                "            },\n" +
+//                "            {\n" +
+//                "                \"name\": \"B面\",\n" +
+//                "                \"time\": 159\n" +
+//                "            }\n" +
+//                "        ],\n" +
+//                "        \"mpcc\": [\n" +
+//                "            24,\n" +
+//                "            15,\n" +
+//                "            10\n" +
+//                "        ],\n" +
+//                "        \"sjBmj\": 15.5583,\n" +
+//                "        \"sjTj\": 1.75994,\n" +
+//                "        \"stl\": \"C:\\\\opt\\\\zt-bjtlnew\\\\upload\\\\1962773957827563522\\\\00-zmg-mmi-003_jig.stl\",\n" +
+//                "        \"time\": 709\n" +
+//                "    },\n" +
+//                "    \"tuZhi\": {\n" +
+//                "        \"bmccd\": \"Ra 3.2\",\n" +
+//                "        \"finish\": \"黑色喷砂阳极\",\n" +
+//                "        \"idCode\": \"97H003144081\",\n" +
+//                "        \"jd\": 0.02,\n" +
+//                "        \"mat\": \"AL6061\",\n" +
+//                "        \"pcs\": 2,\n" +
+//                "        \"rcl\": \"无明确标注\",\n" +
+//                "        \"title\": \"转轴固定座21\"\n" +
+//                "    }\n" +
+//                "}", TuzhiData.class);
+//        tuzhiData.getTuZhi().setMat(mat);
+
+//        tuzhiData.setFileImgPath(fileImgPath);
         return tuzhiData;
     }
 

@@ -369,7 +369,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
             }
             Double zd = 0.0;
             if (i != jc.size()-1){
-                zd =Math.round((jcVo.getTime() / totalTime)* 100) / 100.0;
+                zd = Math.round( (jcVo.getTime() * 100.0 / totalTime) ) / 100.0;
                 jgcc.setScZb(zd);
                 yuDoule = yuDoule - zd;
             }else {
@@ -597,6 +597,36 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         if (item==null){
             return null;
         }
+        this.setInfo(item);
+        return item;
+    }
+
+    /**
+     * 根据试制号，和零件名称查询 详细信息
+     * @param szh
+     * @param ljName
+     * @return
+     */
+    @Override
+    public ZtLjbj getInfoBySzhAndLjName(String szh, String ljName) {
+        QueryWrapper<ZtLjbj> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().eq(ZtLjbj::getSzh,szh).eq(ZtLjbj::getTitle,ljName);
+        List<ZtLjbj> list = this.list(queryWrapper);
+        if (list==null || list.isEmpty()){
+            return null;
+        }
+        ZtLjbj item = list.get(0);
+        this.setInfo(item);
+        return item;
+    }
+
+    /**
+     * 设置详细信息
+     * @param item
+     */
+    @Override
+    public void setInfo(ZtLjbj item) {
+        String id = item.getId();
         QueryWrapper<ZtFymx> queryWrapper = new QueryWrapper<>();
         queryWrapper.lambda().eq(ZtFymx::getMainId,id);
         List<ZtFymx> list = Optional.ofNullable(ztFymxService.list(queryWrapper)).orElse(new ArrayList<>());
@@ -623,10 +653,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         // 获取A B 面的费用数据
         List<ZtLjJgcc> jgccList = ztLjJgccService.getListByMainid(id);
         item.setLjJgccList(jgccList);
-        return item;
     }
-
-
 
 
     /**
