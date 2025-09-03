@@ -108,8 +108,8 @@ public class ImageCropperUtil {
             // 3. 执行裁剪
             BufferedImage croppedImage = originalImage.getSubimage(startX, startY, cropWidth, cropHeight);
 
-            File outputFile = new File("E:\\temp\\"+IdWorker.getIdStr()+".png");
-            ImageIO.write(croppedImage, "png", outputFile);
+//            File outputFile = new File("E:\\temp\\"+IdWorker.getIdStr()+".png");
+//            ImageIO.write(croppedImage, "png", outputFile);
 
             // 4. 转 Base64
             ByteArrayOutputStream baos = new ByteArrayOutputStream();

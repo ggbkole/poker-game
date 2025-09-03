@@ -1,0 +1,91 @@
+package org.jeecg.modules.external.controller;
+
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
+import org.jeecg.common.api.vo.Result;
+import org.jeecg.common.aspect.annotation.AutoDict;
+import org.jeecg.common.system.query.QueryGenerator;
+import org.jeecg.modules.ZtKhBj.entity.ZtFymx;
+import org.jeecg.modules.ZtKhBj.entity.ZtLjJgcc;
+import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
+import org.jeecg.modules.ZtKhBj.service.IZtLjbjService;
+import org.jeecg.modules.aspect.annotation.ZtAutoDict;
+import org.jeecg.modules.aspect.annotation.ZtDict;
+import org.jeecg.modules.external.vo.LjbjInfoVo;
+import org.jeecg.modules.vlChat.util.ChatVoFactoryUtil;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import javax.servlet.http.HttpServletRequest;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+@Api(tags="外部调用api查询")
+@RestController
+@RequestMapping("/external/api")
+@Slf4j
+public class ExternalController {
+
+    @Autowired
+    private IZtLjbjService ztLjbjService;
+
+    /**
+     * 分页列表查询
+     *
+     * @return
+     */
+    @ZtAutoDict
+    @ApiOperation(value="查询零件报价信息-根据试制号和零件名称", notes="查询零件报价信息-根据试制号和零件名称")
+    @PostMapping(value = "/queryLjbjInfo")
+    public Result<?> queryLjbjInfo(@RequestBody LjbjInfoVo query) {
+        /**
+         * 根据试制号和零件名称 获取数据
+         */
+        ZtLjbj ljbj = ztLjbjService.getInfoBySzhAndLjName(query.getSzh(),query.getTitle());
+        if (ljbj == null) {
+            return Result.OK();
+        }
+        // 零件报价
+        LjbjInfoVo ljbjInfoVo = new LjbjInfoVo();
+        BeanUtils.copyProperties(ljbj,ljbjInfoVo);
+        // 分钟
+        double jgTime = ChatVoFactoryUtil.roundHalfUpDecimals(ljbj.getJgTime() / 60.0,2);
+        ljbjInfoVo.setJgTime(jgTime);
+        ljbjInfoVo.setDj(ljbj.getZzJg());
+
+
+        List<ZtFymx> fymxList = Optional.ofNullable(ljbj.getFymxList()).orElse(new ArrayList<>()) ;
+        List<LjbjInfoVo.Fymx> fyList = new ArrayList<>();
+        for (ZtFymx ztFymx : fymxList) {
+            LjbjInfoVo.Fymx item = new LjbjInfoVo.Fymx();
+            item.setName(ztFymx.getName());
+            Double dj = ChatVoFactoryUtil.roundHalfUpDecimals(ztFymx.getFy() / ljbj.getNum(),2);
+            item.setDj(dj);
+            fyList.add(item);
+        }
+
+        List<ZtLjJgcc> ljJgccList = Optional.ofNullable(ljbj.getLjJgccList()).orElse(new ArrayList<>());
+        List<LjbjInfoVo.LjJc> ljJcList = new ArrayList<>();
+        for (ZtLjJgcc jgcc : ljJgccList) {
+            LjbjInfoVo.LjJc item = new LjbjInfoVo.LjJc();
+            item.setName(jgcc.getName());
+            double jcJgTime = ChatVoFactoryUtil.roundHalfUpDecimals(jgcc.getJgTime() / 60.0,2);
+            item.setJgTime(jcJgTime);
+            item.setMoney(jgcc.getMoney());
+            ljJcList.add(item);
+        }
+
+        ljbjInfoVo.setFymxList(fyList);
+        ljbjInfoVo.setLjJcList(ljJcList);
+        return Result.OK(ljbjInfoVo);
+    }
+
+
+}

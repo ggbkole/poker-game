@@ -5,6 +5,7 @@ import org.apache.commons.lang.StringUtils;
 import org.jeecg.modules.order.mapper.ErpSzhInfoMapper;
 import org.jeecg.modules.order.vo.ErpSzhInfo;
 import org.jeecg.modules.util.ImageCropperUtil;
+import org.jeecg.modules.util.StrCommonUtil;
 import org.jeecg.modules.vlChat.util.ChatVoFactoryUtil;
 import org.jeecg.modules.vlChat.util.CodeExtractor;
 import org.jeecg.modules.vlChat.vo.IdCode;
@@ -31,6 +32,25 @@ public class SzhUtil {
     @Value("${zt.ollama.chat}")
     private String chatUrl;
 
+
+    /**
+     * 检查拼接的试制号
+     * @param codes
+     * @return
+     */
+    private Boolean checkSzhs(String codes){
+        if (!codes.contains("+")){
+            return checkSzh(codes);
+        }
+        String[] split = codes.split("\\+");
+        for (String szh : split) {
+            Boolean check = checkSzh(szh);
+            if (!check){
+                return false;
+            }
+        }
+        return true;
+    }
 
 
 
@@ -82,10 +102,10 @@ public class SzhUtil {
     public String getSzhBase64(String szhBase64){
         String szhStr = QRCodeReaderUtil.getOrcByBase64(szhBase64);
         String idCode = CodeExtractor.extractCodeOcr(szhStr);
-        if (!checkSzh(idCode)){
+        if (!checkSzhs(idCode)){
             szhStr = ChatVoFactoryUtil.getTuData(chatUrl, szhBase64, IdCode.class).getCode();
             idCode = CodeExtractor.extractCodeOcr(szhStr);
-            if (!checkSzh(idCode)){
+            if (!checkSzhs(idCode)){
                 return null;
             }
         }

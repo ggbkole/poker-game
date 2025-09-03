@@ -64,7 +64,7 @@ public class CodeExtractor {
         }
         // 定义需要替换的特殊字符正则表达式
         // 这里匹配非字母、非数字、非下划线的字符
-        String regex = "[^a-zA-Z0-9_]";
+        String regex = "[^a-zA-Z0-9()\\-+]";
         input = input.replaceAll(regex, "\n");
 
         String[] lines = input.split("\n");
