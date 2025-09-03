@@ -169,6 +169,7 @@ export default {
   mixins: [JeecgListMixin, JEllipsis, mixinDevice],
   components: { ModelStl, AllPreview, PreviewFileAndEdit, OperatingArea, Expense, ZtLjbjList },
   computed: {
+    ...mapState('uploadState', ['errorMessages']),
     importExcelUrl: function () {
       return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
     },
@@ -465,8 +466,15 @@ export default {
         const processedFiles = await this.processFiles(fileList)
 
         // 更新 fileList
+
         this.startTime = performance.now()
         this.openModal(true)
+        this.zipFileListCopy = []
+        //增加文件校验规则 缺失的不做后续处理
+        if (this.errorMessages.length > 0) {
+          this.$message.error('文件校验失败，请查看错误信息')
+          return
+        }
         this.zipFileListCopy = processedFiles.map((item, index) => {
           var that = this
           return {
@@ -489,6 +497,7 @@ export default {
         })
         // 判断是否为最后一次触发
         console.log('this.zipFileList', this.zipFileList.length === processedFiles.length)
+
         this.uploadZips(this.zipFileList)
       }, this.debounceDuration)
     },
@@ -717,6 +726,7 @@ export default {
       this.$refs.previewFileAndEditRef.handleChange()
     },
     closePreviewFile(load) {
+      console.log('closePreviewFile', load)
       this.$refs.previewFileAndEditRef.close2()
       this.visible = false
       if (load) {

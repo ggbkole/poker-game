@@ -92,6 +92,7 @@ export const JeecgListMixin = {
         this.ipagination.current = 1;
       }
       var params = this.getQueryParams();//查询条件
+      // console.log('params', params)
       this.loading = true;
       getAction(this.url.list, params).then((res) => {
         if (res.success) {
@@ -516,6 +517,10 @@ export const JeecgListMixin = {
       let url = getFileAccessHttpUrl(text)
       window.open(url);
     },
+    vwToPx(vw) {
+      // 示例：20   vw 转换成 px
+      return (window.innerWidth * vw) / 100;
+    }
   }
 
 }

@@ -3,7 +3,37 @@
     <!-- 查询区域 -->
     <div class="table-page-search-wrapper">
       <a-form layout="inline" @keyup.enter.native="searchQuery">
-        <a-row :gutter="24"> </a-row>
+        <a-row :gutter="24">
+          <a-col :xl="10" :lg="11" :md="12" :sm="24">
+            <a-form-item label="创建时间">
+              <j-date
+                :show-time="true"
+                date-format="YYYY-MM-DD HH:mm:ss"
+                placeholder="请选择创建时间"
+                class="query-group-cust"
+                v-model="queryParam.createTime_begin"
+              ></j-date>
+              <!-- <span class="query-group-split-cust"></span>
+              <j-date
+                :show-time="true"
+                date-format="YYYY-MM-DD HH:mm:ss"
+                placeholder="请选择结束时间"
+                class="query-group-cust"
+                v-model="queryParam.createTime_end"
+              ></j-date> -->
+            </a-form-item>
+          </a-col>
+          <a-col :xl="6" :lg="7" :md="8" :sm="24">
+            <span style="float: left; overflow: hidden" class="table-page-search-submitButtons">
+              <a-button type="primary" @click="searchQuery" icon="search">查询</a-button>
+              <a-button type="primary" @click="searchReset" icon="reload" style="margin-left: 8px">重置</a-button>
+              <a @click="handleToggleSearch" style="margin-left: 8px">
+                {{ toggleSearchStatus ? '收起' : '展开' }}
+                <a-icon :type="toggleSearchStatus ? 'up' : 'down'" />
+              </a>
+            </span>
+          </a-col>
+        </a-row>
       </a-form>
     </div>
     <!-- 查询区域-END -->
@@ -30,6 +60,14 @@
           ref="superQueryModal"
           @handleSuperQuery="handleSuperQuery"
         ></j-super-query>
+        <!-- <a-date-picker
+          v-model="queryDate"
+          format="YYYY-MM-DD"
+          value-format="YYYY-MM-DD"
+          placeholder="选择日期"
+          style="width: 200px"
+        /> -->
+        <!-- <a-button style="margin: 0 8px" type="primary" icon="search" @click="init">查询</a-button> -->
         <a-button type="primary" icon="switcher" :disabled="!filterDisabled" @click="handleArchiving(2)">归档</a-button>
         <a-button type="primary" icon="switcher" :disabled="!filterDisabled" @click="handleArchiving(1)"
           >提交派单</a-button
@@ -160,6 +198,7 @@ export default {
   data() {
     return {
       whiteName,
+      queryDate: '',
       description: '客户报价主表管理页面',
       disableMixinCreated: true,
       // 表头
@@ -253,20 +292,16 @@ export default {
     }
 
     // this.queryParam.state = '0'
-    let str = SuperQuery.getSuperQuery(
-      SuperQuery.QueryType.and, //  查询类型 下发所有都满足and  下发任何一条满足 OR
-      SuperQuery.queryItem('state', '2', SuperQuery.FieldType.String, SuperQuery.FieldRule.不等于)
-    )
-    this.url.list = `/ZtKhBj/ztKhBj/list?${str}`
-    console.log('str', str)
-    this.loadData()
     this.getSuperFieldList()
+    this.init()
   },
   activated() {
     console.log('activated')
     // this.queryParam.state = '0'
-    this.loadData()
+    // this.loadData()
+    this.init()
   },
+
   computed: {
     importExcelUrl: function () {
       return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
@@ -292,6 +327,65 @@ export default {
     },
   },
   methods: {
+    init(num) {
+      this.extraQueryParam.QueryParam = []
+      this.extraQueryParam.QueryParam.push(
+        // SuperQuery.queryItem('state', '2', SuperQuery.FieldType.String, SuperQuery.FieldRule.不等于)
+        SuperQuery.queryItem('state', '2', SuperQuery.FieldType.String, SuperQuery.FieldRule.不等于)
+      )
+      //  this.extraQueryParam.QueryParam.push(
+      //   SuperQuery.queryItem('dh', '20250902204921985128', SuperQuery.FieldType.String, SuperQuery.FieldRule.等于)
+      // )
+      // console.log('queryDate', this.queryDate)
+      // if (this.queryDate) {
+      //   console.log('QueryParam', this.queryDate)
+      //   this.extraQueryParam.QueryParam.push(
+      //     SuperQuery.queryItem('createTime', this.queryDate, SuperQuery.FieldType.String, SuperQuery.FieldRule.大于)
+      //   )
+      // }
+      this.extraQueryParam.QueryParam.MatchType = SuperQuery.QueryType.and
+
+      // let str = SuperQuery.getSuperQuery(
+      //   SuperQuery.QueryType.and, //  查询类型 下发所有都满足and  下发任何一条满足 OR
+      //   SuperQuery.queryItem('state', '2', SuperQuery.FieldType.String, SuperQuery.FieldRule.不等于)
+      // )
+      // console.log('str', str)
+      // this.loadData()
+
+      // 刷新的时候 默认为1页面开始
+      this.handleSuperQuery(null, null, num)
+      // this.loadData(0)
+      // this.getSuperFieldList()
+    },
+    // handleSuperQuery(params, matchType, num) {
+    //   //高级查询方法  2025-09-02 增加高级查询
+    //   if (!params) {
+    //     this.superQueryFlag = false
+    //     if (this.extraQueryParam.QueryParam.length > 0) {
+    //       let arr = [
+    //         SuperQuery.getSuperQueryObj(
+    //           this.extraQueryParam.MatchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
+    //           ...this.extraQueryParam.QueryParam
+    //         ),
+    //       ]
+    //       this.superQueryParams = JSON.stringify(arr)
+    //     }
+    //   } else {
+    //     this.superQueryFlag = true
+    //     let arr = [
+    //       SuperQuery.getSuperQueryObj(
+    //         this.extraQueryParam.MatchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
+    //         ...this.extraQueryParam.QueryParam
+    //       ),
+    //       SuperQuery.getSuperQueryObj(
+    //         matchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
+    //         ...params
+    //       ),
+    //     ]
+    //     this.superQueryParams = JSON.stringify(arr)
+    //   }
+    //   this.loadData(num)
+    // },
     handleArchiving(type) {
       const ids = this.selectionRows.map((item) => item.id)
       console.log('ids', ids)
@@ -315,7 +409,8 @@ export default {
           // this.$message.success(result[0].message)
           this.selectedRowKeys = []
           this.selectionRows = []
-          this.loadData(0)
+          // this.loadData(0)
+          this.init(0)
         } else {
           this.$message.error('操作失败！')
         }
@@ -357,6 +452,9 @@ export default {
       let fieldList = []
       fieldList.push({ type: 'string', value: 'dh', text: '单号', dictCode: '' })
       fieldList.push({ type: 'string', value: 'kh', text: '客户信息', dictCode: '' })
+      // fieldList.push({ type: 'string', value: 'createTime', text: '创建时间', dictCode: '' })
+      // fieldList.push({ type: 'datetime', value: 'createTime', text: '创建时间' })
+      fieldList.push({ type: 'date', value: 'createTime', text: '创建时间' })
       // fieldList.push({ type: 'state', value: 'state', text: '状态', dictCode: 'bjzbzt' })
       this.superFieldList = fieldList
     },

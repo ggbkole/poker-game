@@ -49,7 +49,43 @@
             />
           </div>
           <div class="flex-center">
-            <a-button type="primary" @click="handleChange">切换 {{ !isShow ? '模型' : '图纸' }}</a-button>
+            <a-button type="primary" size="small" style="margin-right: 10px" @click="handleChange"
+              >切换 {{ !isShow ? '模型' : '图纸' }}</a-button
+            >
+            <a-popover placement="right">
+              <template slot="content">
+                <a-menu slot="overlay">
+                  <a-menu-item>
+                    <a @click="downFile('tuzFile', 'pdf')">pdf下载</a>
+                  </a-menu-item>
+                  <a-menu-item>
+                    <a @click="downFile('files', 'stp')">stp下载</a>
+                  </a-menu-item>
+                  <a-menu-item>
+                    <a @click="downFile('', 'zip')">zip下载</a>
+                  </a-menu-item>
+                </a-menu>
+              </template>
+              <template slot="title">
+                <span>下载类型</span>
+              </template>
+              <a-button type="primary" size="small">下载</a-button>
+            </a-popover>
+
+            <!-- <a-dropdown placement="topRight">
+              <a class="ant-dropdown-link" @click="(e) => e.preventDefault()"> Hover me <a-icon type="down" /> </a>
+              <a-menu slot="overlay">
+                <a-menu-item>
+                  <a href="javascript:;">1st menu item</a>
+                </a-menu-item>
+                <a-menu-item>
+                  <a href="javascript:;">2nd menu item</a>
+                </a-menu-item>
+                <a-menu-item>
+                  <a href="javascript:;">3rd menu item</a>
+                </a-menu-item>
+              </a-menu>
+            </a-dropdown> -->
           </div>
         </div>
         <template v-if="!preview">
@@ -79,7 +115,8 @@ import { getFileAccessHttpUrl } from '@/api/manage'
 import { mixinDevice } from '@/utils/mixin'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 import { simpleDebounce } from '@/utils/util'
-
+import { downloadFile } from '@/api/manage'
+import JSZip from 'jszip'
 export default {
   name: 'PreviewFile',
   components: { ModelStl },
@@ -117,6 +154,116 @@ export default {
     }
   },
   methods: {
+    downFile(type, fileName) {
+      console.log('downFile', this.model)
+      // this.model.tuzFile =
+      //   '1962840754215919618/SDJ-DEBUG-UHL-010_JIG----25.pdf,1962840754215919618/SDJ-DEBUG-UHL-010_JIG----25_1.png' // 2d
+      // this.model.files =
+      //   '1962840754215919618/sdj-debug-uhl-010_jig.stp,1962840754215919618/sdj-debug-uhl-010_jig.stl,1962840754215919618/sdj-debug-uhl-010_jig.jpg' // 3d
+
+      const { tuzFile, files, title } = this.model
+      if (fileName === 'zip') {
+        const folderName = title || '文件'
+        const fileList = []
+        if (tuzFile) {
+          const arr = tuzFile.split(',')
+          if (arr[0]) {
+            fileList.push({ url: this.getImgView(arr[0].trim()), name: `${folderName}/图纸_${this.getFileName(arr[0])}` })
+          }
+          if (arr[1]) {
+            fileList.push({ url: this.getImgView(arr[1].trim()), name: `${folderName}/图纸预览_${this.getFileName(arr[1])}` })
+          }
+        }
+        if (files) {
+          const threeD = files.split(',')
+          if (threeD[0]) {
+            fileList.push({ url: this.getImgView(threeD[0].trim()), name: `${folderName}/三维_${this.getFileName(threeD[0])}` })
+          }
+        }
+        if (fileList.length === 0) {
+          this.$message.warning('没有可打包的文件')
+          return
+        }
+        this.createAndDownloadZip(fileList, `${folderName}.zip`)
+        return
+      }
+
+      if (type === 'tuzFile') {
+        const url = tuzFile.split(',')
+        if (fileName === 'pdf') {
+          downloadFile(url[0], title + '.' + fileName, null)
+        } else if (fileName === 'png' && url[1]) {
+          downloadFile(url[1], title + '.' + fileName, null)
+        } else {
+          this.$message.warning('未找到对应文件')
+        }
+      } else {
+        const arr = (files || '').split(',')
+        if (arr[0]) {
+          downloadFile(arr[0], title + '.' + fileName, null)
+        } else {
+          this.$message.warning('未找到对应文件')
+        }
+      }
+    },
+    async createAndDownloadZip(files, zipFileName) {
+      const zip = new JSZip()
+      let successCount = 0
+      let failCount = 0
+
+      for (const file of files) {
+        try {
+          const fileData = await this.downloadFileAsBlob(file.url)
+          zip.file(file.name, fileData)
+          successCount++
+        } catch (error) {
+          console.error('下载失败:', file.name, error)
+          failCount++
+        }
+      }
+
+      if (successCount === 0) {
+        this.$message.error('所有文件下载失败')
+        return
+      }
+
+      if (failCount > 0) {
+        this.$message.warning(`${failCount} 个文件下载失败，将打包其余 ${successCount} 个文件`)
+      }
+
+      const zipBlob = await zip.generateAsync({
+        type: 'blob',
+        compression: 'DEFLATE',
+        compressionOptions: { level: 6 },
+      })
+
+      this.downloadBlob(zipBlob, zipFileName)
+      this.$message.success(`成功打包 ${successCount} 个文件`)
+    },
+    async downloadFileAsBlob(url) {
+      const response = await fetch(url, { method: 'GET' })
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`)
+      }
+      return await response.blob()
+    },
+    downloadBlob(blob, fileName) {
+      const link = document.createElement('a')
+      const objectUrl = window.URL.createObjectURL(blob)
+      link.style.display = 'none'
+      link.href = objectUrl
+      link.setAttribute('download', fileName)
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(objectUrl)
+    },
+    getFileName(path) {
+      if (!path) return ''
+      const p = path.split('?')[0]
+      const idx = p.lastIndexOf('/')
+      return idx >= 0 ? p.substring(idx + 1) : p
+    },
     handleChange: simpleDebounce(function () {
       this.spinning = false
       this.isShow = !this.isShow

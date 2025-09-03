@@ -280,7 +280,7 @@
               <div>
                 <a-table :columns="columns" :data-source="model.fymxList" :pagination="false" rowKey="number">
                   <span slot="name" slot-scope="text">{{ text }}</span>
-                  <template slot="fy" slot-scope="text"> {{ text }} （{{ NumberToFixed(text / model.num) }}）</template>
+                  <template slot="fy" slot-scope="text"> {{ text }} ({{ NumberToFixed(text / model.num) }})</template>
                 </a-table>
               </div>
               <!-- <div class="cost-row">
@@ -859,6 +859,10 @@ export default {
     // 完成编辑价格
     finishEditPrice() {
       this.isEditingPrice = false
+      if (this.model.szh.includes('错误')) {
+        this.$message.warning('请检查试制号')
+        return
+      }
       // 调用接口保存数据
       this.submitForm(true)
     },

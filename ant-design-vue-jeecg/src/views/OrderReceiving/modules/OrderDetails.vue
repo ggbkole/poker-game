@@ -343,10 +343,12 @@ export default {
         //   scopedSlots: { customRender: 'state' },
         // },
         {
-          width: 210,
+          // width: 210,
+          width: this.vwToPx(11), // vw
           title: '报价信息',
           align: 'center',
           dataIndex: 'bjxx',
+
           scopedSlots: { customRender: 'bjxx' },
         },
         // {
@@ -364,6 +366,7 @@ export default {
         // },
         {
           // width: 532,
+          width: this.vwToPx(24), // vw
           title: '模型/图纸',
           align: 'center',
           dataIndex: 'bmclmc',
@@ -371,13 +374,15 @@ export default {
         },
         {
           width: 200,
+          width: this.vwToPx(8), // vw
           title: '加工要求',
           align: 'center',
           dataIndex: 'jgyq',
           scopedSlots: { customRender: 'jgyq' },
         },
         {
-          width: 172,
+          // width: 172,
+          width: this.vwToPx(5), // vw
           title: '费用（元）',
           align: 'center',
           dataIndex: 'fy',
@@ -387,6 +392,7 @@ export default {
           width: 76,
           title: '占比（%）',
           dataIndex: 'zb',
+          align: 'center',
           scopedSlots: { customRender: 'zb' },
         },
         {

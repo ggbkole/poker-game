@@ -40,7 +40,7 @@
           </div>
           <a-input style="width: 200px" allow-clear v-model="queryParam.szh" placeholder="试制号" />
           <a-input style="width: 200px; margin: 0 10px" allow-clear v-model="queryParam.title" placeholder="零件名称" />
-          <a-button @click="init" type="primary" icon="">刷新</a-button>
+          <a-button @click="init(1)" type="primary" icon="">刷新</a-button>
           <template v-if="!disableStatus">
             <a-dropdown v-if="selectedRowKeys.length > 0">
               <template>
@@ -134,7 +134,7 @@
         <template slot="imgSlot" slot-scope="text, record">
           <!-- 数据处理 更改字段 符合之前的列表显示 -->
           <div
-            style="display: flex; justify-content: space-between; width: 26vw"
+            style="display: flex; justify-content: space-between; width: 26vw;"
             :class="{ moxin: !disableUpdateUser }"
           >
             <div style="display: flex; align-items: center">
@@ -188,7 +188,7 @@
           </div>
         </template>
         <template slot="jgyq" slot-scope="text, record">
-          <div class="info" style="width: 9vw">
+          <div class="info" style="width: 8vw">
             <div class="info-item">
               <div class="info-icon">
                 <a-icon type="trophy" theme="twoTone" />
@@ -292,12 +292,13 @@
           </div>
         </template>
         <template slot="fy" slot-scope="text, record">
-          <div class="info" style="width: 8vw">
+          <div class="info" style="width: 5vw">
             <div class="info-item" v-for="item in record.fymxList" :key="item.id">
               <div class="info-icon"></div>
               <!-- <span class="info-label">(元)</span> -->
               <span class="info-label">{{ item.name }}(元)</span>
-              <j-ellipsis :value="String(item.fy)" :length="10"></j-ellipsis>
+              <!-- <j-ellipsis :value="String(item.fy)" :length="10"></j-ellipsis> -->
+              <j-ellipsis :value="String(NumberToFixed(item.fy / record.num))" :length="10"></j-ellipsis>
             </div>
           </div>
         </template>
@@ -458,32 +459,46 @@ export default {
         },
         {
           // width: 250,
+          width: 252,
           title: '报价信息',
           align: 'center',
           dataIndex: 'bjxx',
+          width: '11vw',
+          width: this.vwToPx(11),
           scopedSlots: { customRender: 'bjxx' },
         },
         {
           title: '模型/图纸',
           align: 'center',
           dataIndex: 'bmclmc',
+          // width: 483,
+          width: this.vwToPx(26),
+          // width: '27vw',
           scopedSlots: { customRender: 'imgSlot' },
         },
         {
           title: '加工要求',
           align: 'center',
           dataIndex: 'jgyq',
+          width: '11vw',
+          width: this.vwToPx(10),
           scopedSlots: { customRender: 'jgyq' },
         },
         {
           title: '费用（元）',
           align: 'center',
           dataIndex: 'fy',
+          width: 197,
+          // width: '8vw',
+          width: this.vwToPx(8),
           scopedSlots: { customRender: 'fy' },
         },
         {
           title: '占比（%）',
           dataIndex: 'zb',
+          // width: 80,
+          // width: '8vw',
+          width: this.vwToPx(8),
           scopedSlots: { customRender: 'zb' },
         },
         {
@@ -587,7 +602,7 @@ export default {
   },
   beforeDestroy() {},
   methods: {
-    init() {
+    init(num) {
       const ztbjId = window.localStorage.getItem('zttlBjdId')
       if (ztbjId) {
         this.zttlBjdId = ztbjId
@@ -596,6 +611,8 @@ export default {
       console.log('currantType', this.currantType)
       console.log('this.currantType', this.currantType)
       console.log('this.currantType', !this.currantType)
+      this.extraQueryParam.QueryParam = []
+      console.log('111111111111111', !['0', '1', '2'].includes(this.currantType))
       if (!['0', '1', '2'].includes(this.currantType)) {
         console.log(1111)
         this.extraQueryParam.QueryParam.push(
@@ -605,10 +622,41 @@ export default {
       } else {
         console.log(22222)
         this.extraQueryParam.QueryParam = []
+        this.extraQueryParam.MatchType = ''
       }
-      this.handleSuperQuery()
+      // 刷新的时候 默认为1页面开始
+      this.handleSuperQuery(null, null, num)
       // this.loadData(0)
       // this.getSuperFieldList()
+    },
+    handleSuperQuery(params, matchType, num) {
+      //高级查询方法  2025-09-02 增加高级查询
+      if (!params) {
+        this.superQueryFlag = false
+        if (this.extraQueryParam.QueryParam.length > 0) {
+          let arr = [
+            SuperQuery.getSuperQueryObj(
+              this.extraQueryParam.MatchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
+              ...this.extraQueryParam.QueryParam
+            ),
+          ]
+          this.superQueryParams = JSON.stringify(arr)
+        }
+      } else {
+        this.superQueryFlag = true
+        let arr = [
+          SuperQuery.getSuperQueryObj(
+            this.extraQueryParam.MatchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
+            ...this.extraQueryParam.QueryParam
+          ),
+          SuperQuery.getSuperQueryObj(
+            matchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
+            ...params
+          ),
+        ]
+        this.superQueryParams = JSON.stringify(arr)
+      }
+      this.loadData(num)
     },
     NumberToFixed(value) {
       if (isFinite(value)) {

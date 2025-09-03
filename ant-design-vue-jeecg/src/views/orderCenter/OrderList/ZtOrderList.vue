@@ -199,7 +199,17 @@
                 <span class="price-amount">{{ record.dj }}</span>
               </div>
             </template>
-
+            <!-- <template slot="price" slot-scope="text, record">
+              <div class="price-display">
+                <span class="price-symbol">¥</span>
+                <span class="price-amount">{{ record.dj }} </span>
+                {{ ' × ' }} {{ record.num }} =
+                <div class="subtotal-amount">
+                  <span class="currency"> ¥ </span>
+                  <span class="amount">{{ (record.dj * record.num).toFixed(2) }}</span>
+                </div>
+              </div>
+            </template> -->
             <!-- 数量列 -->
             <template slot="quantity" slot-scope="text, record">
               <div class="quantity-display">
