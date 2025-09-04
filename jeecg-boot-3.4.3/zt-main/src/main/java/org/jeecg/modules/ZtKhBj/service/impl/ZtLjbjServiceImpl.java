@@ -301,12 +301,22 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         }
         // 解压获取数据
         String uid= IdWorker.getIdStr();
-        TuzhiData tuzhiData = bjZipUtil.getTuzhiDataByZip(zipFile, uid);
+        TuzhiData tuzhiData = bjZipUtil.getTuzhiDataByZip(zipFile, id+File.separator+uid);
         // 添加数据
         ZtLjbj ljbj = new ZtLjbj();
-        ljbj.setName(tuzhiData.getFileName());
         ljbj.setId(uid);
         ljbj.setMainId(id);
+        ljbj.setName(tuzhiData.getFileName());
+        setLjBjData(ljbj,tuzhiData);
+        return ljbj;
+    }
+
+    /**
+     * 设置 ljbj 的信息
+     * @param ljbj
+     * @param tuzhiData
+     */
+    private void setLjBjData(ZtLjbj ljbj, TuzhiData tuzhiData) {
         StpData stpData = tuzhiData.getStpData();
         TuZhi tuZhi = tuzhiData.getTuZhi();
         // 实际的体积
@@ -379,9 +389,9 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
             jgccList.add(jgcc);
         }
         ljbj.setLjJgccList(jgccList);
-
-        return ljbj;
     }
+
+
 
     @Override
     public void sbZipDataAsyncExecutor(File file, String id,Runnable startHandler,BiConsumer<Boolean, String> resultHandler) {
@@ -584,6 +594,50 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
             return;
         }
         fileProcessUtil.stop(id,msgId);
+    }
+
+    /**
+     * 重新识别
+     * @param id
+     */
+    @Override
+    public Boolean recognize(String id) {
+        ZtLjbj item = this.getById(id);
+        if (item==null){
+            return false;
+        }
+        List<String> fileList = StrCommonUtil.split(item.getFiles());
+        List<String> tzList = StrCommonUtil.split(item.getTuzFile());
+        // 校验并提取文件路径
+        Optional<String> pngFileOpt = tzList.stream().filter(path -> path.toLowerCase().endsWith(".png")).findFirst();
+        Optional<String> pdfFileOpt = tzList.stream().filter(path -> path.toLowerCase().endsWith(".pdf")).findFirst();
+        Optional<String> stpFileOpt = fileList.stream().filter(path -> path.toLowerCase().endsWith(".stp") || path.toLowerCase().endsWith(".step") || path.toLowerCase().endsWith(".prt") ).findFirst() ;
+        // 验证必要文件是否存在
+        String imgFilePath = pngFileOpt.orElse(null);
+        String stpFilePath = stpFileOpt.orElse( null);
+        String pdfFilePath = pdfFileOpt.orElse( null);
+        if (imgFilePath==null || stpFilePath==null){
+            return false;
+        }
+        imgFilePath = bjZipUtil.getPath(imgFilePath);
+        stpFilePath = bjZipUtil.getPath(stpFilePath);
+        // 开始重新识别
+        TuzhiData tuzhiData = bjZipUtil.getImgData(imgFilePath);
+        StpData stpData = bjZipUtil.getStpData(stpFilePath);
+        tuzhiData.setFile3DPath(stpFilePath);
+        tuzhiData.setFile2DPath(pdfFilePath);
+        tuzhiData.setStpData(stpData);
+        // 设置信息
+        setLjBjData(item, tuzhiData);
+
+        this.updateById(item);
+        // 判断是否 可以进行自动报价
+        Boolean flag = hasWs(item);
+        if (!flag){
+            // 开始报价
+            updateBjById(item.getId(),BJStateEnum.ZDBJWC);
+        }
+        return true;
     }
 
 
@@ -861,14 +915,14 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         ztFymxService.removeByMainId(id);
         this.removeById(id);
         // 文件夹路径
-        String dirPath = upLoadPath + File.separator+id;
-        File directory = new File(dirPath);
-        try {
-            // 使用 Apache Commons IO 删除目录（推荐）
-            FileUtils.deleteDirectory(directory);
-        } catch (IOException e) {
-            log.error("删除文件夹失败: " + dirPath, e);
-        }
+//        String dirPath = upLoadPath + File.separator+id;
+//        File directory = new File(dirPath);
+//        try {
+//            // 使用 Apache Commons IO 删除目录（推荐）
+//            FileUtils.deleteDirectory(directory);
+//        } catch (IOException e) {
+//            log.error("删除文件夹失败: " + dirPath, e);
+//        }
     }
 
     @Override
@@ -887,7 +941,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
      */
     @Override
     public void setFymxList(List<ZtLjbj> records) {
-        if (records==null || records.size()==0){
+        if (records==null || records.isEmpty()){
             return;
         }
         List<String> ljIds = records.stream().map(ZtLjbj::getId).collect(Collectors.toList());

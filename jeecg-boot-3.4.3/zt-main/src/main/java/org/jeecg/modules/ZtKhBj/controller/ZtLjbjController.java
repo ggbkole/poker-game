@@ -315,6 +315,23 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 	  * @param id
 	  * @return
 	  */
+	 @ApiOperation(value="零件报价附表-重新识别", notes="零件报价附表-重新识别")
+	 @PostMapping(value = "/recognize")
+	 public Result<?> recognize(@RequestParam(name="id",required=true) String id){
+		 // 重新识别
+		 ztLjbjService.recognize(id);
+		 return Result.ok();
+	 }
+
+
+
+
+	 /**
+	  * 获取解析的列表
+	  *
+	  * @param id
+	  * @return
+	  */
 	 @ApiOperation(value="零件报价附表-获取解析的列表", notes="零件报价附表-获取解析的列表")
 	 @GetMapping(value = "/getAiZipUploadList")
 	 public Result<?> getAiZipUploadList(@RequestParam(name="id",required=true) String id) {

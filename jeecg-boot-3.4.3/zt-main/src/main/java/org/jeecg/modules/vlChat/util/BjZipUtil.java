@@ -115,6 +115,31 @@ public class BjZipUtil {
         return tuzhiData;
     }
 
+    public String  getPath(String path){
+        return uploadpath + File.separator+path;
+    }
+
+
+    /**
+     * 根据图片地址 获取图纸信息
+     * @param imgPath
+     * @return
+     */
+    public TuzhiData getImgData(String imgPath){
+        return chatVoFactoryUtil.getImgData(chatUrl, imgPath);
+    }
+
+    /**
+     * 根据stp 文件获取解析文件信息
+     * @param stpFilePath
+     * @return
+     */
+    public StpData  getStpData(String stpFilePath){
+        return ChatVoFactoryUtil.getStpData(ugUrl, new File(stpFilePath));
+    }
+
+
+
     /**
      * 获取文件名称
      * @param file

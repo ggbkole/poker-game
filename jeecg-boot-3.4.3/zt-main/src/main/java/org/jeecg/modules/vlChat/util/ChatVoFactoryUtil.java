@@ -158,53 +158,52 @@ public class ChatVoFactoryUtil {
      */
     public TuzhiData getImgData(String url, String pdfPath, String outDir) {
         List<String> imageUrls = null;
-        TuzhiData tuzhiData = new TuzhiData();
+
         try {
             imageUrls = convertPdfToImages(pdfPath,outDir);
         } catch (IOException e) {
             throw new JeecgBootException(e.getMessage());
         }
         String path = imageUrls.get(0);
+       return getImgData(url,path);
+    }
 
+    /**
+     * 根据一张图纸 图片 分析数据
+     * @param url
+     * @param imgPath
+     * @return
+     */
+    public TuzhiData getImgData(String url, String imgPath){
+        TuzhiData tuzhiData = new TuzhiData();
         TuZhi tuZhi =  new TuZhi(); //getTuzhi(url, path, TuZhi.class);
-        if (tuZhi==null){
-            tuZhi = new TuZhi();
-        }
-
         tuzhiData.setTuZhi(tuZhi);
-        tuzhiData.setFileImgPath(path);
+        tuzhiData.setFileImgPath(imgPath);
         // 提取精度区域的图片
-        String base64Jd = ImageCropperUtil.imageCropperJd(path);
+        String base64Jd = ImageCropperUtil.imageCropperJd(imgPath);
         JdImg jdData = getTuData(url, base64Jd, JdImg.class);
         tuZhi.setJd(jdData.getJd());
 
         // 提取表面粗糙度
-        String base64Bmccd = ImageCropperUtil.imageCropperBmccd(path);
+        String base64Bmccd = ImageCropperUtil.imageCropperBmccd(imgPath);
         BmccdVo bmccdVo = getTuData(url, base64Bmccd, BmccdVo.class);
         tuZhi.setBmccd(bmccdVo.getBmccd());
 
-
-        // 再次提取
-        String base64 = ImageCropperUtil.imageCropperLowerRight(path);
+        // 提取材料 表面处理 热处理 零件名称
+        String base64 = ImageCropperUtil.imageCropperLowerRight(imgPath);
         ClBmcl clBmclItem = getTuData(url, base64, ClBmcl.class);
-        // 识别数量
-        NumImg numData = getTuData(url, base64, NumImg.class);
-        if (numData.getPcs()==null || numData.getPcs()<=0){
-            numData.setPcs(1);
-        }
-
         String finish = StrCommonUtil.stringSplitAdd(tuZhi.getFinish(), clBmclItem.getFinish());
         tuZhi.setFinish(finish);
         tuZhi.setRcl(clBmclItem.getRcl());
         String mat = StrCommonUtil.stringSplitAdd(tuZhi.getMat(), clBmclItem.getMat());
         tuZhi.setMat(mat);
-        tuZhi.setPcs(numData.gainTotal());
         tuZhi.setTitle(clBmclItem.getTitle());
 
 
         // 根据二维码 提取内容 第一步 如果没有 才需要进行接下来的识别
-        String qrCodeBase64 = ImageCropperUtil.imageCropperQrcode(path);
+        String qrCodeBase64 = ImageCropperUtil.imageCropperQrcode(imgPath);
         QrPurchaseOrder qrPurchaseOrder = QRCodeReaderUtil.qrCodeByBase64(qrCodeBase64);
+
         if (qrPurchaseOrder!=null){
             // 材料
             String material = qrPurchaseOrder.getMaterial();
@@ -226,14 +225,29 @@ public class ChatVoFactoryUtil {
             if (StringUtils.isNotBlank(partDrawingNo)){
                 tuZhi.setTuNo(partDrawingNo);
             }
+            // 设置数量
+            Integer totalNum = qrPurchaseOrder.getTotalNum();
+            if (totalNum!=null){
+                tuZhi.setPcs(totalNum);
+            }
+        }
+
+        // 如果数量为空直接识别图纸上的数量
+        if (tuZhi.getPcs()==null){
+            // 识别数量
+            NumImg numData = getTuData(url, base64, NumImg.class);
+            tuZhi.setPcs(numData.gainTotal());
         }
         if (StringUtils.isBlank(tuZhi.getIdCode())){
             // 提取 试制号 所在区域的图片
-            String idCode = szhUtil.getSzh(path);
+            String idCode = szhUtil.getSzh(imgPath);
             tuZhi.setIdCode(idCode);
         }
         return tuzhiData;
     }
+
+
+
 
     public static <T> T getTuzhi(String url,String path, Class<T> clazz){
         File file = new File(path);

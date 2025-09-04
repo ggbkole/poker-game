@@ -141,4 +141,9 @@ public interface IZtLjbjService extends IService<ZtLjbj> {
     void stopAiZipUpload(String id, String msgId);
 
 
+    /**
+     * 重新识别数据
+     * @param id
+     */
+    Boolean recognize(String id);
 }
