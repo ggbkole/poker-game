@@ -1,5 +1,6 @@
 package org.jeecg.modules.ZtKhBj.util;
 
+import org.jeecg.modules.config.Task;
 import org.jeecg.modules.config.TaskData;
 
 import java.util.ArrayList;
@@ -8,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
-public class FileProcessUtil<T extends TaskData> {
+public class FileProcessUtil<T extends Task> {
     /**
      * 保存多个通道的数据
      */

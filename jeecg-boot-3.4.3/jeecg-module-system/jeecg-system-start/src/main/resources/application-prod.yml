@@ -315,9 +315,9 @@ zt:
     url: http://127.0.0.1:8000/api/getStpData
   max_double: 0.55
   wapi:
-    name: admin
-    password: 123456
-    url: http://192.168.3.52:80
+    name: cpq
+    password: Qiangrui@88
+    url: http://127.0.0.1:80/
   server:
     url: prj.gdzt.net.cn
   nginx:

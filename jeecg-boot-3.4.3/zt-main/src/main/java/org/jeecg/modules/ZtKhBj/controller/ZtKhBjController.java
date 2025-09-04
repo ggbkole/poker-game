@@ -94,7 +94,7 @@ public class ZtKhBjController extends JeecgController<ZtKhBj, IZtKhBjService> {
 	public Result<String> add(@RequestBody @Validated({AddAction.class}) ZtKhBj ztKhBj) {
 		// 设置单号
 		String orderId = OrderNumberGenerator.generateOrderNumber();
-		ztKhBj.setDh(orderId);
+		ztKhBj.setId(orderId);
 		ztKhBjService.save(ztKhBj);
 		return Result.OK("添加成功！");
 	}
@@ -110,7 +110,7 @@ public class ZtKhBjController extends JeecgController<ZtKhBj, IZtKhBjService> {
 	//@RequiresPermissions("org.jeecg.modules:zt_kh_bj:edit")
 	@RequestMapping(value = "/edit", method = {RequestMethod.PUT,RequestMethod.POST})
 	public Result<String> edit(@RequestBody ZtKhBj ztKhBj) {
-		ztKhBj.setDh(null);
+//		ztKhBj.setDh(null);
 		ztKhBjService.updateById(ztKhBj);
 		return Result.OK("编辑成功!");
 	}

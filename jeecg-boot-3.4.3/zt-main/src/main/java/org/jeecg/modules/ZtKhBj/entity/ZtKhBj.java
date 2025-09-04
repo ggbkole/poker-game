@@ -62,10 +62,7 @@ public class ZtKhBj implements Serializable {
 	/**所属部门*/
     @ApiModelProperty(value = "所属部门")
     private String sysOrgCode;
-	/**单号*/
-	@Excel(name = "单号", width = 15)
-    @ApiModelProperty(value = "单号")
-    private String dh;
+
 	/**客户信息*/
 	@Excel(name = "客户信息", width = 15)
     @ApiModelProperty(value = "客户信息")

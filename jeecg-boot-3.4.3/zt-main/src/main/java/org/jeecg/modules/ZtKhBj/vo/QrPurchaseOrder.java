@@ -1,6 +1,7 @@
 package org.jeecg.modules.ZtKhBj.vo;
 
 import lombok.Data;
+import org.apache.commons.lang.StringUtils;
 
 /**
  * 二维码对应 属性类
@@ -11,6 +12,7 @@ public class QrPurchaseOrder {
     private String partDrawingNo; // 零件图号
     private String name;          // 名称
     private String material;      // 材料
+    private Integer totalNum;      // 总数量
 
     // 通过字符串构造实体对象
     public QrPurchaseOrder(String orderString) {
@@ -33,7 +35,9 @@ public class QrPurchaseOrder {
 
             String key = keyValue[0].trim();
             String value = keyValue[1].trim();
-
+            if (StringUtils.isBlank(value)){
+                continue;
+            }
             // 赋值给对应属性
             switch (key) {
                 case "申购单号":
@@ -47,6 +51,14 @@ public class QrPurchaseOrder {
                     break;
                 case "材料":
                     this.material = value;
+                    break;
+                case "总数量":
+                    try {
+                        double doubleNum = Double.parseDouble(value);
+                        this.totalNum = (int) doubleNum;
+                    }catch (Exception e){
+                        this.totalNum = null;
+                    }
                     break;
                 default:
                     // 忽略未知字段
