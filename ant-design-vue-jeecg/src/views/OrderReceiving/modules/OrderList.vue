@@ -38,7 +38,7 @@
               <div class="order-number">
                 <a-icon type="file-text" class="order-icon" />
                 <!-- <span class="order-text ellipsis">{{ item.dh || '暂无订单号' }}</span> -->
-                <JEllipsis class="order-text ellipsis" :value="item.dh" :length="99" />
+                <JEllipsis class="order-text ellipsis" :value="item.id" :length="99" />
               </div>
               <!-- <div class="order-status">
                 <a-tag :color="getStatusColor(item)" size="small">
