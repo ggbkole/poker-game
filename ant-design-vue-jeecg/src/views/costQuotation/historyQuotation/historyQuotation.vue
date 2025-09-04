@@ -177,7 +177,7 @@ export default {
         {
           title: '单号',
           align: 'center',
-          dataIndex: 'dh',
+          dataIndex: 'id',
         },
         {
           title: '状态',

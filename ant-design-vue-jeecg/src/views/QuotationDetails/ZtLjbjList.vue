@@ -165,7 +165,7 @@
             </div>
             <div class="info info_file" style="width: 140px" v-if="disableUpdateUser">
               <div class="info-item">
-                <span class="info-label">表面积(dm3)</span>
+                <span class="info-label">表面积(dm³)</span>
                 <j-ellipsis :value="record.bmj" :length="10"></j-ellipsis>
               </div>
               <div class="info-item">
@@ -866,7 +866,7 @@ export default {
       fieldList.push({ type: 'string', value: 'bmccd', text: '表面粗糙度', dictCode: 'zt_ccd,type,type' })
       fieldList.push({ type: 'int', value: 'num', text: '数量', dictCode: '' })
       fieldList.push({ type: 'double', value: 'sjtj', text: '实际体积（cm3）', dictCode: '' })
-      fieldList.push({ type: 'double', value: 'bmj', text: '表面积(dm3)', dictCode: '' })
+      fieldList.push({ type: 'double', value: 'bmj', text: '表面积(dm³)', dictCode: '' })
       fieldList.push({ type: 'string', value: 'mpcc', text: '毛坯尺寸(mm)', dictCode: '' })
       fieldList.push({ type: 'int', value: 'jgTime', text: '毛坯尺寸(mm)', dictCode: '' })
       this.superFieldList = fieldList

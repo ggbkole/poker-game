@@ -65,7 +65,7 @@
               <span class="value">
                 <j-ellipsis class="value" :value="String(model.bmj || '')" :length="20"></j-ellipsis>
               </span>
-              (dm3)
+              (dm³)
             </div>
             <div class="items_content_item">
               <span class="label">毛重：</span>
