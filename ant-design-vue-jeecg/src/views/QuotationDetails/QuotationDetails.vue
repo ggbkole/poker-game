@@ -8,7 +8,7 @@
               <a-descriptions title="" style="margin-top: 10px">
                 <a-descriptions-item label="报价单号">
                   <!-- <span>{{ itemInfo.bjdh }} </span> -->
-                  <j-ellipsis :value="itemInfo.dh" :length="20"></j-ellipsis>
+                  <j-ellipsis :value="itemInfo.id" :length="20"></j-ellipsis>
                 </a-descriptions-item>
                 <a-descriptions-item label="零件数量">
                   <j-ellipsis :value="itemInfo.ljNum" :length="10" v-if="itemInfo.ljNum"></j-ellipsis>
@@ -683,12 +683,12 @@ export default {
     getDetails() {
       const params = { id: this.itemInfo.id, pageNo: 1, pageSize: 10 }
       getAction('/ZtKhBj/ztKhBj/list', params).then((res) => {
-        console.log('res----getDetails', res)
+        // console.log('res----getDetails', res)
         if (res.code === 200) {
           const { records } = res.result
           if (records.length) {
             this.itemInfo = records[0]
-            console.log('itemInfo-----------', this.itemInfo)
+            // console.log('itemInfo-----------', this.itemInfo)
             window.localStorage.setItem('itemInfo', JSON.stringify(this.itemInfo))
             this.disableStatus = this.itemInfo.state === '1' ? true : false
           }
@@ -699,7 +699,7 @@ export default {
     getAiZipUploadList(id) {
       getAction(`/ZtKhBj/ztLjbj/getAiZipUploadList?id=${id}`).then((res) => {
         if (res.code === 200) {
-          console.log('res', res)
+          // console.log('res', res)
           if (res.result.length > 0) {
             this.zipFileList = res.result.map((item) => {
               return {
@@ -715,7 +715,7 @@ export default {
       })
     },
     initList(clear = true) {
-      console.log('this.$refs.ZtLjbjListRef', this.$refs.ZtLjbjListRef)
+      // console.log('this.$refs.ZtLjbjListRef', this.$refs.ZtLjbjListRef)
       if (clear) {
         this.$refs.ZtLjbjListRef.dataSource = []
       }
@@ -726,7 +726,7 @@ export default {
       this.$refs.previewFileAndEditRef.handleChange()
     },
     closePreviewFile(load) {
-      console.log('closePreviewFile', load)
+      // console.log('closePreviewFile', load)
       this.$refs.previewFileAndEditRef.close2()
       this.visible = false
       if (load) {
@@ -743,11 +743,11 @@ export default {
       // this.$refs.previewFileAndEditRef.successClose()
     },
     successClose() {
-      console.log('successClose11')
+      // console.log('successClose11')
       this.$refs.previewFileAndEditRef.successClose()
     },
     getZttlBjdId() {
-      console.log('111111')
+      // console.log('111111')
       if (this.$route.params && this.$route.params.id) {
         this.zttlBjdId = this.$route.params.id
         this.uploadData.id = this.zttlBjdId
@@ -765,7 +765,7 @@ export default {
         // 有值，解析 JSON
         const item = JSON.parse(itemStr)
         this.itemInfo = item
-        console.log('------------------------', item.itemInfo)
+        // console.log('------------------------', item.itemInfo)
         this.getAiZipUploadList(item.id)
         this.setItemid(item.id)
       }
@@ -793,7 +793,7 @@ export default {
 
       // 按文件名分组非zip文件
       const groupedFiles = this.groupFilesByName(nonZipFiles)
-      console.log('groupedFiles', groupedFiles)
+      // console.log('groupedFiles', groupedFiles)
 
       // 为每个分组创建zip文件
       const createdZipFiles = await this.createZipFilesFromGroups(groupedFiles)
@@ -845,7 +845,7 @@ export default {
         const has3D = files.some((file) => is3DFile(file.name))
 
         if (!hasPdf || !has3D) {
-          console.log('files---------', files)
+          // console.log('files---------', files)
           // 如果不同时包含PDF和3D文件，则记录错误信息
           const fileNames = files.map((f) => f.name).join(', ')
           const missingType = !hasPdf ? 'PDF文件' : '3D文件'
@@ -949,14 +949,14 @@ export default {
     handleEdit(item, preview, twoFile) {
       // console.log('handleEdit----------', item, preview)
       item.threeDFile = item.files.split(',').filter((item) => item.includes('.stl'))[0]
-      console.log('handleEdit----------', item, preview)
+      // console.log('handleEdit----------', item, preview)
       if (!item.threeDFile || !item.files) {
         this.$message.warning('文件不存在')
         return
       }
       this.previewType = preview // 是否预览模式
-      console.log('preview', preview)
-      console.log('twoFile,', twoFile)
+      // console.log('preview', preview)
+      // console.log('twoFile,', twoFile)
       if (twoFile) {
         this.visible = true
         this.$nextTick(() => {
@@ -992,7 +992,7 @@ export default {
         //   this.$refs.previewFileAndEditRef.init(item)
         // })
         // this.pdfVisible = true
-        // const url = this.getImgView(item.threeDFile)
+        // const url = this.getImgView(item.threeDFile) 
         // this.urlArr = [url]
         // this.$nextTick(() => {
         //   this.$refs.operatingAreaRef2.init(item)

@@ -134,7 +134,7 @@
         <template slot="imgSlot" slot-scope="text, record">
           <!-- 数据处理 更改字段 符合之前的列表显示 -->
           <div
-            style="display: flex; justify-content: space-between; width: 26vw;"
+            style="display: flex; justify-content: space-between; width: 26vw"
             :class="{ moxin: !disableUpdateUser }"
           >
             <div style="display: flex; align-items: center">
@@ -386,7 +386,9 @@
               <a-menu-item>
                 <a @click="handleDetail(record)">详情</a>
               </a-menu-item>
-
+              <a-menu-item v-if="username === whiteName">
+                <a @click="ReIdentification(record)">重新识别</a>
+              </a-menu-item>
               <a-menu-item v-if="!disableStatus">
                 <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
                   <a>删除</a>
@@ -416,6 +418,7 @@ import { httpAction, getAction, downFile } from '@/api/manage'
 import { whiteName } from '@/utils/util'
 import { floor, divide } from 'lodash'
 import { SuperQuery } from '@/utils/superQueryUtil'
+import { postAction } from '../../api/manage'
 console.log('SuperQuery', SuperQuery)
 export default {
   name: 'ZtLjbjList',
@@ -706,6 +709,14 @@ export default {
     handleDetail(item) {
       this.$refs.ZtLjbjDetailsRef.title = '报价详情'
       this.$refs.ZtLjbjDetailsRef.edit(item)
+    },
+    ReIdentification(item) {
+      postAction('/ZtKhBj/ztLjbj/recognize?id=' + item.id).then((res) => {
+        if (res.success) {
+          console.log('res', res)
+          this.loadData()
+        }
+      })
     },
     loadData(arg) {
       if (!this.url.list) {

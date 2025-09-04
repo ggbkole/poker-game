@@ -27,10 +27,10 @@
             <span style="float: left; overflow: hidden" class="table-page-search-submitButtons">
               <a-button type="primary" @click="searchQuery" icon="search">查询</a-button>
               <a-button type="primary" @click="searchReset" icon="reload" style="margin-left: 8px">重置</a-button>
-              <a @click="handleToggleSearch" style="margin-left: 8px">
+              <!-- <a @click="handleToggleSearch" style="margin-left: 8px">
                 {{ toggleSearchStatus ? '收起' : '展开' }}
                 <a-icon :type="toggleSearchStatus ? 'up' : 'down'" />
-              </a>
+              </a> -->
             </span>
           </a-col>
         </a-row>
@@ -233,21 +233,21 @@ export default {
           align: 'center',
           dataIndex: 'kh_dictText',
         },
-        {
-          title: '已审核报价数量',
-          align: 'center',
-          dataIndex: 'ybjNum',
-        },
-        {
-          title: '零件数量',
-          align: 'center',
-          dataIndex: 'ljNum',
-        },
-        {
-          title: '总费用',
-          align: 'center',
-          dataIndex: 'fyTotal',
-        },
+        // {
+        //   title: '已审核报价数量',
+        //   align: 'center',
+        //   dataIndex: 'ybjNum',
+        // },
+        // {
+        //   title: '零件数量',
+        //   align: 'center',
+        //   dataIndex: 'ljNum',
+        // },
+        // {
+        //   title: '总费用',
+        //   align: 'center',
+        //   dataIndex: 'fyTotal',
+        // },
         {
           title: '进度',
           align: 'center',
