@@ -24,6 +24,11 @@
               </a-select>
             </a-form-model-item>
           </a-col>
+          <a-col :span="24">
+            <a-form-model-item label="强瑞编码" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="qrbm">
+              <a-input v-model="model.qrbm" placeholder="请输入强瑞编码"></a-input>
+            </a-form-model-item>
+          </a-col>
         </a-row>
       </a-form-model>
     </j-form-container>
@@ -47,9 +52,7 @@ export default {
   },
   data() {
     return {
-      model: {
-        inputs: [],
-      },
+      model: {},
       validatorRules: {},
       labelCol: {
         xs: { span: 24 },

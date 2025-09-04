@@ -219,6 +219,11 @@ export default {
           dataIndex: 'id',
         },
         {
+          title: '强瑞编码',
+          align: 'center',
+          dataIndex: 'qrbm',
+        },
+        {
           title: '状态',
           align: 'center',
           dataIndex: 'state_dictText',
