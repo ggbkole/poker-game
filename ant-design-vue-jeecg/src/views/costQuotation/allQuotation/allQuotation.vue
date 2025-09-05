@@ -8,7 +8,7 @@
             <a-form-item label="创建时间">
               <j-date
                 :show-time="true"
-                date-format="YYYY-MM-DD HH:mm:ss"
+                date-format="YYYY-MM-DD"
                 placeholder="请选择创建时间"
                 class="query-group-cust"
                 v-model="queryParam.createTime_begin"
@@ -253,7 +253,7 @@ export default {
         //   align: 'center',
         //   dataIndex: 'fyTotal',
         // },
-         {
+        {
           title: '总数量',
           align: 'center',
           dataIndex: 'totalNum',

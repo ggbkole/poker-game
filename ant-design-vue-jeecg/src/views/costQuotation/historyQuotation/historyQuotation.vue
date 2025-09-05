@@ -8,7 +8,7 @@
             <a-form-item label="创建时间">
               <j-date
                 :show-time="true"
-                date-format="YYYY-MM-DD HH:mm:ss"
+                date-format="YYYY-MM-DD"
                 placeholder="请选择创建时间"
                 class="query-group-cust"
                 v-model="queryParam.createTime_begin"
@@ -188,6 +188,11 @@ export default {
           title: '状态',
           align: 'center',
           dataIndex: 'state_dictText',
+        },
+        {
+          title: '创建时间',
+          align: 'center',
+          dataIndex: 'createTime',
         },
         {
           title: '客户信息',

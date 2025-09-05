@@ -825,11 +825,13 @@ export default {
       return groups
     },
 
-    // 获取文件匹配的键值，支持 _prt 后缀匹配
+    // 获取文件匹配的键值，支持 _prt _asm 后缀匹配
     getMatchKey(baseName) {
+      const suffixes = ['_prt', '_asm']
       // 如果文件名以 _prt 结尾，则去掉 _prt 后缀作为匹配键
-      if (baseName.endsWith('_prt') || baseName.endsWith('_asm')) {
-        return baseName.substring(0, baseName.length - 4) // 去掉 '_prt'
+      const suffix = suffixes.find((s) => baseName.endsWith(s))
+      if (suffix) {
+        return baseName.slice(0, -suffix.length)
       }
       // 否则直接使用原文件名作为匹配键
       return baseName
