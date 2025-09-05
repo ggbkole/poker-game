@@ -115,42 +115,113 @@ export const JeecgListMixin = {
       console.log("--这是一个假的方法!")
     },
     handleSuperQuery(params, matchType) {
-      //高级查询方法  2025-09-02 增加高级查询
+      this.superQueryParams = ''
+      //高级查询方法
       if (!params) {
         this.superQueryFlag = false
         if (this.extraQueryParam.QueryParam.length > 0) {
           let arr = [
             SuperQuery.getSuperQueryObj(
-              this.extraQueryParam.MatchType,   //  查询类型 下发所有都满足and  下发任何一条满足 OR
+              this.extraQueryParam.MatchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
               ...this.extraQueryParam.QueryParam
             ),
           ]
-          this.superQueryParams = JSON.stringify(arr)
+          const newarr = arr.filter((item) => {
+            if (item.superQueryParams) {
+              const arr = JSON.parse(item.superQueryParams)
+              console.log('arr-------', arr)
+              if (arr.length > 0) {
+                return true
+              } else {
+                return false
+              }
+            } else {
+              return false
+            }
+          })
+          this.superQueryParams = newarr.length ? JSON.stringify(newarr) : ''
         }
       } else {
         this.superQueryFlag = true
-        let arr = [
-          SuperQuery.getSuperQueryObj(
-            this.extraQueryParam.MatchType,   //  查询类型 下发所有都满足and  下发任何一条满足 OR
-            ...this.extraQueryParam.QueryParam
-          ),
-          SuperQuery.getSuperQueryObj(
-            matchType,   //  查询类型 下发所有都满足and  下发任何一条满足 OR
-            ...params
-          )
-        ]
-        this.superQueryParams = JSON.stringify(arr)
+        let arr
+        if (this.extraQueryParam.QueryParam.length > 0) {
+          arr = [
+            SuperQuery.getSuperQueryObj(
+              this.extraQueryParam.MatchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
+              ...this.extraQueryParam.QueryParam
+            ),
+            SuperQuery.getSuperQueryObj(
+              matchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
+              ...params
+            ),
+          ]
+        } else {
+          arr = [
+            SuperQuery.getSuperQueryObj(
+              matchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
+              ...params
+            ),
+          ]
+        }
+        console.log('arr', arr)
+
+        const newarr = arr.filter((item) => {
+          if (item.superQueryParams) {
+            console.log('item.superQueryParams', item.superQueryParams)
+            const arr = JSON.parse(item.superQueryParams)
+            console.log('arr-------', arr)
+            console.log('arr-------', arr.length)
+            if (arr.length > 0) {
+              return true
+            } else {
+              return false
+            }
+          } else {
+            return false
+          }
+        })
+        console.log('newarr', newarr)
+        this.superQueryParams = newarr.length ? JSON.stringify(newarr) : ''
       }
-      // if(!params){
-      //   this.superQueryParams=''
-      //   this.superQueryFlag = false
-      // }else{
-      //   this.superQueryFlag = true
-      //   this.superQueryParams=JSON.stringify(params)
-      //   this.superQueryMatchType = matchType
-      // }
       this.loadData(1)
     },
+    // handleSuperQuery(params, matchType) {
+    //   //高级查询方法  2025-09-02 增加高级查询
+    //   if (!params) {
+    //     this.superQueryFlag = false
+    //     if (this.extraQueryParam.QueryParam.length > 0) {
+    //       let arr = [
+    //         SuperQuery.getSuperQueryObj(
+    //           this.extraQueryParam.MatchType,   //  查询类型 下发所有都满足and  下发任何一条满足 OR
+    //           ...this.extraQueryParam.QueryParam
+    //         ),
+    //       ]
+    //       this.superQueryParams = JSON.stringify(arr)
+    //     }
+    //   } else {
+    //     this.superQueryFlag = true
+    //     let arr = [
+    //       SuperQuery.getSuperQueryObj(
+    //         this.extraQueryParam.MatchType,   //  查询类型 下发所有都满足and  下发任何一条满足 OR
+    //         ...this.extraQueryParam.QueryParam
+    //       ),
+    //       SuperQuery.getSuperQueryObj(
+    //         matchType,   //  查询类型 下发所有都满足and  下发任何一条满足 OR
+    //         ...params
+    //       )
+    //     ]
+    //     this.superQueryParams = JSON.stringify(arr)
+    //   }
+    //   // if(!params){
+    //   //   this.superQueryParams=''
+    //   //   this.superQueryFlag = false
+    //   // }else{
+    //   //   this.superQueryFlag = true
+    //   //   this.superQueryParams=JSON.stringify(params)
+    //   //   this.superQueryMatchType = matchType
+    //   // }
+    //   this.loadData(1)
+    // },
     getQueryParams() {
       //获取查询条件
       let sqp = {}

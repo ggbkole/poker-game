@@ -253,6 +253,12 @@ export default {
         //   align: 'center',
         //   dataIndex: 'fyTotal',
         // },
+         {
+          title: '总数量',
+          align: 'center',
+          dataIndex: 'totalNum',
+          width: 150,
+        },
         {
           title: '进度',
           align: 'center',
@@ -455,11 +461,11 @@ export default {
     initDictConfig() {},
     getSuperFieldList() {
       let fieldList = []
-      fieldList.push({ type: 'string', value: 'dh', text: '单号', dictCode: '' })
+      fieldList.push({ type: 'string', value: 'id', text: '单号', dictCode: '' })
       fieldList.push({ type: 'string', value: 'kh', text: '客户信息', dictCode: '' })
       // fieldList.push({ type: 'string', value: 'createTime', text: '创建时间', dictCode: '' })
       // fieldList.push({ type: 'datetime', value: 'createTime', text: '创建时间' })
-      fieldList.push({ type: 'date', value: 'createTime', text: '创建时间' })
+      // fieldList.push({ type: 'date', value: 'createTime', text: '创建时间' })
       // fieldList.push({ type: 'state', value: 'state', text: '状态', dictCode: 'bjzbzt' })
       this.superFieldList = fieldList
     },

@@ -1,9 +1,9 @@
 <template>
-  <a-card :bordered="false" style="min-height:100%;">
+  <a-card :bordered="false" style="min-height: 100%">
     <!-- 查询区域 -->
     <div class="table-page-search-wrapper">
       <a-form layout="inline" @keyup.enter.native="searchQuery">
-       <a-row :gutter="24">
+        <a-row :gutter="24">
           <a-col :xl="10" :lg="11" :md="12" :sm="24">
             <a-form-item label="创建时间">
               <j-date
@@ -180,6 +180,11 @@ export default {
           dataIndex: 'id',
         },
         {
+          title: '强瑞编码',
+          align: 'center',
+          dataIndex: 'qrbm',
+        },
+        {
           title: '状态',
           align: 'center',
           dataIndex: 'state_dictText',
@@ -204,6 +209,12 @@ export default {
         //   align: 'center',
         //   dataIndex: 'fyTotal',
         // },
+        {
+          title: '总数量',
+          align: 'center',
+          dataIndex: 'totalNum',
+          width: 150,
+        },
         {
           title: '进度',
           align: 'center',
@@ -309,7 +320,7 @@ export default {
     initDictConfig() {},
     getSuperFieldList() {
       let fieldList = []
-      fieldList.push({ type: 'string', value: 'dh', text: '单号', dictCode: '' })
+      fieldList.push({ type: 'string', value: 'id', text: '单号', dictCode: '' })
       fieldList.push({ type: 'string', value: 'kh', text: '客户信息', dictCode: '' })
       this.superFieldList = fieldList
     },

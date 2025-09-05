@@ -24,6 +24,11 @@
               </a-select>
             </a-form-model-item>
           </a-col>
+          <a-col :span="24">
+            <a-form-model-item label="强瑞编码" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="qrbm">
+              <a-input v-model="model.qrbm" placeholder="请输入强瑞编码"></a-input>
+            </a-form-model-item>
+          </a-col>
         </a-row>
       </a-form-model>
     </j-form-container>
@@ -42,8 +47,8 @@ export default {
     disabled: {
       type: Boolean,
       default: false,
-      required: false
-    }
+      required: false,
+    },
   },
   data() {
     return {
@@ -51,25 +56,25 @@ export default {
       validatorRules: {},
       labelCol: {
         xs: { span: 24 },
-        sm: { span: 5 }
+        sm: { span: 5 },
       },
       wrapperCol: {
         xs: { span: 24 },
-        sm: { span: 16 }
+        sm: { span: 16 },
       },
       OPTIONSList: [],
       confirmLoading: false,
       url: {
         add: '/ZtKhBj/ztKhBj/add',
         edit: '/ZtKhBj/ztKhBj/edit',
-        queryById: '/ZtKhBj/ztKhBj/queryById'
-      }
+        queryById: '/ZtKhBj/ztKhBj/queryById',
+      },
     }
   },
   computed: {
     formDisabled() {
       return this.disabled
-    }
+    },
   },
   created() {
     //备份model原始值
@@ -83,17 +88,17 @@ export default {
     getCustomerInfoList() {
       const params = {
         pageNo: 1,
-        pageSize: 999
+        pageSize: 999,
       }
-      getAction('/ZtKhxx/ztKhxx/list', params).then(res => {
+      getAction('/ZtKhxx/ztKhxx/list', params).then((res) => {
         console.log('res----------------------', res)
         if (res.success && res.code === 200) {
           const { records } = res.result
           console.log('records', records)
-          this.OPTIONSList = records.map(item => {
+          this.OPTIONSList = records.map((item) => {
             return {
               value: item.id,
-              label: item.name
+              label: item.name,
             }
           })
         } else {
@@ -112,7 +117,7 @@ export default {
     submitForm() {
       const that = this
       // 触发表单验证
-      this.$refs.form.validate(valid => {
+      this.$refs.form.validate((valid) => {
         if (valid) {
           that.confirmLoading = true
           let httpurl = ''
@@ -125,7 +130,7 @@ export default {
             method = 'put'
           }
           httpAction(httpurl, this.model, method)
-            .then(res => {
+            .then((res) => {
               if (res.success) {
                 that.$message.success(res.message)
                 that.$emit('ok')
@@ -138,7 +143,7 @@ export default {
             })
         }
       })
-    }
-  }
+    },
+  },
 }
 </script>
