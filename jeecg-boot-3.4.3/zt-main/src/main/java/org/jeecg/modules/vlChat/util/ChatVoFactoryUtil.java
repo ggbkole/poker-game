@@ -22,11 +22,11 @@ import org.springframework.stereotype.Component;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
-import java.io.File;
-import java.io.IOException;
+import java.io.*;
 import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.*;
 import java.util.regex.Matcher;
@@ -359,6 +359,86 @@ public class ChatVoFactoryUtil {
     }
 
 
+    /**
+     * exe 运行获取参数
+     * @param file
+     * @return
+     */
+    public static StpData getStpData(File file){
+        String absolutePath = file.getAbsolutePath();
+        ProcessBuilder pb = new ProcessBuilder("D:\\Program Files\\Siemens\\NX 10.0\\UGII\\AutoQuoteEx.exe", absolutePath,"15");
+        String json =null;
+        try {
+            Process process = pb.start();
+            // 获取程序输出的JSON字符串
+            json = readProcessOutput(process.getInputStream());
+            // 检查错误输出
+            String errorOutput = readProcessOutput(process.getErrorStream());
+            if (!errorOutput.isEmpty()) {
+                log.error("AutoQuoteEx.exe错误输出: {}",errorOutput);
+            }
+            // 等待程序执行完成
+            int exitCode = process.waitFor();
+
+        } catch (IOException | InterruptedException e) {
+            e.printStackTrace();
+        }
+        StpData stpData = JSONObject.parseObject(json, StpData.class);
+        if (stpData == null) {
+            stpData = new StpData();
+        }
+        // 检查数据
+        if (stpData.getSjTj()==null || stpData.getSjTj()<0){
+            stpData.setSjTj(0.0);
+        }
+        if (stpData.getTime()==null || stpData.getTime()<0){
+            stpData.setTime(0);
+        }
+        // 设置夹层时间 错误时设置默认值
+        List<JcVo> jcList = Optional.ofNullable(stpData.getJc()).orElse(new ArrayList<>());
+        for (JcVo item : jcList) {
+            if (item.getTime()==null || item.getTime()<0){
+                item.setTime(0);
+            }
+        }
+        stpData.setJc(jcList);
+
+        if (stpData.getMpcc()==null || stpData.getMpcc().isEmpty()){
+            List<Double> mpList = new ArrayList<>();
+            mpList.add(0.0);
+            mpList.add(0.0);
+            mpList.add(0.0);
+            stpData.setMpcc(mpList);
+        }
+        List<Double> mpcc = stpData.getMpcc();
+        for (int i = 0; i < mpcc.size(); i++) {
+            if (mpcc.get(i)<0){
+                mpcc.set(i,0.0);
+            }
+        }
+        if (stpData.getSjBmj()==null || stpData.getSjBmj()<0){
+            stpData.setSjBmj(0.0);
+        }
+        return stpData;
+    }
+
+    /**
+     * 获取输出流的字符串
+     * @param inputStream
+     * @return
+     * @throws IOException
+     */
+    private static String readProcessOutput(InputStream inputStream) throws IOException {
+        StringBuilder output = new StringBuilder();
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(inputStream, "GBK"))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                output.append(line).append(System.lineSeparator());
+            }
+        }
+        return output.toString().trim();
+    }
 
 
     /**

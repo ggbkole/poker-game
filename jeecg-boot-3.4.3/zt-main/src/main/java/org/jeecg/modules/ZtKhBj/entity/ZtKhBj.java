@@ -77,6 +77,11 @@ public class ZtKhBj implements Serializable {
     private String state;
 
 
+    @Excel(name = "强瑞编码", width = 15)
+    @ApiModelProperty(value = "强瑞编码")
+    private String qrbm;
+
+
     /**
      * zdbjNUm  自动报价数量
      */

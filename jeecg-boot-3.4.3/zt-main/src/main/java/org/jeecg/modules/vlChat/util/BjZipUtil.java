@@ -62,7 +62,8 @@ public class BjZipUtil {
         TuzhiData tuzhiData = chatVoFactoryUtil.getImgData(chatUrl, pdfFilePath, dirPath);
 
         // 识别stp文件
-        StpData stpData = ChatVoFactoryUtil.getStpData(ugUrl, new File(stpFilePath));
+        StpData stpData = ChatVoFactoryUtil.getStpData(new File(stpFilePath));
+//        StpData stpData = ChatVoFactoryUtil.getStpData(ugUrl,new File(stpFilePath));
 //        // 设置pdf 和 stp 文件路径
         tuzhiData.setFile2DPath(pdfFilePath);
         tuzhiData.setFile3DPath(stpFilePath);
@@ -135,7 +136,7 @@ public class BjZipUtil {
      * @return
      */
     public StpData  getStpData(String stpFilePath){
-        return ChatVoFactoryUtil.getStpData(ugUrl, new File(stpFilePath));
+        return ChatVoFactoryUtil.getStpData(new File(stpFilePath));
     }
 
 
