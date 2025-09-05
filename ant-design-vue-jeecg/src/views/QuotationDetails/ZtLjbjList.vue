@@ -46,7 +46,9 @@
               <template>
                 <a-menu slot="overlay">
                   <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />批量删除</a-menu-item>
-                  <a-menu-item key="2" @click="batchRecognize(selectedRowKeys)"><a-icon type="" />批量识别</a-menu-item>
+                  <a-menu-item key="2" v-if="username === whiteName" @click="batchRecognize(selectedRowKeys)"
+                    ><a-icon type="redo" />批量识别</a-menu-item
+                  >
                 </a-menu>
               </template>
               <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
