@@ -46,6 +46,7 @@
               <template>
                 <a-menu slot="overlay">
                   <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />批量删除</a-menu-item>
+                  <a-menu-item key="2" @click="batchRecognize(selectedRowKeys)"><a-icon type="" />批量识别</a-menu-item>
                 </a-menu>
               </template>
               <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
@@ -709,6 +710,19 @@ export default {
     handleDetail(item) {
       this.$refs.ZtLjbjDetailsRef.title = '报价详情'
       this.$refs.ZtLjbjDetailsRef.edit(item)
+    },
+    batchRecognize(keys) {
+      console.log('keys', keys)
+      if (keys.length == 0) {
+        return
+      }
+      console.log('keys', keys.join(','))
+      postAction('/ZtKhBj/ztLjbj/batchRecognize?ids=' + keys.join(',')).then((res) => {
+        if (res.success) {
+          console.log('res', res)
+          this.loadData()
+        }
+      })
     },
     ReIdentification(item) {
       postAction('/ZtKhBj/ztLjbj/recognize?id=' + item.id).then((res) => {

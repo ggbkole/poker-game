@@ -347,60 +347,6 @@ export default {
           if (res.success) {
             console.log('res.reslut', res.result)
             this.quotationInfo = res.result || {}
-            //   this.quotationInfo = {
-            //     id: '1963142221858533377',
-            //     szh: '297180844153-4',
-            //     title: '按扣帽',
-            //     state: '1',
-            //     num: 6,
-            //     jgTime: 15.98,
-            //     dj: 24.11,
-            //     fymxList: [
-            //       {
-            //         name: '材料费',
-            //         dj: 0.72,
-            //       },
-            //       {
-            //         name: '热处理费',
-            //         dj: 0.0,
-            //       },
-            //       {
-            //         name: '机加费',
-            //         dj: 19.3,
-            //       },
-            //       {
-            //         name: '表处费',
-            //         dj: 0.5,
-            //       },
-            //       {
-            //         name: '人工费',
-            //         dj: 0.0,
-            //       },
-            //       {
-            //         name: '其他费',
-            //         dj: 2.67,
-            //       },
-            //       {
-            //         name: '管理&利润费',
-            //         dj: 0.93,
-            //       },
-            //     ],
-            //     ljJcList: [
-            //       {
-            //         name: 'A面',
-            //         jgTime: 11.98,
-            //         money: 86.85,
-            //       },
-            //       {
-            //         name: 'B面',
-            //         jgTime: 4.0,
-            //         money: 28.95,
-            //       },
-            //     ],
-            //     state_dictText: 'AI报价完成',
-            //   }
-            //   this.$message.success(res.message)
-            //   this.$refs.table.refresh(true)
           } else {
             this.quotationInfo = {}
           }

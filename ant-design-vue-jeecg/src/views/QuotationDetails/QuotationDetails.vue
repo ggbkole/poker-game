@@ -828,7 +828,7 @@ export default {
     // 获取文件匹配的键值，支持 _prt 后缀匹配
     getMatchKey(baseName) {
       // 如果文件名以 _prt 结尾，则去掉 _prt 后缀作为匹配键
-      if (baseName.endsWith('_prt')) {
+      if (baseName.endsWith('_prt') || baseName.endsWith('_asm')) {
         return baseName.substring(0, baseName.length - 4) // 去掉 '_prt'
       }
       // 否则直接使用原文件名作为匹配键
@@ -992,7 +992,7 @@ export default {
         //   this.$refs.previewFileAndEditRef.init(item)
         // })
         // this.pdfVisible = true
-        // const url = this.getImgView(item.threeDFile) 
+        // const url = this.getImgView(item.threeDFile)
         // this.urlArr = [url]
         // this.$nextTick(() => {
         //   this.$refs.operatingAreaRef2.init(item)
