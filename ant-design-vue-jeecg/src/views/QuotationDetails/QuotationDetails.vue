@@ -954,7 +954,7 @@ export default {
       // console.log('handleEdit----------', item, preview)
       if (!item.threeDFile || !item.files) {
         this.$message.warning('文件不存在')
-        return
+        // return
       }
       this.previewType = preview // 是否预览模式
       // console.log('preview', preview)
@@ -971,8 +971,10 @@ export default {
         })
         return
       }
+
       const result = this.isThreeDModelFile(item.threeDFile)
       if (result) {
+        // 没有3d图片正常显示
         // 查看模型
         this.visible = true
         this.$nextTick(() => {
@@ -983,6 +985,14 @@ export default {
           this.$refs.previewFileAndEditRef.init(item)
         })
       } else {
+        this.visible = true
+        this.$nextTick(() => {
+          this.EditInfo = item
+          if (!this.previewType) {
+            this.$refs.operatingAreaRef.init(item)
+          }
+          this.$refs.previewFileAndEditRef.init(item)
+        })
         // 查看图纸
         // this.visible = true
         // this.$nextTick(() => {
