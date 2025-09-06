@@ -42,7 +42,7 @@
     <div class="table-operator">
       <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
       <template v-if="!disableUpdateUser">
-        <a-button type="primary" icon="download" @click="handleExportXls('客户报价主表')">导出</a-button>
+        <a-button type="primary" icon="download" @click="handleExportXls('客户报价主表', 'get')">导出</a-button>
         <a-upload
           v-if="username === whiteName"
           name="file"
