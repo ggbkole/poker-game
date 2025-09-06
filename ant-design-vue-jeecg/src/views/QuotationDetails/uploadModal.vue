@@ -154,9 +154,16 @@ export default {
   computed: {
     ...mapState('uploadState', ['fileList', 'progressValue', 'fileIsShow', 'errorMessages', 'itemId']),
     total() {
-      const totalList = this.fileList.filter((item) => !(item.status === 2 && item.stop))
+      // 筛选出所有“未完成”和“未停止”的文件列表
+      // const totalList = this.fileList.filter((item) => !(item.status === 2 && item.stop))
+      const totalList = this.fileList.filter((item) => !item.stop) //排除已经停止的
+
       console.log('totalList', totalList)
+      // 统计 totalList 中，状态为“已完成” (status === 5) 的文件数量
       const value = totalList.filter((item) => item.status === 5).length
+      console.log('value', value)
+      // 计算已完成文件数量占总文件列表的比例。
+      // 例如：           3 / 10 = 0.3
       const total = value / totalList.length
       if (isFinite(total)) {
         return Number((total * 100).toFixed(2))

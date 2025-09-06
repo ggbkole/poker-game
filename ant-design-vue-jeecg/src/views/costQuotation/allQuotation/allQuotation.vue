@@ -433,7 +433,7 @@ export default {
     },
     filterProgress(percent) {
       if (percent === null || percent * 100 >= 100) return 100
-      return (percent * 100).toFixed(0)
+      return Number((percent * 100).toFixed(0))
     },
     onChangeDate(date) {
       // console.log('date', date)
