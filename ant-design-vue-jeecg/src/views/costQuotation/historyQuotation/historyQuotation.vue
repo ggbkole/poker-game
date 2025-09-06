@@ -25,7 +25,7 @@
               ></j-date>
             </a-form-item>
           </a-col>
-          <a-col :span="4">
+          <!-- <a-col :span="4">
             <a-form-item label="试制号">
               <a-input style="width: 200px" allow-clear v-model="queryParam.szh" placeholder="试制号" />
             </a-form-item>
@@ -39,7 +39,7 @@
                 placeholder="零件名称"
               />
             </a-form-item>
-          </a-col>
+          </a-col> -->
           <a-col :xl="6" :lg="7" :md="8" :sm="24">
             <span style="float: left; overflow: hidden" class="table-page-search-submitButtons">
               <a-button type="primary" @click="searchQuery" icon="search">查询</a-button>
