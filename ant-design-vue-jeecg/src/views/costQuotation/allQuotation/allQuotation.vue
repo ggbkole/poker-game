@@ -4,7 +4,7 @@
     <div class="table-page-search-wrapper">
       <a-form layout="inline" @keyup.enter.native="searchQuery">
         <a-row :gutter="24">
-          <a-col :xl="10" :lg="11" :md="12" :sm="24">
+          <a-col :span="8">
             <a-form-item label="创建时间">
               <j-date
                 :show-time="true"
@@ -12,17 +12,43 @@
                 placeholder="请选择创建时间"
                 class="query-group-cust"
                 v-model="queryParam.createTime_begin"
+                @change="onChangeDate"
               ></j-date>
-              <!-- <span class="query-group-split-cust"></span>
+              <span class="query-group-split-cust"></span>
               <j-date
                 :show-time="true"
-                date-format="YYYY-MM-DD HH:mm:ss"
+                date-format="YYYY-MM-DD"
                 placeholder="请选择结束时间"
                 class="query-group-cust"
                 v-model="queryParam.createTime_end"
-              ></j-date> -->
+                @change="onChangeDate2"
+              ></j-date>
             </a-form-item>
           </a-col>
+          <a-col :span="4">
+            <a-form-item label="试制号">
+              <a-input style="width: 200px" allow-clear v-model="queryParam.szh" placeholder="试制号" />
+            </a-form-item>
+          </a-col>
+          <a-col :span="5">
+            <a-form-item label="零件名称">
+              <a-input
+                style="width: 200px; margin: 0 10px"
+                allow-clear
+                v-model="queryParam.title"
+                placeholder="零件名称"
+              />
+            </a-form-item>
+          </a-col>
+          <!-- <a-col :span="5">
+            <a-form-item label="识别状态">
+              <a-select v-model="queryParam.isSb" style="width: 120px" @change="searchQuery">
+                <a-select-option value=""> 全部 </a-select-option>
+                <a-select-option value="true"> 识别中 </a-select-option>
+                <a-select-option value="false"> 未识别 </a-select-option>
+              </a-select>
+            </a-form-item>
+          </a-col> -->
           <a-col :xl="6" :lg="7" :md="8" :sm="24">
             <span style="float: left; overflow: hidden" class="table-page-search-submitButtons">
               <a-button type="primary" @click="searchQuery" icon="search">查询</a-button>
@@ -72,6 +98,7 @@
         <a-button type="primary" icon="switcher" :disabled="!filterDisabled" @click="handleArchiving(1)"
           >提交派单</a-button
         >
+        <!-- <a-button type="primary" icon="switcher" @click="IdentifyProgress()">查看识别进度</a-button> -->
         <a-dropdown v-if="selectedRowKeys.length > 0">
           <a-menu slot="overlay">
             <a-menu-item :disabled="disabledDelete" key="1" @click="batchDel"><a-icon type="delete" />删除</a-menu-item>
@@ -83,13 +110,23 @@
 
     <!-- table区域-begin -->
     <div>
-      <div class="ant-alert ant-alert-info" style="margin-bottom: 16px">
-        <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
-        <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
-        >项
-        <a style="margin-left: 24px" @click="onClearSelected">清空</a>
+      <div
+        class="ant-alert ant-alert-info"
+        style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center"
+      >
+        <div class="info-left" style="display: flex; flex: 1">
+          <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
+          <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
+          >项
+          <a style="margin-left: 24px" @click="onClearSelected">清空</a>
+        </div>
+        <div class="info-right">
+          <a-radio-group default="" button-style="solid" @change="searchQuery" v-model="queryParam.isSb">
+            <a-radio-button value="" key="1">全部</a-radio-button>
+            <a-radio-button value="true" key="2">识别中</a-radio-button>
+          </a-radio-group>
+        </div>
       </div>
-
       <a-table
         ref="table"
         size="middle"
@@ -124,6 +161,15 @@
           <a-button v-else :ghost="true" type="primary" icon="download" size="small" @click="downloadFile(text)">
             下载
           </a-button>
+        </template>
+        <template slot="sbProgress" slot-scope="text, record">
+          <a-progress type="circle" :percent="filterProgress(text)" :width="40" />
+          <!-- :format="customFormat" -->
+          <!-- <a-progress
+            style="width: 110px"
+            :percent="calculatePercentage(record.totalNum, record.zdbjNum)"
+            size="small"
+          /> -->
         </template>
         <template slot="progress" slot-scope="text, record">
           <!-- 审核 {{ record.ybjNum }}
@@ -189,6 +235,8 @@ import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 import ZtKhBjModal from './modules/ZtKhBjModal'
 import { getAction, postAction, putAction } from '@/api/manage'
 import { whiteName } from '@/utils/util'
+import { mapState, mapActions } from 'vuex'
+
 export default {
   name: 'ZtKhBjList',
   mixins: [JeecgListMixin, mixinDevice],
@@ -199,10 +247,13 @@ export default {
     return {
       whiteName,
       queryDate: '',
+      queryParam: {
+        isSb: '',
+      },
       description: '客户报价主表管理页面',
       disableMixinCreated: true,
       // 表头
-      columns: [
+      columnsDefalut: [
         {
           title: '#',
           dataIndex: '',
@@ -222,6 +273,16 @@ export default {
           title: '强瑞编码',
           align: 'center',
           dataIndex: 'qrbm',
+        },
+        {
+          title: '试制号',
+          align: 'center',
+          dataIndex: '',
+        },
+        {
+          title: '零件名称',
+          align: 'center',
+          dataIndex: '',
         },
         {
           title: '状态',
@@ -260,7 +321,14 @@ export default {
           width: 150,
         },
         {
-          title: '进度',
+          title: '识别进度',
+          align: 'center',
+          dataIndex: 'sbProgress',
+          width: 150,
+          scopedSlots: { customRender: 'sbProgress' },
+        },
+        {
+          title: '报价进度',
           align: 'center',
           dataIndex: 'progress',
           width: 150,
@@ -336,67 +404,50 @@ export default {
         return !this.selectionRows.every((item) => item.state === '0')
       }
     },
+    columns() {
+      if (this.disableUpdateUser) {
+        return this.columnsDefalut.filter((item) => item.title !== '报价进度')
+      } else {
+        return this.columnsDefalut
+      }
+    },
   },
   methods: {
+    ...mapActions('uploadState', ['updateList', 'openModal']),
     init(num) {
       this.extraQueryParam.QueryParam = []
       this.extraQueryParam.QueryParam.push(
         // SuperQuery.queryItem('state', '2', SuperQuery.FieldType.String, SuperQuery.FieldRule.不等于)
         SuperQuery.queryItem('state', '2', SuperQuery.FieldType.String, SuperQuery.FieldRule.不等于)
       )
-      //  this.extraQueryParam.QueryParam.push(
-      //   SuperQuery.queryItem('dh', '20250902204921985128', SuperQuery.FieldType.String, SuperQuery.FieldRule.等于)
-      // )
-      // console.log('queryDate', this.queryDate)
-      // if (this.queryDate) {
-      //   console.log('QueryParam', this.queryDate)
-      //   this.extraQueryParam.QueryParam.push(
-      //     SuperQuery.queryItem('createTime', this.queryDate, SuperQuery.FieldType.String, SuperQuery.FieldRule.大于)
-      //   )
-      // }
-      this.extraQueryParam.QueryParam.MatchType = SuperQuery.QueryType.and
 
-      // let str = SuperQuery.getSuperQuery(
-      //   SuperQuery.QueryType.and, //  查询类型 下发所有都满足and  下发任何一条满足 OR
-      //   SuperQuery.queryItem('state', '2', SuperQuery.FieldType.String, SuperQuery.FieldRule.不等于)
-      // )
-      // console.log('str', str)
-      // this.loadData()
+      this.extraQueryParam.QueryParam.MatchType = SuperQuery.QueryType.and
 
       // 刷新的时候 默认为1页面开始
       this.handleSuperQuery(null, null, num)
       // this.loadData(0)
       // this.getSuperFieldList()
     },
-    // handleSuperQuery(params, matchType, num) {
-    //   //高级查询方法  2025-09-02 增加高级查询
-    //   if (!params) {
-    //     this.superQueryFlag = false
-    //     if (this.extraQueryParam.QueryParam.length > 0) {
-    //       let arr = [
-    //         SuperQuery.getSuperQueryObj(
-    //           this.extraQueryParam.MatchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
-    //           ...this.extraQueryParam.QueryParam
-    //         ),
-    //       ]
-    //       this.superQueryParams = JSON.stringify(arr)
-    //     }
-    //   } else {
-    //     this.superQueryFlag = true
-    //     let arr = [
-    //       SuperQuery.getSuperQueryObj(
-    //         this.extraQueryParam.MatchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
-    //         ...this.extraQueryParam.QueryParam
-    //       ),
-    //       SuperQuery.getSuperQueryObj(
-    //         matchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
-    //         ...params
-    //       ),
-    //     ]
-    //     this.superQueryParams = JSON.stringify(arr)
-    //   }
-    //   this.loadData(num)
-    // },
+    handleChange(val) {
+      console.log('handleChange', val)
+    },
+    filterProgress(percent) {
+      if (percent === null || percent * 100 >= 100) return 100
+      return (percent * 100).toFixed(0)
+    },
+    onChangeDate(date) {
+      // console.log('date', date)
+      if (!this.queryParam.createTime_end) {
+        this.queryParam.createTime_end = JSON.parse(JSON.stringify(date))
+      }
+      console.log(' this.queryParam.createTime_end', this.queryParam.createTime_end)
+      // this.queryDate = dateString
+    },
+    onChangeDate2(date) {
+      console.log('date', date)
+      this.queryParam.createTime_end = date
+      this.$forceUpdate()
+    },
     handleArchiving(type) {
       const ids = this.selectionRows.map((item) => item.id)
       console.log('ids', ids)

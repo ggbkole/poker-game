@@ -26,7 +26,7 @@
           <div>总数: {{ fileList.length }}个， 完成： {{ fileList.filter((item) => item.status === 5).length }}个</div>
           <div>
             <!-- <a-button style="margin-right: 10px" type="danger" @click="clearAllFileList"> 清除所有 </a-button> -->
-            <a-button type="danger" @click="confirm"> 暂停分析 </a-button>
+            <a-button type="danger" @click="confirm" v-if="!!fileList.length"> 暂停分析 </a-button>
           </div>
         </div>
         <!-- 错误信息显示区域 -->

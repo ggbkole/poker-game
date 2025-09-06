@@ -4,7 +4,7 @@
     <div class="table-page-search-wrapper">
       <a-form layout="inline" @keyup.enter.native="searchQuery">
         <a-row :gutter="24">
-          <a-col :xl="10" :lg="11" :md="12" :sm="24">
+          <a-col :span="8">
             <a-form-item label="创建时间">
               <j-date
                 :show-time="true"
@@ -12,7 +12,32 @@
                 placeholder="请选择创建时间"
                 class="query-group-cust"
                 v-model="queryParam.createTime_begin"
+                @change="onChangeDate"
               ></j-date>
+              <span class="query-group-split-cust"></span>
+              <j-date
+                :show-time="true"
+                date-format="YYYY-MM-DD"
+                placeholder="请选择结束时间"
+                class="query-group-cust"
+                v-model="queryParam.createTime_end"
+                @change="onChangeDate2"
+              ></j-date>
+            </a-form-item>
+          </a-col>
+          <a-col :span="4">
+            <a-form-item label="试制号">
+              <a-input style="width: 200px" allow-clear v-model="queryParam.szh" placeholder="试制号" />
+            </a-form-item>
+          </a-col>
+          <a-col :span="5">
+            <a-form-item label="零件名称">
+              <a-input
+                style="width: 200px; margin: 0 10px"
+                allow-clear
+                v-model="queryParam.title"
+                placeholder="零件名称"
+              />
             </a-form-item>
           </a-col>
           <a-col :xl="6" :lg="7" :md="8" :sm="24">
@@ -270,6 +295,19 @@ export default {
     },
   },
   methods: {
+    onChangeDate(date) {
+      // console.log('date', date)
+      if (!this.queryParam.createTime_end) {
+        this.queryParam.createTime_end = JSON.parse(JSON.stringify(date))
+      }
+      console.log(' this.queryParam.createTime_end', this.queryParam.createTime_end)
+      // this.queryDate = dateString
+    },
+    onChangeDate2(date) {
+      console.log('date', date)
+      this.queryParam.createTime_end = date
+      this.$forceUpdate()
+    },
     handleArchiving() {
       const ids = this.selectionRows.map((item) => item.id)
       console.log('ids', ids)
