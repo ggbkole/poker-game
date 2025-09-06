@@ -21,7 +21,7 @@ public class FileProcessUtil<T extends Task> {
         this.taskProcessor = taskProcessor;
     }
 
-    private final Integer max = 12;
+    private final Integer max = 6;
 
     /**
      * 根据id 获取一个管道
@@ -30,7 +30,7 @@ public class FileProcessUtil<T extends Task> {
         ProcessData<T> tProcessData = map.get(lineId);
         if (tProcessData == null){
             Integer remaining = remainingCount();
-            Integer  consumerCount = remaining.equals(max) ? 5 : remaining > 5 ? 3 : 1;
+            Integer  consumerCount = remaining.equals(max) ? 2 : remaining > 3 ? 2 : 1;
             FileProcessPipeline<T> tFileProcessPipeline = new FileProcessPipeline<T>(lineId,consumerCount,taskProcessor);
             List<T>  list = new ArrayList<>();
             tProcessData = new ProcessData<>();

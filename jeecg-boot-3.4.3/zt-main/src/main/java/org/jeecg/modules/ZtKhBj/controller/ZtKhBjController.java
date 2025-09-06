@@ -1,5 +1,7 @@
 package org.jeecg.modules.ZtKhBj.controller;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.io.IOException;
@@ -7,11 +9,13 @@ import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.modules.ZtKhBj.Enums.BjzbztEnum;
 import org.jeecg.modules.ZtKhBj.entity.ZtKhBj;
+import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbjExport;
 import org.jeecg.modules.ZtKhBj.service.IZtKhBjService;
 
@@ -20,6 +24,8 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 
+import org.jeecg.modules.ZtKhBj.vo.LjbjExVo;
+import org.jeecg.modules.ZtKhBj.vo.ZtKhBjExVo;
 import org.jeecg.modules.bjConfig.util.OrderNumberGenerator;
 import org.jeecg.modules.excel.util.ZtExcelExportUtil;
 import org.jeecg.modules.validation.AddAction;
@@ -29,6 +35,7 @@ import org.jeecgframework.poi.excel.entity.ExportParams;
 import org.jeecgframework.poi.excel.entity.ImportParams;
 import org.jeecgframework.poi.excel.view.JeecgEntityExcelView;
 import org.jeecg.common.system.base.controller.JeecgController;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -186,17 +193,52 @@ public class ZtKhBjController extends JeecgController<ZtKhBj, IZtKhBjService> {
 	 }
 
 
-    /**
-    * 导出excel
-    *
-    * @param request
-    * @param ztKhBj
-    */
-    //@RequiresPermissions("org.jeecg.modules:zt_kh_bj:exportXls")
-    @RequestMapping(value = "/exportXls")
-    public ModelAndView exportXls(HttpServletRequest request, ZtKhBj ztKhBj) {
-        return super.exportXls(request, ztKhBj, ZtKhBj.class, "客户报价主表");
-    }
+
+	 /**
+	  * 导出每天的数据
+	  * @param request
+	  * @param ztKhBj
+	  */
+	 //@RequiresPermissions("org.jeecg.modules:zt_kh_bj:exportXls")
+	 @RequestMapping(value = "/exportXls")
+	 public void exportInfo(HttpServletRequest request,HttpServletResponse response,ZtKhBj ztKhBj) throws IOException {
+		 // 导出管理
+		 QueryWrapper<ZtKhBj> queryWrapper = QueryGenerator.initQueryWrapper(ztKhBj, request.getParameterMap());
+		 Date todayStart = Date.from(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant());
+		 Date todayEnd = Date.from(LocalDate.now().atTime(23, 59, 59, 999_000_000).atZone(ZoneId.systemDefault()).toInstant());
+		 queryWrapper.between("create_time", todayStart, todayEnd);
+		 List<ZtKhBj> list =  Optional.ofNullable(ztKhBjService.list(queryWrapper)).orElse(new ArrayList<>());
+		 List<ZtKhBjExVo> voList = new ArrayList<>();
+		 for (ZtKhBj khBj : list) {
+			 ztKhBjService.setInfo(khBj);
+			 ZtKhBjExVo ztKhBjExVo = new ZtKhBjExVo();
+			 BeanUtils.copyProperties(khBj, ztKhBjExVo);
+			 List<ZtLjbj> ljList = khBj.getList();
+			 List<LjbjExVo> ljVoList = new ArrayList<>();
+			 for (ZtLjbj ljbj : ljList) {
+				 LjbjExVo ljVo = new LjbjExVo();
+				 BeanUtils.copyProperties(ljbj, ljVo);
+				 ljVoList.add(ljVo);
+			 }
+			 ztKhBjExVo.setLjbjExVoList(ljVoList);
+			 voList.add(ztKhBjExVo);
+		 }
+		 // 执行导出
+		 ZtExcelExportUtil.exportExcel(response, "零件数据", ZtKhBjExVo.class, voList, null);
+	 }
+
+
+//    /**
+//    * 导出excel
+//    *
+//    * @param request
+//    * @param ztKhBj
+//    */
+//    //@RequiresPermissions("org.jeecg.modules:zt_kh_bj:exportXls")
+//    @RequestMapping(value = "/exportXls")
+//    public ModelAndView exportXls(HttpServletRequest request, ZtKhBj ztKhBj) {
+//        return super.exportXls(request, ztKhBj, ZtKhBj.class, "客户报价主表");
+//    }
 
     /**
       * 通过excel导入数据

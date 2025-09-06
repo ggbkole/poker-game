@@ -318,12 +318,32 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 	 @ApiOperation(value="零件报价附表-重新识别", notes="零件报价附表-重新识别")
 	 @PostMapping(value = "/recognize")
 	 public Result<?> recognize(@RequestParam(name="id",required=true) String id){
+		 String type="recognize";
 		 // 重新识别
 		 ztLjbjService.recognize(id);
 		 return Result.ok();
 	 }
 
 
+
+	 /**
+	  * 获取解析的列表
+	  *
+	  * @param ids
+	  * @return
+	  */
+	 @ApiOperation(value="零件报价附表-批量重新识别", notes="零件报价附表-批量重新识别")
+	 @PostMapping(value = "/batchRecognize")
+	 public Result<?> batchRecognize(@RequestParam(name="ids",required=true) String ids){
+		 List<String> idList = StrCommonUtil.split(ids);
+		 if (idList == null || idList.isEmpty()){
+			 return Result.error("错误没有数据");
+		 }
+		 for (String id : idList) {
+			 ztLjbjService.recognize(id);
+		 }
+		 return Result.ok();
+	 }
 
 
 	 /**
