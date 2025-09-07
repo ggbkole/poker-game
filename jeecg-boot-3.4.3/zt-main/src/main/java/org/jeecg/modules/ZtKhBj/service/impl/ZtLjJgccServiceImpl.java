@@ -1,6 +1,7 @@
 package org.jeecg.modules.ZtKhBj.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import org.jeecg.modules.ZtKhBj.entity.ZtFymx;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjJgcc;
 import org.jeecg.modules.ZtKhBj.mapper.ZtLjJgccMapper;
 import org.jeecg.modules.ZtKhBj.service.IZtLjJgccService;
@@ -34,5 +35,16 @@ public class ZtLjJgccServiceImpl extends ServiceImpl<ZtLjJgccMapper, ZtLjJgcc> i
         queryWrapper.lambda().eq(ZtLjJgcc::getMainId,mainId);
         List<ZtLjJgcc> list = this.list(queryWrapper);
         return Optional.ofNullable(list).orElse(new ArrayList<>());
+    }
+
+    /**
+     * 根据主表id 删除数据
+     * @param id
+     */
+    @Override
+    public void removeByMainId(String id) {
+        QueryWrapper<ZtLjJgcc> deleteWrapper = new QueryWrapper<>();
+        deleteWrapper.lambda().eq(ZtLjJgcc::getMainId,id);
+        this.remove(deleteWrapper);
     }
 }

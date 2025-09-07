@@ -3,10 +3,7 @@ package org.jeecg.modules.ZtKhBj.util;
 import org.jeecg.modules.config.Task;
 import org.jeecg.modules.config.TaskData;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Consumer;
 
 public class FileProcessUtil<T extends Task> {
@@ -21,7 +18,7 @@ public class FileProcessUtil<T extends Task> {
         this.taskProcessor = taskProcessor;
     }
 
-    private final Integer max = 6;
+    private final Integer max = 8;
 
     /**
      * 根据id 获取一个管道
@@ -30,7 +27,7 @@ public class FileProcessUtil<T extends Task> {
         ProcessData<T> tProcessData = map.get(lineId);
         if (tProcessData == null){
             Integer remaining = remainingCount();
-            Integer  consumerCount = remaining.equals(max) ? 2 : remaining > 3 ? 2 : 1;
+            Integer  consumerCount = remaining.equals(max) ? 3 : remaining > 4 ? 3 : 1;
             FileProcessPipeline<T> tFileProcessPipeline = new FileProcessPipeline<T>(lineId,consumerCount,taskProcessor);
             List<T>  list = new ArrayList<>();
             tProcessData = new ProcessData<>();
@@ -130,6 +127,16 @@ public class FileProcessUtil<T extends Task> {
         }
         return tProcessData;
     }
+
+    /**
+     * 获取数据Map的数据
+     * @return
+     */
+    public  Map<String,ProcessData<T>> getMapList() {
+        return map;
+    }
+
+
 
     /**
      * 获取剩余的数量

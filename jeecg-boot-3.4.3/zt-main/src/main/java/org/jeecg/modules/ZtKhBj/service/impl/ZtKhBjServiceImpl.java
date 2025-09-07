@@ -8,6 +8,9 @@ import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import org.jeecg.modules.ZtKhBj.mapper.ZtKhBjMapper;
 import org.jeecg.modules.ZtKhBj.service.IZtKhBjService;
 import org.jeecg.modules.ZtKhBj.service.IZtLjbjService;
+import org.jeecg.modules.ZtKhBj.util.ProcessData;
+import org.jeecg.modules.config.Enums.TaskEnum;
+import org.jeecg.modules.config.TaskData;
 import org.jeecg.modules.vlChat.util.ChatVoFactoryUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -17,7 +20,10 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.List;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @Description: 客户报价主表
@@ -97,5 +103,38 @@ public class ZtKhBjServiceImpl extends ServiceImpl<ZtKhBjMapper, ZtKhBj> impleme
         record.setLjNum(ljNum);
         record.setFyTotal(fyTotal);
         record.setList(ljList);
+
+        // 设置识别的状态信息
+        List<TaskData> recognizeList = ztLjbjService.getAiZipUploadList(record.getId());
+        if (recognizeList==null || recognizeList.isEmpty()){
+            return;
+        }
+        // 设置识别的进度
+        // 使用 lambda 表达式
+        List<TaskData> success = recognizeList.stream()
+                // 先过滤掉null的taskData对象
+                .filter(Objects::nonNull)
+                .filter(taskData -> {
+                    // 处理状态判断（避免getStatus()返回null）
+                    Integer status = taskData.getStatus();
+                    boolean statusMatch = TaskEnum.SBWC.getValue().equals(status);
+                    // 处理stop判断（不为null且为true）
+                    Boolean stop = taskData.getStop();
+                    boolean stopMatch = stop != null && stop;
+                    // 两个条件满足一个即可
+                    return statusMatch || stopMatch;
+                })
+                .collect(Collectors.toList());
+        double successRate = BigDecimal.valueOf((double) success.size() / recognizeList.size()).setScale(2, RoundingMode.HALF_UP).doubleValue();
+        record.setSbProgress(successRate);
+    }
+
+    @Override
+    public List<String> getSpIdList() {
+        Map<String, ProcessData<TaskData>> mapProgressList = ztLjbjService.getMapProgressList();
+        if (mapProgressList==null){
+            return Collections.emptyList();
+        }
+        return new ArrayList<>(mapProgressList.keySet());
     }
 }

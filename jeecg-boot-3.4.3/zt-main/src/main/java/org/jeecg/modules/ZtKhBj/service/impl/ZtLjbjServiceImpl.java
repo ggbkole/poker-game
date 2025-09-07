@@ -33,6 +33,7 @@ import org.jeecg.modules.bjConfig.rgcb.vo.Qtcb;
 import org.jeecg.modules.bjConfig.rgcb.vo.Rgcb;
 import org.jeecg.modules.bjConfig.util.CbMatchInterface;
 import org.jeecg.modules.bjConfig.util.CbMatchUtil;
+import org.jeecg.modules.config.Enums.TaskEnum;
 import org.jeecg.modules.config.TaskData;
 import org.jeecg.modules.enums.SocketLinkTypeEnum;
 import org.jeecg.modules.message.websocket.WebSocketSendUtil;
@@ -148,8 +149,8 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
             MsgJson websocket = new MsgJson();
             websocket.setSuccess(true);
             websocket.setMsg("开始识别");
-            websocket.setState(1);
-            taskData.setStatus(1);
+            websocket.setState(TaskEnum.SBZ.getValue());
+            taskData.setStatus(TaskEnum.SBZ.getValue());
             websocket.setMsgId(msgId);
             String jsonString = JSONObject.toJSONString(websocket);
             webSocketSendUtil.relayMessageSend(jsonString,type , SocketLinkTypeEnum.HT,userIds ,time);
@@ -158,7 +159,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
             websocket2.setSuccess(true);
             taskData.setSuccess(true);
             websocket2.setMsg("识别成功");
-            websocket2.setState(5);
+            websocket2.setState(TaskEnum.SBWC.getValue());
             websocket2.setMsgId(msgId);
             String jsonString2 = JSONObject.toJSONString(websocket2);
             webSocketSendUtil.relayMessageSend(jsonString2, type, SocketLinkTypeEnum.HT, userIds,time);
@@ -169,12 +170,12 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
             MsgJson websocket = new MsgJson();
             websocket.setSuccess(false);
             websocket.setMsg("识别错误");
-            websocket.setState(5);
+            websocket.setState(TaskEnum.SBWC.getValue());
             websocket.setMsgId(msgId);
             String jsonString = JSONObject.toJSONString(websocket);
             webSocketSendUtil.relayMessageSend(jsonString, type, SocketLinkTypeEnum.HT, userIds,time);
         }
-        taskData.setStatus(5);
+        taskData.setStatus(TaskEnum.SBWC.getValue());
     };
 
     FileProcessUtil<TaskData> fileProcessUtil = new FileProcessUtil<>(taskProcessor);
@@ -253,7 +254,9 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         this.save(ljbj);
         // 判断是否 可以进行自动报价
         Boolean flag = hasWs(ljbj);
-        if (!flag){
+        if (flag){
+            updateBjById(ljbj.getId(),BJStateEnum.WBJ);
+        }else {
             // 开始报价
             updateBjById(ljbj.getId(),BJStateEnum.ZDBJWC);
         }
@@ -292,6 +295,28 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         }
         ztLjJgccService.saveBatch(ljJgccList);
     }
+
+    /**
+     * 更新数据同时更新 A面 B 面的数据
+     * @param item
+     */
+    private void myUpdateById(ZtLjbj item) {
+        this.updateById(item);
+        String id = item.getId();
+        //删除原本的数据
+        ztLjJgccService.removeByMainId(id);
+        List<ZtLjJgcc> ljJgccList = item.getLjJgccList();
+        for (ZtLjJgcc jgcc : ljJgccList) {
+            jgcc.setMainId(id);
+        }
+        // 增加新数据
+        ztLjJgccService.saveBatch(ljJgccList);
+    }
+
+
+
+
+
 
     @Override
     public ZtLjbj getSbZipData(File zipFile, String id) {
@@ -581,6 +606,11 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         return idleProcessDataId.getTaskData();
     }
 
+    @Override
+    public Map<String, ProcessData<TaskData>> getMapProgressList() {
+        return fileProcessUtil.getMapList();
+    }
+
     /**
      * 零件报价附表-停止识别列表
      * @param id
@@ -602,6 +632,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
      */
     @Override
     public Boolean recognize(String id) {
+        log.info("数据id为{}，重新识别开始",id);
         ZtLjbj item = this.getById(id);
         if (item==null){
             return false;
@@ -630,15 +661,19 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         // 设置信息
         setLjBjData(item, tuzhiData);
 
-        this.updateById(item);
+        this.myUpdateById(item);
         // 判断是否 可以进行自动报价
         Boolean flag = hasWs(item);
-        if (!flag){
+        if (flag){
+            updateBjById(item.getId(),BJStateEnum.WBJ);
+        }else {
             // 开始报价
             updateBjById(item.getId(),BJStateEnum.ZDBJWC);
         }
+        log.info("数据id为{}，重新识别结束",id);
         return true;
     }
+
 
 
     /**
@@ -912,7 +947,10 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
 
     @Override
     public void myRemoveById(String id) {
+        // 删除关联表的费用信息
         ztFymxService.removeByMainId(id);
+        // 删除
+        ztLjJgccService.removeByMainId(id);
         this.removeById(id);
         // 文件夹路径
 //        String dirPath = upLoadPath + File.separator+id;

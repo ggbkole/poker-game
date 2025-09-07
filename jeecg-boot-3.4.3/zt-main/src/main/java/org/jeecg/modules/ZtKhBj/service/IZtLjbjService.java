@@ -5,11 +5,13 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.jeecg.modules.ZtKhBj.Enums.BJStateEnum;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.jeecg.modules.ZtKhBj.util.ProcessData;
 import org.jeecg.modules.config.TaskData;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiConsumer;
 
 /**
@@ -132,6 +134,11 @@ public interface IZtLjbjService extends IService<ZtLjbj> {
      * @return
      */
     List<TaskData> getAiZipUploadList(String id);
+
+    /**
+     * 获取识别的进度列表
+     */
+    Map<String, ProcessData<TaskData>> getMapProgressList();
 
     /**
      * 停止识别的列表
