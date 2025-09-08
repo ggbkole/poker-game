@@ -80,7 +80,19 @@
             下载
           </a-button>
         </template>
-
+        <template slot="price" slot-scope="text, record">
+          11
+          <template v-if="record.clJgmxList">
+            <div
+              v-for="(item, index) in record.clJgmxList"
+              :key="item.id"
+              :style="{ borderBottom: '1px solid #e8e8e8' }"
+              :class="{ border_bottom: index === record.clJgmxList.length - 1 }"
+            >
+              {{ item.hsdj }}
+            </div>
+          </template>
+        </template>
         <span slot="action" slot-scope="text, record">
           <a @click="handleEdit(record)">编辑</a>
 
@@ -170,6 +182,12 @@ export default {
           align: 'center',
           dataIndex: 'gsdj',
         },
+        //  {
+        //   title: '价格(元)',
+        //   align: 'center',
+        //   dataIndex: 'price',
+        //   scopedSlots: { customRender: 'price' },
+        // },
         {
           title: '操作',
           dataIndex: 'action',
@@ -219,4 +237,13 @@ export default {
 </script>
 <style scoped>
 @import '~@assets/less/common.less';
+/* /deep/ .ant-table-row-level-0 > td:nth-child(7) {
+  padding: 0 !important;
+}
+/deep/ .ant-table-row-level-0 > td:nth-child(8) {
+  padding: 0 !important;
+}
+.border_bottom {
+  border-bottom: none !important;
+} */
 </style>

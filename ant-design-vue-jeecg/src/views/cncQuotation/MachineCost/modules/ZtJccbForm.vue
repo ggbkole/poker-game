@@ -38,6 +38,48 @@
               <a-input-number v-model="model.gsdj" placeholder="请输入工时单价(元/小时)" style="width: 100%" />
             </a-form-model-item>
           </a-col>
+            <a-col :span="24">
+            <a-form-model-item label="具体信息" :labelCol="labelCol" :wrapperCol="wrapperCol">
+              <div class="add-detail-btn">
+                <a-button type="primary" @click="addClJgmxItem">新增明细</a-button>
+              </div>
+              <a-table
+                :columns="clJgmxColumns"
+                :data-source="model.JtList"
+                :pagination="false"
+                size="small"
+                bordered
+                :row-key="(record, index) => index"
+                class="material-detail-table"
+              >
+                <template slot="num" slot-scope="text, record, index">
+                  <a-input-number v-model="record.num" :min="0" style="width: 100%" placeholder="数量" />
+                </template>
+                <template slot="jg" slot-scope="text, record, index">
+                  <a-input-number
+                    v-model="record.jg"
+                    :min="0"
+                    :step="0.01"
+                    :precision="2"
+                    style="width: 100%"
+                    placeholder="税后价格"
+                    :formatter="(value) => `¥ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')"
+                    :parser="(value) => value.replace(/¥\s?|(,*)/g, '')"
+                  />
+                </template>
+                <template slot="action" slot-scope="text, record, index">
+                  <a-popconfirm
+                    title="确定要删除这条记录吗？"
+                    @confirm="deleteClJgmxItem(index)"
+                    ok-text="确定"
+                    cancel-text="取消"
+                  >
+                    <a-button type="link" size="small" danger style="padding: 0"> 删除 </a-button>
+                  </a-popconfirm>
+                </template>
+              </a-table>
+            </a-form-model-item>
+          </a-col>
         </a-row>
       </a-form-model>
     </j-form-container>
@@ -47,6 +89,7 @@
 <script>
 import { httpAction, getAction } from '@/api/manage'
 import { validateDuplicateValue } from '@/utils/util'
+import { cloneObject } from '@/utils/util'
 
 export default {
   name: 'ZtJccbForm',
@@ -61,7 +104,34 @@ export default {
   },
   data() {
     return {
-      model: {},
+      model: {
+        JtList:[],
+      },
+         clJgmxColumns: [
+        {
+          title: '数量',
+          dataIndex: 'num',
+          key: 'num',
+          align: 'center',
+          sorter: true,
+          scopedSlots: { customRender: 'num' },
+        },
+        {
+          title: '价格(元)',
+          dataIndex: 'jg',
+          key: 'jg',
+          align: 'center',
+          sorter: true,
+          scopedSlots: { customRender: 'jg' },
+        },
+        {
+          title: '操作',
+          key: 'action',
+          align: 'center',
+          width: 80,
+          scopedSlots: { customRender: 'action' },
+        },
+      ],
       labelCol: {
         xs: { span: 24 },
         sm: { span: 5 }
@@ -97,10 +167,31 @@ export default {
     this.modelDefault = JSON.parse(JSON.stringify(this.model))
   },
   methods: {
+    // 新增具体信息
+    addClJgmxItem() {
+      const newItem = {
+        // hsdj: 0,
+        // id: '',
+        // mainId: this.model.id || '',
+        num: 0,
+        jg: 0,
+      }
+      this.model.JtList.push(newItem)
+      // this.$message.success('新增明细成功')
+    },
+    // 删除具体信息
+    deleteClJgmxItem(index) {
+      this.model.JtList.splice(index, 1)
+      // this.$message.success('删除成功')
+    },
     add() {
       this.edit(this.modelDefault)
     },
-    edit(record) {
+    edit(item) {
+        const record = cloneObject(item)
+      if (!record.JtList) {
+        record.JtList = []
+      }
       this.model = Object.assign({}, record)
       this.visible = true
     },

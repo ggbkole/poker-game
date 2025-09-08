@@ -25,6 +25,21 @@
               ></j-date>
             </a-form-item>
           </a-col>
+            <a-col :span="4">
+            <a-form-item label="单号">
+              <a-input style="width: 200px" allow-clear v-model="queryParam.id" placeholder="单号" />
+            </a-form-item>
+          </a-col>
+           <a-col :span="5">
+            <a-form-item label="强瑞编码">
+              <a-input
+                style="width: 200px; margin: 0 10px"
+                allow-clear
+                v-model="queryParam.qrbm"
+                placeholder="强瑞编码"
+              />
+            </a-form-item>
+          </a-col> 
           <!-- <a-col :span="4">
             <a-form-item label="试制号">
               <a-input style="width: 200px" allow-clear v-model="queryParam.szh" placeholder="试制号" />
