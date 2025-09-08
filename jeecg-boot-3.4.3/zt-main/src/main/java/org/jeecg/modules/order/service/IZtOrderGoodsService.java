@@ -1,0 +1,35 @@
+package org.jeecg.modules.order.service;
+
+import org.jeecg.modules.order.entity.ZtOrderGoods;
+import com.baomidou.mybatisplus.extension.service.IService;
+import java.util.List;
+
+/**
+ * @Description: 订单物品子表
+ * @Author: jeecg-boot
+ * @Date:   2025-08-19
+ * @Version: V1.0
+ */
+public interface IZtOrderGoodsService extends IService<ZtOrderGoods> {
+
+	/**
+	 * 通过主表id查询子表数据
+	 *
+	 * @param mainId 主表id
+	 * @return List<ZtOrderGoods>
+	 */
+	public List<ZtOrderGoods> selectByMainId(String mainId);
+
+	/**
+	 * 根据主表id 删除数据
+	 * @param id
+	 */
+	void deleteByMainId(String id);
+
+	/**
+	 * 根据零件id 查询是否存在已经加入订单的数据
+	 * @param goodsIds
+	 * @return
+	 */
+	public List<ZtOrderGoods> selectByGoodsIds(List<String> goodsIds);
+}

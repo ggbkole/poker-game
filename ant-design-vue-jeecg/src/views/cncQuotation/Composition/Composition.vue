@@ -1,18 +1,15 @@
 <template>
-  <div>
-    <a-card style="border: none;">
-      <div class="otherCosts">
-        <a-button type="primary" @click="submit" style="margin-bottom: 10px;">
-          保存
-        </a-button>
+  <a-card style="border: none; min-height: 100%">
+    <div class="otherCosts">
+      <a-button type="primary" @click="submit" style="margin-bottom: 10px"> 保存 </a-button>
 
-        <a-descriptions title="报价组成" layout="vertical" bordered style="width: 80%;">
-          <a-descriptions-item :label="item.name" v-for="item in formData" :key="item.id" :span="2">
-            <a-switch v-model="item.open" />
-          </a-descriptions-item>
-          <a-descriptions-item> </a-descriptions-item>
-        </a-descriptions>
-        <!-- <a-descriptions title="编程费" layout="vertical" bordered style="margin-top: 20px;width: 80%;">
+      <a-descriptions title="报价组成" layout="vertical" bordered style="width: 80%">
+        <a-descriptions-item :label="item.name" v-for="item in formData" :key="item.id" :span="2">
+          <a-switch v-model="item.open" />
+        </a-descriptions-item>
+        <a-descriptions-item> </a-descriptions-item>
+      </a-descriptions>
+      <!-- <a-descriptions title="编程费" layout="vertical" bordered style="margin-top: 20px;width: 80%;">
           <a-descriptions-item label="人工编程（元/小时）">
             <a-input-number id="inputNumber" v-model="formData.bcf.bcf" :min="0" />
           </a-descriptions-item>
@@ -28,14 +25,21 @@
             <a-input-number id="inputNumber" v-model="formData.tjf.tjsj" :min="0" />
           </a-descriptions-item>
         </a-descriptions> -->
-        <div
-          v-if="false"
-          class=""
-          style="margin-top: 10px;display: flex; justify-content: space-between; width: 80%;background: #ebebeb;padding: 5px 0;"
-        >
-          <!-- 人工费合计 {{ multiply(15, 2) }}  -->
-          <div></div>
-          <!-- <div class="total">
+      <div
+        v-if="false"
+        class=""
+        style="
+          margin-top: 10px;
+          display: flex;
+          justify-content: space-between;
+          width: 80%;
+          background: #ebebeb;
+          padding: 5px 0;
+        "
+      >
+        <!-- 人工费合计 {{ multiply(15, 2) }}  -->
+        <div></div>
+        <!-- <div class="total">
             人工费合计 ￥
 
             <span style="color: #3abdc3;font-weight: 700;">{{
@@ -50,10 +54,9 @@
             }}</span>
             元
           </div> -->
-        </div>
       </div>
-    </a-card>
-  </div>
+    </div>
+  </a-card>
 </template>
 
 <script>
@@ -79,9 +82,9 @@ export default {
       formData: {
         sjf: { sjf: '', sjxs: '' },
         bcf: { bcf: '', bcxs: '' },
-        tjf: { tjjg: '', tjsj: '' }
+        tjf: { tjjg: '', tjsj: '' },
       },
-      defaultForm: {}
+      defaultForm: {},
     }
   },
   created() {
@@ -92,7 +95,7 @@ export default {
   methods: {
     loadData() {
       let getUrl = '/bjzc/bjType/list'
-      getAction(getUrl).then(res => {
+      getAction(getUrl).then((res) => {
         if (res.success && res.result) {
           console.log('res', res)
           this.formData = res.result
@@ -129,7 +132,7 @@ export default {
       console.log('formData', this.formData)
       const data = [...this.formData]
       console.log('data------', data)
-      postAction('/bjzc/bjType/editList', data).then(res => {
+      postAction('/bjzc/bjType/editList', data).then((res) => {
         if (res.success) {
           this.$message.success('保存成功')
           this.loadData()
@@ -138,8 +141,8 @@ export default {
         }
       })
     },
-    handleSubmit() {}
-  }
+    handleSubmit() {},
+  },
 }
 </script>
 

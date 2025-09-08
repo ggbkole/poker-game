@@ -58,13 +58,11 @@
                 </a-col>
                 <a-col :span="12">
                   <a-form-model-item label="机床" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="jc">
-                    <j-dict-select-tag
-                      disabled
-                      type="list"
-                      v-model="model.jc"
-                      dictCode="zt_jccb,xh,id"
-                      placeholder="请选择机床"
-                    />
+                    <a-select disabled v-model="model.jc" placeholder="请选择机床">
+                      <a-select-option :value="item.id" v-for="item in selectList" :key="item.id">
+                        {{ item.xh }}
+                      </a-select-option>
+                    </a-select>
                   </a-form-model-item>
                 </a-col>
                 <a-col :span="12">
@@ -111,8 +109,8 @@
                   </a-form-model-item>
                 </a-col> -->
                 <a-col :span="12">
-                  <a-form-model-item label="表面积(dm3)" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="bmj">
-                    <a-input-number disabled v-model="model.bmj" placeholder="请输入表面积(dm3)" style="width: 100%" />
+                  <a-form-model-item label="表面积(dm³)" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="bmj">
+                    <a-input-number disabled v-model="model.bmj" placeholder="请输入表面积(dm³)" style="width: 100%" />
                   </a-form-model-item>
                 </a-col>
                 <a-col :span="12">
@@ -123,6 +121,7 @@
                 <a-col :span="12">
                   <a-form-model-item label="加工时长(分钟)" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="jgTime">
                     <a-input-number
+                      disabled
                       :value="jgTimeInMinutes"
                       @change="onJgTimeChange"
                       placeholder="请输入加工时长(分钟)"
@@ -135,9 +134,8 @@
               </a-row>
             </a-form-model>
             <div class="flex-center">
-              <a-button type="primary" @click="submitForm(true)" style="margin-bottom: 6px;" disabled>
-                计算价格</a-button
-              >
+              <a-button disabled type="primary" @click="computeBj()" style="margin-bottom: 6px"> 计算价格</a-button>
+              <!-- <a-button type="primary" @click="submitForm(true)" style="margin-bottom: 6px;"> 计算价格并保存</a-button> -->
             </div>
           </div>
 
@@ -164,7 +162,7 @@
                 </div>
               </div> -->
               <div>
-                <a-table :columns="columns" :data-source="model.fymxList" :pagination="false">
+                <a-table :columns="columns" :data-source="model.fymxList" :pagination="false" rowKey="number">
                   <span slot="name" slot-scope="text">{{ text }}</span>
                 </a-table>
               </div>
@@ -213,30 +211,75 @@
               </div> -->
             </div>
 
-            <div class="order">
-              <!-- <div class="cost-row total-row">
-                <div class="cost-item" style="width: 100%">
-                  <span class="cost-label">单价(元)</span>
-                  <span class="cost-value highlight">{{ this.model.dj }}</span>
-                </div>
-              </div>
-
-              <div class="cost-row">
-                <div class="cost-item" style="width: 100%"></div>
-              </div> -->
+            <!-- <div class="order">
               <div>
                 <span class="cost-label">单价(元)</span>
                 <span class="cost-value highlight">{{ this.model.dj }}</span>
               </div>
               <div>
                 <span class="cost-label">总价(元)</span>
-
                 <span class="cost-value highlight">{{ NumberToFixed(this.model.zfy) }}</span>
               </div>
-              <!-- <a-button type="primary"> 保存并上一件</a-button>
-              <a-button type="primary"> 保存并下一件</a-button> -->
-              <!-- <a-button type="primary" @click="submitForm()"> 保存并关闭</a-button> -->
-              <a-button type="" @click="close"> 关闭 </a-button>
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
+                <span class="cost-label">最终成交总价(元)</span>
+                <span v-if="!isEditingPrice" class="cost-value highlight editable-price" @click="startEditPrice">
+                  {{ model.zzJg ? NumberToFixed(this.model.zzJg) : NumberToFixed(this.model.zfy) }}
+                </span>
+                <div v-else style="display: flex; align-items: center; gap: 8px">
+                  <a-input-number
+                    v-model="model.zzJg"
+                    ref="priceInput"
+                    placeholder="请输入最终成交价"
+                    :min="0"
+                    :step="0.1"
+                    :precision="2"
+                    style="width: 120px"
+                  />
+                  <a-button disabled size="small" @click="cancelEditPrice">取消</a-button>
+                </div>
+                <a-button v-if="false" type="primary" size="small" @click="finishEditPrice">保存</a-button>
+              </div>
+            </div> -->
+
+            <div class="order" style="padding-top: 5px">
+              <div>
+                <div>
+                  <span class="cost-label">单价(元)</span>
+                  <span class="cost-value highlight">{{ this.model.dj }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
+                  <span class="cost-label">最终成交单价(元)</span>
+                  <span v-if="!isEditingPrice" class="cost-value highlight editable-price" @click="startEditPrice">
+                    {{ model.zzJg ? NumberToFixed(this.model.zzJg) : NumberToFixed(this.model.zfy) }}
+                  </span>
+                  <div v-else style="display: flex; align-items: center; gap: 8px">
+                    <a-input-number
+                      v-model="model.zzJg"
+                      @blur="editDone"
+                      ref="priceInput"
+                      placeholder="最终成交价"
+                      :min="0"
+                      :step="0.1"
+                      :precision="2"
+                      style="width: 120px"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div>
+                  <span class="cost-label">总价(元)</span>
+                  <span class="cost-value highlight">{{ NumberToFixed(this.model.zfy) }}</span>
+                </div>
+                <div>
+                  <span class="cost-label">最终成交总价(元)</span>
+
+                  <span class="cost-value highlight">{{ NumberToFixed(model.zzJg * model.num) }}</span>
+                </div>
+              </div>
+              <!-- <div style="display: flex; justify-content:flex-end;flex-direction:row;">
+                <a-button style="width:88px;height:32px;" type="primary" @click="finishEditPrice">保存</a-button>
+              </div> -->
             </div>
           </div>
         </div>
@@ -247,15 +290,16 @@
 <script>
 const formItemLayout = {
   labelCol: { span: 5 },
-  wrapperCol: { span: 8 }
+  wrapperCol: { span: 8 },
 }
 const formTailLayout = {
   labelCol: { span: 5 },
-  wrapperCol: { span: 8, offset: 4 }
+  wrapperCol: { span: 8, offset: 4 },
 }
 import { f, ModelStl } from 'vue-3d-model'
 import AllPreview from '../../components/common/AllPreview.vue'
 import { httpAction, getAction } from '@/api/manage'
+import { toFixed } from '@/utils/util'
 
 export default {
   name: 'PreviewFile',
@@ -263,15 +307,15 @@ export default {
   props: {
     visible: {
       type: Boolean,
-      default: false
+      default: false,
     },
     urlArr: {
       type: Array,
       default() {
         return []
       },
-      required: false
-    }
+      required: false,
+    },
   },
   data() {
     return {
@@ -280,17 +324,20 @@ export default {
       url: '',
       model: {
         bmList: [{}],
-        rclList: [{}]
+        rclList: [{}],
+        fymxList: [],
+        zzJg: '',
       },
       value: '',
       swapShow: true,
+      isEditingPrice: false,
       labelCol: {
         xs: { span: 24 },
-        sm: { span: 9 }
+        sm: { span: 9 },
       },
       wrapperCol: {
         xs: { span: 24 },
-        sm: { span: 14 }
+        sm: { span: 14 },
       },
       columns: [
         {
@@ -299,28 +346,28 @@ export default {
           align: 'center',
           slots: { title: 'customTitle' },
           scopedSlots: { customRender: 'name' },
-          width: 120
+          width: 120,
         },
         {
           title: '费用',
           align: 'center',
-          dataIndex: 'fy'
+          dataIndex: 'fy',
         },
         {
           title: '计算公式',
           align: 'center',
-          dataIndex: 'jsgsInfo'
+          dataIndex: 'jsgsInfo',
         },
         {
           title: '计算过程',
           align: 'center',
-          dataIndex: 'jsgs'
+          dataIndex: 'jsgs',
         },
         {
           title: '备注',
           align: 'center',
-          dataIndex: 'bz'
-        }
+          dataIndex: 'bz',
+        },
       ],
       validatorRules: {
         czlx: [{ type: 'date', required: true, message: '请输入数量', trigger: 'change' }],
@@ -329,14 +376,17 @@ export default {
         jc: [{ required: true, message: '请选择机床', trigger: 'change' }],
         jd: [{ required: true, message: '请选择精度', trigger: 'change' }],
         bmccd: [{ required: true, message: '请选择表面粗糙度', trigger: 'change' }],
-        num: [{ required: true, message: '请输入数量', trigger: 'blur' }]
+        num: [{ required: true, message: '请输入数量', trigger: 'blur' }],
       },
       url: {
         add: '/ZtKhBj/ztLjbj/add',
         count: '/ZtKhBj/ztLjbj/updateBj',
+        compute: '/ZtKhBj/ztLjbj/computeBj',
         edit: '/ZtKhBj/ztLjbj/edit',
-        queryById: '/ZtKhBj/ztLjbj/queryById'
-      }
+        queryById: '/ZtKhBj/ztLjbj/queryById',
+        updateFinalPrice: '/ZtKhBj/ztLjbj/updateFinalPrice',
+      },
+      selectList: [],
       // formItemLayout,
       // formTailLayout,
       // form: this.$form.createForm(this, { name: 'dynamic_rule' })
@@ -345,8 +395,9 @@ export default {
   computed: {
     // 将秒转换为分钟显示
     jgTimeInMinutes() {
-      return this.model.jgTime ? (this.model.jgTime / 60).toFixed(2) : 0
-    }
+      console.log('this.model.jgTime', this.model.jgTime)
+      return this.model.jgTime ? (Number(this.model.jgTime) / 60).toFixed(2) : 0
+    },
   },
   methods: {
     // 处理加工时长分钟输入变化，转换为秒存储
@@ -357,9 +408,17 @@ export default {
         this.model.jgTime = 0
       }
     },
+    changeEditPrice(val) {
+      if (val !== null && val !== undefined) {
+        this.model.zzJg = val
+      } else {
+        this.model.zzJg = this.model.zfy
+      }
+    },
     NumberToFixed(value) {
+      console.log('value', value)
       if (isFinite(value)) {
-        return value.toFixed(2)
+        return Number(value).toFixed(2)
       } else {
         return 0
       }
@@ -368,15 +427,77 @@ export default {
       this.model = { ...item }
       this.model.dj = this.NumberToFixed(this.model.zfy / this.model.num)
       console.log('this.model', this.model)
+      this.getDictCode()
+    },
+    getDictCode() {
+      if (this.model.mpcc && this.model.cl) {
+        const params = { mpcc: this.model.mpcc, clId: this.model.cl }
+        getAction('/ZtJccb/ztJccb/matchJcList', params)
+          .then((res) => {
+            console.log('selectList', res)
+            if (res.code === 200) {
+              this.selectList = res.result
+              if (this.selectList.length > 0) {
+                this.model.jc = this.selectList[0].id
+              } else {
+                this.model.jc = ''
+              }
+            } else {
+              this.model.jc = ''
+              this.selectList = []
+            }
+            this.$nextTick(() => {
+              this.$refs.form.validateField('jc')
+            })
+          })
+          .catch((err) => {
+            console.log('err', err)
+            this.model.jc = ''
+            this.selectList = []
+          })
+      }
     },
     changeTu() {
       this.$emit('changeTu')
+    },
+    computeBj() {
+      const that = this
+      // 触发表单验证
+      this.$refs.form.validate((valid) => {
+        if (valid) {
+          that.confirmLoading = true
+          let httpurl = ''
+          let method = ''
+          httpurl += this.url.compute
+          method = 'post'
+          httpAction(httpurl, this.model, method)
+            .then((res) => {
+              if (res.success) {
+                that.$message.success(res.message)
+                console.log('res', res)
+                this.model = res.result
+                this.model.fymxList = this.model.fymxList.map((item) => {
+                  return {
+                    ...item,
+                    fy: toFixed(item.fy),
+                  }
+                })
+                this.model.dj = this.NumberToFixed(this.model.zfy / this.model.num)
+              } else {
+                that.$message.warning(res.message)
+              }
+            })
+            .finally(() => {
+              that.confirmLoading = false
+            })
+        }
+      })
     },
     submitForm(flag) {
       console.log('flag', flag)
       const that = this
       // 触发表单验证
-      this.$refs.form.validate(valid => {
+      this.$refs.form.validate((valid) => {
         if (valid) {
           that.confirmLoading = true
           let httpurl = ''
@@ -388,8 +509,11 @@ export default {
             httpurl += this.url.edit
             method = 'put'
           }
+          if (!this.model.zzJg) {
+            this.model.zzJg = this.NumberToFixed(this.model.zfy)
+          }
           httpAction(httpurl, this.model, method)
-            .then(res => {
+            .then((res) => {
               if (res.success) {
                 that.$message.success(res.message)
                 console.log('res', res)
@@ -398,6 +522,12 @@ export default {
                   this.model = {}
                 } else {
                   this.model = res.result
+                  this.model.fymxList = this.model.fymxList.map((item) => {
+                    return {
+                      ...item,
+                      fy: toFixed(item.fy),
+                    }
+                  })
                   this.model.dj = this.NumberToFixed(this.model.zfy / this.model.num)
                 }
               } else {
@@ -427,6 +557,54 @@ export default {
       // 1. 当前是最后一个元素
       // 2. 总条目数小于3
       return index === this.model[fildName].length - 1 && this.model[fildName].length < 3
+    },
+    // 开始编辑价格
+    startEditPrice() {
+      return
+      this.isEditingPrice = true
+      this.$nextTick(() => {
+        if (this.$refs.priceInput) {
+          this.$refs.priceInput.focus()
+        }
+      })
+    },
+    // 完成编辑价格
+    finishEditPrice() {
+      this.isEditingPrice = false
+      // 调用接口保存数据
+      this.submitForm(true)
+    },
+    // 取消编辑价格
+    cancelEditPrice() {
+      this.isEditingPrice = false
+    },
+    // 保存最终成交价格
+    saveFinalPrice() {
+      const that = this
+      that.confirmLoading = true
+
+      // 构建提交数据
+      const submitData = {
+        id: this.model.id,
+        zzJg: this.model.zzJg,
+      }
+
+      httpAction(this.url.updateFinalPrice, submitData, 'put')
+        .then((res) => {
+          if (res.success) {
+            that.$message.success('最终成交价格保存成功')
+            console.log('价格保存成功:', res)
+          } else {
+            that.$message.warning(res.message || '保存失败')
+          }
+        })
+        .catch((error) => {
+          console.error('保存价格失败:', error)
+          that.$message.error('保存失败，请重试')
+        })
+        .finally(() => {
+          that.confirmLoading = false
+        })
     },
     // submitForm() {
     //   const that = this
@@ -460,13 +638,13 @@ export default {
     //   })
     // },
     check() {
-      this.form.validateFields(err => {
+      this.form.validateFields((err) => {
         if (!err) {
           console.info('success')
         }
       })
-    }
-  }
+    },
+  },
 }
 </script>
 <style scoped>
@@ -499,9 +677,19 @@ export default {
   justify-content: space-around;
   align-items: center;
   gap: 10px;
-  height: 38px;
-  /* padding-bottom: 10px; */
-  background: #f8f9fa;
+  /* height: 38px; */
+  /* height: 60px; */
+  height: 8vh;
+  /* background: #f8f9fa; */
+}
+.order:nth-child(2) {
+  padding-bottom: 5px;
+}
+.order > div > div {
+  min-width: 256px;
+  display: flex;
+  justify-content: space-between;
+  /* flex-direction: column; */
 }
 .form {
   height: 84vh;
@@ -552,7 +740,9 @@ export default {
   border-radius: 8px;
   padding: 15px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-  height: 53.5vh;
+  /* height: 53.5vh; */
+  /* height: 56.5vh; */
+  height: 51.5vh;
   overflow: auto;
 }
 
@@ -594,6 +784,17 @@ export default {
 .highlight {
   color: #e74c3c;
   font-weight: bold;
+}
+
+.editable-price {
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background-color 0.3s;
+}
+
+.editable-price:hover {
+  background-color: #f5f5f5;
 }
 /* e */
 

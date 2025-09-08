@@ -1,0 +1,87 @@
+package org.jeecg.modules.order.entity;
+
+import java.io.Serializable;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Data;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.jeecgframework.poi.excel.annotation.Excel;
+import java.util.Date;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import java.io.UnsupportedEncodingException;
+import java.util.List;
+
+/**
+ * @Description: 订单物品子表
+ * @Author: jeecg-boot
+ * @Date:   2025-08-19
+ * @Version: V1.0
+ */
+@ApiModel(value="zt_order_goods对象", description="订单物品子表")
+@Data
+@TableName("zt_order_goods")
+public class ZtOrderGoods implements Serializable {
+    private static final long serialVersionUID = 1L;
+
+	/**id*/
+	@TableId(type = IdType.ASSIGN_ID)
+    @ApiModelProperty(value = "id")
+    private java.lang.String id;
+	/**创建人*/
+    @ApiModelProperty(value = "创建人")
+    private java.lang.String createBy;
+	/**创建日期*/
+	@JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd HH:mm:ss")
+    @DateTimeFormat(pattern="yyyy-MM-dd HH:mm:ss")
+    @ApiModelProperty(value = "创建日期")
+    private java.util.Date createTime;
+	/**更新人*/
+    @ApiModelProperty(value = "更新人")
+    private java.lang.String updateBy;
+	/**更新日期*/
+	@JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd HH:mm:ss")
+    @DateTimeFormat(pattern="yyyy-MM-dd HH:mm:ss")
+    @ApiModelProperty(value = "更新日期")
+    private java.util.Date updateTime;
+	/**所属部门*/
+    @ApiModelProperty(value = "所属部门")
+    private java.lang.String sysOrgCode;
+	/**订单id*/
+    @ApiModelProperty(value = "订单id")
+    private java.lang.String orderId;
+	/**零件id*/
+	@Excel(name = "零件id", width = 15)
+    @ApiModelProperty(value = "零件id")
+    private java.lang.String goodsId;
+	/**零件单价*/
+	@Excel(name = "零件单价", width = 15)
+    @ApiModelProperty(value = "零件单价")
+    private java.lang.Double dj;
+	/**数量*/
+	@Excel(name = "数量", width = 15)
+    @ApiModelProperty(value = "数量")
+    private java.lang.Integer num;
+	/**备注*/
+	@Excel(name = "备注", width = 15)
+    @ApiModelProperty(value = "备注")
+    private java.lang.String bz;
+
+
+    /**
+     * 零件信息
+     */
+    @TableField(exist = false)
+    private Object ljbj;
+
+
+    /**
+     * 交付信息
+     */
+    @TableField(exist = false)
+    private List<ZtGoodsJf> ztGoodsJfList;
+}

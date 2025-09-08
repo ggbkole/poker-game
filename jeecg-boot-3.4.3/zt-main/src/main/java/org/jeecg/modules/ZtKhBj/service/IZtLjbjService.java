@@ -1,12 +1,17 @@
 package org.jeecg.modules.ZtKhBj.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.jeecg.modules.ZtKhBj.Enums.BJStateEnum;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.jeecg.modules.ZtKhBj.util.ProcessData;
+import org.jeecg.modules.config.TaskData;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiConsumer;
 
 /**
@@ -16,6 +21,15 @@ import java.util.function.BiConsumer;
  * @Version: V1.0
  */
 public interface IZtLjbjService extends IService<ZtLjbj> {
+
+    /**
+     * 存在订单状态的列表
+     * @param queryWrapper
+     * @return
+     */
+    public IPage<ZtLjbj>  getLjbjHasOrderList(IPage<ZtLjbj> page, QueryWrapper<ZtLjbj> queryWrapper);
+
+    public List<ZtLjbj>  getLjbjHasOrderList(QueryWrapper<ZtLjbj> queryWrapper);
 
     /**
      * 根据主表id 删除数据
@@ -43,6 +57,10 @@ public interface IZtLjbjService extends IService<ZtLjbj> {
      */
     void sbZipData(File file, String id);
 
+    void sbZipData(TaskData taskData);
+
+    ZtLjbj getSbZipData(File file, String id);
+
 
     /**
      * 异步识别数据
@@ -51,8 +69,7 @@ public interface IZtLjbjService extends IService<ZtLjbj> {
      * @param startHandler
      * @param resultHandler
      */
-    public  void sbZipDataAsync(File file, String id,Runnable startHandler,BiConsumer<Boolean, String> resultHandler);
-
+    public  void sbZipDataAsyncExecutor(File file, String id,Runnable startHandler,BiConsumer<Boolean, String> resultHandler);
 
     /**
      * 异步识别数据
@@ -61,7 +78,7 @@ public interface IZtLjbjService extends IService<ZtLjbj> {
      * @param startHandler
      * @param resultHandler
      */
-    public void sbZipDataAsync(String filePath, String id,Runnable startHandler,BiConsumer<Boolean, String> resultHandler);
+    public void sbZipDataAsyncExecutor(String filePath, String id,Runnable startHandler,BiConsumer<Boolean, String> resultHandler);
 
 
     /**
@@ -101,4 +118,39 @@ public interface IZtLjbjService extends IService<ZtLjbj> {
      * @return
      */
     ZtLjbj getInfoById(String id);
+
+
+    ZtLjbj getInfoBySzhAndLjName(String szh, String ljName);
+
+    void setInfo(ZtLjbj item);
+
+    ZtLjbj computeBj(ZtLjbj ztLjbj);
+
+    void addSbZipData(TaskData taskData);
+
+    /**
+     * 获取正在解析的ai压缩包列表
+     * @param id
+     * @return
+     */
+    List<TaskData> getAiZipUploadList(String id);
+
+    /**
+     * 获取识别的进度列表
+     */
+    Map<String, ProcessData<TaskData>> getMapProgressList();
+
+    /**
+     * 停止识别的列表
+     * @param id
+     * @param msgId
+     */
+    void stopAiZipUpload(String id, String msgId);
+
+
+    /**
+     * 重新识别数据
+     * @param id
+     */
+    Boolean recognize(String id);
 }

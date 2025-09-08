@@ -33,4 +33,6 @@ public interface IZtBmclService extends IService<ZtBmcl> , CbMatchInterface {
      * @param id
      */
     void myRemoveById(String id);
+
+    List<ZtBmcl> xsdQuery(String name);
 }

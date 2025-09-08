@@ -2,24 +2,28 @@ package org.jeecg.modules.ZtKhBj.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
-import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.exception.JeecgBootException;
-import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.modules.GisSystem.util.ShpFileUtil;
 import org.jeecg.modules.ZtKhBj.Enums.BJStateEnum;
 import org.jeecg.modules.ZtKhBj.Enums.FyTypeEnum;
 import org.jeecg.modules.ZtKhBj.entity.ZtFymx;
 import org.jeecg.modules.ZtKhBj.entity.ZtKhBj;
+import org.jeecg.modules.ZtKhBj.entity.ZtLjJgcc;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import org.jeecg.modules.ZtKhBj.mapper.ZtLjbjMapper;
 import org.jeecg.modules.ZtKhBj.service.IZtFymxService;
 import org.jeecg.modules.ZtKhBj.service.IZtKhBjService;
+import org.jeecg.modules.ZtKhBj.service.IZtLjJgccService;
 import org.jeecg.modules.ZtKhBj.service.IZtLjbjService;
+import org.jeecg.modules.ZtKhBj.util.FileProcessUtil;
+import org.jeecg.modules.ZtKhBj.util.ProcessData;
 import org.jeecg.modules.ZtKhBj.vo.BjAllDataVo;
+import org.jeecg.modules.ZtKhBj.vo.MsgJson;
 import org.jeecg.modules.bjConfig.ZtKhxx.entity.ZtKhxx;
 import org.jeecg.modules.bjConfig.ZtKhxx.service.IZtKhxxService;
 import org.jeecg.modules.bjConfig.bjzcfy.entity.BjftType;
@@ -29,17 +33,21 @@ import org.jeecg.modules.bjConfig.rgcb.vo.Qtcb;
 import org.jeecg.modules.bjConfig.rgcb.vo.Rgcb;
 import org.jeecg.modules.bjConfig.util.CbMatchInterface;
 import org.jeecg.modules.bjConfig.util.CbMatchUtil;
+import org.jeecg.modules.config.Enums.TaskEnum;
+import org.jeecg.modules.config.TaskData;
 import org.jeecg.modules.enums.SocketLinkTypeEnum;
 import org.jeecg.modules.message.websocket.WebSocketSendUtil;
+import org.jeecg.modules.order.mapper.ErpSzhInfoMapper;
+import org.jeecg.modules.order.vo.ErpSzhInfo;
 import org.jeecg.modules.util.StrCommonUtil;
 import org.jeecg.modules.util.TableBeanUtil;
 import org.jeecg.modules.vlChat.annotation.BjNotBlank;
 import org.jeecg.modules.vlChat.util.BjZipUtil;
 import org.jeecg.modules.vlChat.util.ChatVoFactoryUtil;
+import org.jeecg.modules.vlChat.vo.JcVo;
 import org.jeecg.modules.vlChat.vo.StpData;
 import org.jeecg.modules.vlChat.vo.TuZhi;
 import org.jeecg.modules.vlChat.vo.TuzhiData;
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
@@ -71,6 +79,21 @@ import java.util.stream.Collectors;
 @Slf4j
 public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> implements IZtLjbjService {
 
+    /**
+     * 人工成本配置
+     */
+    @Autowired
+    private Rgcb rgcbConfig;
+
+    @Autowired
+    private Qtcb qtcbConfig;
+
+    @Autowired
+    private Mpyl mpylConfig;
+
+    @Value("${jeecg.path.upload}")
+    private String upLoadPath;
+
     @Autowired
     @Lazy
     private IZtKhBjService ztKhBjService;
@@ -94,28 +117,92 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     @Autowired
     private BjftTypeServiceImpl bjftTypeService;
 
+    @Autowired
+    private WebSocketSendUtil webSocketSendUtil;
+
+    @Autowired
+    private IZtLjJgccService ztLjJgccService;
+
 
     /**
-     * 人工成本配置
+     * 订单的零件
      */
     @Autowired
-    private Rgcb rgcbConfig;
+    private ZtLjbjMapper ztLjbjMapper;
 
+    /**
+     * 数据源是erp系统
+     */
     @Autowired
-    private Qtcb qtcbConfig;
+    private ErpSzhInfoMapper erpSzhInfoMapper;
 
-    @Autowired
-    private Mpyl mpylConfig;
+    /**
+     * 执行
+     */
+    Consumer<TaskData> taskProcessor =taskData ->{
+        String userId = taskData.getUserId();
+        String msgId = taskData.getMsgId();
+        String type = "aiZipUpload";
+        List<String> userIds = Collections.singletonList(userId);
+        Long time = 30L;
+        try {
+            MsgJson websocket = new MsgJson();
+            websocket.setSuccess(true);
+            websocket.setMsg("开始识别");
+            websocket.setState(TaskEnum.SBZ.getValue());
+            taskData.setStatus(TaskEnum.SBZ.getValue());
+            websocket.setMsgId(msgId);
+            String jsonString = JSONObject.toJSONString(websocket);
+            webSocketSendUtil.relayMessageSend(jsonString,type , SocketLinkTypeEnum.HT,userIds ,time);
+            this.sbZipData(taskData);
+            MsgJson websocket2 = new MsgJson();
+            websocket2.setSuccess(true);
+            taskData.setSuccess(true);
+            websocket2.setMsg("识别成功");
+            websocket2.setState(TaskEnum.SBWC.getValue());
+            websocket2.setMsgId(msgId);
+            String jsonString2 = JSONObject.toJSONString(websocket2);
+            webSocketSendUtil.relayMessageSend(jsonString2, type, SocketLinkTypeEnum.HT, userIds,time);
+        }catch (Exception e){
+            e.printStackTrace();
+            log.error(e.getMessage());
+            taskData.setSuccess(false);
+            MsgJson websocket = new MsgJson();
+            websocket.setSuccess(false);
+            websocket.setMsg("识别错误");
+            websocket.setState(TaskEnum.SBWC.getValue());
+            websocket.setMsgId(msgId);
+            String jsonString = JSONObject.toJSONString(websocket);
+            webSocketSendUtil.relayMessageSend(jsonString, type, SocketLinkTypeEnum.HT, userIds,time);
+        }
+        taskData.setStatus(TaskEnum.SBWC.getValue());
+    };
 
-    @Value("${jeecg.path.upload}")
-    private String upLoadPath;
+    FileProcessUtil<TaskData> fileProcessUtil = new FileProcessUtil<>(taskProcessor);
+
+
+
 
     /**
      * 执行线程池
      */
-    private final ExecutorService executor  = Executors.newFixedThreadPool(4);
+    private final ExecutorService executor  = Executors.newFixedThreadPool(2);
 
 
+    /**
+     * 获取包含订单状态的列表
+     * @param queryWrapper
+     * @return
+     */
+    @Override
+    public IPage<ZtLjbj> getLjbjHasOrderList(IPage<ZtLjbj> page, QueryWrapper<ZtLjbj> queryWrapper) {
+        return ztLjbjMapper.getHasOrderPageList(page,queryWrapper);
+    }
+
+    @Override
+    public List<ZtLjbj>getLjbjHasOrderList(QueryWrapper<ZtLjbj> queryWrapper) {
+        return ztLjbjMapper.getHasOrderList(queryWrapper);
+    }
 
     @Override
     public void removeByMainId(String id) {
@@ -163,24 +250,104 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
      */
     @Override
     public void sbZipData(File zipFile, String id) {
+        ZtLjbj ljbj = this.getSbZipData(zipFile, id);
+        this.save(ljbj);
+        // 判断是否 可以进行自动报价
+        Boolean flag = hasWs(ljbj);
+        if (flag){
+            updateBjById(ljbj.getId(),BJStateEnum.WBJ);
+        }else {
+            // 开始报价
+            updateBjById(ljbj.getId(),BJStateEnum.ZDBJWC);
+        }
+    }
+
+    @Override
+    public void sbZipData(TaskData taskData) {
+        String id = taskData.getId();
+        File zipFile = new File(taskData.getAbsolutePath());
+        ZtLjbj ljbj = this.getSbZipData(zipFile, id);
+        if (taskData.getStop() != null &&  taskData.getStop()){
+            return;
+        }
+        // 保存材料表 和  零件加工时长 列表 A面和B面 等等
+        this.mySave(ljbj);
+        // 判断是否 可以进行自动报价
+        Boolean flag = hasWs(ljbj);
+        if (flag){
+            updateBjById(ljbj.getId(),BJStateEnum.WBJ);
+        }else {
+            // 开始报价
+            updateBjById(ljbj.getId(),BJStateEnum.ZDBJWC);
+        }
+    }
+
+    /**
+     * 增加数据并且增加 A面 B面
+     * @param ljbj
+     */
+    private void mySave(ZtLjbj ljbj) {
+        this.save(ljbj);
+        String id = ljbj.getId();
+        List<ZtLjJgcc> ljJgccList = ljbj.getLjJgccList();
+        for (ZtLjJgcc jgcc : ljJgccList) {
+            jgcc.setMainId(id);
+        }
+        ztLjJgccService.saveBatch(ljJgccList);
+    }
+
+    /**
+     * 更新数据同时更新 A面 B 面的数据
+     * @param item
+     */
+    private void myUpdateById(ZtLjbj item) {
+        this.updateById(item);
+        String id = item.getId();
+        //删除原本的数据
+        ztLjJgccService.removeByMainId(id);
+        List<ZtLjJgcc> ljJgccList = item.getLjJgccList();
+        for (ZtLjJgcc jgcc : ljJgccList) {
+            jgcc.setMainId(id);
+        }
+        // 增加新数据
+        ztLjJgccService.saveBatch(ljJgccList);
+    }
+
+
+
+
+
+
+    @Override
+    public ZtLjbj getSbZipData(File zipFile, String id) {
         ZtKhBj byId = ztKhBjService.getById(id);
         if (byId==null){
             throw new JeecgBootException("错误不存在该id");
         }
         // 解压获取数据
         String uid= IdWorker.getIdStr();
-        TuzhiData tuzhiData = bjZipUtil.getTuzhiDataByZip(zipFile, uid);
+        TuzhiData tuzhiData = bjZipUtil.getTuzhiDataByZip(zipFile, id+File.separator+uid);
         // 添加数据
         ZtLjbj ljbj = new ZtLjbj();
-        ljbj.setName(tuzhiData.getFileName());
         ljbj.setId(uid);
         ljbj.setMainId(id);
+        ljbj.setName(tuzhiData.getFileName());
+        setLjBjData(ljbj,tuzhiData);
+        return ljbj;
+    }
+
+    /**
+     * 设置 ljbj 的信息
+     * @param ljbj
+     * @param tuzhiData
+     */
+    private void setLjBjData(ZtLjbj ljbj, TuzhiData tuzhiData) {
         StpData stpData = tuzhiData.getStpData();
         TuZhi tuZhi = tuzhiData.getTuZhi();
         // 实际的体积
         ljbj.setSjtj(stpData.getSjTj());
         ljbj.setBmj(stpData.getSjBmj());
-        ljbj.setJgTime(stpData.getTime());
+        ljbj.setJgTime(stpData.getTime() > 0 ? stpData.getTime() : 0);
         List<Double> mpcc = stpData.getMpcc();
         // 使用 BigDecimal 进行精确四舍五入
         // 设置毛坯尺寸
@@ -205,6 +372,12 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         ljbj.setFiles(file3dPaths);
         ljbj.setTuzFile(file2dPaths);
 
+        // 设置零件名称 和试制号
+        ljbj.setTitle(tuZhi.getTitle());
+
+        // 检查试制号是否存在，如果不存在则 错误
+        ljbj.setSzh(tuZhi.getIdCode());
+
         // 匹配识别到的数据 并填加数据
         List<CbMatchInterface> cbMatchList = cbMatchUtil.getSortedByCustomPriority();
         for (CbMatchInterface cbMatchItem : cbMatchList) {
@@ -216,17 +389,37 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         ljbj.setState(BJStateEnum.WBJ.getValue());
         String tuzhiJson = JSONObject.toJSONString(tuzhiData);
         ljbj.setSbJson(tuzhiJson);
-        this.save(ljbj);
-        // 判断是否 可以进行自动报价
-        Boolean flag = hasWs(ljbj);
-        if (!flag){
-            // 开始报价
-            updateBjById(uid,BJStateEnum.ZDBJWC);
+        // 设置零件加工时长  IdWorker.getIdStr()
+        List<ZtLjJgcc> jgccList = new ArrayList<>();
+        Integer totalTime = ljbj.getJgTime();
+        List<JcVo> jc = stpData.getJc();
+        Double yuDoule = 1.0;
+        for (int i = 0; i < jc.size(); i++) {
+            JcVo jcVo = jc.get(i);
+            ZtLjJgcc jgcc = new ZtLjJgcc();
+            jgcc.setName(jcVo.getName());
+            jgcc.setJgTime(jcVo.getTime());
+            if (totalTime<0){
+                continue;
+            }
+            Double zd = 0.0;
+            if (i != jc.size()-1){
+                zd = Math.round( (jcVo.getTime() * 100.0 / totalTime) ) / 100.0;
+                jgcc.setScZb(zd);
+                yuDoule = yuDoule - zd;
+            }else {
+                jgcc.setScZb(yuDoule);
+            }
+
+            jgccList.add(jgcc);
         }
+        ljbj.setLjJgccList(jgccList);
     }
 
+
+
     @Override
-    public void sbZipDataAsync(File file, String id,Runnable startHandler,BiConsumer<Boolean, String> resultHandler) {
+    public void sbZipDataAsyncExecutor(File file, String id,Runnable startHandler,BiConsumer<Boolean, String> resultHandler) {
         // 异步执行
         CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
             startHandler.run();
@@ -236,6 +429,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         // 异常处理
         future.exceptionally(ex -> {
             resultHandler.accept(false,ex.getMessage());
+            log.error(ex.getMessage(),ex);
             return null;
         });
         // 仅在成功时执行的操作
@@ -245,10 +439,11 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     }
 
     @Override
-    public void sbZipDataAsync(String filePath, String id,Runnable startHandler,BiConsumer<Boolean, String> resultHandler) {
+    public void sbZipDataAsyncExecutor(String filePath, String id,Runnable startHandler,BiConsumer<Boolean, String> resultHandler) {
         File file = new File(filePath);
-        this.sbZipDataAsync(file,id,startHandler,resultHandler);
+        this.sbZipDataAsyncExecutor(file,id,startHandler,resultHandler);
     }
+
 
     /**
      * 判断是否需要 待完善
@@ -256,6 +451,10 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
      * @return
      */
     private Boolean hasWs(ZtLjbj ljbj) {
+        // 如果加工时间小于0 那不能报价的
+        if (ljbj.getJgTime()<=0){
+            return true;
+        }
         // 获取实体类的所有的表字段
         Field[] allFields = TableBeanUtil.getAllFields(ljbj.getClass());
         for (Field  item : allFields) {
@@ -300,15 +499,69 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         if (ljItem==null){
             throw new JeecgBootException("错误！，该数据不存在。");
         }
+        // 计算报价列表
+        ZtLjbj ztLjbj = computeBj(ljItem);
+        List<ZtFymx> openFymxList = ztLjbj.getFymxList();
+        if (!BJStateEnum.RGSHWC.equals(type)){
+            // 默认先把总费用 给最终成交价
+            Double dj  = 0.0;
+            try {
+                dj = ztLjbj.getZfy()/ztLjbj.getNum();
+            }catch (Exception e){
+                e.printStackTrace();
+            }
+            ljItem.setZzJg(dj);
+        }
+        // 获取并添加 费用明细
+        ljItem.setState(type.getValue());
+        // 如果存在历史报价明细，就将其删除
+        ztFymxService.removeByMainId(id);
+        ztFymxService.saveBatch(openFymxList);
+        // 根据零件主表获取数据
+        List<ZtLjJgcc> jgccList = ztLjJgccService.getListByMainid(ztLjbj.getId());
+        // 获取
+        Double jjfMoney = 0.0;
+        for (ZtFymx ztFymx : openFymxList) {
+             if (FyTypeEnum.JJF.getValue().equals(ztFymx.getType())){
+                 jjfMoney = ztFymx.getFy();
+                 break;
+             }
+        }
+        Double yuMoney = jjfMoney;
+        Integer yuJgTime = ljItem.getJgTime();
+        for (int i = 0; i < jgccList.size(); i++) {
+            ZtLjJgcc jgcc = jgccList.get(i);
+            Double scZb = jgcc.getScZb();
+            if (i < jgccList.size()-1){
+                Double fy = jjfMoney * scZb;
+                Double jgTimeDb = ljItem.getJgTime() * scZb;
+                jgcc.setMoney(fy);
+                int jgTime = jgTimeDb.intValue();
+                jgcc.setJgTime(jgTime);
+                yuMoney = yuMoney - fy;
+                yuJgTime = yuJgTime - jgTime;
+            }else {
+                jgcc.setMoney(yuMoney);
+                jgcc.setJgTime(yuJgTime);
+            }
+        }
+        ztLjJgccService.updateBatchById(jgccList);
+        this.updateById(ljItem);
+    }
+
+    /**
+     * 计算报价信息
+     * @param ljItem
+     * @return
+     */
+    @Override
+    public ZtLjbj computeBj(ZtLjbj ljItem) {
         // 是否需要完善
         Boolean aBoolean = hasWs(ljItem);
         if (aBoolean){
-            throw new JeecgBootException("错误！请完善报价参数，再计算报价。");
+            ljItem.setState(BJStateEnum.WBJ.getValue());
         }
-        // 如果存在历史报价明细，就将其删除
-        ztFymxService.removeByMainId(id);
         List<CbMatchInterface> cbMatchInterfaceList = cbMatchUtil.getSortedByCustomPriority();
-
         List<BjftType> list = bjftTypeService.getList();
         BjAllDataVo bjAllDataVo = new BjAllDataVo(list);
         // 获取配置的
@@ -319,9 +572,109 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         computeRgfBj(ljItem,bjAllDataVo);
         computeQtfBj(ljItem,bjAllDataVo);
         computeGllrBj(ljItem,bjAllDataVo);
-        ljItem.setState(type.getValue());
-        this.updateById(ljItem);
+        List<ZtFymx> openFymxList = bjAllDataVo.getOpenFymxList();
+        // 排序
+        openFymxList.sort(Comparator.comparingInt(ZtFymx::getPx));
+        ljItem.setFymxList(openFymxList);
+        Double sum = 0.0;
+        for (ZtFymx ztFymx : openFymxList) {
+            String name = FyTypeEnum.getTextByValue(ztFymx.getType());
+            ztFymx.setName(name);
+            sum += ztFymx.getFy();
+        }
+        // 计算总费用
+        ljItem.setZfy(sum);
+        return ljItem;
     }
+
+    @Override
+    public void addSbZipData(TaskData taskData) {
+        fileProcessUtil.add(taskData.getId(),taskData);
+    }
+
+    /**
+     * 获取正在上传的解析的列表
+     * @param id
+     * @return
+     */
+    @Override
+    public List<TaskData> getAiZipUploadList(String id) {
+        ProcessData<TaskData> idleProcessDataId = fileProcessUtil.getProcessLineId(id);
+        if (idleProcessDataId==null){
+            return new ArrayList<>();
+        }
+        return idleProcessDataId.getTaskData();
+    }
+
+    @Override
+    public Map<String, ProcessData<TaskData>> getMapProgressList() {
+        return fileProcessUtil.getMapList();
+    }
+
+    /**
+     * 零件报价附表-停止识别列表
+     * @param id
+     * @param msgId
+     */
+    @Override
+    public void stopAiZipUpload(String id, String msgId) {
+        // 停止一整个通道的任务
+        if (StringUtils.isBlank(msgId)){
+            fileProcessUtil.stopLine(id);
+            return;
+        }
+        fileProcessUtil.stop(id,msgId);
+    }
+
+    /**
+     * 重新识别
+     * @param id
+     */
+    @Override
+    public Boolean recognize(String id) {
+        log.info("数据id为{}，重新识别开始",id);
+        ZtLjbj item = this.getById(id);
+        if (item==null){
+            return false;
+        }
+        List<String> fileList = StrCommonUtil.split(item.getFiles());
+        List<String> tzList = StrCommonUtil.split(item.getTuzFile());
+        // 校验并提取文件路径
+        Optional<String> pngFileOpt = tzList.stream().filter(path -> path.toLowerCase().endsWith(".png")).findFirst();
+        Optional<String> pdfFileOpt = tzList.stream().filter(path -> path.toLowerCase().endsWith(".pdf")).findFirst();
+        Optional<String> stpFileOpt = fileList.stream().filter(path -> path.toLowerCase().endsWith(".stp") || path.toLowerCase().endsWith(".step") || path.toLowerCase().endsWith(".prt") ).findFirst() ;
+        // 验证必要文件是否存在
+        String imgFilePath = pngFileOpt.orElse(null);
+        String stpFilePath = stpFileOpt.orElse( null);
+        String pdfFilePath = pdfFileOpt.orElse( null);
+        if (imgFilePath==null || stpFilePath==null){
+            return false;
+        }
+        imgFilePath = bjZipUtil.getPath(imgFilePath);
+        stpFilePath = bjZipUtil.getPath(stpFilePath);
+        // 开始重新识别
+        TuzhiData tuzhiData = bjZipUtil.getImgData(imgFilePath);
+        StpData stpData = bjZipUtil.getStpData(stpFilePath);
+        tuzhiData.setFile3DPath(stpFilePath);
+        tuzhiData.setFile2DPath(pdfFilePath);
+        tuzhiData.setStpData(stpData);
+        // 设置信息
+        setLjBjData(item, tuzhiData);
+
+        this.myUpdateById(item);
+        // 判断是否 可以进行自动报价
+        Boolean flag = hasWs(item);
+        if (flag){
+            updateBjById(item.getId(),BJStateEnum.WBJ);
+        }else {
+            // 开始报价
+            updateBjById(item.getId(),BJStateEnum.ZDBJWC);
+        }
+        log.info("数据id为{}，重新识别结束",id);
+        return true;
+    }
+
+
 
     /**
      * @param id
@@ -333,6 +686,36 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         if (item==null){
             return null;
         }
+        this.setInfo(item);
+        return item;
+    }
+
+    /**
+     * 根据试制号，和零件名称查询 详细信息
+     * @param szh
+     * @param ljName
+     * @return
+     */
+    @Override
+    public ZtLjbj getInfoBySzhAndLjName(String szh, String ljName) {
+        QueryWrapper<ZtLjbj> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().eq(ZtLjbj::getSzh,szh).eq(ZtLjbj::getTitle,ljName);
+        List<ZtLjbj> list = this.list(queryWrapper);
+        if (list==null || list.isEmpty()){
+            return null;
+        }
+        ZtLjbj item = list.get(0);
+        this.setInfo(item);
+        return item;
+    }
+
+    /**
+     * 设置详细信息
+     * @param item
+     */
+    @Override
+    public void setInfo(ZtLjbj item) {
+        String id = item.getId();
         QueryWrapper<ZtFymx> queryWrapper = new QueryWrapper<>();
         queryWrapper.lambda().eq(ZtFymx::getMainId,id);
         List<ZtFymx> list = Optional.ofNullable(ztFymxService.list(queryWrapper)).orElse(new ArrayList<>());
@@ -343,9 +726,22 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
             sum += ztFymx.getFy();
         }
         // 计算总费用
-        item.setZfy(sum);
+        //item.setZfy(sum);
         item.setFymxList(list);
-        return item;
+
+        Double zzSum = 0.0;
+        try {
+            zzSum = item.getZzJg() * item.getNum();
+        }catch (Exception e){
+        }
+        sum = ChatVoFactoryUtil.roundHalfUpDecimals(sum,2);
+        zzSum = ChatVoFactoryUtil.roundHalfUpDecimals(zzSum,2);
+        item.setZfy(sum);
+        item.setZzZfy(zzSum);
+
+        // 获取A B 面的费用数据
+        List<ZtLjJgcc> jgccList = ztLjJgccService.getListByMainid(id);
+        item.setLjJgccList(jgccList);
     }
 
 
@@ -354,7 +750,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
      * @param ljItem
      * @param bjAllDataVo
      */
-    private void computeRgfBj(ZtLjbj ljItem,BjAllDataVo bjAllDataVo){
+    private ZtFymx computeRgfBj(ZtLjbj ljItem,BjAllDataVo bjAllDataVo){
         Integer px = bjAllDataVo.getIndex();
         bjAllDataVo.setIndex(px+1);
 
@@ -397,8 +793,9 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         ztFymx.setBz("");
         ztFymx.setMainId(ljItem.getId());
         ztFymx.setBz(bz);
-        ztFymxService.save(ztFymx);
+        //ztFymxService.save(ztFymx);
         bjAllDataVo.setFymx(FyTypeEnum.RGF,ztFymx);
+        return ztFymx;
     }
 
     /**
@@ -406,7 +803,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
      * @param ljItem
      * @param bjAllDataVo
      */
-    private void computeQtfBj(ZtLjbj ljItem,BjAllDataVo bjAllDataVo){
+    private ZtFymx computeQtfBj(ZtLjbj ljItem,BjAllDataVo bjAllDataVo){
         Integer px = bjAllDataVo.getIndex();
         bjAllDataVo.setIndex(px+1);
         // 其他费 =（材料费+热处理费+机加费+表处费+人工费）×税率
@@ -445,9 +842,10 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         ztFymx.setPx(px);
         ztFymx.setBz(bz);
         ztFymx.setMainId(ljItem.getId());
-        ztFymxService.save(ztFymx);
+        //ztFymxService.save(ztFymx);
         // 其他费用
         bjAllDataVo.setFymx(FyTypeEnum.QTF,ztFymx);
+        return ztFymx;
     }
 
     /**
@@ -455,7 +853,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
      * @param ljItem
      * @param bjAllDataVo
      */
-    private void computeGllrBj(ZtLjbj ljItem,BjAllDataVo bjAllDataVo){
+    private ZtFymx computeGllrBj(ZtLjbj ljItem,BjAllDataVo bjAllDataVo){
         Integer px = bjAllDataVo.getIndex();
         bjAllDataVo.setIndex(px+1);
 
@@ -501,9 +899,11 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         ztFymx.setPx(px);
         ztFymx.setBz(bz);
         ztFymx.setMainId(ljItem.getId());
-        ztFymxService.save(ztFymx);
+        //ztFymxService.save(ztFymx);
         // 其他费用
         bjAllDataVo.setFymx(FyTypeEnum.GLLRF,ztFymx);
+
+        return ztFymx;
     }
 
     /**
@@ -547,17 +947,20 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
 
     @Override
     public void myRemoveById(String id) {
+        // 删除关联表的费用信息
         ztFymxService.removeByMainId(id);
+        // 删除
+        ztLjJgccService.removeByMainId(id);
         this.removeById(id);
         // 文件夹路径
-        String dirPath = upLoadPath + File.separator+id;
-        File directory = new File(dirPath);
-        try {
-            // 使用 Apache Commons IO 删除目录（推荐）
-            FileUtils.deleteDirectory(directory);
-        } catch (IOException e) {
-            log.error("删除文件夹失败: " + dirPath, e);
-        }
+//        String dirPath = upLoadPath + File.separator+id;
+//        File directory = new File(dirPath);
+//        try {
+//            // 使用 Apache Commons IO 删除目录（推荐）
+//            FileUtils.deleteDirectory(directory);
+//        } catch (IOException e) {
+//            log.error("删除文件夹失败: " + dirPath, e);
+//        }
     }
 
     @Override
@@ -576,7 +979,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
      */
     @Override
     public void setFymxList(List<ZtLjbj> records) {
-        if (records==null || records.size()==0){
+        if (records==null || records.isEmpty()){
             return;
         }
         List<String> ljIds = records.stream().map(ZtLjbj::getId).collect(Collectors.toList());
@@ -596,9 +999,16 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
             }
 
             // 计算总费用
-            Double sum = ztFymxes.stream().mapToDouble(ZtFymx::getFy).sum();
-            sum = ChatVoFactoryUtil.roundHalfUpDecimals(sum,2);
-            record.setZfy(sum);
+            Double bjSum  = ztFymxes.stream().mapToDouble(ZtFymx::getFy).sum();
+            Double zzSum = 0.0;
+            try {
+                zzSum = record.getZzJg() * record.getNum();
+            }catch (Exception e){
+            }
+            bjSum = ChatVoFactoryUtil.roundHalfUpDecimals(bjSum,2);
+            zzSum = ChatVoFactoryUtil.roundHalfUpDecimals(zzSum,2);
+            record.setZfy(bjSum);
+            record.setZzZfy(zzSum);
         }
     }
 
@@ -615,4 +1025,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         this.setFymxList(list);
         return list;
     }
+
+
+
 }

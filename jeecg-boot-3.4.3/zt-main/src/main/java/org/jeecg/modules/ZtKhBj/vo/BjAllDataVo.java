@@ -5,9 +5,7 @@ import org.jeecg.modules.ZtKhBj.Enums.FyTypeEnum;
 import org.jeecg.modules.ZtKhBj.entity.ZtFymx;
 import org.jeecg.modules.bjConfig.bjzcfy.entity.BjftType;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -94,6 +92,22 @@ public class BjAllDataVo {
     public ZtFymx getFymx(FyTypeEnum type){
         FyTypeData fyTypeData = this.fyTypeMap.get(type);
         return fyTypeData.getFymx();
+    }
+
+
+    /**
+     * 获取已经打开的费用明细
+     * @return
+     */
+    public List<ZtFymx> getOpenFymxList(){
+        List<ZtFymx> openFymxList = new ArrayList<>();
+        for (FyTypeData fyTypeData : this.fyTypeMap.values()) {
+            if (fyTypeData.getFymx()==null){
+                continue;
+            }
+            openFymxList.add(fyTypeData.getFymx());
+        }
+        return openFymxList;
     }
 
     /**

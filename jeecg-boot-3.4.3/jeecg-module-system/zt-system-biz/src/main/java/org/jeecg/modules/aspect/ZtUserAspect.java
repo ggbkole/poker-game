@@ -10,11 +10,10 @@ import org.aspectj.lang.reflect.MethodSignature;
 import org.jeecg.common.exception.JeecgBootException;
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.enums.UserMarkEnum;
-import org.jeecg.modules.aspect.annotation.ZtOutSideUser;
+import org.jeecg.common.aspect.annotation.ZtOutSideUser;
 import org.springframework.stereotype.Component;
 
 import javax.naming.NoPermissionException;
-import java.util.regex.Pattern;
 
 /**
  * @author 13603

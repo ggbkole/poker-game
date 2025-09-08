@@ -8,6 +8,7 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.shiro.SecurityUtils;
 import org.apache.xmlbeans.impl.xb.xsdschema.Public;
 import org.jeecg.common.api.vo.Result;
+import org.jeecg.common.aspect.annotation.ZtOutSideUser;
 import org.jeecg.common.system.api.ISysBaseAPI;
 import org.jeecg.common.system.vo.ComboModel;
 import org.jeecg.common.system.vo.LoginUser;
@@ -178,6 +179,7 @@ public class SysRoleTreeController extends JeecgController<SysRoleTree, ISysRole
 	 @AutoLog(value = "角色配置树关联表-该用户授权的指定类型的数据 ")
 	 @ApiOperation(value="角色配置树关联表-该用户授权的指定类型的数据", notes="角色配置树关联表-该用户授权的指定类型的数据")
 	 @GetMapping(value = "/queryListByUser")
+	 @ZtOutSideUser
 	 public Result<?> queryListByUser(){
 		 LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
 		 Map<String,Object>  map= new HashMap<>();

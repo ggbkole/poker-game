@@ -135,11 +135,11 @@ spring:
           password: root
           driver-class-name: com.mysql.cj.jdbc.Driver
           # 多数据源配置
-          #multi-datasource1:
-          #url: jdbc:mysql://localhost:3306/jeecg-boot2?useUnicode=true&characterEncoding=utf8&autoReconnect=true&zeroDateTimeBehavior=convertToNull&transformedBitIsBoolean=true&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
-          #username: root
-          #password: root
-          #driver-class-name: com.mysql.cj.jdbc.Driver
+        multi-sqlserver-datasource:
+          url: jdbc:sqlserver://192.168.1.246:1433;databaseName=QRDZ;
+          username: cpq
+          password: Qiangrui@88
+          driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
   #redis 配置
   redis:
     database: 0
@@ -304,11 +304,16 @@ third-app:
       agent-id: ??
 zt:
   ollama:
-    chat: http://prj.gdzt.net.cn:7010/ollamaApi/chat
+    chat: http://192.168.3.52:7010/ollamaApi/chat
   ug:
     url: http://127.0.0.1:8000/api/getStpData
   server:
     url: 127.0.0.1
+  max_double: 0.55
+  wapi:
+    name: 1
+    password: 2
+    url: http://127.0.0.1:8083/zt-bjtlnew/
   nginx:
     url: http://192.168.0.128:3002
   kkFewView:

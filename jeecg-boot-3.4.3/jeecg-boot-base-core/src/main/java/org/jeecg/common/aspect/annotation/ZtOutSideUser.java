@@ -1,4 +1,4 @@
-package org.jeecg.modules.aspect.annotation;
+package org.jeecg.common.aspect.annotation;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;

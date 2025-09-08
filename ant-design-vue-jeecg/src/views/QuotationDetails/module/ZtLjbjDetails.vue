@@ -10,7 +10,7 @@
   >
     <div class="drawer-content" style="">
       <!-- 基础信息 -->
-      <div class="items" style="margin-top: 0;">
+      <div class="items" style="margin-top: 0">
         <div class="items_title">基础信息</div>
         <div class="items_content">
           <div class="left">
@@ -33,7 +33,7 @@
               <img
                 @click="showPreview(model.twoDFile)"
                 :src="getImgView(model.twoDFile || '')"
-                style="width: 80px;height: 80px;"
+                style="width: 80px; height: 80px"
                 alt=""
               />
               <!-- 
@@ -65,7 +65,7 @@
               <span class="value">
                 <j-ellipsis class="value" :value="String(model.bmj || '')" :length="20"></j-ellipsis>
               </span>
-              (dm3)
+              (dm³)
             </div>
             <div class="items_content_item">
               <span class="label">毛重：</span>
@@ -91,7 +91,7 @@
             </div>
           </div>
           <div class="right" @click="showPreview(model.threeDFileLst)">
-            <img :src="getImgView(model.threeDFileLst || '')" style="width: 80px;height: 80px;" alt="" />
+            <img :src="getImgView(model.threeDFileLst || '')" style="width: 80px; height: 80px" alt="" />
           </div>
         </div>
       </div>
@@ -153,8 +153,8 @@
       <!-- 费用明细 -->
       <div class="items" style="">
         <div class="items_title">费用明细 (元)</div>
-        <div class="items_content" style="position: relative;">
-          <div class="left" style="flex: 1;">
+        <div class="items_content" style="position: relative">
+          <div class="left" style="flex: 1">
             <div class="items_content_item" v-for="item in model.fymxList" :key="item.id">
               <span class="label">{{ item.name }}</span>
               <!-- <span class="value">_model1(1)</span> -->
@@ -177,8 +177,8 @@
               <span class="value">_model1(1)</span>
             </div> -->
           </div>
-          <div class="right" style="width: 520px;padding-right: 10px;">
-            <div class="charts_box" ref="charts_box" style="height: 184px;width:500px;"></div>
+          <div class="right" style="width: 520px; padding-right: 10px">
+            <div class="charts_box" ref="charts_box" style="height: 184px; width: 500px"></div>
           </div>
         </div>
       </div>
@@ -192,10 +192,11 @@
           <span class="cost-value highlight">{{ this.model.dj || '' }}</span>
         </div>
         <div>
-          <span class="cost-label">总价(元)：</span>
-          <span class="cost-value" style="color: #1890ff;font-weight: 700;font-size: 16px;">{{
-            NumberToFixed(this.model.zfy)
-          }}</span>
+          <span class="cost-label">最终成交总价(元)：</span>
+          <span class="cost-value" style="color: #1890ff; font-weight: 700; font-size: 16px">
+            <!-- {{ NumberToFixed(this.model.zfy) }} -->
+            {{ model.zzJg ? NumberToFixed(model.zzJg * model.num) : NumberToFixed(this.model.zfy) }}
+          </span>
         </div>
 
         <!-- <a-button @click="handleCancel" style="margin-bottom: 0;">关闭</a-button>
@@ -215,7 +216,7 @@ export default {
   name: 'ZtLjbjDetails',
   mixins: [JeecgListMixin],
   components: {
-    ZtLjbjForm
+    ZtLjbjForm,
   },
   data() {
     return {
@@ -228,14 +229,14 @@ export default {
       previewVisible: false,
       imgUrl: '',
       bjztColor: {
-        '0': '', //未开始报价
+        0: '', //未开始报价
         // '1': '#f50', //未解析
-        '1': '#87d068b0',
+        1: '#87d068b0',
         // '2': '#87d068b0', //自动报价完成
-        '2': '#87d068' //人工审核完成
+        2: '#87d068', //人工审核完成
         // '2': '#87d068b0', //自动报价完成
       },
-      myChart: null
+      myChart: null,
     }
   },
   created() {},
@@ -249,7 +250,7 @@ export default {
     },
     showPreview(url) {
       this.$viewerApi({
-        images: [this.getImgView(url)]
+        images: [this.getImgView(url)],
       })
     },
     closePreview() {
@@ -278,26 +279,26 @@ export default {
           this.myChart = echarts.init(dom)
           const datas = [
             [
-              ...this.model.fymxList.map(item => {
+              ...this.model.fymxList.map((item) => {
                 return {
                   name: item.name,
-                  value: this.calculatePercentage(this.model.zfy, item.fy)
+                  value: this.calculatePercentage(this.model.zfy, item.fy),
                 }
-              })
-            ]
+              }),
+            ],
           ]
           const option = {
             grid: {
               left: '1%',
               top: '0%',
               show: false,
-              padding: 0
+              padding: 0,
             },
             tooltip: {
               trigger: 'item',
               orient: 'vertical',
               itemWidth: 20,
-              formatter: '{b}: ({d}%)' // ECharts 默认格式会自动显示%
+              formatter: '{b}: ({d}%)', // ECharts 默认格式会自动显示%
             },
             title: {
               text: '',
@@ -305,17 +306,17 @@ export default {
               textStyle: {
                 color: '#999',
                 fontWeight: 'normal',
-                fontSize: 14
-              }
+                fontSize: 14,
+              },
             },
             legend: {
               top: '20%',
               left: 'right',
               orient: 'vertical',
               padding: 0,
-              itemGap: 0
+              itemGap: 0,
             },
-            series: datas.map(function(data, idx) {
+            series: datas.map(function (data, idx) {
               return {
                 type: 'pie',
                 text: '1111',
@@ -323,20 +324,20 @@ export default {
                 center: ['50%', '50%'], // 中心位于容器正中
                 itemStyle: {
                   borderColor: '#fff',
-                  borderWidth: 1
+                  borderWidth: 1,
                 },
                 label: {
                   alignTo: 'edge',
                   formatter: '{time|{c} %}',
                   rich: {
                     time: {
-                      color: '#999'
-                    }
-                  }
+                      color: '#999',
+                    },
+                  },
                 },
-                data: data
+                data: data,
               }
-            })
+            }),
           }
           this.myChart.setOption(option)
         }, 500)
@@ -371,8 +372,8 @@ export default {
     },
     handleCancel() {
       this.close()
-    }
-  }
+    },
+  },
 }
 </script>
 <style scoped>
@@ -389,7 +390,7 @@ export default {
   background: #fff;
   border-radius: 10px;
   padding: 10px;
-  margin: 9px 0;
+  margin: 2vh 0;
 }
 .items_content {
   display: flex;

@@ -2,14 +2,12 @@
   <a-config-provider :locale="locale">
     <div id="app">
       <router-view />
-      <uploadModal></uploadModal>
     </div>
   </a-config-provider>
 </template>
 <script>
 import zhCN from 'ant-design-vue/lib/locale-provider/zh_CN'
 import enquireScreen from '@/utils/device'
-import uploadModal from './views/QuotationDetails/uploadModal.vue'
 
 export default {
   data() {
@@ -18,7 +16,6 @@ export default {
     }
   },
   components: {
-    uploadModal
   },
   created() {
     let that = this

@@ -117,7 +117,7 @@ spring:
         timeBetweenEvictionRunsMillis: 60000
         # 配置一个连接在池中最小生存的时间，单位是毫秒
         minEvictableIdleTimeMillis: 300000
-        validationQuery: SELECT 1 FROM DUAL
+        validationQuery: SELECT 1
         testWhileIdle: true
         testOnBorrow: false
         testOnReturn: false
@@ -135,6 +135,11 @@ spring:
           password: Gd@Zt222802
           driver-class-name: com.mysql.cj.jdbc.Driver
           # 多数据源配置
+        multi-sqlserver-datasource:
+          url: jdbc:sqlserver://192.168.1.246:1433;databaseName=QRDZ;
+          username: cpq
+          password: Qiangrui@88
+          driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
           #multi-datasource1:
           #url: jdbc:mysql://localhost:3306/jeecg-boot2?useUnicode=true&characterEncoding=utf8&autoReconnect=true&zeroDateTimeBehavior=convertToNull&transformedBitIsBoolean=true&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
           #username: root
@@ -308,6 +313,11 @@ zt:
     chat: http://192.168.19.1:11434/api/chat
   ug:
     url: http://127.0.0.1:8000/api/getStpData
+  max_double: 0.55
+  wapi:
+    name: cpq
+    password: Qiangrui@88
+    url: http://127.0.0.1:80/
   server:
     url: prj.gdzt.net.cn
   nginx:

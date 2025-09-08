@@ -1,15 +1,7 @@
 <template>
-  <a-card :bordered="false">
-    <!-- 查询区域 -->
-    <div class="table-page-search-wrapper">
-      <a-form layout="inline" @keyup.enter.native="searchQuery">
-        <a-row :gutter="24"> </a-row>
-      </a-form>
-    </div>
-    <!-- 查询区域-END -->
-
+  <a-card :bordered="false" style="min-height: 100%">
     <!-- 操作按钮区域 -->
-    <div class="operator">
+    <div class="operator" v-if="!Reuse">
       <div class="table-operator">
         <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
         <a-button type="primary" icon="download" @click="handleExportXls('表面处理成本')">导出</a-button>
@@ -30,6 +22,7 @@
           ref="superQueryModal"
           @handleSuperQuery="handleSuperQuery"
         ></j-super-query>
+        <a-button type="primary" @click="handleUnClassified">未分类别名数据</a-button>
         <a-dropdown v-if="selectedRowKeys.length > 0">
           <a-menu slot="overlay">
             <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />删除</a-menu-item>
@@ -38,8 +31,6 @@
         </a-dropdown>
       </div>
       <div class="right">
-        <a-button type="primary" @click="handleUnClassified">未分类别名数据</a-button>
-
         <a-button type="primary" @click="handleSetting">配置</a-button>
       </div>
     </div>
@@ -69,11 +60,21 @@
         <a style="margin-left: 24px" @click="onClearSelected">清空</a> -->
       </div>
 
-      <div class="ant-alert ant-alert-info" style="margin-bottom: 16px">
-        <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
-        <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
-        >项
-        <a style="margin-left: 24px" @click="onClearSelected">清空</a>
+      <div
+        class="ant-alert ant-alert-info"
+        style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center"
+      >
+        <div class="info-left" style="display: flex; flex: 1">
+          <j-input style="width: 20%; margin-right: 10px" placeholder="模糊查询" v-model="queryParam.name"></j-input>
+          <a-button type="primary" @click="loadData(1)">查询</a-button>
+          <a-button style="margin-left: 8px" @click="searchReset">重置</a-button>
+        </div>
+        <div class="info-right">
+          <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
+          <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
+          >项
+          <a style="margin-left: 24px" @click="onClearSelected">清空</a>
+        </div>
       </div>
 
       <a-table
@@ -86,9 +87,10 @@
         :dataSource="dataSource"
         :pagination="ipagination"
         :loading="loading"
-        :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange }"
+        :rowSelection="rowSelection"
         class="j-table-force-nowrap"
         @change="handleTableChange"
+        :customRow="rowClick"
       >
         <template slot="htmlSlot" slot-scope="text">
           <div v-html="text"></div>
@@ -109,6 +111,16 @@
           <a-button v-else :ghost="true" type="primary" icon="download" size="small" @click="downloadFile(text)">
             下载
           </a-button>
+        </template>
+        <template slot="name" slot-scope="text, record">
+          <a-tooltip :destroyTooltipOnHide="true" :mouseEnterDelay="0.5">
+            <template slot="title"
+              ><span v-if="aliasDataText">
+                {{ aliasDataText }}
+              </span>
+            </template>
+            <div @mouseenter="tooltipReview(record)">{{ text }}</div>
+          </a-tooltip>
         </template>
 
         <span slot="action" slot-scope="text, record">
@@ -136,7 +148,7 @@
     </div>
 
     <zt-bmcl-modal ref="modalForm" @ok="modalFormOk"></zt-bmcl-modal>
-    <WflModal :listUrl="url.list" type="bmcl" keyWord="name" ref="wflModalRef"></WflModal>
+    <WflModal listUrl="/ZtBmcl/ztBmcl/xsdQuery" type="bmcl" keyWord="name" ref="wflModalRef"></WflModal>
     <!-- 配置页面 -->
     <a-modal v-model="visible" title="编辑" @ok="submit">
       <div class="input-group">
@@ -147,45 +159,47 @@
     </a-modal>
 
     <!-- 查看别名列表（抽屉） -->
-    <a-drawer
-      title="别名列表"
-      placement="right"
-      :width="800"
-      :closable="true"
-      :visible="aliasVisible"
-      @close="aliasVisible = false"
-      destroyOnClose
-    >
-      <a-button type="primary" @click="handleAddAlias" style="margin-bottom: 10px">新增</a-button>
-      <a-table
-        :columns="aliasColumns"
-        :dataSource="aliasData"
-        :loading="aliasLoading"
-        rowKey="id"
-        size="small"
-        :pagination="aliasPagination"
-        bordered
-        @change="handleAliasTableChange"
+    <div v-if="aliasVisible">
+      <a-drawer
+        title="别名列表"
+        placement="right"
+        :width="800"
+        :closable="true"
+        :visible="aliasVisible"
+        @close="aliasVisible = false"
+        :destroyOnClose="true"
       >
-        <template slot="name" slot-scope="text, record">
-          <div v-if="editingRecord && editingRecord.id === record.id">
-            <a-input
-              v-model="editingName"
-              @blur="saveNameEdit(record)"
-              @pressEnter="saveNameEdit(record)"
-              ref="nameInput"
-              size="small"
-            />
-          </div>
-          <div v-else @click="startNameEdit(record)" style="cursor: pointer; padding: 4px">
-            {{ record.name }}
-          </div>
-        </template>
-        <template slot="aliasAction" slot-scope="text, record">
-          <a @click="removeAlias(record)">删除</a>
-        </template>
-      </a-table>
-    </a-drawer>
+        <a-button type="primary" @click="handleAddAlias" style="margin-bottom: 10px">新增</a-button>
+        <a-table
+          :columns="aliasColumns"
+          :dataSource="aliasData"
+          :loading="aliasLoading"
+          rowKey="id"
+          size="small"
+          :pagination="aliasPagination"
+          bordered
+          @change="handleAliasTableChange"
+        >
+          <template slot="name" slot-scope="text, record">
+            <div v-if="editingRecord && editingRecord.id === record.id">
+              <a-input
+                v-model="editingName"
+                @blur="saveNameEdit(record)"
+                @pressEnter="saveNameEdit(record)"
+                ref="nameInput"
+                size="small"
+              />
+            </div>
+            <div v-else @click="startNameEdit(record)" style="cursor: pointer; padding: 4px">
+              {{ record.name }}
+            </div>
+          </template>
+          <template slot="aliasAction" slot-scope="text, record">
+            <a @click="removeAlias(record)">删除</a>
+          </template>
+        </a-table>
+      </a-drawer>
+    </div>
   </a-card>
 </template>
 
@@ -197,6 +211,7 @@ import ZtBmclModal from './modules/ZtBmclModal'
 import WflModal from './modules/WflModal'
 import { getAction, putAction, httpAction, deleteAction } from '@api/manage'
 import { whiteName } from '@/utils/util'
+import { debounce } from 'lodash-es'
 export default {
   name: 'ZtBmclList',
   mixins: [JeecgListMixin, mixinDevice],
@@ -204,12 +219,18 @@ export default {
     ZtBmclModal,
     WflModal,
   },
+  props: {
+    Reuse: {
+      type: Boolean,
+      default: () => false,
+    },
+  },
   data() {
     return {
       whiteName,
       description: '表面处理成本管理页面',
       // 表头
-      columns: [
+      columnsDefault: [
         {
           title: '#',
           dataIndex: '',
@@ -229,6 +250,7 @@ export default {
           title: '表面处理名称',
           align: 'center',
           dataIndex: 'name',
+          scopedSlots: { customRender: 'name' },
         },
         {
           title: '关键词',
@@ -281,6 +303,7 @@ export default {
       aliasVisible: false,
       aliasLoading: false,
       aliasData: [],
+      aliasDataText: '',
       aliasMainId: '',
       // 编辑名称相关状态
       editingRecord: null,
@@ -318,6 +341,8 @@ export default {
     this.loadCodeData()
     this.searchCode()
     this.getSuperFieldList()
+    // 创建防抖版本的tooltipReview方法
+    this.debouncedTooltipReview = debounce(this.tooltipReviewHandler, 300)
   },
   computed: {
     importExcelUrl: function () {
@@ -326,8 +351,40 @@ export default {
     username() {
       return this.$store.state.user.info.username
     },
+    rowSelection() {
+      if (this.Reuse) {
+        return {
+          type: 'radio',
+          selectedRowKeys: this.selectedRowKeys,
+        }
+      }
+      return {
+        selectedRowKeys: this.selectedRowKeys,
+        onChange: this.onSelectChange,
+      }
+    },
+    columns() {
+      if (this.Reuse) {
+        return this.columnsDefault.filter((item) => item.dataIndex !== 'action')
+      }
+      return this.columnsDefault
+    },
   },
   methods: {
+    rowClick(record, index) {
+      let that = this
+      return {
+        on: {
+          click: () => {
+            if (this.Reuse) {
+              this.selectedRowKeys = [record.id]
+              this.selectionRows = [record]
+              that.$emit('selectMaterial', record)
+            }
+          },
+        },
+      }
+    },
     handleAddAlias() {
       httpAction(
         '/ZtLxbm/ztLxbm/add',
@@ -382,10 +439,19 @@ export default {
         },
       })
     },
-
     // 打开未分类弹窗并加载数据
     handleUnClassified() {
       this.$refs.wflModalRef.init()
+    },
+    tooltipReview(record, visible) {
+      console.log('visible', visible)
+      // 调用防抖版本的方法
+      this.debouncedTooltipReview(record)
+    },
+    tooltipReviewHandler(record) {
+      this.aliasMainId = record && record.id
+      this.aliasPagination.current = 1
+      this.fetchAliasList(1, 100)
     },
     review(record) {
       this.aliasVisible = true
@@ -394,7 +460,7 @@ export default {
       this.aliasPagination.current = 1
       this.fetchAliasList(1)
     },
-    fetchAliasList(pageNo) {
+    fetchAliasList(pageNo, pageSize) {
       if (!this.aliasMainId) {
         this.aliasData = []
         this.aliasPagination = { ...this.aliasPagination, total: 0 }
@@ -404,7 +470,7 @@ export default {
       this.aliasLoading = true
       const params = {
         pageNo: Number(pageNo || this.aliasPagination.current || 1),
-        pageSize: Number(this.aliasPagination.pageSize || 10),
+        pageSize: Number(pageSize || this.aliasPagination.pageSize || 10),
         mainId: this.aliasMainId,
       }
       return getAction('/ZtLxbm/ztLxbm/list?column=createTime&order=desc', params)
@@ -413,6 +479,7 @@ export default {
             const result = res.result || {}
             const list = result.records || result || []
             this.aliasData = Array.isArray(list) ? list : []
+            this.aliasDataText = this.aliasData.map((item) => item.name).join(',')
             this.aliasPagination = {
               ...this.aliasPagination,
               current: result.current,
@@ -560,7 +627,8 @@ export default {
 .right {
   flex: 1;
   display: flex;
-  justify-content: space-between;
+  /* justify-content: space-between; */
+  justify-content: flex-end;
 }
 .Cost_label {
   color: #e96900;

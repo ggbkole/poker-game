@@ -10,6 +10,7 @@ import getters from './getters'
 import AllPreviewX from './modules/AllPreviewX'
 import Export from './modules/Export'
 import uploadState from './modules/uploadFileStatus'
+import cart from './modules/cart'
 
 
 Vue.use(Vuex)
@@ -23,7 +24,8 @@ export default new Vuex.Store({
     Export,
     enhance,
     online,
-    uploadState
+    uploadState,
+    cart
   },
   state: {
 

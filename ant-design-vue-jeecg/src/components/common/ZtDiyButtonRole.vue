@@ -70,6 +70,9 @@ export default {
     window.addEventListener('resize', this.handleResize);
     this.handleResize(); // 初始化时计算一次
   },
+  beforeDestroy() {
+    window.removeEventListener('resize', this.handleResize);
+  },
   data(){
     return{
       span:12,

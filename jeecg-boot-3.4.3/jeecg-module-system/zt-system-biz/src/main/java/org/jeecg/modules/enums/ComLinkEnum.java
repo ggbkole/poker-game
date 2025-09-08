@@ -11,6 +11,11 @@ public enum ComLinkEnum {
     LAYER_ROLE("zt_layer-sys_role"),
 
     /**
+     * 用户和供应商关联表
+     */
+    USER_GYS("sys_user-zt_supplier"),
+
+    /**
      * 数据规则 和 角色表关联
      */
     DATA_RULE_ROLE("zt_data_rule-sys_role");

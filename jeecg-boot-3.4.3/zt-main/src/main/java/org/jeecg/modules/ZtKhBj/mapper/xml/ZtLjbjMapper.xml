@@ -1,5 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="org.jeecg.modules.ZtKhBj.mapper.ZtLjbjMapper">
+<!--     -->
+    <select id="getHasOrderList" parameterType="String"  resultType="org.jeecg.modules.ZtKhBj.entity.ZtLjbj">
+        SELECT *
+        FROM (
+                 SELECT
+                     ljbj.*,
+                     CASE
+                         WHEN og.goods_id IS NOT NULL THEN 1
+                         ELSE 0
+                         END AS has_order
+                 FROM
+                     zt_ljbj ljbj
+                         LEFT JOIN
+                     zt_order_goods og ON ljbj.id = og.goods_id
+             ) AS zt_ljbj
+        ${ew.customSqlSegment}
+    </select>
+
+
+    <select id="getHasOrderPageList" parameterType="String"  resultType="org.jeecg.modules.ZtKhBj.entity.ZtLjbj">
+        SELECT *
+        FROM (
+                 SELECT
+                     ljbj.*,
+                     CASE
+                         WHEN og.goods_id IS NOT NULL THEN 1
+                         ELSE 0
+                         END AS has_order
+                 FROM
+                     zt_ljbj ljbj
+                         LEFT JOIN
+                     zt_order_goods og ON ljbj.id = og.goods_id
+             ) AS zt_ljbj
+        ${ew.customSqlSegment}
+    </select>
 
 </mapper>

@@ -1,0 +1,20 @@
+package org.jeecg.modules.order.service;
+
+import org.jeecg.modules.order.entity.ZtGoodsJf;
+import com.baomidou.mybatisplus.extension.service.IService;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * @Description: 订单物品交付详细信息
+ * @Author: jeecg-boot
+ * @Date:   2025-08-19
+ * @Version: V1.0
+ */
+public interface IZtGoodsJfService extends IService<ZtGoodsJf> {
+
+    List<ZtGoodsJf> selectByMainId(String mainId);
+
+    Map<String, List<ZtGoodsJf>> getMapList(List<String> mainIds);
+}

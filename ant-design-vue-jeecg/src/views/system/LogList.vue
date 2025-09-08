@@ -1,5 +1,5 @@
 <template>
-  <a-card :bordered="false">
+  <a-card :bordered="false" style="min-height:100%;">
     <!--导航区域-->
     <div>
       <a-tabs defaultActiveKey="1" @change="callback">

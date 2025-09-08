@@ -1,23 +1,32 @@
 package org.jeecg.modules.vlChat.util;
 
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.StringUtils;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.jeecg.common.exception.JeecgBootException;
 import org.jeecg.common.util.RestUtil;
+import org.jeecg.modules.ZtKhBj.util.QRCodeReaderUtil;
+import org.jeecg.modules.ZtKhBj.util.SzhUtil;
+import org.jeecg.modules.ZtKhBj.vo.QrPurchaseOrder;
+import org.jeecg.modules.order.mapper.ErpSzhInfoMapper;
+import org.jeecg.modules.order.vo.ErpSzhInfo;
 import org.jeecg.modules.util.ImageCropperUtil;
 import org.jeecg.modules.util.StrCommonUtil;
 import org.jeecg.modules.vlChat.annotation.ApiChat;
 import org.jeecg.modules.vlChat.vo.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
-import java.io.File;
-import java.io.IOException;
+import java.io.*;
 import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.*;
 import java.util.regex.Matcher;
@@ -28,9 +37,12 @@ import java.util.regex.Pattern;
  * @author 13603
  */
 @Slf4j
+@Component
 public class ChatVoFactoryUtil {
 
 
+    @Autowired
+    private SzhUtil szhUtil;
     /**
      * 获取实体类的字段列表
      * @param clazz
@@ -58,6 +70,12 @@ public class ChatVoFactoryUtil {
         ChatVo.Format format = chatVo.getFormat();
 
         String content ="这是一张机械加工工程图纸，请严格按照以下要求提取指定字段信息，对于图纸中间的结构可以适当忽略避免造成干扰，确保内容准确无误：";
+        if (clazz.isAnnotationPresent(ApiChat.class)) {
+            // 获取类上的ApiChat注解
+            ApiChat apiChat = clazz.getAnnotation(ApiChat.class);
+            // 返回注解的description属性值
+            content = apiChat.description();
+        }
 
         Map<String,Object> propertiesMap = new HashMap<String,Object>();
         List<String> requiredList = new ArrayList<>();
@@ -138,37 +156,98 @@ public class ChatVoFactoryUtil {
      * @param outDir 输出的文件夹
      * @return
      */
-    public static TuzhiData getImgData(String url, String pdfPath, String outDir) {
+    public TuzhiData getImgData(String url, String pdfPath, String outDir) {
         List<String> imageUrls = null;
-        TuzhiData tuzhiData = new TuzhiData();
+
         try {
             imageUrls = convertPdfToImages(pdfPath,outDir);
         } catch (IOException e) {
             throw new JeecgBootException(e.getMessage());
         }
         String path = imageUrls.get(0);
+       return getImgData(url,path);
+    }
 
-        TuZhi tuZhi = getTuzhi(url, path, TuZhi.class);
-        if (tuZhi==null){
-            tuZhi = new TuZhi();
-        }
-        if (tuZhi.getPcs()==null || tuZhi.getPcs()<=0){
-            tuZhi.setPcs(1);
-        }
+    /**
+     * 根据一张图纸 图片 分析数据
+     * @param url
+     * @param imgPath
+     * @return
+     */
+    public TuzhiData getImgData(String url, String imgPath){
+        TuzhiData tuzhiData = new TuzhiData();
+        TuZhi tuZhi =  new TuZhi(); //getTuzhi(url, path, TuZhi.class);
         tuzhiData.setTuZhi(tuZhi);
-        tuzhiData.setFileImgPath(path);
+        tuzhiData.setFileImgPath(imgPath);
+        // 提取精度区域的图片
+        String base64Jd = ImageCropperUtil.imageCropperJd(imgPath);
+        JdImg jdData = getTuData(url, base64Jd, JdImg.class);
+        tuZhi.setJd(jdData.getJd());
 
-        // 再次提取
-        String base64 = ImageCropperUtil.imageCropperLowerRight(path);
+        // 提取表面粗糙度
+        String base64Bmccd = ImageCropperUtil.imageCropperBmccd(imgPath);
+        BmccdVo bmccdVo = getTuData(url, base64Bmccd, BmccdVo.class);
+        tuZhi.setBmccd(bmccdVo.getBmccd());
+
+        // 提取材料 表面处理 热处理 零件名称
+        String base64 = ImageCropperUtil.imageCropperLowerRight(imgPath);
         ClBmcl clBmclItem = getTuData(url, base64, ClBmcl.class);
-        assert clBmclItem != null;
-
         String finish = StrCommonUtil.stringSplitAdd(tuZhi.getFinish(), clBmclItem.getFinish());
         tuZhi.setFinish(finish);
+        tuZhi.setRcl(clBmclItem.getRcl());
         String mat = StrCommonUtil.stringSplitAdd(tuZhi.getMat(), clBmclItem.getMat());
         tuZhi.setMat(mat);
+        tuZhi.setTitle(clBmclItem.getTitle());
+
+
+        // 根据二维码 提取内容 第一步 如果没有 才需要进行接下来的识别
+        String qrCodeBase64 = ImageCropperUtil.imageCropperQrcode(imgPath);
+        QrPurchaseOrder qrPurchaseOrder = QRCodeReaderUtil.qrCodeByBase64(qrCodeBase64);
+
+        if (qrPurchaseOrder!=null){
+            // 材料
+            String material = qrPurchaseOrder.getMaterial();
+            if (StringUtils.isNotBlank(material)){
+                tuZhi.setMat(material);
+            }
+            // 试制号
+            String purchaseNo = qrPurchaseOrder.getPurchaseNo();
+            if (StringUtils.isNotBlank(purchaseNo)){
+                tuZhi.setIdCode(purchaseNo);
+            }
+            // 零件名称
+            String name = qrPurchaseOrder.getName();
+            if (StringUtils.isNotBlank(name)){
+                tuZhi.setTitle(name);
+            }
+            // 设置图号
+            String partDrawingNo = qrPurchaseOrder.getPartDrawingNo();
+            if (StringUtils.isNotBlank(partDrawingNo)){
+                tuZhi.setTuNo(partDrawingNo);
+            }
+            // 设置数量
+            Integer totalNum = qrPurchaseOrder.getTotalNum();
+            if (totalNum!=null){
+                tuZhi.setPcs(totalNum);
+            }
+        }
+
+        // 如果数量为空直接识别图纸上的数量
+        if (tuZhi.getPcs()==null){
+            // 识别数量
+            NumImg numData = getTuData(url, base64, NumImg.class);
+            tuZhi.setPcs(numData.gainTotal());
+        }
+        if (StringUtils.isBlank(tuZhi.getIdCode())){
+            // 提取 试制号 所在区域的图片
+            String idCode = szhUtil.getSzh(imgPath);
+            tuZhi.setIdCode(idCode);
+        }
         return tuzhiData;
     }
+
+
+
 
     public static <T> T getTuzhi(String url,String path, Class<T> clazz){
         File file = new File(path);
@@ -183,7 +262,12 @@ public class ChatVoFactoryUtil {
             // 3. 打印有问题的JSON内容（调试级别）
             log.error("有问题的JSON内容: {}", imgData != null && imgData.getMessage() != null ?
                     imgData.getMessage().getContent() : "null");
-            return null;
+            try {
+                tuZhi = clazz.newInstance();
+            } catch (Exception ex) {
+                log.error("错误：{}",ex.getMessage());
+            }
+            return tuZhi;
         }
         return tuZhi;
     }
@@ -201,7 +285,12 @@ public class ChatVoFactoryUtil {
             // 3. 打印有问题的JSON内容（调试级别）
             log.error("有问题的JSON内容: {}", imgData != null && imgData.getMessage() != null ?
                     imgData.getMessage().getContent() : "null");
-            return null;
+            try {
+                tuZhi = clazz.newInstance();
+            } catch (Exception ex) {
+                log.error("错误：{}",ex.getMessage());
+            }
+            return tuZhi;
         }
         return tuZhi;
     }
@@ -270,11 +359,91 @@ public class ChatVoFactoryUtil {
     }
 
 
+    /**
+     * exe 运行获取参数
+     * @param file
+     * @return
+     */
+    public static StpData getStpData(File file){
+        String absolutePath = file.getAbsolutePath();
+        ProcessBuilder pb = new ProcessBuilder("D:\\Program Files\\Siemens\\NX 10.0\\UGII\\AutoQuoteEx.exe", absolutePath,"15");
+        String json =null;
+        StpData stpData =null;
+        try {
+            Process process = pb.start();
+            // 获取程序输出的JSON字符串
+            json = readProcessOutput(process.getInputStream());
+            // 检查错误输出
+            String errorOutput = readProcessOutput(process.getErrorStream());
+            if (!errorOutput.isEmpty()) {
+                log.error("AutoQuoteEx.exe错误输出: {}",errorOutput);
+            }
+            // 等待程序执行完成
+            int exitCode = process.waitFor();
+            stpData = JSONObject.parseObject(json, StpData.class);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        if (stpData == null) {
+            stpData = new StpData();
+        }
+        // 检查数据
+        if (stpData.getSjTj()==null || stpData.getSjTj()<0){
+            stpData.setSjTj(0.0);
+        }
+        if (stpData.getTime()==null || stpData.getTime()<0){
+            stpData.setTime(0);
+        }
+        // 设置夹层时间 错误时设置默认值
+        List<JcVo> jcList = Optional.ofNullable(stpData.getJc()).orElse(new ArrayList<>());
+        for (JcVo item : jcList) {
+            if (item.getTime()==null || item.getTime()<0){
+                item.setTime(0);
+            }
+        }
+        stpData.setJc(jcList);
+
+        if (stpData.getMpcc()==null || stpData.getMpcc().isEmpty()){
+            List<Double> mpList = new ArrayList<>();
+            mpList.add(0.0);
+            mpList.add(0.0);
+            mpList.add(0.0);
+            stpData.setMpcc(mpList);
+        }
+        List<Double> mpcc = stpData.getMpcc();
+        for (int i = 0; i < mpcc.size(); i++) {
+            if (mpcc.get(i)<0){
+                mpcc.set(i,0.0);
+            }
+        }
+        if (stpData.getSjBmj()==null || stpData.getSjBmj()<0){
+            stpData.setSjBmj(0.0);
+        }
+        return stpData;
+    }
+
+    /**
+     * 获取输出流的字符串
+     * @param inputStream
+     * @return
+     * @throws IOException
+     */
+    private static String readProcessOutput(InputStream inputStream) throws IOException {
+        StringBuilder output = new StringBuilder();
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(inputStream, "GBK"))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                output.append(line).append(System.lineSeparator());
+            }
+        }
+        return output.toString().trim();
+    }
 
 
     /**
      * 获取stp 解析的数据
-     * TODO 需实现端实现 加工时长 现在默认是966秒
      * @param url
      * @param file
      * @return
@@ -282,10 +451,49 @@ public class ChatVoFactoryUtil {
     public static StpData getStpData(String url, File file){
         JSONObject jsonObject = new JSONObject();
         jsonObject.put("path",file.getAbsolutePath());
-        JSONObject data = RestUtil.get(url, jsonObject);
-        JSONObject result = data.getJSONObject("result");
-        StpData stpData = result.toJavaObject(StpData.class);
-        //stpData.setTime(966);
+        StpData stpData = new StpData();
+
+        try {
+            JSONObject data = RestUtil.get(url, jsonObject);
+            JSONObject result = data.getJSONObject("result");
+            stpData  = result.toJavaObject(StpData.class);
+        }catch (Exception e){
+            e.printStackTrace();
+            log.error("错误：{}",e.getMessage());
+        }
+        // 检查数据
+        if (stpData.getSjTj()==null || stpData.getSjTj()<0){
+            stpData.setSjTj(0.0);
+        }
+        if (stpData.getTime()==null || stpData.getTime()<0){
+            stpData.setTime(0);
+        }
+        // 设置夹层时间 错误时设置默认值
+        List<JcVo> jcList = Optional.ofNullable(stpData.getJc()).orElse(new ArrayList<>());
+        for (JcVo item : jcList) {
+            if (item.getTime()==null || item.getTime()<0){
+                item.setTime(0);
+            }
+        }
+        stpData.setJc(jcList);
+
+        if (stpData.getMpcc()==null || stpData.getMpcc().isEmpty()){
+            List<Double> mpList = new ArrayList<>();
+            mpList.add(0.0);
+            mpList.add(0.0);
+            mpList.add(0.0);
+            stpData.setMpcc(mpList);
+        }
+        List<Double> mpcc = stpData.getMpcc();
+        for (int i = 0; i < mpcc.size(); i++) {
+            if (mpcc.get(i)<0){
+                mpcc.set(i,0.0);
+            }
+        }
+        if (stpData.getSjBmj()==null || stpData.getSjBmj()<0){
+            stpData.setSjBmj(0.0);
+        }
+
         return stpData;
     }
 
@@ -306,6 +514,15 @@ public class ChatVoFactoryUtil {
 
 
 
+
+
+
+
+
+
+
+
+
     /**
      * 获取图片数据
      * @param args
@@ -313,10 +530,11 @@ public class ChatVoFactoryUtil {
 //    public static void main(String[] args) {
 //        //TuZhi imgData = getImgData("http://prj.gdzt.net.cn:7010/ollamaApi/chat", "D:/imgText/111.pdf", "D:/imgText");
 //
-//        File file = new File("C:\\Users\\13603\\Desktop\\临时文件\\cs11.stp");
-//        StpData stpData = getStpData("http://127.0.0.1:8000/api/getStpData", file);
+////        File file = new File("C:\\Users\\13603\\Desktop\\临时文件\\cs11.stp");
+////        StpData stpData = getStpData("http://127.0.0.1:8000/api/getStpData", file);
+////
+////        System.out.println(stpData);
 //
-//        System.out.println(stpData);
 //    }
 
 

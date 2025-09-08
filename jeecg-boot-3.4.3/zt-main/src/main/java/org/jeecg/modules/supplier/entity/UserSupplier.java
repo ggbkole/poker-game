@@ -1,0 +1,30 @@
+package org.jeecg.modules.supplier.entity;
+
+import lombok.Data;
+import org.jeecg.modules.aspect.annotation.comLink.*;
+import org.jeecg.modules.enums.ComLinkEnum;
+import org.jeecg.modules.myValidator.ZtDictCheck;
+import org.jeecg.modules.validation.AddAction;
+
+/**
+ * 用户供应商 关联接口
+ */
+@Data
+@ZtLinkCode(ComLinkEnum.USER_GYS)
+public class UserSupplier {
+
+
+    /**
+     * 用户 id  表示一个用户 只能归属一个供应商
+     */
+    @ZtLinkLeftId(tableName = "sys_user", prefixName = "user", type = LinkOne.class)
+    @ZtDictCheck(groups = AddAction.class, message = "不存在该用户id",dictTable = "sys_user", dicCode = "id")
+    private String userId;
+    /**
+     * 供应商id 表示一个供应商可以存在多个用户
+     */
+    @ZtLinkRightId(tableName = "zt_supplier", prefixName = "supplier", type = LinkMany.class)
+    @ZtDictCheck(groups = AddAction.class, message = "roleId：没有这个角色请检查",dictTable = "zt_supplier", dicCode = "id")
+    private String supplierId;
+
+}

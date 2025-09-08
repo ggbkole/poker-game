@@ -1,0 +1,68 @@
+package org.jeecg.modules.order.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import org.jeecg.modules.order.entity.ZtGoodsJf;
+import org.jeecg.modules.order.entity.ZtOrderGoods;
+import org.jeecg.modules.order.mapper.ZtGoodsJfMapper;
+import org.jeecg.modules.order.mapper.ZtOrderGoodsMapper;
+import org.jeecg.modules.order.service.IZtGoodsJfService;
+import org.jeecg.modules.order.service.IZtOrderGoodsService;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.beans.factory.annotation.Autowired;
+
+/**
+ * @Description: 订单物品子表
+ * @Author: jeecg-boot
+ * @Date:   2025-08-19
+ * @Version: V1.0
+ */
+@Service
+public class ZtOrderGoodsServiceImpl extends ServiceImpl<ZtOrderGoodsMapper, ZtOrderGoods> implements IZtOrderGoodsService {
+	
+	@Autowired
+	private ZtOrderGoodsMapper ztOrderGoodsMapper;
+
+	@Autowired
+	private IZtGoodsJfService  ztGoodsJfService;
+
+	@Override
+	public List<ZtOrderGoods> selectByMainId(String mainId) {
+		return ztOrderGoodsMapper.selectByMainId(mainId);
+	}
+
+	@Override
+	public void deleteByMainId(String mainId) {
+		List<ZtOrderGoods> list = this.selectByMainId(mainId);
+		if (list==null || list.size()==0) {
+			return;
+		}
+		// 删除下级的数据id
+		List<String> ids = list.stream().map(ZtOrderGoods::getId).collect(Collectors.toList());
+		QueryWrapper<ZtGoodsJf> queryWrapper = new QueryWrapper<ZtGoodsJf>();
+		queryWrapper.lambda().in(ZtGoodsJf::getId, ids);
+		ztGoodsJfService.remove(queryWrapper);
+		// 删除
+		ztOrderGoodsMapper.deleteByMainId(mainId);
+	}
+
+	/**
+	 * 根据零件id 查询已经被加入订单的零件
+	 * @param goodsIds
+	 * @return
+	 */
+	@Override
+	public List<ZtOrderGoods> selectByGoodsIds(List<String> goodsIds) {
+		QueryWrapper<ZtOrderGoods> queryWrapper = new QueryWrapper<>();
+		queryWrapper.lambda().in(ZtOrderGoods::getId, goodsIds);
+		List<ZtOrderGoods> list = this.list(queryWrapper);
+		return Optional.ofNullable(list).orElse(new ArrayList<>());
+	}
+}

@@ -1,0 +1,38 @@
+package org.jeecg.modules.order.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import org.jeecg.modules.order.entity.ZtGoodsJf;
+import org.jeecg.modules.order.mapper.ZtGoodsJfMapper;
+import org.jeecg.modules.order.service.IZtGoodsJfService;
+import org.springframework.stereotype.Service;
+
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * @Description: 订单物品交付详细信息
+ * @Author: jeecg-boot
+ * @Date:   2025-08-19
+ * @Version: V1.0
+ */
+@Service
+public class ZtGoodsJfServiceImpl extends ServiceImpl<ZtGoodsJfMapper, ZtGoodsJf> implements IZtGoodsJfService {
+
+    @Override
+    public List<ZtGoodsJf> selectByMainId(String mainId) {
+        QueryWrapper<ZtGoodsJf> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().eq(ZtGoodsJf::getGoodId, mainId);
+        List<ZtGoodsJf> list = this.list(queryWrapper);
+        return Optional.ofNullable(list).orElse(new ArrayList<>());
+    }
+
+    @Override
+    public Map<String, List<ZtGoodsJf>> getMapList(List<String> mainIds) {
+        QueryWrapper<ZtGoodsJf> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().in(ZtGoodsJf::getGoodId, mainIds);
+        List<ZtGoodsJf> list =  Optional.ofNullable(this.list(queryWrapper)).orElse(new ArrayList<>());
+        return  list.stream().collect(Collectors.groupingBy(ZtGoodsJf::getGoodId));
+    }
+}

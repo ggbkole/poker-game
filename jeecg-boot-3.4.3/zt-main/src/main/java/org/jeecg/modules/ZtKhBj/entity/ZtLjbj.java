@@ -67,6 +67,16 @@ public class ZtLjbj implements Serializable {
 	@ApiModelProperty(value = "名称")
 	private java.lang.String name;
 
+	/**零件名*/
+	@Excel(name = "零件名", width = 15)
+	@ApiModelProperty(value = "零件名")
+	private java.lang.String title;
+
+	/**试制号*/
+	@Excel(name = "试制号", width = 15)
+	@ApiModelProperty(value = "试制号")
+	private java.lang.String szh;
+
 
 	/**状态*/
 	@Excel(name = "状态", width = 15, dicCode = "bjzt")
@@ -164,7 +174,13 @@ public class ZtLjbj implements Serializable {
 	 */
 	@Excel(name = "净重", width = 15)
 	@ApiModelProperty(value = "净重")
-	private Double  jz;
+	private Double jz;
+
+
+	@Excel(name = "最终成交单价", width = 15)
+	@ApiModelProperty(value = "最终成交单价")
+	private Double zzJg;
+
 
 
 	/**
@@ -183,16 +199,31 @@ public class ZtLjbj implements Serializable {
 	private List<ZtFymx>  fymxList;
 
 	/**
-	 * 总费用
+	 * 自动报价 总费用
 	 */
 	@TableField(exist = false)
 	private Double  zfy;
 
+	/**
+	 * 最终 总费用
+	 */
+	@TableField(exist = false)
+	private Double  zzZfy;
+
 
 	/**
-	 * 最终价格
+	 * 是否存在与订单 0否 1是
 	 */
-	private Double  zzJg;
+	@TableField(exist = false)
+	private String hasOrder;
+
+
+	/**
+	 * 零件加工时长
+	 */
+	@TableField(exist = false)
+	private List<ZtLjJgcc> ljJgccList;
+
 
 
 
@@ -246,7 +277,7 @@ public class ZtLjbj implements Serializable {
 	 * 获取厚度
 	 * @return
 	 */
-	public Double getHd(){
+	public Double gainHd(){
 		// 检查毛坯尺寸和密度是否存在
 		if (mpcc == null || mpcc.isEmpty() || clMd == null || clMd <= 0) {
 			return 0.0;
@@ -258,9 +289,9 @@ public class ZtLjbj implements Serializable {
 				return 0.0;
 			}
 			// 将尺寸从毫米转换为厘米（1毫米=0.1厘米）
-			double length = Double.parseDouble(dimensions[0].trim()) * 0.1;
-			double width = Double.parseDouble(dimensions[1].trim()) * 0.1;
-			double height = Double.parseDouble(dimensions[2].trim()) * 0.1;
+			double length = Double.parseDouble(dimensions[0].trim());
+			double width = Double.parseDouble(dimensions[1].trim());
+			double height = Double.parseDouble(dimensions[2].trim());
 			return Math.min(Math.min(length,width), height);
 		} catch (NumberFormatException e) {
 			// 尺寸格式错误时返回null

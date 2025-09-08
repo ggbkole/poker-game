@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div style="height: 100%">
     <both-sides-solt>
       <template #left>
         <route-menu v-model="tagId"></route-menu>
@@ -21,26 +21,21 @@ export default {
   components: {
     bothSidesSolt,
     routeMenu,
-    SysVariableRecordList
+    SysVariableRecordList,
   },
   data() {
     return {
-      tagId: "",
+      tagId: '',
     }
   },
   methods: {
     tagChange(data) {
-      this.tagId = data;
+      this.tagId = data
     },
-    getKey(variableItem){
-
-    },
+    getKey(variableItem) {},
   },
-
-
 }
 </script>
 
 <style scoped>
-
 </style>

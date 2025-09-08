@@ -1,16 +1,8 @@
 <template>
-  <a-card :bordered="false">
-    <!-- 查询区域 -->
-    <div class="table-page-search-wrapper">
-      <a-form layout="inline" @keyup.enter.native="searchQuery">
-        <a-row :gutter="24"> </a-row>
-      </a-form>
-    </div>
-    <!-- 查询区域-END -->
-
+  <a-card :bordered="false" style="min-height: 100%">
     <!-- 操作按钮区域 -->
-    <div class="operator">
-      <div class="table-operator">
+    <div class="operator" v-if="!Reuse">
+      <div class="table-operator" style="margin-bottom: 0px">
         <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
         <a-button type="primary" icon="download" @click="handleExportXls('材料成本')">导出</a-button>
         <a-upload
@@ -30,6 +22,7 @@
           ref="superQueryModal"
           @handleSuperQuery="handleSuperQuery"
         ></j-super-query>
+        <a-button type="primary" @click="handleUnClassified">未分类别名数据</a-button>
         <a-dropdown v-if="selectedRowKeys.length > 0">
           <a-menu slot="overlay">
             <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />删除</a-menu-item>
@@ -38,34 +31,59 @@
         </a-dropdown>
       </div>
       <div style="display: flex; align-items: center">
-        <a-button type="primary" @click="handleUnClassified">未分类别名数据</a-button>
         <RightAction></RightAction>
       </div>
     </div>
 
     <!-- table区域-begin -->
     <div>
-      <div class="ant-alert ant-alert-info" style="margin-bottom: 16px">
-        <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
-        <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
-        >项
-        <a style="margin-left: 24px" @click="onClearSelected">清空</a>
+      <div
+        class="ant-alert ant-alert-info"
+        style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center"
+      >
+        <div class="info-left" style="display: flex; flex: 1">
+          <a-radio-group
+            v-model="queryParam.czlx"
+            :default-value="queryParam.czlx"
+            button-style="solid"
+            @change="handleTypeChange"
+          >
+            <a-radio-button value="">全部</a-radio-button>
+            <a-radio-button v-for="item in materialTypeOptions" :key="item.value" :value="item.value">
+              {{ item.text }}
+            </a-radio-button>
+          </a-radio-group>
+          <j-input
+            style="width: 20%; margin-left: 10vw; margin-right: 10px"
+            placeholder="模糊查询"
+            v-model="queryParam.czmc"
+          ></j-input>
+          <a-button type="primary" @click="loadData(1)">查询</a-button>
+          <a-button style="margin-left: 8px" @click="searchReset">重置</a-button>
+        </div>
+        <div class="info-right">
+          <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
+          <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
+          >项
+          <a style="margin-left: 24px" @click="onClearSelected">清空</a>
+        </div>
       </div>
-
       <a-table
         ref="table"
         size="middle"
         :scroll="{ x: true }"
         bordered
         rowKey="id"
+        :rowSelection="rowSelection"
         :columns="columns"
         :dataSource="dataSource"
         :pagination="ipagination"
         :loading="loading"
-        :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange }"
         class="j-table-force-nowrap"
         @change="handleTableChange"
+        :customRow="rowClick"
       >
+        <!-- :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange }" -->
         <template slot="htmlSlot" slot-scope="text">
           <div v-html="text"></div>
         </template>
@@ -86,7 +104,16 @@
             下载
           </a-button>
         </template>
-
+        <template slot="czmc" slot-scope="text, record">
+          <a-tooltip :destroyTooltipOnHide="true" :mouseEnterDelay="0.5">
+            <template slot="title"
+              ><span v-if="aliasDataText">
+                {{ aliasDataText }}
+              </span>
+            </template>
+            <div @mouseenter="tooltipReview(record)">{{ text }}</div>
+          </a-tooltip>
+        </template>
         <template slot="price" slot-scope="text, record">
           <template v-if="record.clJgmxList">
             <div
@@ -108,8 +135,7 @@
               :style="{ borderBottom: '1px solid #e8e8e8' }"
               :class="{ border_bottom: index === text.length - 1 }"
             >
-              {{ item.zxHd }}~
-              {{ item.zdHd }}
+              {{ item.zxHd + ' ~ ' + item.zdHd }}
             </div>
           </template>
         </template>
@@ -140,54 +166,56 @@
 
     <zt-clcb-modal ref="modalForm" @ok="modalFormOk"></zt-clcb-modal>
     <WflModal
-      :listUrl="url.list"
+      listUrl="/ZtClcb/ztClcb/xsdQuery"
       type="cl"
-      keyWord="czmc"
+      keyWord="name"
       dictCodeValue="czlx"
       dictCodeName="clType"
       ref="wflModalRef"
     ></WflModal>
 
     <!-- 查看别名列表（抽屉） -->
-    <a-drawer
-      title="别名列表"
-      placement="right"
-      :width="800"
-      :closable="true"
-      :visible="aliasVisible"
-      @close="aliasVisible = false"
-      destroyOnClose
-    >
-      <a-button type="primary" @click="handleAddAlias" style="margin-bottom: 10px">新增</a-button>
-      <a-table
-        :columns="aliasColumns"
-        :dataSource="aliasData"
-        :loading="aliasLoading"
-        rowKey="id"
-        size="small"
-        :pagination="aliasPagination"
-        bordered
-        @change="handleAliasTableChange"
+    <div v-if="aliasVisible">
+      <a-drawer
+        title="别名列表"
+        placement="right"
+        :width="800"
+        :closable="true"
+        :visible="aliasVisible"
+        @close="aliasVisible = false"
+        destroyOnClose
       >
-        <template slot="name" slot-scope="text, record">
-          <div v-if="editingRecord && editingRecord.id === record.id">
-            <a-input
-              v-model="editingName"
-              @blur="saveNameEdit(record)"
-              @pressEnter="saveNameEdit(record)"
-              ref="nameInput"
-              size="small"
-            />
-          </div>
-          <div v-else @click="startNameEdit(record)" style="cursor: pointer; padding: 4px">
-            {{ record.name }}
-          </div>
-        </template>
-        <template slot="aliasAction" slot-scope="text, record">
-          <a @click="removeAlias(record)">删除</a>
-        </template>
-      </a-table>
-    </a-drawer>
+        <a-button type="primary" @click="handleAddAlias" style="margin-bottom: 10px">新增</a-button>
+        <a-table
+          :columns="aliasColumns"
+          :dataSource="aliasData"
+          :loading="aliasLoading"
+          rowKey="id"
+          size="small"
+          :pagination="aliasPagination"
+          bordered
+          @change="handleAliasTableChange"
+        >
+          <template slot="name" slot-scope="text, record">
+            <div v-if="editingRecord && editingRecord.id === record.id">
+              <a-input
+                v-model="editingName"
+                @blur="saveNameEdit(record)"
+                @pressEnter="saveNameEdit(record)"
+                ref="nameInput"
+                size="small"
+              />
+            </div>
+            <div v-else @click="startNameEdit(record)" style="cursor: pointer; padding: 4px">
+              {{ record.name }}
+            </div>
+          </template>
+          <template slot="aliasAction" slot-scope="text, record">
+            <a @click="removeAlias(record)">删除</a>
+          </template>
+        </a-table>
+      </a-drawer>
+    </div>
   </a-card>
 </template>
 
@@ -200,6 +228,9 @@ import RightAction from './modules/RightAction'
 import WflModal from '@views/cncQuotation/SurfaceTreatmentCost/modules/WflModal.vue'
 import { getAction, putAction, httpAction, deleteAction } from '@api/manage'
 import { whiteName } from '@/utils/util'
+import { initDictOptions } from '@/components/dict/JDictSelectUtil'
+import { debounce } from 'lodash-es'
+import { axios } from '@/utils/request'
 
 export default {
   name: 'ZtClcbList',
@@ -209,12 +240,18 @@ export default {
     WflModal,
     RightAction,
   },
+  props: {
+    Reuse: {
+      type: Boolean,
+      default: () => false,
+    },
+  },
   data() {
     return {
       whiteName,
       description: '材料成本管理页面',
       // 表头
-      columns: [
+      columnsDefault: [
         {
           title: '#',
           dataIndex: '',
@@ -234,6 +271,7 @@ export default {
           title: '材质名称',
           align: 'center',
           dataIndex: 'czmc',
+          scopedSlots: { customRender: 'czmc' },
         },
         {
           title: '关键词',
@@ -295,9 +333,12 @@ export default {
       },
       dictOptions: {},
       superFieldList: [],
+      // 材质类型选项
+      materialTypeOptions: [],
       aliasVisible: false,
       aliasLoading: false,
       aliasData: [],
+      aliasDataText: '',
       aliasMainId: '',
       // 编辑名称相关状态
       editingRecord: null,
@@ -332,7 +373,11 @@ export default {
     }
   },
   created() {
+    this.queryParam.czlx = ''
     this.getSuperFieldList()
+    this.loadMaterialTypeOptions()
+    // 创建防抖版本的tooltipReview方法
+    this.debouncedTooltipReview = debounce(this.tooltipReviewHandler, 300)
   },
   computed: {
     importExcelUrl: function () {
@@ -341,8 +386,102 @@ export default {
     username() {
       return this.$store.state.user.info.username
     },
+    rowSelection() {
+      if (this.Reuse) {
+        return {
+          type: 'radio',
+          selectedRowKeys: this.selectedRowKeys,
+        }
+      }
+      return {
+        selectedRowKeys: this.selectedRowKeys,
+        onChange: this.onSelectChange,
+      }
+    },
+    columns() {
+      if (this.Reuse) {
+        return this.columnsDefault.filter((item) => item.dataIndex !== 'action')
+      }
+      return this.columnsDefault
+    },
   },
   methods: {
+    rowClick(record, index) {
+      let that = this
+      return {
+        on: {
+          click: () => {
+            if (this.Reuse) {
+              this.selectedRowKeys = [record.id]
+              this.selectionRows = [record]
+              that.$emit('selectMaterial', record)
+            }
+          },
+        },
+      }
+    },
+    handleExportXls(fileName) {
+      if (!fileName || typeof fileName != 'string') {
+        fileName = '导出文件'
+      }
+      let param = this.getQueryParams()
+      if (this.selectedRowKeys && this.selectedRowKeys.length > 0) {
+        param['selections'] = this.selectedRowKeys.join(',')
+      }
+      console.log('导出参数', param)
+      this.downFile(this.url.exportXlsUrl, param, 'get').then((data) => {
+        if (!data) {
+          this.$message.warning('文件下载失败')
+          return
+        }
+        if (typeof window.navigator.msSaveBlob !== 'undefined') {
+          window.navigator.msSaveBlob(new Blob([data], { type: 'application/vnd.ms-excel' }), fileName + '.xls')
+        } else {
+          let url = window.URL.createObjectURL(new Blob([data], { type: 'application/vnd.ms-excel' }))
+          let link = document.createElement('a')
+          link.style.display = 'none'
+          link.href = url
+          link.setAttribute('download', fileName + '.xls')
+          document.body.appendChild(link)
+          link.click()
+          document.body.removeChild(link) //下载完成移除元素
+          window.URL.revokeObjectURL(url) //释放掉blob对象
+        }
+      })
+    },
+    downFile(url, parameter = {}, method) {
+      console.log('parameter', parameter)
+      console.log('method', method)
+      if (method == 'get') {
+        return axios({
+          url: url,
+          params: parameter,
+          method: method,
+          responseType: 'blob',
+        })
+      } else {
+        return axios({
+          url: url,
+          method: method,
+          data: parameter,
+          responseType: 'blob',
+        })
+      }
+    },
+    // 加载材质类型选项
+    loadMaterialTypeOptions() {
+      initDictOptions('clType').then((res) => {
+        if (res.success) {
+          this.materialTypeOptions = res.result
+        }
+      })
+    },
+    // 处理材质类型切换
+    handleTypeChange(value) {
+      console.log('材质类型切换:', value)
+      // 重新加载数据
+      this.loadData(1)
+    },
     handleAddAlias() {
       httpAction(
         '/ZtLxbm/ztLxbm/add',
@@ -400,6 +539,19 @@ export default {
     handleUnClassified() {
       this.$refs.wflModalRef.init()
     },
+    searchReset() {
+      this.queryParam.czmc = ''
+      this.loadData(1)
+    },
+    tooltipReview(record) {
+      // 调用防抖版本的方法
+      this.debouncedTooltipReview(record)
+    },
+    tooltipReviewHandler(record) {
+      this.aliasMainId = record && record.id
+      this.aliasPagination.current = 1
+      this.fetchAliasList(1, 100)
+    },
     review(record) {
       this.aliasVisible = true
       this.aliasLoading = true
@@ -407,7 +559,7 @@ export default {
       this.aliasPagination.current = 1
       this.fetchAliasList(1)
     },
-    fetchAliasList(pageNo) {
+    fetchAliasList(pageNo, pageSize = 10) {
       if (!this.aliasMainId) {
         this.aliasData = []
         this.aliasPagination = { ...this.aliasPagination, total: 0 }
@@ -417,7 +569,7 @@ export default {
       this.aliasLoading = true
       const params = {
         pageNo: Number(pageNo || this.aliasPagination.current || 1),
-        pageSize: Number(this.aliasPagination.pageSize || 10),
+        pageSize: Number(pageSize ? pageSize : this.aliasPagination.pageSize || 10),
         mainId: this.aliasMainId,
       }
       return getAction('/ZtLxbm/ztLxbm/list?column=createTime&order=desc', params)
@@ -426,6 +578,7 @@ export default {
             const result = res.result || {}
             const list = result.records || result || []
             this.aliasData = Array.isArray(list) ? list : []
+            this.aliasDataText = this.aliasData.map((item) => item.name).join(',')
             this.aliasPagination = {
               ...this.aliasPagination,
               current: result.current,

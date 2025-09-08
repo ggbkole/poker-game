@@ -35,7 +35,8 @@ public class ZtLxbmServiceImpl extends ServiceImpl<ZtLxbmMapper, ZtLxbm> impleme
     @Value("${jeecg.path.upload}")
     private String upLoadPath;
 
-    private final Double  maxDouble = 0.45;
+    @Value("${zt.max_double}")
+    private Double  maxDouble;
 
     // 方式1：静态变量直接初始化
     private static final Map<String, String> RULE_MAP = new HashMap<String, String>() {{
@@ -125,10 +126,34 @@ public class ZtLxbmServiceImpl extends ServiceImpl<ZtLxbmMapper, ZtLxbm> impleme
             item.setName(name);
             String imgPath = getPathStr(tuzhiData.getFileImgPath());
             item.setTp(imgPath);
+            item.setHasSb("1");
             this.save(item);
             return null;
         }
         return clItem;
+    }
+
+
+    /**
+     * 获取最高的相似度
+     * @param name
+     * @param names
+     * @param keyWord
+     * @return
+     */
+    @Override
+    public double getSsdMax(String name, List<String> names, String keyWord){
+        Double max = 0.0;
+        for (String bm : names) {
+            double fs = StrSimilarityUtil.calculateCombinedSimilarity(name, bm,keyWord);
+            if (fs > max){
+                max = fs;
+                if (max == 1.0){
+                    break;
+                }
+            }
+        }
+        return max;
     }
 
     /**
@@ -175,6 +200,7 @@ public class ZtLxbmServiceImpl extends ServiceImpl<ZtLxbmMapper, ZtLxbm> impleme
             item.setName(name);
             String imgPath = getPathStr(tuzhiData.getFileImgPath());
             item.setTp(imgPath);
+            item.setHasSb("1");
             this.save(item);
             return null;
         }

@@ -2,6 +2,9 @@ package org.jeecg.modules.ZtKhBj.mapper;
 
 import java.util.List;
 
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.core.toolkit.Constants;
 import org.apache.ibatis.annotations.Param;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
@@ -14,4 +17,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
  */
 public interface ZtLjbjMapper extends BaseMapper<ZtLjbj> {
 
+    public List<ZtLjbj> getHasOrderList(@Param(Constants.WRAPPER) Wrapper<ZtLjbj> queryWrapper );
+
+    public IPage<ZtLjbj>  getHasOrderPageList(IPage<ZtLjbj> page,@Param(Constants.WRAPPER) Wrapper<ZtLjbj> queryWrapper );
 }

@@ -85,12 +85,15 @@ module.exports = {
   },
 
   devServer: {
-    port: 8888,
+    port: 8890,
     proxy: {
-      '/zt-bjtlnew': {
-        target: '192.168.0.124:8083', // 请求本地 需要jeecg-boot后台项目
+      '/zt-bjtlnew1': {
+        target: 'http://192.168.12.5:8083', // 请求本地 需要jeecg-boot后台项目
         ws: true,
-        changeOrigin: true
+        changeOrigin: true,
+        //  pathRewrite: {
+        //   '^/zt-bjtlnew': '' // 重写路径（可选）
+        // }
       }
       // // // 代理WebSocket请求
       // '/ws': {

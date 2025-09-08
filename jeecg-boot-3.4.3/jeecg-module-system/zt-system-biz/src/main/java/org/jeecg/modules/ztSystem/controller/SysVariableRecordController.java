@@ -2,13 +2,12 @@ package org.jeecg.modules.ztSystem.controller;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Set;
 import javax.servlet.http.HttpServletRequest;
 
 import org.apache.shiro.authz.annotation.RequiresRoles;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
-import org.jeecg.modules.system.constant.ZtCacheConstant;
+import org.jeecg.common.aspect.annotation.ZtOutSideUser;
 import org.jeecg.modules.ztSystem.entity.SysVariableRecord;
 import org.jeecg.modules.ztSystem.service.ISysVariableRecordService;
 
@@ -20,9 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.jeecg.common.system.base.controller.JeecgController;
 import org.jeecg.modules.validation.AddAction;
 import org.jeecg.modules.ztSystem.util.VariableRecordUtil;
-import org.jeecg.modules.ztSystem.vo.FieldConfigVo;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import io.swagger.annotations.Api;
@@ -73,6 +70,7 @@ public class SysVariableRecordController extends JeecgController<SysVariableReco
 	 @AutoLog(value = "系统变量记录表-查询前端类型所有数据")
 	 @ApiOperation(value="系统变量记录表-查询前端类型所有数据", notes="系统变量记录表-查询前端类型所有数据")
 	 @GetMapping(value = "/queryFrontTypeList")
+	 @ZtOutSideUser
 	 public Result<?> queryFrontTypeList() {
 		 // 查询非后端类型的变量数据
 		 QueryWrapper<SysVariableRecord> queryWrapper = new QueryWrapper<>();

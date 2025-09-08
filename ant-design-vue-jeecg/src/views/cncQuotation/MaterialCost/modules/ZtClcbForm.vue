@@ -47,6 +47,9 @@
             <a-form-model-item label="材料明细" :labelCol="labelCol" :wrapperCol="wrapperCol">
               <div class="add-detail-btn">
                 <a-button type="primary" @click="addClJgmxItem">新增明细</a-button>
+                <!-- <a-button @click="sortByMinThickness" style="margin-left: 8px;">按最小厚度排序</a-button> -->
+                <!-- <a-button @click="sortByMaxThickness" style="margin-left: 8px;">按最大厚度排序</a-button> -->
+                <!-- <a-button @click="sortByPrice" style="margin-left: 8px;">按价格排序</a-button> -->
               </div>
               <a-table
                 :columns="clJgmxColumns"
@@ -56,6 +59,7 @@
                 bordered
                 :row-key="(record, index) => index"
                 class="material-detail-table"
+                @change="handleTableChange"
               >
                 <template slot="zxHd" slot-scope="text, record, index">
                   <a-input-number v-model="record.zxHd" :min="0" style="width: 100%" placeholder="最小厚度" />
@@ -77,8 +81,8 @@
                     :precision="2"
                     style="width: 100%"
                     placeholder="税后价格"
-                    :formatter="value => `¥ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')"
-                    :parser="value => value.replace(/¥\s?|(,*)/g, '')"
+                    :formatter="(value) => `¥ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')"
+                    :parser="(value) => value.replace(/¥\s?|(,*)/g, '')"
                   />
                 </template>
                 <template slot="action" slot-scope="text, record, index">
@@ -110,7 +114,7 @@
 
 <script>
 import { httpAction, getAction } from '@/api/manage'
-import {cloneObject} from '@/utils/util'
+import { cloneObject } from '@/utils/util'
 
 export default {
   name: 'ZtClcbForm',
@@ -120,21 +124,21 @@ export default {
     disabled: {
       type: Boolean,
       default: false,
-      required: false
-    }
+      required: false,
+    },
   },
   data() {
     return {
       model: {
-        clJgmxList:[]
+        clJgmxList: [],
       },
       labelCol: {
         xs: { span: 24 },
-        sm: { span: 5 }
+        sm: { span: 5 },
       },
       wrapperCol: {
         xs: { span: 24 },
-        sm: { span: 16 }
+        sm: { span: 16 },
       },
       confirmLoading: false,
       validatorRules: {
@@ -142,13 +146,13 @@ export default {
         czmc: [{ required: true, message: '请输入材质名称!', trigger: 'blur' }],
         md: [{ required: true, message: '请输入密度(g/ cm³)!', trigger: 'blur' }],
         hsdj: [{ required: true, message: '请输入含税单价 (元/kg)!', trigger: 'blur' }],
-        zsjgccXs: [{ required: true, message: '请输入真实加工时长系数!', trigger: 'blur' }]
+        zsjgccXs: [{ required: true, message: '请输入真实加工时长系数!', trigger: 'blur' }],
       },
       url: {
         add: '/ZtClcb/ztClcb/add',
         // edit: '/ZtClcb/ztClcb/edit',
         edit: '/ZtClcb/ztClcb/infoEdit',
-        queryById: '/ZtClcb/ztClcb/queryById'
+        queryById: '/ZtClcb/ztClcb/queryById',
       },
       clJgmxColumns: [
         {
@@ -156,29 +160,32 @@ export default {
           dataIndex: 'zxHd',
           key: 'zxHd',
           align: 'center',
-          scopedSlots: { customRender: 'zxHd' }
+          sorter: true,
+          scopedSlots: { customRender: 'zxHd' },
         },
         {
           title: '最大厚度(mm)',
           dataIndex: 'zdHd',
           key: 'zdHd',
           align: 'center',
-          scopedSlots: { customRender: 'zdHd' }
+          sorter: true,
+          scopedSlots: { customRender: 'zdHd' },
         },
         {
           title: '税后价格(元/kg)',
           dataIndex: 'hsdj',
           key: 'hsdj',
           align: 'center',
-          scopedSlots: { customRender: 'hsdj' }
+          sorter: true,
+          scopedSlots: { customRender: 'hsdj' },
         },
         {
           title: '操作',
           key: 'action',
           align: 'center',
           width: 80,
-          scopedSlots: { customRender: 'action' }
-        }
+          scopedSlots: { customRender: 'action' },
+        },
       ],
     }
   },
@@ -192,6 +199,39 @@ export default {
     this.modelDefault = JSON.parse(JSON.stringify(this.model))
   },
   methods: {
+    // 处理表格排序变化
+    handleTableChange(pagination, filters, sorter) {
+      console.log('排序变化:', sorter)
+      if (sorter && sorter.field && sorter.order) {
+        this.sortArrayByField(sorter.field, sorter.order)
+      }
+    },
+    // 根据字段和排序方向对数组进行排序
+    sortArrayByField(field, order) {
+      const isAscend = order === 'ascend'
+      this.model.clJgmxList.sort((a, b) => {
+        const valueA = a[field] || 0
+        const valueB = b[field] || 0
+        return isAscend ? valueA - valueB : valueB - valueA
+      })
+      // console.log('数组排序后:', this.model.clJgmxList)
+      // this.$message.success(`已按${field === 'zxHd' ? '最小厚度' : field === 'zdHd' ? '最大厚度' : '税后价格'}${isAscend ? '从小到大' : '从大到小'}重新排序`)
+    },
+    // 按最小厚度从小到大排序
+    sortByMinThickness() {
+      this.model.clJgmxList.sort((a, b) => (a.zxHd || 0) - (b.zxHd || 0))
+      // this.$message.success('已按最小厚度从小到大排序')
+    },
+    // 按最大厚度从小到大排序
+    sortByMaxThickness() {
+      this.model.clJgmxList.sort((a, b) => (a.zdHd || 0) - (b.zdHd || 0))
+      // this.$message.success('已按最大厚度从小到大排序')
+    },
+    // 按价格从小到大排序
+    sortByPrice() {
+      this.model.clJgmxList.sort((a, b) => (a.hsdj || 0) - (b.hsdj || 0))
+      // this.$message.success('已按价格从小到大排序')
+    },
     // 新增材料明细
     addClJgmxItem() {
       const newItem = {
@@ -199,7 +239,7 @@ export default {
         id: '',
         mainId: this.model.id || '',
         zdHd: 0,
-        zxHd: 0
+        zxHd: 0,
       }
       this.model.clJgmxList.push(newItem)
       // this.$message.success('新增明细成功')
@@ -267,7 +307,7 @@ export default {
     },
     edit(item) {
       const record = cloneObject(item)
-      if(!record.clJgmxList){
+      if (!record.clJgmxList) {
         record.clJgmxList = []
       }
       this.model = Object.assign({}, record)
@@ -277,11 +317,11 @@ export default {
     submitForm() {
       const that = this
       // 触发表单验证
-      this.$refs.form.validate(valid => {
+      this.$refs.form.validate((valid) => {
         if (valid) {
           // 验证材料明细数据
           const isClJgmxValid = this.validateAllClJgmxItems()
-          console.log('isClJgmxValid',isClJgmxValid)
+          console.log('isClJgmxValid', isClJgmxValid)
           if (!isClJgmxValid) {
             return // 如果验证不通过，直接返回，不提交
           }
@@ -297,7 +337,7 @@ export default {
             method = 'put'
           }
           httpAction(httpurl, this.model, method)
-            .then(res => {
+            .then((res) => {
               if (res.success) {
                 that.$message.success(res.message)
                 that.$emit('ok')
@@ -310,8 +350,8 @@ export default {
             })
         }
       })
-    }
-  }
+    },
+  },
 }
 </script>
 

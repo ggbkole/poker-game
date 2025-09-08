@@ -62,4 +62,11 @@ public interface IZtClcbService extends IService<ZtClcb>,CbMatchInterface {
      * @return
      */
     Boolean updateInfoById(ZtClcb ztClcb);
+
+    /**
+     * 相似度查询
+     * @param name
+     * @return
+     */
+    List<ZtClcb> xsdQuery(String czlx,String name);
 }

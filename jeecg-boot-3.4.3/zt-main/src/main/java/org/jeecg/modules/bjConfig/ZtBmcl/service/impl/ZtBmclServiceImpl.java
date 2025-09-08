@@ -28,10 +28,7 @@ import org.springframework.stereotype.Service;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -185,7 +182,7 @@ public class ZtBmclServiceImpl extends ServiceImpl<ZtBmclMapper, ZtBmcl> impleme
         ztFymx.setPx(px);
         ztFymx.setBz(bz);
         ztFymx.setMainId(item.getId());
-        ztFymxService.save(ztFymx);
+        //ztFymxService.save(ztFymx);
         // 表面处理费用
         bjAllDataVo.setFymx(FyTypeEnum.BCF,ztFymx);
     }
@@ -229,5 +226,30 @@ public class ZtBmclServiceImpl extends ServiceImpl<ZtBmclMapper, ZtBmcl> impleme
     public void myRemoveById(String id) {
         this.removeById(id);
         ztLxbmService.removeByMainId(id);
+    }
+
+    @Override
+    public List<ZtBmcl> xsdQuery(String name) {
+        List<ZtBmcl> list = Optional.ofNullable(this.list()).orElse(new ArrayList<>()) ;
+        // 材料id 列表
+        List<String> bmclIdList = list.stream().map(ZtBmcl::getId).collect(Collectors.toList());
+        // 获取数据
+        Map<String,List<ZtLxbm>> mapLxbm= ztLxbmService.getMapByTypeAndMainIds(BjlxEnum.BMCL,bmclIdList);
+        for (ZtBmcl item : list) {
+            List<ZtLxbm> lxbmList = Optional.ofNullable(mapLxbm.get(item.getId())).orElse(new ArrayList<>());
+            item.setLxbmList(lxbmList);
+        }
+
+        // 执行相似度查询
+        for (ZtBmcl item : list) {
+            String czmc = item.getName();
+            String keyWord = item.getKeyWord();
+            List<String> bmList = item.getLxbmList().stream().map(ZtLxbm::getName).collect(Collectors.toList());
+            bmList.add(czmc);
+            double ssdMax = ztLxbmService.getSsdMax(name, bmList, keyWord);
+            item.setXsd(ssdMax);
+        }
+        list.sort(Comparator.comparingDouble(ZtBmcl::getXsd).reversed());
+        return list;
     }
 }

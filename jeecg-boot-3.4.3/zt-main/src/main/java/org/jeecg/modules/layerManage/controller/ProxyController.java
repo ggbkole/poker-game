@@ -11,10 +11,7 @@ import org.jeecg.modules.layerManage.service.RequestProxyService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
@@ -25,6 +22,8 @@ import java.net.URISyntaxException;
 import java.security.KeyManagementException;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * @author 13603
@@ -84,5 +83,31 @@ public class ProxyController {
 //    public ResponseEntity<byte[]> proxyPost(HttpServletRequest request, HttpServletResponse response) throws URISyntaxException {
 //        return requestProxyService.mapServerProxy(request);
 //    }
+
+    @RequestMapping(value = "/interface/wapi/login",method = RequestMethod.POST)
+    public Map<String,Object> login(@RequestBody Object object){
+//        System.out.println(map.toString());
+
+        Map<String,Object> temp= new HashMap<>();
+
+        temp.put("error","0");
+        temp.put("loginid","cae2e202-4720-4fa7-babe-bcba836bb382");
+        temp.put("managerid","1");
+        temp.put("desc","成功");
+
+        return temp;
+    }
+
+
+
+    @RequestMapping(value = "/interface/wapi/callfunction",method = RequestMethod.POST)
+    public Map<String,Object> jm(@RequestBody Object object){
+//        System.out.println(map.toString());
+        Map<String,Object> temp= new HashMap<>();
+        temp.put("error","0");
+        return temp;
+    }
+
+
 
 }

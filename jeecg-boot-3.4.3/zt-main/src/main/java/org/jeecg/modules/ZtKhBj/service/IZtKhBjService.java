@@ -33,4 +33,11 @@ public interface IZtKhBjService extends IService<ZtKhBj> {
      * @param record
      */
     void setInfo(ZtKhBj record);
+
+
+    /**
+     * 获取所有识别的列表id
+     * @return
+     */
+    List<String> getSpIdList();
 }

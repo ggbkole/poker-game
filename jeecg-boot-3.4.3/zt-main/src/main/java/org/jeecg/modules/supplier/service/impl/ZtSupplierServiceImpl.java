@@ -1,0 +1,107 @@
+package org.jeecg.modules.supplier.service.impl;
+
+import org.apache.commons.lang.StringUtils;
+import org.jeecg.modules.supplier.entity.UserSupplier;
+import org.jeecg.modules.supplier.entity.ZtSupplier;
+import org.jeecg.modules.supplier.mapper.ZtSupplierMapper;
+import org.jeecg.modules.supplier.service.IZtSupplierService;
+import org.jeecg.modules.system.entity.SysUser;
+import org.jeecg.modules.vlChat.annotation.ApiChat;
+import org.jeecg.modules.ztSystem.service.ICommonLinkHandelService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * @Description: 供应商表
+ * @Author: jeecg-boot
+ * @Date:   2025-08-19
+ * @Version: V1.0
+ */
+@Service
+public class ZtSupplierServiceImpl extends ServiceImpl<ZtSupplierMapper, ZtSupplier> implements IZtSupplierService {
+
+    /**
+     * 用户 供应商关联
+     */
+    @Autowired
+    ICommonLinkHandelService<UserSupplier, SysUser, ZtSupplier>   userSupplierLinkHandelService;
+
+
+    /**
+     * 一个供应商 拥有多个用户
+     * @param supplierId
+     * @param userIds
+     */
+    @Override
+    public void linkUpdate(String supplierId,List<String> userIds) {
+        // 删除掉该供应商的所有用户再重新追加
+        userSupplierLinkHandelService.delete(item -> item.setSupplierId(supplierId));
+        for (String userId : userIds) {
+            UserSupplier vo = new UserSupplier();
+            vo.setUserId(userId);
+            vo.setSupplierId(supplierId);
+            userSupplierLinkHandelService.saveOrUpdateObj(vo);
+        }
+    }
+
+    /**
+     * 更新 用户是所在供应商
+     * @param supplierId
+     * @param userId
+     */
+    @Override
+    public void linkUpdate(String userId,String supplierId) {
+        // 删除该用户的供应商 再追加一条
+        userSupplierLinkHandelService.delete(item -> item.setUserId(userId));
+        if (StringUtils.isBlank(supplierId)) {
+            return;
+        }
+        UserSupplier vo = new UserSupplier();
+        vo.setUserId(userId);
+        vo.setSupplierId(supplierId);
+        userSupplierLinkHandelService.saveOrUpdateObj(vo);
+    }
+
+    @Override
+    public ZtSupplier getSupplierByUserId(String userId) {
+        List<ZtSupplier> supplierList = userSupplierLinkHandelService.queryAllFieldListById(ZtSupplier.class, item -> item.setUserId(userId));
+        if (supplierList.isEmpty()) {
+            return null;
+        }
+        return supplierList.get(0);
+    }
+
+
+
+    @Override
+    public List<SysUser> getUserListBySupplierId(String supplierId) {
+        return userSupplierLinkHandelService.queryAllFieldListById(SysUser.class, item -> item.setSupplierId(supplierId));
+    }
+
+    @Override
+    public void linkSave(String supplierId, List<String> userIds) {
+        for (String userId : userIds) {
+            UserSupplier vo = new UserSupplier();
+            vo.setUserId(userId);
+            vo.setSupplierId(supplierId);
+            userSupplierLinkHandelService.saveOrUpdateObj(vo);
+        }
+    }
+
+    @Override
+    public void linkDelete(String supplierId, List<String> userIds) {
+        for (String userId : userIds) {
+            userSupplierLinkHandelService.delete(item -> {
+                item.setUserId(userId);
+                item.setSupplierId(supplierId);
+            });
+        }
+    }
+
+}

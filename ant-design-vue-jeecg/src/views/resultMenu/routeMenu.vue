@@ -50,7 +50,8 @@ export default {
       // 内容区样式
       default: function() {
         return {
-          height: "65vh",
+          // height: "65vh",
+          height: "78vh",
           "overflow-y": "auto",
         }
       },

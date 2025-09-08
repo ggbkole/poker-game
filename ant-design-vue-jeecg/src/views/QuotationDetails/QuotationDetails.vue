@@ -1,14 +1,14 @@
 <template>
-  <div>
-    <a-card style="border: none;">
-      <a-spin :spinning="spinning">
+  <div class="big_box">
+    <a-card style="border: none" class="home_box" :bodyStyle="{ height: '100%' }">
+      <a-spin :spinning="spinning" class="spnning-H">
         <div class="QuotationDetails">
           <div class="quotation-info">
-            <div class="quotation-left">
-              <a-descriptions title="" style="margin-top: 10px;">
+            <div class="quotation-left" v-if="!disableUpdateUser">
+              <a-descriptions title="" style="margin-top: 10px">
                 <a-descriptions-item label="报价单号">
                   <!-- <span>{{ itemInfo.bjdh }} </span> -->
-                  <j-ellipsis :value="itemInfo.dh" :length="20"></j-ellipsis>
+                  <j-ellipsis :value="itemInfo.id" :length="20"></j-ellipsis>
                 </a-descriptions-item>
                 <a-descriptions-item label="零件数量">
                   <j-ellipsis :value="itemInfo.ljNum" :length="10" v-if="itemInfo.ljNum"></j-ellipsis>
@@ -33,7 +33,7 @@
                     <div
                       class="progress-bar"
                       :style="{
-                        width: `${calculatePercentage(itemInfo.totalNum, itemInfo.zdbjNum * 0.5 + itemInfo.ybjNum)}%`
+                        width: `${calculatePercentage(itemInfo.totalNum, itemInfo.zdbjNum * 0.5 + itemInfo.ybjNum)}%`,
                       }"
                     ></div>
                   </div>
@@ -41,58 +41,19 @@
               </a-descriptions>
               <div
                 class="item"
-                style="text-align: center;min-width: 125px;
-                      max-width: 100%; /* 允许元素宽度达到父容器宽度 */
-                      width: auto; /* 保持元素宽度为自适应宽度 */"
+                style="
+                  text-align: center;
+                  min-width: 125px;
+                  max-width: 100%; /* 允许元素宽度达到父容器宽度 */
+                  width: auto; /* 保持元素宽度为自适应宽度 */
+                "
               >
-                <div class="" style="color: rgba(0, 0, 0, 0.85);">总费用(元)</div>
+                <div class="" style="color: rgba(0, 0, 0, 0.85)">总费用(元)</div>
                 <div class="total">
                   <template v-if="itemInfo.fyTotal">
                     {{ Number(itemInfo.fyTotal).toFixed(2) }}
                   </template>
-                  <template v-else>
-                    0
-                  </template>
-                </div>
-              </div>
-            </div>
-            <div class="quotation-left" v-if="false">
-              <div class="item">
-                <div>
-                  <span>报价单号 </span> <span>{{ itemInfo.bjdh }} </span>
-                </div>
-                <div>
-                  <span>客户信息 </span>
-                  <span>
-                    <j-ellipsis :value="itemInfo.khxx" :length="10"></j-ellipsis>
-                  </span>
-                </div>
-              </div>
-              <div class="item">
-                <div>
-                  <span>零件数量 </span>
-                  <span>
-                    <j-ellipsis :value="itemInfo.ljsl" :length="10"></j-ellipsis>
-                  </span>
-                </div>
-                <div class="progress_box">
-                  <div style="width: 100px;">报价进度</div>
-                  <a-progress :percent="100" size="small" />
-                </div>
-              </div>
-
-              <div class="item">
-                <div>
-                  <span>已报价数量 </span>
-                  <span>
-                    <j-ellipsis :value="itemInfo.ybjsl" :length="10"></j-ellipsis>
-                  </span>
-                </div>
-              </div>
-              <div class="item" style="text-align: center;">
-                <div class="">总费用(元)</div>
-                <div class="total">
-                  {{ itemInfo.zfy }}
+                  <template v-else> 0 </template>
                 </div>
               </div>
             </div>
@@ -100,11 +61,11 @@
               <div class="upload upload_box">
                 <!-- 批量-- -->
                 <a-upload-dragger
-                  style="height: 100px;"
+                  :disabled="disableStatus"
+                  style="height: 100px"
                   name="file"
                   :accept="acceptFileTypes"
-                  :disabled="!!zipFileList.length"
-                  :file-list="zipFileList"
+                  :file-list="zipFileListCopy"
                   :multiple="true"
                   :showUploadList="false"
                   :headers="tokenHeader"
@@ -113,14 +74,23 @@
                   :beforeUpload="beforeUpload"
                   @change="handleChange2"
                 >
-                  <a-icon style="font-size: 24px;color: #1890FF;" type="cloud-upload" />
-                  <p style="font-size: 14px;">将文件拖到此处，或点击上传</p>
+                  <a-icon style="font-size: 24px; color: #1890ff" type="cloud-upload" />
+                  <p style="font-size: 14px">将文件拖到此处，或点击上传</p>
                   <p>
                     支持格式：<span class="upload_label">{{ supportedFormatsText }}</span>
                   </p>
                 </a-upload-dragger>
               </div>
-              <div class="btn" @click="handleClickExportXls">
+              <!-- <div class="btn" @click="handleClickExportXls">
+                <div><a-icon type="export" /></div>
+                导出全部报价单
+              </div> -->
+              <div
+                v-if="!disableUpdateUser"
+                class="btn"
+                :class="{ 'btn-disabled': !isExportEnabled }"
+                @click="isExportEnabled ? handleClickExportXls() : null"
+              >
                 <div><a-icon type="export" /></div>
                 导出全部报价单
               </div>
@@ -128,6 +98,9 @@
           </div>
         </div>
         <ZtLjbjList
+          :disableUpdateUser="!disableUpdateUser"
+          style="height: calc(100% - 112px); overflow: auto"
+          :disableStatus="disableStatus"
           ref="ZtLjbjListRef"
           @dataSource="getCompData"
           @handleModelEdit="handleEdit"
@@ -137,16 +110,22 @@
     </a-card>
 
     <!-- 3D文件编辑 / 文件预览 -->
-    <PreviewFileAndEdit ref="previewFileAndEditRef" :visible="visible" :preview="previewType" @close="closePreviewFile">
-      <OperatingArea ref="operatingAreaRef" @close="closePreviewFile" @changeTu="changeTu"> </OperatingArea>
+    <PreviewFileAndEdit
+      ref="previewFileAndEditRef"
+      :visible="visible"
+      :preview="previewType"
+      @close="closePreviewFile"
+      @confirmClose="confirmClose"
+    >
+      <OperatingArea
+        :disableStatus="disableStatus"
+        ref="operatingAreaRef"
+        @close="closePreviewFile"
+        @changeTu="changeTu"
+        @successClose="successClose"
+      >
+      </OperatingArea>
     </PreviewFileAndEdit>
-
-    <!-- pdf预览 编辑操作区-->
-    <!-- <AllPreview width="80vw" :urlArr="urlArr" :visible="pdfVisible">
-      <div style="height: 80vh;width: 30vw;margin-left: 10px;">
-        <OperatingArea ref="operatingAreaRef2" @close="pdfVisible = false"> </OperatingArea>
-      </div>
-    </AllPreview> -->
     <!-- 费用信息 -->
     <Expense ref="expense"></Expense>
   </div>
@@ -182,7 +161,7 @@ import {
   getFileNameWithoutExtension,
   isZipFile,
   isPdfFile,
-  is3DFile
+  is3DFile,
 } from './upload-config'
 
 export default {
@@ -190,12 +169,13 @@ export default {
   mixins: [JeecgListMixin, JEllipsis, mixinDevice],
   components: { ModelStl, AllPreview, PreviewFileAndEdit, OperatingArea, Expense, ZtLjbjList },
   computed: {
-    importExcelUrl: function() {
+    ...mapState('uploadState', ['errorMessages']),
+    importExcelUrl: function () {
       return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
     },
     tokenHeader() {
       return {
-        'X-Access-Token': Vue.ls.get(ACCESS_TOKEN)
+        'X-Access-Token': Vue.ls.get(ACCESS_TOKEN),
       }
     },
     // 动态生成accept属性
@@ -205,42 +185,58 @@ export default {
     // 支持格式的显示文本
     supportedFormatsText() {
       return getSupportedFormatsText()
-    }
+    },
+    isExportEnabled() {
+      const progress = this.calculatePercentage(
+        this.itemInfo.totalNum,
+        this.itemInfo.zdbjNum * 0.5 + this.itemInfo.ybjNum
+      )
+      return progress === 100
+    },
   },
   watch: {
     zipFileList: {
       handler(val) {
         if (val.length === 0) return
-        const totalFiles = val.length
-        const recognizedFiles = val.filter(file => file.status === 5).length
+
+        const totalList = val.filter((item) => !(item.status === 2 && item.stop))
+        const totalFiles = totalList.length
+        const recognizedFiles = totalList.filter((item) => item.status === 5).length
+
+        // const totalFiles = val.length
+        // const recognizedFiles = val.filter((file) => file.status === 5).length
         if (recognizedFiles / totalFiles === 1) {
-          this.endTime = performance.now()
-          const total = (this.endTime - this.startTime) / 1000
-          this.$message.success(
-            `识别成功 总耗时 ${total.toFixed(2)}s ,预计单个 耗时 ${(total / totalFiles).toFixed(2)}s`
-          )
-          this.zipFileList = []
-          this.updateList([]) //更新vuex数据
-          this.openModal(false)
           this.initList()
-          // this.getDetails()
-          this.endTime = 0
-          this.startTime = 0
+          //暂时停止-------------------------------------------------
+          // this.endTime = performance.now()
+          // const total = (this.endTime - this.startTime) / 1000
+          // this.$message.success(
+          //   `识别成功 总耗时 ${total.toFixed(2)}s ,预计单个 耗时 ${(total / totalFiles).toFixed(2)}s`
+          // )
+          // this.zipFileList = []
+          // this.updateList([]) //更新vuex数据
+          // this.openModal(false)
+          // this.initList()
+          // // this.getDetails() 停止
+          // this.endTime = 0
+          // this.startTime = 0
         }
         // 排序
-        this.dataList2 = this.zipFileList.filter(item => item.status).sort((a, b) => a.status - b.status)
+        this.dataList2 = this.zipFileList.filter((item) => item.status).sort((a, b) => a.status - b.status)
         const value = isFinite(recognizedFiles / totalFiles) ? (recognizedFiles / totalFiles) * 100 : 0
         console.log('value', value)
         const progressValue = Number(value.toFixed(2))
         this.updateList(this.dataList2, progressValue) //更新vuex数据
       },
-      deep: true
-    }
+      deep: true,
+    },
   },
   data() {
     return {
+      disableUpdateUser: false,
       description: '报价详情',
       dataList2: [],
+      disableStatus: false, // 是否派单状态
       // 从配置文件导入的常量
       SUPPORTED_FILE_TYPES,
       CASE_SENSITIVE,
@@ -248,10 +244,11 @@ export default {
       dataSource,
       statusList,
       // uploadAction: window._CONFIG['domianURL'] + '/sys/common/upload',
-      uploadAction: window._CONFIG['domianURL'] + '/ZtKhBj/ztLjbj/aiZipUpload',
+      // uploadAction: window._CONFIG['domianURL'] + '/ZtKhBj/ztLjbj/aiZipUpload',
+      uploadAction: '/ZtKhBj/ztLjbj/aiZipUpload',
       zttlBjdId: '',
       uploadData: {
-        id: ''
+        id: '',
       },
       startTime: 0,
       endTime: 0,
@@ -260,43 +257,44 @@ export default {
           title: '消息id',
           align: 'center',
           dataIndex: 'msgId',
-          scopedSlots: { customRender: 'msgId' }
+          scopedSlots: { customRender: 'msgId' },
         },
         {
           title: '文件名',
           align: 'center',
           dataIndex: 'name',
-          scopedSlots: { customRender: 'name' }
+          scopedSlots: { customRender: 'name' },
         },
         {
           title: '状态',
           align: 'center',
           dataIndex: 'status',
-          scopedSlots: { customRender: 'status' }
+          scopedSlots: { customRender: 'status' },
         },
         {
           title: '进度',
           align: 'center',
           dataIndex: 'percent',
-          scopedSlots: { customRender: 'percent' }
-        }
+          scopedSlots: { customRender: 'percent' },
+        },
       ],
-      previewType: false,
+      // previewType: false,
       spinning: true,
       uploadShow: false,
       itemInfo: {
         dh: '',
-        ljNum: 0,
-        ybjNum: 0,
+        ljNum: '',
+        ybjNum: '',
         kh: '',
-        bjjd: ''
+        bjjd: '',
       },
       zipFileList: [],
+      zipFileListCopy: [],
       debounceTimer: null, // 用于防抖的定时器
       debounceDuration: 300, // 防抖时间间隔（毫秒）
       fileIds: [],
       url: {
-        importExcelUrl: 'ztbj/zttlLjlb/importExcel'
+        importExcelUrl: 'ztbj/zttlLjlb/importExcel',
       },
       threeFileType: ['.stp', '.step', '.sldprt', '.prt', '.ipt', '.par', '.catpart', '.igs', '.x_t', '.stl'],
       urlArr: [],
@@ -316,12 +314,25 @@ export default {
       //websocket错误连接次数
       wsConnectErrorTime: 1,
       heartCheck: null,
-      timeoutObj: null
+      timeoutObj: null,
     }
   },
   created() {
-    console.log('created', this.$router)
-    console.log('route', this.$route)
+    const buttonAuth = window.sessionStorage.getItem('LOGIN_USER_BUTTON_AUTH')
+    if (buttonAuth) {
+      const list = JSON.parse(buttonAuth)
+      console.log('list', list)
+      if (list && list.length > 0) {
+        list.filter((item) => {
+          if (item.action === 'upload:file') {
+            this.disableUpdateUser = true
+          }
+        })
+      }
+    }
+    console.log('buttonAuth', buttonAuth)
+    // console.log('created', this.$router)
+    // console.log('route', this.$route)
   },
   activated() {
     this.getZttlBjdId()
@@ -335,54 +346,70 @@ export default {
     // this.$refs.ZttlLjlbListRef.dataSource = []
   },
   mounted() {
+    console.log('itemInfo', this.itemInfo)
     console.log('mounted')
     this.initWebSocket()
     this.heartCheckFun()
-    // 20秒检查一次
-    this.timer = setInterval(() => {
-      console.log('this.zipFileList', this.zipFileList)
-      if (this.zipFileList.length > 0) {
-        // 判断有没有超时识别
-        const arr = this.zipFileList.forEach(item => {
-          const threeMinutes = 3 * 60 * 1000
-          // const threeMinutes = 10 * 1000
-          if (item.status === 1) {
-            if (Math.abs(item.timestamp - new Date().getTime()) > threeMinutes) {
-              item.status = 5
-              console.log('超过三分钟了！')
-              return true
-            } else {
-              console.log('还没有超过三分钟！')
-            }
-          }
-        })
-        const result = this.zipFileList.every(item => item.status === 5)
-        if (result) {
-          this.zipFileList = []
-          this.updateList([]) //更新vuex数据
-          this.openModal(false)
-          this.initList()
-          // this.getDetails()
-          this.endTime = 0
-          this.startTime = 0
-        }
-        console.log('超arr', arr)
+    // 监听事件
+    this.$bus.$on('event-upload', (data) => {
+      console.log('event-upload', data)
+      this.zipFileList = data
+      this.updateList(data)
+      if (data.length === 0) {
+        this.openModal(false)
       }
-    }, 20 * 1000)
+    })
+    this.$bus.$on('getNewData', () => {
+      console.log('getNewData')
+      this.getZttlBjdId()
+    })
+    // 20秒检查一次
+    // this.timer = setInterval(() => {
+    //   console.log('this.zipFileList', this.zipFileList)
+    //   if (this.zipFileList.length > 0) {
+    //     // 判断有没有超时识别
+    //     const arr = this.zipFileList.forEach((item) => {
+    //       const threeMinutes = 3 * 60 * 1000
+    //       // const threeMinutes = 10 * 1000
+    //       if (item.status === 1) {
+    //         if (Math.abs(item.timestamp - new Date().getTime()) > threeMinutes) {
+    //           item.status = 5
+    //           console.log('超过三分钟了！')
+    //           return true
+    //         } else {
+    //           console.log('还没有超过三分钟！')
+    //         }
+    //       }
+    //     })
+    //     const result = this.zipFileList.every((item) => item.status === 5)
+    //     if (result) {
+    //       // this.zipFileList = []
+    //       // this.updateList([]) //更新vuex数据
+    //       // this.openModal(false)
+    //       // this.initList()
+    //       // // this.getDetails() 停止
+    //       // this.endTime = 0
+    //       // this.startTime = 0
+    //     }
+    //     console.log('超arr', arr)
+    //   }
+    // }, 20 * 1000)
   },
-  destroyed: function() {
+  destroyed: function () {
     // 在组件卸载前清除定时器
     if (this.debounceTimer) {
       clearTimeout(this.debounceTimer)
     }
     if (this.timer) {
-      clearTimeout(this.timer)
+      clearInterval(this.timer)
     }
     // 离开页面生命周期函数
     this.websocketOnclose()
+    this.$bus.$off('event-upload')
+    this.$bus.$off('getNewData')
   },
   methods: {
-    ...mapActions('uploadState', ['updateList', 'openModal', 'addErrorMessage', 'clearErrorMessages']),
+    ...mapActions('uploadState', ['updateList', 'openModal', 'addErrorMessage', 'clearErrorMessages', 'setItemid']),
     test() {
       console.log(`Execution Time: ${this.endTime - this.startTime} milliseconds.`)
     },
@@ -397,7 +424,7 @@ export default {
         return false
       }
 
-      fileList.forEach(item => {
+      fileList.forEach((item) => {
         if (!item.msgId) {
           const msgId = this.getUuid()
           item.msgId = msgId
@@ -439,8 +466,25 @@ export default {
         const processedFiles = await this.processFiles(fileList)
 
         // 更新 fileList
+
         this.startTime = performance.now()
         this.openModal(true)
+        this.zipFileListCopy = []
+        //增加文件校验规则 缺失的不做后续处理
+        if (this.errorMessages.length > 0) {
+          this.$message.error('文件校验失败，请查看错误信息')
+          return
+        }
+        this.zipFileListCopy = processedFiles.map((item, index) => {
+          var that = this
+          return {
+            ...item,
+            statusText: '等待上传',
+            status: 4,
+            timer: null,
+            percent: 0,
+          }
+        })
         this.zipFileList = processedFiles.map((item, index) => {
           var that = this
           return {
@@ -449,43 +493,23 @@ export default {
             status: 4,
             timer: null,
             percent: 0,
-            start: function() {
-              console.log('item.msgId', item.msgId)
-              if (item.timer) {
-                clearInterval(item.timer)
-              }
-              item.timer = setInterval(() => {
-                console.log('this', this)
-                console.log(`${item.msgId}定时器`, item)
-                console.log(++item.percent)
-                console.log('item', item.percent)
-                console.log('index', index)
-                console.log('that.zipFileList[index].percent', that.zipFileList[index].percent)
-
-                if (item.percent < 100) {
-                  item.percent++
-                } else {
-                  clearInterval(item.timer)
-                }
-                that.zipFileList[index].percent = item.percent
-              }, 1000)
-            }
           }
         })
         // 判断是否为最后一次触发
         console.log('this.zipFileList', this.zipFileList.length === processedFiles.length)
+
         this.uploadZips(this.zipFileList)
       }, this.debounceDuration)
     },
     // 逐个上传压缩包
     async uploadZips(list) {
       console.log('list', list)
-      const requestList = list.map(file => {
+      const requestList = list.map((file) => {
         const obj = {
           url: this.uploadAction,
           formData: null,
           msgId: file.msgId,
-          name: file.name
+          name: file.name,
         }
         const formData = new FormData()
         formData.append('file', file.originFileObj)
@@ -502,9 +526,15 @@ export default {
             this.uploadAction,
             item.formData,
             ({ percent, msgId }) => {
-              this.zipFileList.find(i => i.msgId === msgId).percent = percent // 更新进度
-              this.zipFileList.find(i => i.msgId === msgId).status = 3 //
-              this.zipFileList.find(i => i.msgId === msgId).statusText = '上传中' //
+              console.log('percent-------', percent)
+              this.zipFileList.find((i) => i.msgId === msgId).percent = percent // 更新进度
+              this.zipFileList.find((i) => i.msgId === msgId).status = 3 //
+              this.zipFileList.find((i) => i.msgId === msgId).statusText = '上传中' //
+              // 2025-08-18更新
+              if (percent === 100) {
+                this.zipFileList.find((i) => i.msgId === msgId).status = 2 //
+                this.zipFileList.find((i) => i.msgId === msgId).statusText = '等待识别' //
+              }
               console.log('msgId-----进度', msgId)
             },
             item.msgId
@@ -514,16 +544,19 @@ export default {
           } else {
             const info = JSON.parse(res.result)
             console.log('http-----------------', info)
-            this.zipFileList.find(i => i.msgId === info.msgId).status = info.state
-            this.zipFileList.find(i => i.msgId === info.msgId).statusText = info.msg
+            this.zipFileList.find((i) => i.msgId === info.msgId).status = info.state
+            this.zipFileList.find((i) => i.msgId === info.msgId).statusText = info.msg
           }
         } catch (e) {
           console.log(e)
           this.$message.error(`${item.name}上传失败,${e}`)
         }
       }
+      console.log('上传完成')
+      this.zipFileListCopy = []
+      this.getAiZipUploadList(this.itemInfo.id)
     },
-    initWebSocket: function() {
+    initWebSocket: function () {
       // WebSocket与普通的请求所用协议有所不同，ws等同于http，wss等同于https
       var userId = store.getters.userInfo.id
       var url =
@@ -542,12 +575,12 @@ export default {
       this.websock.onmessage = this.websocketOnmessage
       this.websock.onclose = this.websocketOnclose
     },
-    websocketOnopen: function() {
+    websocketOnopen: function () {
       console.log('WebSocket连接成功')
       //心跳检测重置
       this.heartCheck.reset().start()
     },
-    websocketOnerror: function(e) {
+    websocketOnerror: function (e) {
       console.log('WebSocket连接发生错误，第%s次', this.wsConnectErrorTime)
 
       this.wsConnectErrorTime = this.wsConnectErrorTime + 1
@@ -559,7 +592,7 @@ export default {
       this.spinning = false
       this.reconnect()
     },
-    websocketOnmessage: function(e) {
+    websocketOnmessage: function (e) {
       console.log('-----接收消息-------', e.data)
       let data = eval('(' + e.data + ')') //解析对象
       console.log('websocketOnmessage', data)
@@ -569,17 +602,17 @@ export default {
           setTimeout(() => {
             const info = JSON.parse(data.msgTxt)
             console.log('websoket------------------', info)
-            const obj = this.zipFileList.find(i => i.msgId === info.msgId)
+            const obj = this.zipFileList.find((i) => i.msgId === info.msgId)
             if (!obj) return
-            this.zipFileList.find(i => i.msgId === info.msgId).status = info.state
-            this.zipFileList.find(i => i.msgId === info.msgId).statusText = info.msg
-            this.zipFileList.find(i => i.msgId === info.msgId).success = info.success
+            this.zipFileList.find((i) => i.msgId === info.msgId).status = info.state
+            this.zipFileList.find((i) => i.msgId === info.msgId).statusText = info.msg
+            this.zipFileList.find((i) => i.msgId === info.msgId).success = info.success
             if (info.state === 5 && info.success) {
               // this.getDetails()
               // this.initList()
             }
             if (info.state === 1) {
-              this.zipFileList.find(i => i.msgId === info.msgId).timestamp = new Date().getTime()
+              this.zipFileList.find((i) => i.msgId === info.msgId).timestamp = new Date().getTime()
             }
           }, 100)
         }
@@ -587,7 +620,7 @@ export default {
       //心跳检测重置
       this.heartCheck.reset().start()
     },
-    websocketOnclose: function(e) {
+    websocketOnclose: function (e) {
       console.log('connection closed (' + e + ')')
       if (e) {
         console.log('connection closed (' + e.code + ')')
@@ -608,7 +641,7 @@ export default {
       if (that.lockReconnect) return
       that.lockReconnect = true
       //没连接上会一直重连，设置延迟避免请求过多
-      setTimeout(function() {
+      setTimeout(function () {
         console.info('尝试重连...')
         that.initWebSocket()
         that.lockReconnect = false
@@ -621,20 +654,20 @@ export default {
         timeout: 20000,
         timeoutObj: null,
         serverTimeoutObj: null,
-        reset: function() {
+        reset: function () {
           clearTimeout(this.timeoutObj)
           //clearTimeout(this.serverTimeoutObj);
           return this
         },
-        start: function() {
+        start: function () {
           var self = this
-          this.timeoutObj = setTimeout(function() {
+          this.timeoutObj = setTimeout(function () {
             //这里发送一个心跳，后端收到后，返回一个心跳消息，
             //onmessage拿到返回的心跳就说明连接正常
             that.websocketSend('HeartBeat')
             console.info('客户端发送心跳')
           }, this.timeout)
-        }
+        },
       }
     },
     calculatePercentage(totalPrice, itemPrice) {
@@ -649,18 +682,40 @@ export default {
     },
     getDetails() {
       const params = { id: this.itemInfo.id, pageNo: 1, pageSize: 10 }
-      getAction('/ZtKhBj/ztKhBj/list', params).then(res => {
-        // console.log('res----', res)
+      getAction('/ZtKhBj/ztKhBj/list', params).then((res) => {
+        // console.log('res----getDetails', res)
         if (res.code === 200) {
           const { records } = res.result
           if (records.length) {
             this.itemInfo = records[0]
+            // console.log('itemInfo-----------', this.itemInfo)
+            window.localStorage.setItem('itemInfo', JSON.stringify(this.itemInfo))
+            this.disableStatus = this.itemInfo.state === '1' ? true : false
           }
         }
         // this.itemInfo =  {}
       })
     },
+    getAiZipUploadList(id) {
+      getAction(`/ZtKhBj/ztLjbj/getAiZipUploadList?id=${id}`).then((res) => {
+        if (res.code === 200) {
+          // console.log('res', res)
+          if (res.result.length > 0) {
+            this.zipFileList = res.result.map((item) => {
+              return {
+                ...item,
+                uid: item.msgId,
+              }
+            })
+          } else {
+            this.zipFileList = []
+            this.updateList([]) //更新vuex数据
+          }
+        }
+      })
+    },
     initList(clear = true) {
+      // console.log('this.$refs.ZtLjbjListRef', this.$refs.ZtLjbjListRef)
       if (clear) {
         this.$refs.ZtLjbjListRef.dataSource = []
       }
@@ -671,6 +726,7 @@ export default {
       this.$refs.previewFileAndEditRef.handleChange()
     },
     closePreviewFile(load) {
+      // console.log('closePreviewFile', load)
       this.$refs.previewFileAndEditRef.close2()
       this.visible = false
       if (load) {
@@ -678,7 +734,20 @@ export default {
         this.initList(false)
       }
     },
+    confirmClose(flag) {
+      if (flag) {
+        this.$refs.previewFileAndEditRef.successClose()
+      } else {
+        this.$refs.operatingAreaRef.confirm()
+      }
+      // this.$refs.previewFileAndEditRef.successClose()
+    },
+    successClose() {
+      // console.log('successClose11')
+      this.$refs.previewFileAndEditRef.successClose()
+    },
     getZttlBjdId() {
+      // console.log('111111')
       if (this.$route.params && this.$route.params.id) {
         this.zttlBjdId = this.$route.params.id
         this.uploadData.id = this.zttlBjdId
@@ -691,16 +760,18 @@ export default {
         }
       }
       const itemStr = window.localStorage.getItem('itemInfo')
+      // console.log('itemStr', itemStr)
       if (itemStr) {
         // 有值，解析 JSON
         const item = JSON.parse(itemStr)
         this.itemInfo = item
+        // console.log('------------------------', item.itemInfo)
+        this.getAiZipUploadList(item.id)
+        this.setItemid(item.id)
       }
     },
     getUuid() {
-      return uuidv4()
-        .replace(/-/g, '')
-        .substring(0, 8) // 取前8位
+      return uuidv4().replace(/-/g, '').substring(0, 8) // 取前8位
     },
 
     // 处理文件列表：分组并打包非zip文件
@@ -712,7 +783,7 @@ export default {
       const nonZipFiles = []
 
       // 分离zip文件和非zip文件
-      fileList.forEach(file => {
+      fileList.forEach((file) => {
         if (isZipFile(file.name)) {
           zipFiles.push(file)
         } else {
@@ -722,7 +793,7 @@ export default {
 
       // 按文件名分组非zip文件
       const groupedFiles = this.groupFilesByName(nonZipFiles)
-      console.log('groupedFiles', groupedFiles)
+      // console.log('groupedFiles', groupedFiles)
 
       // 为每个分组创建zip文件
       const createdZipFiles = await this.createZipFilesFromGroups(groupedFiles)
@@ -734,7 +805,7 @@ export default {
     groupFilesByName(files) {
       const groups = {}
 
-      files.forEach(file => {
+      files.forEach((file) => {
         let baseName = getFileNameWithoutExtension(file.name)
 
         // 根据配置决定是否转换为小写
@@ -754,11 +825,13 @@ export default {
       return groups
     },
 
-    // 获取文件匹配的键值，支持 _prt 后缀匹配
+    // 获取文件匹配的键值，支持 _prt _asm 后缀匹配
     getMatchKey(baseName) {
+      const suffixes = ['_prt', '_asm']
       // 如果文件名以 _prt 结尾，则去掉 _prt 后缀作为匹配键
-      if (baseName.endsWith('_prt')) {
-        return baseName.substring(0, baseName.length - 4) // 去掉 '_prt'
+      const suffix = suffixes.find((s) => baseName.endsWith(s))
+      if (suffix) {
+        return baseName.slice(0, -suffix.length)
       }
       // 否则直接使用原文件名作为匹配键
       return baseName
@@ -770,13 +843,13 @@ export default {
 
       for (const [baseName, files] of Object.entries(groups)) {
         // 检查文件组是否同时包含PDF和3D文件
-        const hasPdf = files.some(file => isPdfFile(file.name))
-        const has3D = files.some(file => is3DFile(file.name))
+        const hasPdf = files.some((file) => isPdfFile(file.name))
+        const has3D = files.some((file) => is3DFile(file.name))
 
         if (!hasPdf || !has3D) {
-          console.log('files---------', files)
+          // console.log('files---------', files)
           // 如果不同时包含PDF和3D文件，则记录错误信息
-          const fileNames = files.map(f => f.name).join(', ')
+          const fileNames = files.map((f) => f.name).join(', ')
           const missingType = !hasPdf ? 'PDF文件' : '3D文件'
           const errorMessage = `文件组 "${baseName}" 缺少${missingType}，无法组合打包。包含文件: ${fileNames}`
 
@@ -830,7 +903,7 @@ export default {
         name: zipFileName,
         originFileObj: zipFile,
         size: zipFile.size,
-        type: 'application/zip'
+        type: 'application/zip',
       }
     },
 
@@ -877,15 +950,15 @@ export default {
     },
     handleEdit(item, preview, twoFile) {
       // console.log('handleEdit----------', item, preview)
-      item.threeDFile = item.files.split(',').filter(item => item.includes('.stl'))[0]
-      console.log('handleEdit----------', item, preview)
+      item.threeDFile = item.files.split(',').filter((item) => item.includes('.stl'))[0]
+      // console.log('handleEdit----------', item, preview)
       if (!item.threeDFile || !item.files) {
         this.$message.warning('文件不存在')
-        return
+        // return
       }
       this.previewType = preview // 是否预览模式
-      console.log('preview', preview)
-      console.log('twoFile,', twoFile)
+      // console.log('preview', preview)
+      // console.log('twoFile,', twoFile)
       if (twoFile) {
         this.visible = true
         this.$nextTick(() => {
@@ -898,8 +971,10 @@ export default {
         })
         return
       }
+
       const result = this.isThreeDModelFile(item.threeDFile)
       if (result) {
+        // 没有3d图片正常显示
         // 查看模型
         this.visible = true
         this.$nextTick(() => {
@@ -910,6 +985,14 @@ export default {
           this.$refs.previewFileAndEditRef.init(item)
         })
       } else {
+        this.visible = true
+        this.$nextTick(() => {
+          this.EditInfo = item
+          if (!this.previewType) {
+            this.$refs.operatingAreaRef.init(item)
+          }
+          this.$refs.previewFileAndEditRef.init(item)
+        })
         // 查看图纸
         // this.visible = true
         // this.$nextTick(() => {
@@ -931,7 +1014,7 @@ export default {
     isThreeDModelFile(filename) {
       if (typeof filename !== 'string') return false
       const lowerName = filename.toLowerCase()
-      return this.threeFileType.some(ext => lowerName.endsWith(ext))
+      return this.threeFileType.some((ext) => lowerName.endsWith(ext))
     },
     listFile(e) {
       // 阻止冒泡事件
@@ -944,14 +1027,24 @@ export default {
     },
     handleTableChange() {
       // console.log('handleTableChange')
-    }
-  }
+    },
+  },
 }
 </script>
 
 <style scoped>
-.QuotationDetails {
+.big_box {
   height: 100%;
+}
+.home_box {
+  height: 100%;
+  /* height: calc(100vh - 52px - 59px - 34px); */
+}
+.spnning-H {
+  height: 100%;
+}
+.QuotationDetails {
+  /* height: 100%; */
   width: 100%;
   display: flex;
 }
@@ -1057,6 +1150,16 @@ export default {
   background: #1890ff;
   padding: 10px;
   border-radius: 10px;
+  cursor: pointer;
+}
+.btn-disabled {
+  opacity: 0.5;
+  cursor: not-allowed !important;
+  pointer-events: none;
+}
+
+.btn-disabled:hover {
+  cursor: not-allowed !important;
 }
 .title {
   padding-left: 10px;
@@ -1114,5 +1217,8 @@ export default {
   border-bottom: 1px solid transparent;
   padding-right: 6px;
   font-weight: 400;
+}
+/deep/ .home_box .ant-spin-nested-loading .ant-spin-container {
+  height: 100%;
 }
 </style>

@@ -1,5 +1,7 @@
 package org.jeecg.modules.ZtKhBj.controller;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.io.IOException;
@@ -7,10 +9,13 @@ import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
+import org.jeecg.modules.ZtKhBj.Enums.BjzbztEnum;
 import org.jeecg.modules.ZtKhBj.entity.ZtKhBj;
+import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbjExport;
 import org.jeecg.modules.ZtKhBj.service.IZtKhBjService;
 
@@ -19,6 +24,9 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 
+import org.jeecg.modules.ZtKhBj.vo.LjbjExVo;
+import org.jeecg.modules.ZtKhBj.vo.ZtKhBjExVo;
+import org.jeecg.modules.bjConfig.util.OrderNumberGenerator;
 import org.jeecg.modules.excel.util.ZtExcelExportUtil;
 import org.jeecg.modules.validation.AddAction;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
@@ -27,6 +35,7 @@ import org.jeecgframework.poi.excel.entity.ExportParams;
 import org.jeecgframework.poi.excel.entity.ImportParams;
 import org.jeecgframework.poi.excel.view.JeecgEntityExcelView;
 import org.jeecg.common.system.base.controller.JeecgController;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -67,8 +76,16 @@ public class ZtKhBjController extends JeecgController<ZtKhBj, IZtKhBjService> {
 	public Result<IPage<ZtKhBj>> queryPageList(ZtKhBj ztKhBj,
 								   @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
+								   @RequestParam(name="isSb",defaultValue="false") Boolean isSb,
 								   HttpServletRequest req) {
 		QueryWrapper<ZtKhBj> queryWrapper = QueryGenerator.initQueryWrapper(ztKhBj, req.getParameterMap());
+		if (isSb){
+			List<String> spIdList = Optional.ofNullable(ztKhBjService.getSpIdList()).orElse(new ArrayList<>()) ;
+			if (spIdList.isEmpty()){
+				spIdList.add("1");
+			}
+			queryWrapper.lambda().in(ZtKhBj::getId, spIdList);
+		}
 		Page<ZtKhBj> page = new Page<ZtKhBj>(pageNo, pageSize);
 		IPage<ZtKhBj> pageList = ztKhBjService.page(page, queryWrapper);
 
@@ -91,8 +108,8 @@ public class ZtKhBjController extends JeecgController<ZtKhBj, IZtKhBjService> {
 	@PostMapping(value = "/add")
 	public Result<String> add(@RequestBody @Validated({AddAction.class}) ZtKhBj ztKhBj) {
 		// 设置单号
-		long timeId = System.currentTimeMillis();
-		ztKhBj.setDh(timeId+"");
+		String orderId = OrderNumberGenerator.generateOrderNumber();
+		ztKhBj.setId(orderId);
 		ztKhBjService.save(ztKhBj);
 		return Result.OK("添加成功！");
 	}
@@ -108,7 +125,7 @@ public class ZtKhBjController extends JeecgController<ZtKhBj, IZtKhBjService> {
 	//@RequiresPermissions("org.jeecg.modules:zt_kh_bj:edit")
 	@RequestMapping(value = "/edit", method = {RequestMethod.PUT,RequestMethod.POST})
 	public Result<String> edit(@RequestBody ZtKhBj ztKhBj) {
-		ztKhBj.setDh(null);
+//		ztKhBj.setDh(null);
 		ztKhBjService.updateById(ztKhBj);
 		return Result.OK("编辑成功!");
 	}
@@ -165,30 +182,68 @@ public class ZtKhBjController extends JeecgController<ZtKhBj, IZtKhBjService> {
 	  * @param id
 	  * @return
 	  */
-	 @ApiOperation(value="客户报价主表-归档", notes="客户报价主表-归档询")
-	 @GetMapping(value = "/gdById")
-	 public Result<?> gdById(@RequestParam(name="id",required=true) String id) {
+	 @ApiOperation(value="客户报价主表-改变状态", notes="客户报价主表-改变状态")
+	 @GetMapping(value = "/changeById")
+	 public Result<?> changeById(@RequestParam(name="id",required=true) String id,
+								 @RequestParam(name="state",required=true) String state) {
+
 		 ZtKhBj ztKhBj = ztKhBjService.getById(id);
 		 if(ztKhBj==null) {
 			 return Result.error("未找到对应数据");
 		 }
-		 ztKhBj.setState("1");
+		 Boolean b = BjzbztEnum.checkValueExist(state);
+		 if (!b){
+			 return Result.error("该状态不存在");
+		 }
+		 ztKhBj.setState(state);
 		 ztKhBjService.updateById(ztKhBj);
 		 return Result.OK("归档成功");
 	 }
 
 
-    /**
-    * 导出excel
-    *
-    * @param request
-    * @param ztKhBj
-    */
-    //@RequiresPermissions("org.jeecg.modules:zt_kh_bj:exportXls")
-    @RequestMapping(value = "/exportXls")
-    public ModelAndView exportXls(HttpServletRequest request, ZtKhBj ztKhBj) {
-        return super.exportXls(request, ztKhBj, ZtKhBj.class, "客户报价主表");
-    }
+
+	 /**
+	  * 导出每天的数据
+	  * @param request
+	  * @param ztKhBj
+	  */
+	 //@RequiresPermissions("org.jeecg.modules:zt_kh_bj:exportXls")
+	 @RequestMapping(value = "/exportXls")
+	 public void exportInfo(HttpServletRequest request,HttpServletResponse response,ZtKhBj ztKhBj) throws IOException {
+		 // 导出管理
+		 QueryWrapper<ZtKhBj> queryWrapper = QueryGenerator.initQueryWrapper(ztKhBj, request.getParameterMap());
+		 List<ZtKhBj> list =  Optional.ofNullable(ztKhBjService.list(queryWrapper)).orElse(new ArrayList<>());
+		 List<ZtKhBjExVo> voList = new ArrayList<>();
+		 for (ZtKhBj khBj : list) {
+			 ztKhBjService.setInfo(khBj);
+			 ZtKhBjExVo ztKhBjExVo = new ZtKhBjExVo();
+			 BeanUtils.copyProperties(khBj, ztKhBjExVo);
+			 List<ZtLjbj> ljList = khBj.getList();
+			 List<LjbjExVo> ljVoList = new ArrayList<>();
+			 for (ZtLjbj ljbj : ljList) {
+				 LjbjExVo ljVo = new LjbjExVo();
+				 BeanUtils.copyProperties(ljbj, ljVo);
+				 ljVoList.add(ljVo);
+			 }
+			 ztKhBjExVo.setLjbjExVoList(ljVoList);
+			 voList.add(ztKhBjExVo);
+		 }
+		 // 执行导出
+		 ZtExcelExportUtil.exportExcel(response, "零件数据", ZtKhBjExVo.class, voList, null);
+	 }
+
+
+//    /**
+//    * 导出excel
+//    *
+//    * @param request
+//    * @param ztKhBj
+//    */
+//    //@RequiresPermissions("org.jeecg.modules:zt_kh_bj:exportXls")
+//    @RequestMapping(value = "/exportXls")
+//    public ModelAndView exportXls(HttpServletRequest request, ZtKhBj ztKhBj) {
+//        return super.exportXls(request, ztKhBj, ZtKhBj.class, "客户报价主表");
+//    }
 
     /**
       * 通过excel导入数据

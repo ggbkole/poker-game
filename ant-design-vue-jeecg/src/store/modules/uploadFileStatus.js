@@ -3,8 +3,10 @@ import Vue from 'vue'
 const uploadState = {
   namespaced: true,
   state: {
+    itemId:'',
     fileIsShow: false,
     progressValue: 0,
+    // zipFileList:[],
     // fileList: [],
     progressSegments: [
       { width: 0, color: '#ff0000', transition: 'width 0.5s ease' }, // 0-30%
@@ -21,6 +23,7 @@ const uploadState = {
   mutations: {
     SET_FILE_LIST(state, fileList, progressValue) {
       state.fileList = fileList
+      // state.zipFileList = fileList
       // state.fileList = fileList.map((item, index) => {
       //   console.log('vuex', this)
       //   var that = this
@@ -46,7 +49,7 @@ const uploadState = {
       //     }
       //   }
       // })
-      console.log('fileList', state.fileList)
+      // console.log('fileList', state.fileList)
       state.progressValue = progressValue
       console.log('progressValue', state.progressValue)
     },
@@ -66,6 +69,9 @@ const uploadState = {
     },
     REMOVE_ERROR_MESSAGE(state, messageId) {
       state.errorMessages = state.errorMessages.filter(msg => msg.id !== messageId)
+    },
+    SET_ITEMID(state, id) {
+      state.itemId = id
     }
   },
   actions: {
@@ -75,7 +81,9 @@ const uploadState = {
      * @return {void}
      */
     updateList({ commit }, fileList, progressValue) {
-      console.log('this', this)
+      // console.log('this', this)
+      // console.log('fileList', fileList)
+      // console.log('progressValue', progressValue)
       // const arr = 
       // console.log('arr', arr)
       commit('SET_FILE_LIST', fileList, progressValue)
@@ -105,6 +113,9 @@ const uploadState = {
      */
     removeErrorMessage({ commit }, messageId) {
       commit('REMOVE_ERROR_MESSAGE', messageId)
+    },
+    setItemid({ commit }, id) {
+      commit('SET_ITEMID', id)
     }
   },
   getters: {

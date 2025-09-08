@@ -12,40 +12,42 @@
       >
       </a-progress>
     </div>
-
     <a-modal
       title="文件列表"
       width="40vw"
-      :zIndex="1500"
+      :zIndex="999"
       :visible="fileIsShow"
       @cancel="onClose"
       :footer="null"
       :closeIcon="render"
     >
       <a-card class="box">
-        <div style="margin-bottom: 10px;">
-          总数: {{ fileList.length }}个， 完成： {{ fileList.filter(item => item.status === 5).length }}个
+        <div style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center">
+          <div>总数: {{ fileList.length }}个， 完成： {{ fileList.filter((item) => item.status === 5).length }}个</div>
+          <div>
+            <!-- <a-button style="margin-right: 10px" type="danger" @click="clearAllFileList"> 清除所有 </a-button> -->
+            <a-button type="danger" @click="confirm" v-if="!!fileList.length"> 暂停分析 </a-button>
+          </div>
         </div>
-
         <!-- 错误信息显示区域 -->
-        <div v-if="errorMessages.length > 0" class="error-messages-section" style="margin-bottom: 15px;">
+        <div v-if="errorMessages.length > 0" class="error-messages-section" style="margin-bottom: 15px">
           <div class="error-header">
-            <a-icon type="exclamation-circle" style="color: #faad14; margin-right: 8px;" />
-            <span style="font-weight: bold; color: #faad14;">文件匹配警告 ({{ errorMessages.length }})</span>
-            <a-button type="link" size="small" @click="clearAllErrors" style="float: right; padding: 0;">
+            <a-icon type="exclamation-circle" style="color: #faad14; margin-right: 8px" />
+            <span style="font-weight: bold; color: #faad14">文件匹配警告 ({{ errorMessages.length }})</span>
+            <a-button type="link" size="small" @click="clearAllErrors" style="float: right; padding: 0">
               清空全部
             </a-button>
           </div>
           <div class="error-list">
             <div v-for="error in errorMessages" :key="error.id" class="error-item">
               <div class="error-content">
-                <a-icon type="warning" style="color: #faad14; margin-right: 8px;" />
+                <a-icon type="warning" style="color: #faad14; margin-right: 8px" />
                 <span>{{ error.message }}</span>
                 <a-button
                   type="link"
                   size="small"
                   @click="removeError(error.id)"
-                  style="float: right; padding: 0; color: #999;"
+                  style="float: right; padding: 0; color: #999"
                 >
                   <a-icon type="close" />
                 </a-button>
@@ -56,9 +58,7 @@
             </div>
           </div>
         </div>
-        <!-- <a-button type="primary" @click="sortArray">重置</a-button>
-        <a-button type="primary" @click="resizeArray">重置</a-button>
-        <a-button type="primary" @click="handleDetail">详情</a-button> -->
+
         <a-table
           ref="table"
           size="middle"
@@ -68,41 +68,42 @@
           :dataSource="fileList"
         >
           <template slot="status" slot-scope="text, record">
-            <!-- <span>{{ record.statusText }}</span> -->
-            <span>{{ status[text] }}</span>
+            <span v-if="record.stop && record.stop === true"> 已停止 </span>
+            <span v-else>{{ status[text] }}</span>
           </template>
           <template slot="name" slot-scope="text, record">
             <j-ellipsis :value="text" :length="32"></j-ellipsis>
           </template>
-
-          <!-- <template slot="beizhu" slot-scope="text, record">
-            <span>{{ text }}</span>
-          </template> -->
           <template slot="percent" slot-scope="text, record">
-            <a-progress v-if="record.status === 3" :percent="text" size="small" />
-            <template v-if="record.status === 2">
-              <a-icon type="pause-circle" />
-            </template>
-            <template v-if="record.status === 1">
-              <a-icon type="sync" spin />
-            </template>
-            <template v-if="record.status === 4">
-              <a-icon type="pause-circle" />
-            </template>
-            <template v-if="record.status === 5 && record.success">
-              <a-icon type="check-circle" theme="twoTone" two-tone-color="#52c41a" />
-            </template>
-            <!-- <template v-if="record.status === 5 && !record.success"> -->
-            <template v-if="record.status === 5 && !record.success">
-              <!-- <a-icon type="check-circle" /> -->
-              <a-icon type="close-circle" theme="twoTone" two-tone-color="#fe1010bd" />
+            <a-icon type="stop" v-if="record.stop && record.stop === true" />
+            <template v-else>
+              <a-progress
+                v-if="record.status === 3"
+                @click="stopAiZipUpload(record.msgId, record)"
+                :percent="text"
+                size="small"
+              />
+              <template v-if="record.status === 2">
+                <a-icon type="pause-circle" @click="stopAiZipUpload(record.msgId, record)" />
+              </template>
+              <template v-if="record.status === 1">
+                <a-icon type="sync" spin @click="stopAiZipUpload(record.msgId, record)" />
+              </template>
+              <template v-if="record.status === 4">
+                <a-icon type="pause-circle" @click="stopAiZipUpload(record.msgId, record)" />
+              </template>
+              <template v-if="record.status === 5 && record.success">
+                <a-icon type="check-circle" theme="twoTone" two-tone-color="#52c41a" />
+              </template>
+              <template v-if="record.status === 5 && !record.success">
+                <a-icon type="close-circle" theme="twoTone" two-tone-color="#fe1010bd" />
+              </template>
             </template>
           </template>
         </a-table>
         <!-- {{ zipFileList.map((item = item.percent)) }} -->
-        <transition-group name="flip-list" tag="ul" v-if="false">
+        <!-- <transition-group name="flip-list" tag="ul" v-if="false">
           <li v-for="item in fileList" :key="item.uid" class="list-item">
-            <!-- <li v-for="item in zipFileList" :key="item.uid" class="list-item"> -->
             <div class="content" style="padding-left: 20px;">
               {{ item.statusText }}
               <template v-if="item.status === 2">
@@ -127,73 +128,60 @@
                 class="progress-bar"
                 :style="{
                   width: `${item.percent}%`,
-                  backgroundColor: getProgressColor(item.percent)
+                  backgroundColor: getProgressColor(item.percent),
                 }"
               ></div>
             </div>
           </li>
-        </transition-group>
+        </transition-group> -->
       </a-card>
     </a-modal>
-
-    <a-drawer
-      v-if="false"
-      title=""
-      width="40vw"
-      placement="right"
-      :closable="false"
-      :visible="visible"
-      @close="onClose"
-    >
-    </a-drawer>
   </div>
 </template>
 
 <script>
 import { shuffle } from 'lodash'
 import { mapState, mapActions } from 'vuex'
+import { getAction } from '@api/manage'
 import demo from './demo.vue'
+import store from '@/store/'
+
 import { h, TransitionGroup } from 'vue'
 
 export default {
   name: 'uploadModal',
   components: { demo },
   computed: {
-    ...mapState('uploadState', ['fileList', 'progressValue', 'fileIsShow', 'errorMessages']),
+    ...mapState('uploadState', ['fileList', 'progressValue', 'fileIsShow', 'errorMessages', 'itemId']),
     total() {
-      const value = this.fileList.filter(item => item.status === 5).length
-      const total = value / this.fileList.length
+      // 筛选出所有“未完成”和“未停止”的文件列表
+      // const totalList = this.fileList.filter((item) => !(item.status === 2 && item.stop))
+      const totalList = this.fileList.filter((item) => !item.stop) //排除已经停止的
+
+      console.log('totalList', totalList)
+      // 统计 totalList 中，状态为“已完成” (status === 5) 的文件数量
+      const value = totalList.filter((item) => item.status === 5).length
+      console.log('value', value)
+      // 计算已完成文件数量占总文件列表的比例。
+      // 例如：           3 / 10 = 0.3
+      const total = value / totalList.length
       if (isFinite(total)) {
         return Number((total * 100).toFixed(2))
       } else {
         return 0
       }
-    }
+
+      // const value = this.fileList.filter((item) => item.status === 5).length - totalList
+      // const total = value / this.fileList.length
+      // if (isFinite(total)) {
+      //   return Number((total * 100).toFixed(2))
+      // } else {
+      //   return 0
+      // }
+    },
   },
-  watch: {
-    // fileList: {
-    //   handler(val) {
-    //     console.log('val', val)
-    //     console.log('数组变化了！')
-    //     const arr = val.filter(item => {
-    //       const threeMinutes = 1 * 60 * 1000
-    //       if (item.status === 1) {
-    //         if (Math.abs(item.timestamp - new Date().getTime()) > threeMinutes) {
-    //           console.log('超过三分钟了！')
-    //           return true
-    //         } else {
-    //           console.log('还没有超过三分钟！')
-    //         }
-    //       }
-    //       // if ((item, (item = new Date().getTime() > 3 * 60 * 1000))) {
-    //       //   return true
-    //       // }
-    //     })
-    //     console.log('超arr', arr)
-    //   },
-    //   deep: true
-    // }
-  },
+  watch: {},
+  created() {},
   mounted() {},
 
   // 离开页面生命周期函数
@@ -213,46 +201,29 @@ export default {
           title: '消息Id',
           align: 'center',
           dataIndex: 'msgId',
-          scopedSlots: { customRender: 'msgId' }
+          scopedSlots: { customRender: 'msgId' },
         },
         {
           title: '文件名',
           align: 'center',
           dataIndex: 'name',
           scopedSlots: { customRender: 'name' },
-          width: 120
+          width: 120,
         },
         {
           title: '状态',
           align: 'center',
           dataIndex: 'status',
-          scopedSlots: { customRender: 'status' }
+          scopedSlots: { customRender: 'status' },
         },
         {
           title: '进度',
           align: 'center',
           dataIndex: 'percent',
           scopedSlots: { customRender: 'percent' },
-          width: 120
-        }
+          width: 120,
+        },
       ],
-      // components: {
-      //   body: {
-      //     wrapper: (props, val) => {
-      //       console.log('props', props)
-      //       console.log('val', val)
-      //       return h(
-      //         TransitionGroup,
-      //         {
-      //           name: 'sort',
-      //           tag: 'tbody',
-      //           class: 'ant-table-tbody'
-      //         },
-      //         slots.default && slots.default()
-      //       )
-      //     }
-      //   }
-      // },
       array: [5, 3, 8, 4, 2, 7, 1, 6],
       zipFileList: [],
       debounceTimer: null, // 用于防抖的定时器
@@ -275,8 +246,8 @@ export default {
         2: '等待识别',
         3: '上传中',
         4: '等待上传',
-        5: '识别完成'
-      }
+        5: '识别完成',
+      },
     }
   },
 
@@ -286,10 +257,43 @@ export default {
     render() {
       return <a-icon type="minus" />
     },
+    confirm() {
+      this.$confirm({
+        title: '提示',
+        content: '确定要暂停分析吗?',
+        onOk: () => {
+          this.clearAllFileList()
+        },
+        onCancel: () => {},
+      })
+    },
+    stopAiZipUpload(msgId = '', record) {
+      console.log('itemId', this.itemId)
+      console.log('msgId', msgId)
+      if (record && record.stop) {
+        return
+      }
+      return getAction(`/ZtKhBj/ztLjbj/stopAiZipUpload?id=${this.itemId}&msgId=${msgId}`).then((res) => {
+        if (res.code === 200) {
+          console.log('res-----------', res)
+          const list = res.result.map((item) => {
+            return {
+              ...item,
+              uid: item.msgId,
+            }
+          })
+          this.$bus.$emit('event-upload', list)
+        }
+      })
+    },
+    clearAllFileList() {
+      this.stopAiZipUpload()
+    },
     onClose() {
       this.openModal(false)
     },
     openModal2() {
+      this.$bus.$emit('getNewData')
       this.openModal(true)
     },
     getProgressColor(percent) {
@@ -308,7 +312,7 @@ export default {
 
       // 设置新的定时器
       this.timers[msgId] = setInterval(() => {
-        const fileIndex = this.zipFileList.findIndex(f => f.msgId === msgId)
+        const fileIndex = this.zipFileList.findIndex((f) => f.msgId === msgId)
         if (fileIndex !== -1) {
           const file = this.zipFileList[fileIndex]
           if (file.percent < 95) {
@@ -347,7 +351,7 @@ export default {
       //   this.isDragging = true
       this.dragOffset = {
         x: event.clientX - this.position.x,
-        y: event.clientY - this.position.y
+        y: event.clientY - this.position.y,
       }
       console.log('dragOffset', this.dragOffset)
       //   document.addEventListener('mousemove', this.drag)
@@ -357,7 +361,7 @@ export default {
       if (this.isDragging) {
         this.position = {
           x: event.clientX - this.dragOffset.x,
-          y: event.clientY - this.dragOffset.y
+          y: event.clientY - this.dragOffset.y,
         }
       }
     },
@@ -381,9 +385,9 @@ export default {
       return date.toLocaleTimeString('zh-CN', {
         hour: '2-digit',
         minute: '2-digit',
-        second: '2-digit'
+        second: '2-digit',
       })
-    }
+    },
     // updateProgressSegments(item) {
     //   if (item.percent <= 30) {
     //     item.progressSegments[0].width = item.percent
@@ -407,7 +411,7 @@ export default {
     //     item.progressSegments[4].width = item.percent
     //   }
     // }
-  }
+  },
 }
 </script>
 
@@ -417,7 +421,8 @@ export default {
   right: 0;
   top: 55%;
   border-radius: 50%;
-  background-color: #1890ff52;
+  /* background-color: #1890ff52; */
+  background-color: #1890ff0f;
   z-index: 1111;
 }
 /deep/ .ant-progress-inner {

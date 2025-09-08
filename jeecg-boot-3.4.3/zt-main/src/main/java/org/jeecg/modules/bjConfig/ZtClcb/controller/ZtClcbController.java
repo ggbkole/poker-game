@@ -20,6 +20,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.jeecg.common.system.base.controller.JeecgController;
+import org.jeecg.modules.bjConfig.ZtRcl.entity.ZtRcl;
 import org.jeecg.modules.excel.util.ZtExcelExportUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -68,6 +69,30 @@ public class ZtClcbController extends JeecgController<ZtClcb, IZtClcbService> {
 		ztClcbService.setClJgmxList(records);
 		return Result.OK(pageList);
 	}
+
+
+	 /**
+	  * 材料成本 相似度查询
+	  * @param name
+	  * @return
+	  */
+	 @ApiOperation(value="材料成本-根据名称相似度查询", notes="材料成本-根据名称相似度查询")
+	 @GetMapping(value = "/xsdQuery")
+	 public Result<?> xsdQuery(@RequestParam(name="czlx",required = false) String czlx,@RequestParam(name="name",required = false) String name) {
+		 List<ZtClcb> list =null;
+		 if (StringUtils.isBlank(name)){
+			 QueryWrapper<ZtClcb> queryWrapper = new QueryWrapper<>();
+			 if (StringUtils.isNotBlank(czlx)){
+				 queryWrapper.lambda().eq(ZtClcb::getCzlx,czlx);
+			 }
+			 list = ztClcbService.list(queryWrapper);
+		 }else {
+			 list = ztClcbService.xsdQuery(czlx,name);
+		 }
+		 return Result.OK(list);
+	 }
+
+
 
 	/**
 	 *   添加

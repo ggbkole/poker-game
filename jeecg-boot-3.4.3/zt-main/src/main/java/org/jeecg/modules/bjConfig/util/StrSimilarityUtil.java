@@ -142,7 +142,7 @@ public class StrSimilarityUtil {
 
 
     public static void main(String[] args) {
-        double v = calculateCombinedSimilarity("MRC45-55", "HRC", "HRC/RC");
+        double v = calculateCombinedSimilarity("S45C", "SUS440C", "SUS,440");
         System.out.println(v);
     }
 }

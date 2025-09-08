@@ -2,6 +2,8 @@ package org.jeecg.modules.config;
 
 import org.jeecg.modules.enums.ComLinkEnum;
 import org.jeecg.modules.layerManage.entity.ZtLayer;
+import org.jeecg.modules.supplier.entity.UserSupplier;
+import org.jeecg.modules.supplier.entity.ZtSupplier;
 import org.jeecg.modules.system.entity.SysRole;
 import org.jeecg.modules.system.entity.SysUser;
 import org.jeecg.modules.ztSystem.entity.SysTag;
@@ -38,4 +40,7 @@ public class VariableConfig {
 
     @Bean
     public ICommonLinkHandelService<LayerRoleVo,ZtLayer,SysRole> getLayerRole(){ return  sysCommonLinkService.getCommonLinkHandel(LayerRoleVo.class, ZtLayer.class, SysRole.class); }
+
+    @Bean
+    public ICommonLinkHandelService<UserSupplier,SysUser, ZtSupplier> getUserSupplier(){ return  sysCommonLinkService.getCommonLinkHandel(UserSupplier.class, SysUser.class, ZtSupplier.class); }
 }

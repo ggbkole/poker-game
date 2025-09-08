@@ -4,24 +4,25 @@
  * data中url定义 list为查询列表  delete为删除单条记录  deleteBatch为批量删除
  */
 import { filterObj } from '@/utils/util';
-import { deleteAction, getAction,downFile,getFileAccessHttpUrl } from '@/api/manage'
+import { deleteAction, getAction, downFile, getFileAccessHttpUrl } from '@/api/manage'
 import Vue from 'vue'
 import { ACCESS_TOKEN, TENANT_ID } from "@/store/mutation-types"
 import store from '@/store'
+import { SuperQuery } from '@/utils/superQueryUtil'
 // import {Modal} from 'ant-design-vue'
 
 export const JeecgListMixin = {
-  data(){
+  data() {
     return {
       /* 查询条件-请不要在queryParam中声明非字符串值的属性 */
       queryParam: {},
       /* 数据源 */
-      dataSource:[],
+      dataSource: [],
       /* 分页参数 */
-      ipagination:{
+      ipagination: {
         current: 1,
         pageSize: 10,
-        pageSizeOptions: ['10', '20', '30'],
+        pageSizeOptions: ['10', '20', '30', '50'],
         showTotal: (total, range) => {
           return range[0] + "-" + range[1] + " 共" + total + "条"
         },
@@ -30,43 +31,48 @@ export const JeecgListMixin = {
         total: 0
       },
       /* 排序参数 */
-      isorter:{
+      isorter: {
         column: 'createTime',
         order: 'desc',
       },
       /* 筛选参数 */
       filters: {},
       /* table加载状态 */
-      loading:false,
+      loading: false,
       /* table选中keys*/
       selectedRowKeys: [],
       /* table选中records*/
       selectionRows: [],
       /* 查询折叠 */
-      toggleSearchStatus:false,
+      toggleSearchStatus: false,
       /* 高级查询条件生效状态 */
-      superQueryFlag:false,
+      superQueryFlag: false,
       /* 高级查询条件 */
       superQueryParams: '',
       /** 高级查询拼接方式 */
       superQueryMatchType: 'and',
+      // 额外页面高级参数
+      extraQueryParam: {
+        QueryParam: [],
+        MatchType: 'and',
+      },
 
     }
   },
   created() {
-      if(!this.disableMixinCreated){
-        console.log(' -- mixin created -- ')
-        this.loadData();
-        //初始化字典配置 在自己页面定义
-        this.initDictConfig();
-      }
+    if (!this.disableMixinCreated) {
+      console.log(' -- mixin created -- ')
+      this.loadData();
+      //初始化字典配置 在自己页面定义
+      this.initDictConfig();
+    }
   },
   computed: {
     //token header
-    tokenHeader(){
-      let head = {'X-Access-Token': Vue.ls.get(ACCESS_TOKEN)}
+    tokenHeader() {
+      let head = { 'X-Access-Token': Vue.ls.get(ACCESS_TOKEN) }
       let tenantid = Vue.ls.get(TENANT_ID)
-      if(tenantid){
+      if (tenantid) {
         head['tenant-id'] = tenantid
       }
       return head;
@@ -75,9 +81,9 @@ export const JeecgListMixin = {
       return `${window._CONFIG['domianURL']}/excel/importExcel?tableName=${this.url.importExcelUrlNewName}`
     }
   },
-  methods:{
+  methods: {
     loadData(arg) {
-      if(!this.url.list){
+      if (!this.url.list) {
         this.$message.error("请设置url.list属性!")
         return
       }
@@ -86,48 +92,144 @@ export const JeecgListMixin = {
         this.ipagination.current = 1;
       }
       var params = this.getQueryParams();//查询条件
+      // console.log('params', params)
       this.loading = true;
       getAction(this.url.list, params).then((res) => {
         if (res.success) {
           //update-begin---author:zhangyafei    Date:20201118  for：适配不分页的数据列表------------
-          this.dataSource = res.result.records||res.result;
-          if(res.result.total)
-          {
+          this.dataSource = res.result.records || res.result;
+          if (res.result.total) {
             this.ipagination.total = res.result.total;
-          }else{
+          } else {
             this.ipagination.total = 0;
           }
           //update-end---author:zhangyafei    Date:20201118  for：适配不分页的数据列表------------
         }
-        if(res.code===510){
+        if (res.code === 510) {
           this.$message.warning(res.message)
         }
         this.loading = false;
       })
     },
-    initDictConfig(){
+    initDictConfig() {
       console.log("--这是一个假的方法!")
     },
     handleSuperQuery(params, matchType) {
+      this.superQueryParams = ''
       //高级查询方法
-      if(!params){
-        this.superQueryParams=''
+      if (!params) {
         this.superQueryFlag = false
-      }else{
+        if (this.extraQueryParam.QueryParam.length > 0) {
+          let arr = [
+            SuperQuery.getSuperQueryObj(
+              this.extraQueryParam.MatchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
+              ...this.extraQueryParam.QueryParam
+            ),
+          ]
+          const newarr = arr.filter((item) => {
+            if (item.superQueryParams) {
+              const arr = JSON.parse(item.superQueryParams)
+              console.log('arr-------', arr)
+              if (arr.length > 0) {
+                return true
+              } else {
+                return false
+              }
+            } else {
+              return false
+            }
+          })
+          this.superQueryParams = newarr.length ? JSON.stringify(newarr) : ''
+        }
+      } else {
         this.superQueryFlag = true
-        this.superQueryParams=JSON.stringify(params)
-        this.superQueryMatchType = matchType
+        let arr
+        if (this.extraQueryParam.QueryParam.length > 0) {
+          arr = [
+            SuperQuery.getSuperQueryObj(
+              this.extraQueryParam.MatchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
+              ...this.extraQueryParam.QueryParam
+            ),
+            SuperQuery.getSuperQueryObj(
+              matchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
+              ...params
+            ),
+          ]
+        } else {
+          arr = [
+            SuperQuery.getSuperQueryObj(
+              matchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
+              ...params
+            ),
+          ]
+        }
+        console.log('arr', arr)
+
+        const newarr = arr.filter((item) => {
+          if (item.superQueryParams) {
+            console.log('item.superQueryParams', item.superQueryParams)
+            const arr = JSON.parse(item.superQueryParams)
+            console.log('arr-------', arr)
+            console.log('arr-------', arr.length)
+            if (arr.length > 0) {
+              return true
+            } else {
+              return false
+            }
+          } else {
+            return false
+          }
+        })
+        console.log('newarr', newarr)
+        this.superQueryParams = newarr.length ? JSON.stringify(newarr) : ''
       }
       this.loadData(1)
     },
+    // handleSuperQuery(params, matchType) {
+    //   //高级查询方法  2025-09-02 增加高级查询
+    //   if (!params) {
+    //     this.superQueryFlag = false
+    //     if (this.extraQueryParam.QueryParam.length > 0) {
+    //       let arr = [
+    //         SuperQuery.getSuperQueryObj(
+    //           this.extraQueryParam.MatchType,   //  查询类型 下发所有都满足and  下发任何一条满足 OR
+    //           ...this.extraQueryParam.QueryParam
+    //         ),
+    //       ]
+    //       this.superQueryParams = JSON.stringify(arr)
+    //     }
+    //   } else {
+    //     this.superQueryFlag = true
+    //     let arr = [
+    //       SuperQuery.getSuperQueryObj(
+    //         this.extraQueryParam.MatchType,   //  查询类型 下发所有都满足and  下发任何一条满足 OR
+    //         ...this.extraQueryParam.QueryParam
+    //       ),
+    //       SuperQuery.getSuperQueryObj(
+    //         matchType,   //  查询类型 下发所有都满足and  下发任何一条满足 OR
+    //         ...params
+    //       )
+    //     ]
+    //     this.superQueryParams = JSON.stringify(arr)
+    //   }
+    //   // if(!params){
+    //   //   this.superQueryParams=''
+    //   //   this.superQueryFlag = false
+    //   // }else{
+    //   //   this.superQueryFlag = true
+    //   //   this.superQueryParams=JSON.stringify(params)
+    //   //   this.superQueryMatchType = matchType
+    //   // }
+    //   this.loadData(1)
+    // },
     getQueryParams() {
       //获取查询条件
       let sqp = {}
-      if(this.superQueryParams){
-        sqp['superQueryParams']=encodeURI(this.superQueryParams)
+      if (this.superQueryParams) {
+        sqp['superQueryParams'] = encodeURI(this.superQueryParams)
         sqp['superQueryMatchType'] = this.superQueryMatchType
       }
-      var param = Object.assign(sqp, this.queryParam, this.isorter ,this.filters);
+      var param = Object.assign(sqp, this.queryParam, this.isorter, this.filters);
       param.field = this.getQueryField();
       param.pageNo = this.ipagination.current;
       param.pageSize = this.ipagination.pageSize;
@@ -165,7 +267,7 @@ export const JeecgListMixin = {
       this.loadData(1);
     },
     batchDel: function () {
-      if(!this.url.deleteBatch){
+      if (!this.url.deleteBatch) {
         this.$message.error("请设置url.deleteBatch属性!")
         return
       }
@@ -183,7 +285,7 @@ export const JeecgListMixin = {
           content: "是否删除选中数据?",
           onOk: function () {
             that.loading = true;
-            deleteAction(that.url.deleteBatch, {ids: ids}).then((res) => {
+            deleteAction(that.url.deleteBatch, { ids: ids }).then((res) => {
               if (res.success) {
                 //重新计算分页问题
                 that.reCalculatePage(that.selectedRowKeys.length)
@@ -201,12 +303,12 @@ export const JeecgListMixin = {
       }
     },
     handleDelete: function (id) {
-      if(!this.url.delete){
+      if (!this.url.delete) {
         this.$message.error("请设置url.delete属性!")
         return
       }
       var that = this;
-      deleteAction(that.url.delete, {id: id}).then((res) => {
+      deleteAction(that.url.delete, { id: id }).then((res) => {
         if (res.success) {
           //重新计算分页问题
           that.reCalculatePage(1)
@@ -217,16 +319,16 @@ export const JeecgListMixin = {
         }
       });
     },
-    reCalculatePage(count){
+    reCalculatePage(count) {
       //总数量-count
-      let total=this.ipagination.total-count;
+      let total = this.ipagination.total - count;
       //获取删除后的分页数
-      let currentIndex=Math.ceil(total/this.ipagination.pageSize);
+      let currentIndex = Math.ceil(total / this.ipagination.pageSize);
       //删除后的分页数<所在当前页
-      if(currentIndex<this.ipagination.current){
-        this.ipagination.current=currentIndex;
+      if (currentIndex < this.ipagination.current) {
+        this.ipagination.current = currentIndex;
       }
-      console.log('currentIndex',currentIndex)
+      console.log('currentIndex', currentIndex)
     },
     handleEdit: function (record) {
       this.$refs.modalForm.edit(record);
@@ -249,11 +351,11 @@ export const JeecgListMixin = {
       this.ipagination = pagination;
       this.loadData();
     },
-    handleToggleSearch(){
+    handleToggleSearch() {
       this.toggleSearchStatus = !this.toggleSearchStatus;
     },
     // 给popup查询使用(查询区域不支持回填多个字段，限制只返回一个字段)
-    getPopupField(fields){
+    getPopupField(fields) {
       return fields.split(',')[0]
     },
     modalFormOk() {
@@ -262,16 +364,16 @@ export const JeecgListMixin = {
       //清空列表选中
       this.onClearSelected()
     },
-    handleDetail:function(record){
+    handleDetail: function (record) {
       this.$refs.modalForm.edit(record);
-      this.$refs.modalForm.title="详情";
+      this.$refs.modalForm.title = "详情";
       this.$refs.modalForm.disableSubmit = true;
     },
 
     // 全局查看文件
-    lookPdf(text){
+    lookPdf(text) {
       console.log('全局查看文件')
-      let list=[]
+      let list = []
       if (!text) {
         this.$message.warning('未知的文件')
         return
@@ -286,43 +388,43 @@ export const JeecgListMixin = {
         let url = getFileAccessHttpUrl(text)
         list.push(url)
       }
-      let obj={
-        show:true,
-        list:list,
+      let obj = {
+        show: true,
+        list: list,
       }
-      console.log('全局查看文件=======================》',obj)
-      this.$store.commit('pdfIsOn',obj)
+      console.log('全局查看文件=======================》', obj)
+      this.$store.commit('pdfIsOn', obj)
     },
-    
+
 
     /* 导出 */
-    handleExportXls2(){
+    handleExportXls2() {
       let paramsStr = encodeURI(JSON.stringify(this.getQueryParams()));
       let url = `${window._CONFIG['domianURL']}/${this.url.exportXlsUrl}?paramsStr=${paramsStr}`;
       window.location.href = url;
     },
-    handleExportXls(fileName){
-      if(!fileName || typeof fileName != "string"){
+    handleExportXls(fileName, method) {
+      if (!fileName || typeof fileName != "string") {
         fileName = "导出文件"
       }
       let param = this.getQueryParams();
-      if(this.selectedRowKeys && this.selectedRowKeys.length>0){
+      if (this.selectedRowKeys && this.selectedRowKeys.length > 0) {
         param['selections'] = this.selectedRowKeys.join(",")
       }
-      console.log("导出参数",param)
-      downFile(this.url.exportXlsUrl,param).then((data)=>{
+      console.log("导出参数", param)
+      downFile(this.url.exportXlsUrl, param, method).then((data) => {
         if (!data) {
           this.$message.warning("文件下载失败")
           return
         }
         if (typeof window.navigator.msSaveBlob !== 'undefined') {
-          window.navigator.msSaveBlob(new Blob([data],{type: 'application/vnd.ms-excel'}), fileName+'.xls')
-        }else{
-          let url = window.URL.createObjectURL(new Blob([data],{type: 'application/vnd.ms-excel'}))
+          window.navigator.msSaveBlob(new Blob([data], { type: 'application/vnd.ms-excel' }), fileName + '.xls')
+        } else {
+          let url = window.URL.createObjectURL(new Blob([data], { type: 'application/vnd.ms-excel' }))
           let link = document.createElement('a')
           link.style.display = 'none'
           link.href = url
-          link.setAttribute('download', fileName+'.xls')
+          link.setAttribute('download', fileName + '.xls')
           document.body.appendChild(link)
           link.click()
           document.body.removeChild(link); //下载完成移除元素
@@ -330,28 +432,28 @@ export const JeecgListMixin = {
         }
       })
     },
-    handleExportXlsNew(tableName,fileName){
-      if(!fileName || typeof fileName != "string"){
+    handleExportXlsNew(tableName, fileName) {
+      if (!fileName || typeof fileName != "string") {
         fileName = "导出文件"
       }
       let param = this.getQueryParams();
-      if(this.selectedRowKeys && this.selectedRowKeys.length>0){
+      if (this.selectedRowKeys && this.selectedRowKeys.length > 0) {
         param['selections'] = this.selectedRowKeys.join(",")
       }
-      console.log("导出参数",param)
-      downFile(`excel/exportXls?tableName=${tableName}&title=${fileName}`,param,'post').then((data)=>{
+      console.log("导出参数", param)
+      downFile(`excel/exportXls?tableName=${tableName}&title=${fileName}`, param, 'post').then((data) => {
         if (!data) {
           this.$message.warning("文件下载失败")
           return
         }
         if (typeof window.navigator.msSaveBlob !== 'undefined') {
-          window.navigator.msSaveBlob(new Blob([data],{type: 'application/vnd.ms-excel'}), fileName+'.xls')
-        }else{
-          let url = window.URL.createObjectURL(new Blob([data],{type: 'application/vnd.ms-excel'}))
+          window.navigator.msSaveBlob(new Blob([data], { type: 'application/vnd.ms-excel' }), fileName + '.xls')
+        } else {
+          let url = window.URL.createObjectURL(new Blob([data], { type: 'application/vnd.ms-excel' }))
           let link = document.createElement('a')
           link.style.display = 'none'
           link.href = url
-          link.setAttribute('download', fileName+'.xls')
+          link.setAttribute('download', fileName + '.xls')
           document.body.appendChild(link)
           link.click()
           document.body.removeChild(link); //下载完成移除元素
@@ -360,7 +462,7 @@ export const JeecgListMixin = {
       })
     },
     /* 导入 */
-    handleImportExcel(info){
+    handleImportExcel(info) {
       if (info.file.status !== 'uploading') {
         console.log(info.file, info.fileList);
       }
@@ -374,9 +476,9 @@ export const JeecgListMixin = {
             this.$warning({
               title: message,
               content: (<div>
-                  <span>{msg}</span><br/>
-                  <span>具体详情请 <a href={href} target="_blank" download={fileName}>点击下载</a> </span>
-                </div>
+                <span>{msg}</span><br />
+                <span>具体详情请 <a href={href} target="_blank" download={fileName}>点击下载</a> </span>
+              </div>
               )
             })
           } else {
@@ -410,7 +512,7 @@ export const JeecgListMixin = {
         }
       }
     },
-    handleImportExcelNew(info){
+    handleImportExcelNew(info) {
       if (info.file.status !== 'uploading') {
         console.log(info.file, info.fileList);
       }
@@ -424,9 +526,9 @@ export const JeecgListMixin = {
             this.$warning({
               title: message,
               content: (<div>
-                  <span>{msg}</span><br/>
-                  <span>具体详情请 <a href={href} target="_blank" download={fileName}>点击下载</a> </span>
-                </div>
+                <span>{msg}</span><br />
+                <span>具体详情请 <a href={href} target="_blank" download={fileName}>点击下载</a> </span>
+              </div>
               )
             })
           } else {
@@ -434,12 +536,12 @@ export const JeecgListMixin = {
           }
           this.loadData()
         } else {
-          let obj={
-            show:true,
-            list:info.file.response.result,
-            name:this.modulesName
+          let obj = {
+            show: true,
+            list: info.file.response.result,
+            name: this.modulesName
           }
-          this.$store.commit('ExportOn',obj)
+          this.$store.commit('ExportOn', obj)
           // this.$message.error(`${info.file.name} ${info.file.response.message}.`);
         }
       } else if (info.file.status === 'error') {
@@ -467,25 +569,29 @@ export const JeecgListMixin = {
       }
     },
     /* 图片预览 */
-    getImgView(text){
-      if(text && text.indexOf(",")>0){
-        text = text.substring(0,text.indexOf(","))
+    getImgView(text) {
+      if (text && text.indexOf(",") > 0) {
+        text = text.substring(0, text.indexOf(","))
       }
       return getFileAccessHttpUrl(text)
     },
     /* 文件下载 */
     // update--autor:lvdandan-----date:20200630------for：修改下载文件方法名uploadFile改为downloadFile------
-    downloadFile(text){
-      if(!text){
+    downloadFile(text) {
+      if (!text) {
         this.$message.warning("未知的文件")
         return;
       }
-      if(text.indexOf(",")>0){
-        text = text.substring(0,text.indexOf(","))
+      if (text.indexOf(",") > 0) {
+        text = text.substring(0, text.indexOf(","))
       }
       let url = getFileAccessHttpUrl(text)
       window.open(url);
     },
+    vwToPx(vw) {
+      // 示例：20   vw 转换成 px
+      return (window.innerWidth * vw) / 100;
+    }
   }
 
 }

@@ -4,6 +4,8 @@ import java.io.Serializable;
 import java.io.UnsupportedEncodingException;
 import java.util.Date;
 import java.math.BigDecimal;
+import java.util.List;
+
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -60,10 +62,7 @@ public class ZtKhBj implements Serializable {
 	/**所属部门*/
     @ApiModelProperty(value = "所属部门")
     private String sysOrgCode;
-	/**单号*/
-	@Excel(name = "单号", width = 15)
-    @ApiModelProperty(value = "单号")
-    private String dh;
+
 	/**客户信息*/
 	@Excel(name = "客户信息", width = 15)
     @ApiModelProperty(value = "客户信息")
@@ -76,6 +75,11 @@ public class ZtKhBj implements Serializable {
     @ApiModelProperty(value = "状态")
     @Dict(dicCode = "bjzbzt")
     private String state;
+
+
+    @Excel(name = "强瑞编码", width = 15)
+    @ApiModelProperty(value = "强瑞编码")
+    private String qrbm;
 
 
     /**
@@ -112,6 +116,16 @@ public class ZtKhBj implements Serializable {
     @TableField(exist = false)
     private Double fyTotal;
 
+    /**
+     * 零件列表
+     */
+    @TableField(exist = false)
+    private List<ZtLjbj> list;
 
 
+    /**
+     * 识别进度
+     */
+    @TableField(exist = false)
+    private Double sbProgress;
 }

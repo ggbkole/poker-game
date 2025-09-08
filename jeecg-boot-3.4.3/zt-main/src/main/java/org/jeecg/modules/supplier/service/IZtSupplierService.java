@@ -1,0 +1,49 @@
+package org.jeecg.modules.supplier.service;
+
+import org.jeecg.modules.supplier.entity.ZtSupplier;
+import com.baomidou.mybatisplus.extension.service.IService;
+import org.jeecg.modules.system.entity.SysUser;
+
+import java.util.List;
+
+/**
+ * @Description: 供应商表
+ * @Author: jeecg-boot
+ * @Date:   2025-08-19
+ * @Version: V1.0
+ */
+public interface IZtSupplierService extends IService<ZtSupplier> {
+
+    /**
+     * 更新用户 和供应商的关联关系 一个供应商有多个用户
+     * @param supplierId
+     * @param userIds
+     */
+    public void linkUpdate(String supplierId, List<String> userIds);
+
+    /**
+     * 更新 一个用户是否有供应商
+     * @param userId
+     * @param supplierId
+     */
+    public void linkUpdate(String userId, String supplierId);
+
+    /**
+     * 根据用户id 查询所在供应商
+     * @param userId
+     * @return
+     */
+    public ZtSupplier getSupplierByUserId(String userId);
+
+
+    /**
+     * 根据供应商的id 获取用户列表
+     * @param supplierId
+     * @return
+     */
+    public List<SysUser> getUserListBySupplierId(String supplierId);
+
+    void linkSave(String supplierId, List<String> userIds);
+
+    void linkDelete(String supplierId, List<String> userIds);
+}

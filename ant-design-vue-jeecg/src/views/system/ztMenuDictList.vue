@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div style="min-height:100%;background-color: #fff">
     <both-sides-solt>
       <template #left>
         <route-menu v-model="tagId"></route-menu>

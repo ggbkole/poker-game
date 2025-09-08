@@ -6,7 +6,7 @@
         :tabBarStyle="{ textAlign: 'center', borderBottom: 'unset' }"
         @change="handleTabClick"
       >
-        <a-tab-pane key="tab1" style="color: #4a4a48;font-weight: bold" tab="——欢迎登录——">
+        <a-tab-pane key="tab1" style="color: #4a4a48; font-weight: bold" tab="——欢迎登录——">
           <a-form-model-item required prop="username">
             <a-input v-model="model.username" size="large" placeholder="请输入帐户名 ">
               <a-icon slot="prefix" type="user" :style="{ color: 'rgba(0,0,0,.25)' }" />
@@ -28,7 +28,7 @@
       <!--<VerifySlider status="status" :success-fun="success"></VerifySlider>-->
       <a-form-model-item>
         <a-checkbox @change="handleRememberMeChange" default-checked style="color: #000000">记住密码</a-checkbox>
-        <router-link :to="{ name: 'alteration' }" class="forge-password" style="float: right;color: #000000">
+        <router-link :to="{ name: 'alteration' }" class="forge-password" style="float: right; color: #000000">
           忘记密码
         </router-link>
         <!-- <router-link :to="{ name: 'register'}" class="forge-password" style="float: right;margin-right: 10px" >
@@ -38,7 +38,7 @@
 
       <a-form-item>
         <a-button
-          style="font-size: 14px;height: 35px"
+          style="font-size: 14px; height: 35px"
           size="large"
           type="primary"
           htmlType="submit"
@@ -79,13 +79,13 @@ export default {
     LoginSelectTenant,
     TwoStepCaptcha,
     ThirdLogin,
-    VerifySlider
+    VerifySlider,
   },
   data() {
     return {
       model: {
         username: '',
-        password: ''
+        password: '',
         //   inputCode: ''
       },
       loginType: 0,
@@ -95,11 +95,11 @@ export default {
           {
             required: true,
             message: '请输入密码!',
-            validator: 'click'
-          }
+            validator: 'click',
+          },
         ],
 
-        mobile: [{ required: true, message: '请输入手机号码!' }, { validator: this.validateMobile }]
+        mobile: [{ required: true, message: '请输入手机号码!' }, { validator: this.validateMobile }],
       },
       customActiveKey: 'tab1',
       requestCodeSuccess: false,
@@ -111,14 +111,14 @@ export default {
       //手机号登录用
       state: {
         time: 60,
-        smsSendBtn: false
+        smsSendBtn: false,
       },
       encryptedString: {
         key: '',
-        iv: ''
+        iv: '',
       },
       status: false,
-      keyC: ''
+      keyC: '',
     }
   },
   created() {
@@ -196,7 +196,7 @@ export default {
       let promiseArray = []
       for (let item of arr) {
         let p = new Promise((resolve, reject) => {
-          this.$refs['form'].validateField(item, err => {
+          this.$refs['form'].validateField(item, (err) => {
             if (!err) {
               resolve()
             } else {
@@ -210,13 +210,13 @@ export default {
         .then(() => {
           callback()
         })
-        .catch(err => {
+        .catch((err) => {
           callback(err)
         })
     },
     // 获取rsa公钥
     getPublicKey() {
-      getAction(`/sys/login/getPublicKey`).then(res => {
+      getAction(`/sys/login/getPublicKey`).then((res) => {
         if (res.success) {
           this.keyC = res.result
         }
@@ -224,7 +224,7 @@ export default {
     },
     //账号密码登录
     loginByUsername() {
-      this.validateFields(['username', 'password'], err => {
+      this.validateFields(['username', 'password'], (err) => {
         if (!err) {
           // if(!this.status){
           // 	this.$message.error("请拖动滑块验证");
@@ -240,20 +240,26 @@ export default {
           let password = jsRsa.encrypt(this.model.password)
           let loginParams = {
             username: username,
-            password: password
+            password: password,
             // remember_me: this.model.rememberMe,
             // //     captcha: this.model.inputCode,
             // checkKey: this.currdatetime
           }
 
           console.log('登录参数', loginParams)
-          this.Login(loginParams)
-            .then(res => {
-              this.$refs.loginSelect.show(res.result)
-            })
-            .catch(err => {
-              this.requestFailed(err)
-            })
+          try {
+            console.log('login_start')
+            this.Login(loginParams)
+              .then((res) => {
+                console.log('login_res')
+                this.$refs.loginSelect.show(res.result)
+              })
+              .catch((err) => {
+                this.requestFailed(err)
+              })
+          } catch (error) {
+            console.log('login_error', error)
+          }
         } else {
           this.loginBtn = false
         }
@@ -261,20 +267,20 @@ export default {
     },
     //手机号码登录
     loginByPhone() {
-      this.validateFields(['mobile', 'captcha'], err => {
+      this.validateFields(['mobile', 'captcha'], (err) => {
         if (!err) {
           let loginParams = {
             mobile: this.model.mobile,
             captcha: this.model.captcha,
-            remember_me: this.model.rememberMe
+            remember_me: this.model.rememberMe,
           }
           console.log('登录参数', loginParams)
           this.PhoneLogin(loginParams)
-            .then(res => {
+            .then((res) => {
               console.log(res.result)
               this.$refs.loginSelect.show(res.result)
             })
-            .catch(err => {
+            .catch((err) => {
               this.requestFailed(err)
             })
         } else {
@@ -288,7 +294,7 @@ export default {
       this.$notification['error']({
         message: '登录失败',
         description: description,
-        duration: 4
+        duration: 4,
       })
       //密码错误后更新验证码
       // if(description.indexOf('密码错误')>0){
@@ -302,14 +308,32 @@ export default {
 
     //登录成功
     async loginSuccess() {
-      await getVariableList()
+      getVariableList()
+      console.log('getVariableList')
       this.$router.push({ path: '/dashboard/analysis' }).catch(() => {
         console.log('登录跳转首页出错,这个错误从哪里来的')
       })
       this.$notification.success({
         message: '欢迎',
-        description: `${timeFix()}，欢迎回来`
+        description: `${timeFix()}，欢迎回来`,
       })
+      console.log('router')
+
+      // try {
+      // } finally {
+      // }
+
+      // try {
+      //   await getVariableList()
+      // } finally {
+      //   this.$router.push({ path: '/dashboard/analysis' }).catch(() => {
+      //     console.log('登录跳转首页出错,这个错误从哪里来的')
+      //   })
+      //   this.$notification.success({
+      //     message: '欢迎',
+      //     description: `${timeFix()}，欢迎回来`,
+      //   })
+      // }
       // this.jump()
     },
     jump() {
@@ -328,8 +352,8 @@ export default {
         tripartiteInfo: {
           Token: '',
           type: '',
-          'Tenant-Id': ''
-        }
+          'Tenant-Id': '',
+        },
       }
       let jsonStr = encodeURIComponent(JSON.stringify(dat11a))
       console.log('jsonStr', jsonStr)
@@ -346,7 +370,7 @@ export default {
     getCaptcha(e) {
       e.preventDefault()
       let that = this
-      that.validateFields(['mobile'], err => {
+      that.validateFields(['mobile'], (err) => {
         if (!err) {
           that.state.smsSendBtn = true
           let interval = window.setInterval(() => {
@@ -362,7 +386,7 @@ export default {
           smsParams.mobile = that.model.mobile
           smsParams.smsmode = '0'
           postAction('/sys/sms', smsParams)
-            .then(res => {
+            .then((res) => {
               if (!res.success) {
                 setTimeout(hide, 0)
                 that.cmsFailed(res.message)
@@ -370,7 +394,7 @@ export default {
               console.log(res)
               setTimeout(hide, 500)
             })
-            .catch(err => {
+            .catch((err) => {
               setTimeout(hide, 1)
               clearInterval(interval)
               that.state.time = 60
@@ -384,7 +408,7 @@ export default {
       this.$notification['error']({
         message: '登录失败',
         description: err,
-        duration: 4
+        duration: 4,
       })
     },
     stepCaptchaSuccess() {
@@ -400,14 +424,14 @@ export default {
     getEncrypte() {
       var encryptedString = Vue.ls.get(ENCRYPTED_STRING)
       if (encryptedString == null) {
-        getEncryptedString().then(data => {
+        getEncryptedString().then((data) => {
           this.encryptedString = data
         })
       } else {
         this.encryptedString = encryptedString
       }
-    }
-  }
+    },
+  },
 }
 </script>
 <style lang="less" scoped>

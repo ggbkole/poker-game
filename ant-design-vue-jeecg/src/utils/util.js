@@ -12,8 +12,18 @@ export function timeFix() {
 
 export function welcome() {
   const arr = ['休息一会儿吧', '准备吃什么呢?', '要不要打一把 DOTA', '我猜你可能累了']
-  let index = Math.floor((Math.random()*arr.length))
+  let index = Math.floor((Math.random() * arr.length))
   return arr[index]
+}
+
+export function toFixed(value) {
+  if (isFinite(value)) {
+    const num = Number(value)
+    // 如果是整数且小数部分为0，可以选择不显示小数点
+    return num % 1 === 0 ? num.toString() : num.toFixed(2)
+  } else {
+    return "0"
+  }
 }
 
 /**
@@ -36,7 +46,7 @@ export function filterObj(obj) {
     return;
   }
 
-  for ( let key in obj) {
+  for (let key in obj) {
     if (obj.hasOwnProperty(key)
       && (obj[key] == null || obj[key] == undefined || obj[key] === '')) {
       delete obj[key];
@@ -53,7 +63,7 @@ export function filterObj(obj) {
  */
 export function formatDate(value, fmt) {
   let regPos = /^\d+(\.\d+)?$/;
-  if(regPos.test(value)){
+  if (regPos.test(value)) {
     //如果是数字
     let getDate = new Date(value);
     let o = {
@@ -74,104 +84,104 @@ export function formatDate(value, fmt) {
       }
     }
     return fmt;
-  }else{
+  } else {
     //TODO
     value = value.trim();
-    return value.substr(0,fmt.length);
+    return value.substr(0, fmt.length);
   }
 }
 
 // 生成首页路由
 export function generateIndexRouter(data) {
-let indexRouter = [{
-          path: '/',
-          name: 'dashboard',
-          //component: () => import('@/components/layouts/BasicLayout'),
-          component: resolve => require(['@/components/layouts/TabLayout'], resolve),
-          meta: { title: '首页' },
-          redirect: '/dashboard/analysis',
-          children: [
-            ...generateChildRouters(data)
-          ]
-        },{
-          "path": "*", "redirect": "/404", "hidden": true
-        }]
+  let indexRouter = [{
+    path: '/',
+    name: 'dashboard',
+    //component: () => import('@/components/layouts/BasicLayout'),
+    component: resolve => require(['@/components/layouts/TabLayout'], resolve),
+    meta: { title: '首页' },
+    redirect: '/dashboard/analysis',
+    children: [
+      ...generateChildRouters(data)
+    ]
+  }, {
+    "path": "*", "redirect": "/404", "hidden": true
+  }]
   return indexRouter;
 }
 
 // 生成嵌套路由（子路由）
 
-function  generateChildRouters (data) {
+function generateChildRouters(data) {
   const routers = [];
   for (let item of data) {
     let component = "";
-    if(item.component.indexOf("layouts")>=0){
-       component = "components/"+item.component;
-    }else{
-       component = "views/"+item.component;
+    if (item.component.indexOf("layouts") >= 0) {
+      component = "components/" + item.component;
+    } else {
+      component = "views/" + item.component;
     }
 
     // eslint-disable-next-line
-    let URL = (item.meta.url|| '').replace(/{{([^}}]+)?}}/g, (s1, s2) => eval(s2)) // URL支持{{ window.xxx }}占位符变量
+    let URL = (item.meta.url || '').replace(/{{([^}}]+)?}}/g, (s1, s2) => eval(s2)) // URL支持{{ window.xxx }}占位符变量
     if (isURL(URL)) {
       item.meta.url = URL;
     }
 
     let componentPath
-    if(item.component=="modules/online/cgform/OnlCgformHeadList"){
+    if (item.component == "modules/online/cgform/OnlCgformHeadList") {
       componentPath = onlineCommons.OnlCgformHeadList
-    }else if(item.component=="modules/online/cgform/OnlCgformCopyList"){
+    } else if (item.component == "modules/online/cgform/OnlCgformCopyList") {
       componentPath = onlineCommons.OnlCgformCopyList
-    }else if(item.component=="modules/online/cgform/auto/OnlCgformAutoList"){
+    } else if (item.component == "modules/online/cgform/auto/OnlCgformAutoList") {
       componentPath = onlineCommons.OnlCgformAutoList
-    }else if(item.component=="modules/online/cgform/auto/OnlCgformTreeList"){
+    } else if (item.component == "modules/online/cgform/auto/OnlCgformTreeList") {
       componentPath = onlineCommons.OnlCgformTreeList
-    }else if(item.component=="modules/online/cgform/auto/erp/OnlCgformErpList"){
+    } else if (item.component == "modules/online/cgform/auto/erp/OnlCgformErpList") {
       componentPath = onlineCommons.OnlCgformErpList
-    }else if(item.component=="modules/online/cgform/auto/tab/OnlCgformTabList"){
+    } else if (item.component == "modules/online/cgform/auto/tab/OnlCgformTabList") {
       componentPath = onlineCommons.OnlCgformTabList
-    }else if(item.component=="modules/online/cgform/auto/innerTable/OnlCgformInnerTableList"){
+    } else if (item.component == "modules/online/cgform/auto/innerTable/OnlCgformInnerTableList") {
       componentPath = onlineCommons.OnlCgformInnerTableList
-    }else if(item.component=="modules/online/cgreport/OnlCgreportHeadList"){
+    } else if (item.component == "modules/online/cgreport/OnlCgreportHeadList") {
       componentPath = onlineCommons.OnlCgreportHeadList
-    }else if(item.component=="modules/online/cgreport/auto/OnlCgreportAutoList"){
+    } else if (item.component == "modules/online/cgreport/auto/OnlCgreportAutoList") {
       componentPath = onlineCommons.OnlCgreportAutoList
-    }else{
-      componentPath = resolve => require(['@/' + component+'.vue'], resolve)
+    } else {
+      componentPath = resolve => require(['@/' + component + '.vue'], resolve)
     }
 
-    let menu =  {
+    let menu = {
       path: item.path,
       name: item.name,
-      redirect:item.redirect,
+      redirect: item.redirect,
       component: componentPath,
       //component: resolve => require(['@/' + component+'.vue'], resolve),
-      hidden:item.hidden,
+      hidden: item.hidden,
       meta: {
-        title:item.meta.title ,
+        title: item.meta.title,
         icon: item.meta.icon,
-        url:item.meta.url ,
-        permissionList:item.meta.permissionList,
-        keepAlive:item.meta.keepAlive,
+        url: item.meta.url,
+        permissionList: item.meta.permissionList,
+        keepAlive: item.meta.keepAlive,
         /*update_begin author:wuxianquan date:20190908 for:赋值 */
-        internalOrExternal:item.meta.internalOrExternal,
+        internalOrExternal: item.meta.internalOrExternal,
         /*update_end author:wuxianquan date:20190908 for:赋值 */
-        componentName:item.meta.componentName
+        componentName: item.meta.componentName
       }
     }
-    if(item.alwaysShow){
+    if (item.alwaysShow) {
       menu.alwaysShow = true;
       menu.redirect = menu.path;
     }
     if (item.children && item.children.length > 0) {
-      menu.children = [...generateChildRouters( item.children)];
+      menu.children = [...generateChildRouters(item.children)];
     }
     //--update-begin----author:scott---date:20190320------for:根据后台菜单配置，判断是否路由菜单字段，动态选择是否生成路由（为了支持参数URL菜单）------
     //判断是否生成路由
-    if(item.route && item.route === '0'){
+    if (item.route && item.route === '0') {
       //console.log(' 不生成路由 item.route：  '+item.route);
       //console.log(' 不生成路由 item.path：  '+item.path);
-    }else{
+    } else {
       routers.push(menu);
     }
     //--update-end----author:scott---date:20190320------for:根据后台菜单配置，判断是否路由菜单字段，动态选择是否生成路由（为了支持参数URL菜单）------
@@ -205,7 +215,7 @@ export function randomNumber() {
   }
   if (arguments.length === 1) {
     let [length] = arguments
-  // 生成指定长度的随机数字，首位一定不是 0
+    // 生成指定长度的随机数字，首位一定不是 0
     let nums = [...Array(length).keys()].map((i) => (i > 0 ? random(0, 9) : random(1, 9)))
     return parseInt(nums.join(''))
   } else if (arguments.length >= 2) {
@@ -247,8 +257,8 @@ export function randomUUID() {
  * @param string
  * @returns {*}
  */
-export function underLine2CamelCase(string){
-  return string.replace( /_([a-z])/g, function( all, letter ) {
+export function underLine2CamelCase(string) {
+  return string.replace(/_([a-z])/g, function (all, letter) {
     return letter.toUpperCase();
   });
 }
@@ -258,8 +268,8 @@ export function underLine2CamelCase(string){
  * @param bpmStatus
  * @returns {*}
  */
-export function showDealBtn(bpmStatus){
-  if(bpmStatus!="1"&&bpmStatus!="3"&&bpmStatus!="4"){
+export function showDealBtn(bpmStatus) {
+  if (bpmStatus != "1" && bpmStatus != "3" && bpmStatus != "4") {
     return true;
   }
   return false;
@@ -555,13 +565,13 @@ export function neverNull(value, def) {
  */
 export function removeArrayElement(array, prod, value) {
   let index = -1
-  for(let i = 0;i<array.length;i++){
-    if(array[i][prod] == value){
+  for (let i = 0; i < array.length; i++) {
+    if (array[i][prod] == value) {
       index = i;
       break;
     }
   }
-  if(index>=0){
+  if (index >= 0) {
     array.splice(index, 1);
   }
 }
@@ -583,39 +593,39 @@ export function sleep(ms) {
  * @param text
  */
 export function getFileTypeArr(text) {
-  let fileTypeArr={
-    img:[],
-    pdf:[],
-    word:[],
-    excel:[],
-    other:[]
+  let fileTypeArr = {
+    img: [],
+    pdf: [],
+    word: [],
+    excel: [],
+    other: []
   }
-  const imgType=['png', 'jpg', 'jpeg', 'bmp', 'gif', 'webp', 'psd', 'svg', 'tiff'];
+  const imgType = ['png', 'jpg', 'jpeg', 'bmp', 'gif', 'webp', 'psd', 'svg', 'tiff'];
   const pdfType = ['pdf'];
-  const wordType = ['doc','docx'];
-  const excelType = ['xls','xlsx'];
-  if (!text){
+  const wordType = ['doc', 'docx'];
+  const excelType = ['xls', 'xlsx'];
+  if (!text) {
     return fileTypeArr;
   }
-  let temp=text.split(",");
+  let temp = text.split(",");
 
-  for (let item of temp){
-    let index= item.lastIndexOf(".");
+  for (let item of temp) {
+    let index = item.lastIndexOf(".");
     // 获取后缀
-    let ext = item.substr(index+1);
-    if (imgType.indexOf(ext.toLowerCase()) !== -1){
+    let ext = item.substr(index + 1);
+    if (imgType.indexOf(ext.toLowerCase()) !== -1) {
       // 如果是图片类型
       fileTypeArr.img.push(item);
-    }else if (pdfType.indexOf(ext.toLowerCase()) !== -1){
+    } else if (pdfType.indexOf(ext.toLowerCase()) !== -1) {
       // 如果 pdf 类型
       fileTypeArr.pdf.push(item);
-    }else if (wordType.indexOf(ext.toLowerCase()) !== -1){
+    } else if (wordType.indexOf(ext.toLowerCase()) !== -1) {
       // 如果 word类型
       fileTypeArr.word.push(item);
-    }else  if (excelType.indexOf(ext.toLowerCase()) !== -1){
+    } else if (excelType.indexOf(ext.toLowerCase()) !== -1) {
       // 如果 excel类型
       fileTypeArr.excel.push(item);
-    }else{
+    } else {
       // 其他
       fileTypeArr.other.push(item);
     }
@@ -632,27 +642,27 @@ export function getFileTypeArr(text) {
  * @constructor
  */
 export function CNDateString(date) {
-  var cn = ["〇","一","二","三","四","五","六","七","八","九","十","十一","十二"];
+  var cn = ["〇", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"];
   var s = [];
   var YY = date.getFullYear().toString();
-  for (var i=0; i<YY.length; i++)
+  for (var i = 0; i < YY.length; i++)
     if (cn[YY.charAt(i)])
       s.push(cn[YY.charAt(i)]);
     else
       s.push(YY.charAt(i));
   s.push("年 ");
-  var MM = date.getMonth()+1;
+  var MM = date.getMonth() + 1;
   s.push(cn[MM]);
   s.push("月 ");
   var DD = date.getDate();
-  if (DD<=10)
+  if (DD <= 10)
     s.push(cn[DD]);
-  else if (DD<20)
-    s.push("十" + cn[DD% 10]);
-  else if (DD==20)
+  else if (DD < 20)
+    s.push("十" + cn[DD % 10]);
+  else if (DD == 20)
     s.push("二十");
   else
-    s.push("二十" + cn[DD% 10]);
+    s.push("二十" + cn[DD % 10]);
   s.push("日");
   return s.join('');
 }
@@ -664,11 +674,11 @@ export function CNDateString(date) {
  * @param callback
  * @returns {{msg: number, error_code: string}}
  */
-export function isJSON(jsonContent,callback) {
+export function isJSON(jsonContent, callback) {
   try {
-    let obj=JSON.parse(jsonContent);
+    let obj = JSON.parse(jsonContent);
     callback();
-  } catch(e) {
+  } catch (e) {
     callback("JSON格式错误")
   }
 };
@@ -681,9 +691,9 @@ export function isJSON(jsonContent,callback) {
  */
 export function isJSONToBoole(jsonContent) {
   try {
-    let obj=JSON.parse(jsonContent);
-   return true;
-  } catch(e) {
+    let obj = JSON.parse(jsonContent);
+    return true;
+  } catch (e) {
     return false;
   }
 };
@@ -695,12 +705,12 @@ export function isJSONToBoole(jsonContent) {
  */
 export function getVariableList() {
   return new Promise((resolve, reject) => {
-    api.getFrontTypeList().then(res=>{
-      if (res.success){
-        let dataArr =  res.result;
-        let dataObj={};
-        dataArr.forEach(item=>{
-          dataObj[item.code]=item.json;
+    api.getFrontTypeList().then(res => {
+      if (res.success) {
+        let dataArr = res.result;
+        let dataObj = {};
+        dataArr.forEach(item => {
+          dataObj[item.code] = item.json;
         })
         localStorage.setItem("variableList", JSON.stringify(dataObj));
         resolve();
@@ -718,13 +728,13 @@ export function getVariableList() {
  * 根据code 从系统变量缓存中拿到系统变量表的值
  */
 export function getVariableByCode(code) {
-  let dataObj =  JSON.parse(localStorage.getItem("variableList"));
-  if (!dataObj){
+  let dataObj = JSON.parse(localStorage.getItem("variableList"));
+  if (!dataObj) {
     return null;
   }
   let data = dataObj[code];
-  if (data.indexOf('{')> -1 || data.indexOf('[')> -1){
-    data=JSON.parse(data);
+  if (data.indexOf('{') > -1 || data.indexOf('[') > -1) {
+    data = JSON.parse(data);
   }
   return data;
 };
@@ -733,11 +743,11 @@ export function getVariableByCode(code) {
  * 获取当前用户的权限列表
  * @returns {*[]}
  */
-export function getUserHavePermission(){
+export function getUserHavePermission() {
   let permissionList = [];
   let authList = JSON.parse(sessionStorage.getItem(USER_AUTH) || "[]");
   for (let auth of authList) {
-    if(auth.type != '2') {
+    if (auth.type != '2') {
       permissionList.push(auth);
     }
   }
@@ -748,10 +758,10 @@ export function getUserHavePermission(){
  * 检查当前用户是否 拥有某个权限
  * @returns {boolean}
  */
-export function checkUserHavePermission(code){
+export function checkUserHavePermission(code) {
   let authList = JSON.parse(sessionStorage.getItem(USER_AUTH) || "[]");
   for (let auth of authList) {
-    if(auth.type != '2' && auth.action == code) {
+    if (auth.type != '2' && auth.action == code) {
       return true;
     }
   }
@@ -774,11 +784,11 @@ export function checkUserHavePermission(code){
  *   fields "字段名和别名 字段类型的 数组"
  * }
  */
-export function getLayerQuery(url,attribute="fields",where='1=1',returnGeometry=false){
+export function getLayerQuery(url, attribute = "fields", where = '1=1', returnGeometry = false) {
   let queryUrl = `${url}/0/query?f=json&outFields=*&where=${where}&returnGeometry=${returnGeometry}`
   return new Promise((resolve) => {
-    mapGetAction(queryUrl).then(res=>{
-      if (attribute != 'all'){
+    mapGetAction(queryUrl).then(res => {
+      if (attribute != 'all') {
         resolve(res[attribute])
         return
       }

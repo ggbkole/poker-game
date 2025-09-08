@@ -1,14 +1,14 @@
 <template>
   <global-layout @dynamicRouterShow="dynamicRouterShow">
     <!-- update-begin- author:sunjianlei --- date:20191009 --- for: 提升右键菜单的层级 -->
-    <contextmenu :itemList="menuItemList" :visible.sync="menuVisible" style="z-index: 9999;" @select="onMenuSelect" />
+    <contextmenu :itemList="menuItemList" :visible.sync="menuVisible" style="z-index: 9999" @select="onMenuSelect" />
     <!-- update-end- author:sunjianlei --- date:20191009 --- for: 提升右键菜单的层级 -->
     <a-tabs
-      @contextmenu.native="e => onContextmenu(e)"
+      @contextmenu.native="(e) => onContextmenu(e)"
       v-if="multipage"
       :active-key="activePage"
       class="tab-layout-tabs"
-      style="height:52px"
+      style="height: 52px"
       :hide-add="true"
       type="editable-card"
       @change="changePage"
@@ -24,7 +24,9 @@
         <span slot="tab" :pagekey="page.fullPath">{{ page.meta.title }}</span>
       </a-tab-pane>
     </a-tabs>
-    <div style="margin: 12px 12px 0;">
+    <!-- <div style="margin: 12px 12px 0;border:1px solid #ccc;height:80vh;overflow-y: auto;"> -->
+    <div style="" class="router-view-container">
+      <!-- 11111111111111111111111111111111 -->
       <!-- update-begin-author:taoyan date:20201221 for:此处删掉transition标签 不知道为什么加上后 页面路由切换的时候即1及菜单切到2及菜单的时候 两个菜单页面会同时出现300-500秒左右 -->
       <keep-alive v-if="multipage">
         <router-view v-if="reloadFlag" />
@@ -37,12 +39,14 @@
     <!-- update-begin-author:zyf date:20211129 for:qiankun 挂载子应用盒子 -->
     <div id="content" class="app-view-box"></div>
     <!-- update-end-author:zyf date:20211129 for: qiankun 挂载子应用盒子-->
+    <uploadModal></uploadModal>
   </global-layout>
 </template>
 
 <script>
 import GlobalLayout from '@/components/page/GlobalLayout'
 import Contextmenu from '@/components/menu/Contextmenu'
+import uploadModal from '@/views/QuotationDetails/uploadModal.vue'
 import { mixin, mixinDevice } from '@/utils/mixin.js'
 import { triggerWindowResizeEvent } from '@/utils/util'
 import Vue from 'vue'
@@ -55,7 +59,8 @@ export default {
   name: 'TabLayout',
   components: {
     GlobalLayout,
-    Contextmenu
+    Contextmenu,
+    uploadModal,
   },
   mixins: [mixin, mixinDevice],
   data() {
@@ -68,9 +73,9 @@ export default {
         { key: '4', icon: 'reload', text: '刷 新' },
         { key: '1', icon: 'arrow-left', text: '关闭左侧' },
         { key: '2', icon: 'arrow-right', text: '关闭右侧' },
-        { key: '3', icon: 'close', text: '关闭其它' }
+        { key: '3', icon: 'close', text: '关闭其它' },
       ],
-      reloadFlag: true
+      reloadFlag: true,
     }
   },
   /* update_begin author:wuxianquan date:20190828 for: 关闭当前tab页，供子页面调用 ->望菜单能配置外链，直接弹出新页面而不是嵌入iframe #428 */
@@ -78,7 +83,7 @@ export default {
     return {
       closeCurrent: this.closeCurrent,
       changeTitle: this.changeTitle,
-      changeTabTitle: this.changeTabTitle
+      changeTabTitle: this.changeTabTitle,
     }
   },
   /* update_end author:wuxianquan date:20190828 for: 关闭当前tab页，供子页面调用->望菜单能配置外链，直接弹出新页面而不是嵌入iframe #428 */
@@ -90,7 +95,7 @@ export default {
       } else {
         return this.$store.state.app.multipage
       }
-    }
+    },
   },
   created() {
     if (this.$route.path != indexKey) {
@@ -114,7 +119,7 @@ export default {
     }
   },
   watch: {
-    $route: function(newRoute) {
+    $route: function (newRoute) {
       //console.log("新的路由",newRoute)
       this.activePage = newRoute.fullPath
       if (!this.multipage) {
@@ -141,7 +146,7 @@ export default {
         this.pageList.splice(oldIndex, 1, Object.assign({}, newRoute, { meta: oldPositionRoute.meta }))
       }
     },
-    activePage: function(key) {
+    activePage: function (key) {
       let index = this.linkList.lastIndexOf(key)
       let waitRouter = this.pageList[index]
       // 【TESTA-523】修复：不允许重复跳转路由异常
@@ -150,7 +155,7 @@ export default {
       }
       this.changeTitle(waitRouter.meta.title)
     },
-    multipage: function(newVal) {
+    multipage: function (newVal) {
       if (this.reloadFlag) {
         if (!newVal) {
           this.linkList = [this.$route.fullPath]
@@ -163,7 +168,7 @@ export default {
       if (this.multipage && this.linkList.indexOf(indexKey) === -1) {
         this.addIndexToFirst()
       }
-    }
+    },
     // update-end-author:sunjianlei date:20191223 for: 修复从单页模式切换回多页模式后首页不居第一位的 BUG
   },
   methods: {
@@ -176,8 +181,8 @@ export default {
         fullPath: indexKey,
         meta: {
           icon: 'dashboard',
-          title: '首页'
-        }
+          title: '首页',
+        },
       })
       this.linkList.splice(0, 0, indexKey)
     },
@@ -204,7 +209,7 @@ export default {
      */
     changeTabTitle(title, fullPath = '') {
       if (title) {
-        let currentRoute = this.pageList.find(r => r.fullPath === (fullPath ? fullPath : this.$route.fullPath))
+        let currentRoute = this.pageList.find((r) => r.fullPath === (fullPath ? fullPath : this.$route.fullPath))
         if (currentRoute != null) {
           currentRoute.meta = { ...currentRoute.meta, title }
         }
@@ -238,10 +243,10 @@ export default {
         return
       }
       console.log('this.pageList ', this.pageList)
-      let removeRoute = this.pageList.filter(item => item.fullPath == key)
-      this.pageList = this.pageList.filter(item => item.fullPath !== key)
+      let removeRoute = this.pageList.filter((item) => item.fullPath == key)
+      this.pageList = this.pageList.filter((item) => item.fullPath !== key)
       let index = this.linkList.indexOf(key)
-      this.linkList = this.linkList.filter(item => item !== key)
+      this.linkList = this.linkList.filter((item) => item !== key)
       index = index >= this.linkList.length ? this.linkList.length - 1 : index
       this.activePage = this.linkList[index]
 
@@ -254,7 +259,7 @@ export default {
         console.log('componentName: ', componentName)
         if (cacheRouterArray.includes(componentName)) {
           cacheRouterArray.splice(
-            cacheRouterArray.findIndex(item => item === componentName),
+            cacheRouterArray.findIndex((item) => item === componentName),
             1
           )
           Vue.ls.set(CACHE_INCLUDED_ROUTES, cacheRouterArray)
@@ -269,7 +274,7 @@ export default {
         closedRoute,
         pageList: this.pageList,
         linkList: this.linkList,
-        activePage: this.activePage
+        activePage: this.activePage,
       })
     },
     onContextmenu(e) {
@@ -379,8 +384,8 @@ export default {
     //新增一个返回方法
     excuteCallback(callback) {
       callback()
-    }
-  }
+    },
+  },
 }
 </script>
 
@@ -458,5 +463,12 @@ export default {
   .ant-tabs-tab-active {
     border-color: @primary-color!important;
   }
+}
+.router-view-container {
+  margin: 12px 12px 0;
+  // height: 86vh;
+  // height: calc(100vh - 52px - 59px - 93px - 12px);
+  height: calc(100vh - 52px - 59px - 21px - 12px);
+  overflow-y: auto;
 }
 </style>

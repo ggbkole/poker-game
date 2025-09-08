@@ -1,5 +1,6 @@
 <template>
-  <a-card :bordered="false">
+  <!-- <a-card :bordered="false" class="zt-ljbj-list"> -->
+  <div class="ztljbj-list" ref="myBox">
     <!-- 查询区域 -->
     <div class="table-page-search-wrapper">
       <a-form layout="inline" @keyup.enter.native="searchQuery">
@@ -9,66 +10,64 @@
     <!-- 查询区域-END -->
 
     <!-- 操作按钮区域 -->
-    <div class="table-operator" style="display: flex;">
-      <div class="flex">
-        <div class="title">零件列表</div>
-        <div class="select">
-          <!-- <a-select default-value="全部状态" style="width: 120px" @change="handleChange">
-            <a-select-option :value="item.value" v-for="item in statusList" :key="item.value">
-              {{ item.title }}
-            </a-select-option>
-          </a-select> -->
-
-          <a-radio-group button-style="solid" v-model="currantType" @change="handleChange">
-            <a-radio-button :value="item.value" v-for="item in statusList" :key="item.value">
-              {{ item.title }}
-            </a-radio-button>
-          </a-radio-group>
-        </div>
-      </div>
-      <a-button @click="init" type="primary" icon="">刷新</a-button>
-
-      <!-- <a-button @click="Examine(selectionRows[0])" type="primary" icon="" :disabled="true">审核</a-button> -->
-      <!-- <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
-          <a-button type="primary" icon="download" @click="handleExportXls('零件列表')">导出</a-button>
-          <a-upload
-            name="file"
-            :showUploadList="false"
-            :multiple="false"
-            :headers="tokenHeader"
-            :action="importExcelUrl"
-            @change="handleImportExcel"
-          >
-            <a-button type="primary" icon="import">导入</a-button>
-          </a-upload> -->
-      <!-- 高级查询区域 -->
-      <!-- <j-super-query
-        :fieldList="superFieldList"
-        ref="superQueryModal"
-        @handleSuperQuery="handleSuperQuery"
-      ></j-super-query> -->
-
-      <a-dropdown v-if="selectedRowKeys.length > 0">
-        <a-menu slot="overlay">
-          <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />批量删除</a-menu-item>
-        </a-menu>
-        <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down"/></a-button>
-      </a-dropdown>
-    </div>
 
     <!-- table区域-begin -->
     <div>
-      <div class="ant-alert ant-alert-info" style="margin-bottom: 16px;">
+      <!-- <div class="ant-alert ant-alert-info" style="margin-bottom: 16px">
         <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
         <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
         >项
         <a style="margin-left: 24px" @click="onClearSelected">清空</a>
+      </div> -->
+
+      <div
+        v-if="disableUpdateUser"
+        class="ant-alert ant-alert-info"
+        style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center"
+      >
+        <!-- {{ disableStatus }} :disableStatus <br />
+        {{ disableUpdateUser }} :disableUpdateUser -->
+        <div class="info-left" style="display: flex; flex: 1">
+          <div class="flex">
+            <div class="title">零件列表</div>
+            <div class="select">
+              <a-radio-group button-style="solid" v-model="currantType" @change="handleChange">
+                <a-radio-button :value="item.value" v-for="item in statusList" :key="item.value">
+                  {{ item.title }}
+                </a-radio-button>
+              </a-radio-group>
+            </div>
+          </div>
+          <a-input style="width: 200px" allow-clear v-model="queryParam.szh" placeholder="试制号" />
+          <a-input style="width: 200px; margin: 0 10px" allow-clear v-model="queryParam.title" placeholder="零件名称" />
+          <a-button @click="init(1)" type="primary" icon="">刷新</a-button>
+          <template v-if="!disableStatus">
+            <a-dropdown v-if="selectedRowKeys.length > 0">
+              <template>
+                <a-menu slot="overlay">
+                  <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />批量删除</a-menu-item>
+                  <a-menu-item key="2" v-if="username === whiteName" @click="batchRecognize(selectedRowKeys)"
+                    ><a-icon type="redo" />批量识别</a-menu-item
+                  >
+                </a-menu>
+              </template>
+              <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
+            </a-dropdown>
+          </template>
+          <div class="table-operator" style="display: flex"></div>
+        </div>
+        <div class="info-right">
+          <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
+          <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
+          >项
+          <a style="margin-left: 24px" @click="onClearSelected">清空</a>
+        </div>
       </div>
       <!-- dataSource -->
       <a-table
         ref="table"
         size="middle"
-        :scroll="{ x: true }"
+        :scroll="{ x: true, y: tableHeight }"
         rowKey="id"
         :columns="columns"
         :dataSource="dataSource"
@@ -104,12 +103,12 @@
           <div v-html="text"></div>
         </template>
         <template slot="state" slot-scope="text, record">
-          <a-tag :color="bjztColor[record.state]" style="padding: 0 4px;">
+          <a-tag :color="bjztColor[record.state]" style="padding: 0 4px">
             {{ record.state_dictText }}
           </a-tag>
         </template>
         <template slot="file" slot-scope="text, record">
-          <div style="display: flex;">
+          <div style="display: flex">
             <div class="info" style="">
               <!-- {{ text }} -->
               <div class="info-item">
@@ -137,10 +136,13 @@
         </template>
         <template slot="imgSlot" slot-scope="text, record">
           <!-- 数据处理 更改字段 符合之前的列表显示 -->
-          <div style="display: flex;justify-content: space-between; width: 26vw;">
-            <div style="display: flex;align-items: center;">
+          <div
+            style="display: flex; justify-content: space-between; width: 26vw"
+            :class="{ moxin: !disableUpdateUser }"
+          >
+            <div style="display: flex; align-items: center">
               <div class="file_img">
-                <span v-if="!record && !record" style="font-size: 12px;font-style: italic;">无图片</span>
+                <span v-if="!record && !record" style="font-size: 12px; font-style: italic">无图片</span>
                 <!-- @click="lookPdf(getImgView(record.twoDFile))" -->
                 <img
                   @click="preview(record, true, true)"
@@ -153,8 +155,8 @@
                 />
               </div>
 
-              <div style="margin-left: 12px;" class="file_img">
-                <span v-if="!record && !record.threeDFileLst" style="font-size: 12px;font-style: italic;">无图片</span>
+              <div style="margin-left: 12px" class="file_img">
+                <span v-if="!record && !record.threeDFileLst" style="font-size: 12px; font-style: italic">无图片</span>
                 <img
                   class="img"
                   v-else
@@ -164,9 +166,9 @@
                 />
               </div>
             </div>
-            <div class="info info_file" style="width: 140px;">
+            <div class="info info_file" style="width: 140px" v-if="disableUpdateUser">
               <div class="info-item">
-                <span class="info-label">表面积(dm3)</span>
+                <span class="info-label">表面积(dm³)</span>
                 <j-ellipsis :value="record.bmj" :length="10"></j-ellipsis>
               </div>
               <div class="info-item">
@@ -189,28 +191,27 @@
           </div>
         </template>
         <template slot="jgyq" slot-scope="text, record">
-          <div class="info" style="width: 9vw;">
+          <div class="info" style="width: 8vw">
             <div class="info-item">
               <div class="info-icon">
                 <a-icon type="trophy" theme="twoTone" />
               </div>
-              <span class="info-label"> 材料</span>
-              <j-ellipsis :value="record.cl_dictText" :length="10"></j-ellipsis>
+              <span class="info-label"> 表面处理</span>
+              <j-ellipsis style="color: #52c41a" :value="record.bmcl_dictText" :length="10"></j-ellipsis>
             </div>
             <div class="info-item">
               <div class="info-icon">
                 <a-icon type="trophy" theme="twoTone" />
               </div>
-
-              <span class="info-label"> 表面处理</span>
-              <j-ellipsis :value="record.bmcl_dictText" :length="10"></j-ellipsis>
+              <span class="info-label"> 材料</span>
+              <j-ellipsis style="color: #52c41a" :value="record.cl_dictText" :length="10"></j-ellipsis>
             </div>
             <div class="info-item">
               <div class="info-icon">
                 <a-icon type="trophy" theme="twoTone" />
               </div>
               <span class="info-label"> 热处理</span>
-              <j-ellipsis :value="record.rcl_dictText" :length="10"></j-ellipsis>
+              <j-ellipsis style="color: #52c41a" :value="record.rcl_dictText" :length="10"></j-ellipsis>
             </div>
             <div class="info-item">
               <div class="info-icon">
@@ -241,7 +242,17 @@
         </template>
 
         <template slot="bjxx" slot-scope="text, record">
-          <div class="info" style="width: 11vw;">
+          <div class="info" style="width: 11vw">
+            <div class="info-item">
+              <div class="info-icon"></div>
+              <span class="info-label"> 零件名称</span>
+              <j-ellipsis :value="record.title" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
+            </div>
+            <div class="info-item">
+              <div class="info-icon"></div>
+              <span class="info-label"> 试制号</span>
+              <j-ellipsis :value="record.szh" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
+            </div>
             <div class="info-item">
               <div class="info-icon"></div>
               <span class="info-label"> 文件名</span>
@@ -252,16 +263,27 @@
               <span class="info-label"> 数量(件)</span>
               <j-ellipsis :value="record.num" :length="20"></j-ellipsis>
             </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 单价(元)</span>
-              <j-ellipsis class="price_font" :value="NumberToFixed(record.zfy / record.num)" :length="20"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 总价(元)</span>
-              <j-ellipsis class="price_font" :value="record.zfy" :length="20"></j-ellipsis>
-            </div>
+            <template v-if="disableUpdateUser">
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 单价(元)</span>
+                <j-ellipsis
+                  class="price_font"
+                  :value="NumberToFixed(record.zfy / record.num)"
+                  :length="20"
+                ></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 总价(元)</span>
+                <j-ellipsis class="price_font" :value="record.zfy" :length="20"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 最终成交单价(元)</span>
+                <j-ellipsis class="price_font" :value="record.zzJg" :length="20"></j-ellipsis>
+              </div>
+            </template>
             <div class="info-item">
               <div class="info-icon"></div>
               <span class="info-label"> 时间 </span>
@@ -273,12 +295,13 @@
           </div>
         </template>
         <template slot="fy" slot-scope="text, record">
-          <div class="info" style="width: 8vw;">
+          <div class="info" style="width: 5vw">
             <div class="info-item" v-for="item in record.fymxList" :key="item.id">
               <div class="info-icon"></div>
               <!-- <span class="info-label">(元)</span> -->
               <span class="info-label">{{ item.name }}(元)</span>
-              <j-ellipsis :value="String(item.fy)" :length="10"></j-ellipsis>
+              <!-- <j-ellipsis :value="String(item.fy)" :length="10"></j-ellipsis> -->
+              <j-ellipsis :value="String(NumberToFixed(item.fy / record.num))" :length="10"></j-ellipsis>
             </div>
           </div>
         </template>
@@ -287,17 +310,78 @@
           <div>
             <div class="info-item" v-for="item in record.fymxList" :key="item.id">
               <div class="info-icon"></div>
-              <span style="height: 22px;"> {{ calculatePercentage(record.zfy, item.fy) || 0 }}% </span>
+              <span style="height: 22px"> {{ calculatePercentage(record.zfy, item.fy) || 0 }}% </span>
             </div>
           </div>
         </template>
 
-        <span slot="action" slot-scope="text, record" style="    display: flex;flex-direction: column;gap: 12px;">
+        <span slot="action" slot-scope="text, record" style="display: flex; flex-direction: column; gap: 12px">
           <!-- <a @click="handleEdit(record)">编辑</a> -->
           <a @click="handleModelEdit(record)">完善报价</a>
+          <!--  trigger="click" -->
+          <a-popover
+            title="AI识别数据"
+            placement="left"
+            v-if="record.sbJson && username === whiteName"
+            @mouseenter="showTooltip($event, record)"
+          >
+            <template slot="content">
+              <div class="ai-descriptions">
+                <div class="ai-item">
+                  <span class="ai-label">零件名称:</span>
+                  <j-ellipsis class="ai-value" :value="currentAiData.title" :length="20"></j-ellipsis>
+                </div>
+                <div class="ai-item">
+                  <span class="ai-label">试制号:</span>
+                  <j-ellipsis class="ai-value" :value="currentAiData.idCode" :length="20"></j-ellipsis>
+                </div>
+                <div class="ai-item">
+                  <span class="ai-label">表面粗糙度:</span>
+                  <!-- <span class="ai-value">{{ currentAiData.bmccd || '-' }}</span> -->
+                  <j-ellipsis class="ai-value" :value="currentAiData.bmccd" :length="10"></j-ellipsis>
+                </div>
+                <div class="ai-item">
+                  <span class="ai-label">精度:</span>
+                  <!-- <span class="ai-value">{{ currentAiData.jd || '-' }}</span> -->
+                  <j-ellipsis class="ai-value" :value="currentAiData.jd" :length="10"></j-ellipsis>
+                </div>
+                <div class="ai-item">
+                  <span class="ai-label">表面处理:</span>
+                  <!-- <span class="ai-value">{{ currentAiData.finish || '-' }}</span> -->
+                  <div>
+                    <div v-for="(item, index) in currentAiData.finish" :key="index" style="text-align: right">
+                      <j-ellipsis class="ai-value" :value="item" :length="10"></j-ellipsis>
+                    </div>
+                  </div>
+                </div>
+                <div class="ai-item">
+                  <span class="ai-label">材料:</span>
+                  <!-- <span class="ai-value">{{ currentAiData.mat || '-' }}</span> -->
+                  <!-- <j-ellipsis class="ai-value" :value="currentAiData.mat" :length="10"></j-ellipsis> -->
+                  <div>
+                    <div v-for="(item, index) in currentAiData.mat" :key="index" style="text-align: right">
+                      <j-ellipsis class="ai-value" :value="item" :length="10"></j-ellipsis>
+                    </div>
+                  </div>
+                </div>
+                <div class="ai-item">
+                  <span class="ai-label">数量:</span>
+                  <!-- <span class="ai-value">{{ currentAiData.pcs || '-' }}</span> -->
+                  <j-ellipsis class="ai-value" :value="currentAiData.pcs" :length="10"></j-ellipsis>
+                </div>
+                <div class="ai-item">
+                  <span class="ai-label">热处理:</span>
+                  <!-- <span class="ai-value">{{ currentAiData.rcl || '-' }}</span> -->
+                  <j-ellipsis class="ai-value" :value="currentAiData.rcl" :length="10"></j-ellipsis>
+                </div>
+              </div>
+            </template>
+            <a> Ai识别 </a>
+          </a-popover>
+
           <!-- <a-divider type="vertical" /> -->
           <a-dropdown>
-            <a class="ant-dropdown-link">更多 <a-icon type="down"/></a>
+            <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
             <a-menu slot="overlay">
               <!-- <a-menu-item>
                 <a @click="handleEdit(record)">编辑</a>
@@ -305,14 +389,13 @@
               <a-menu-item>
                 <a @click="handleDetail(record)">详情</a>
               </a-menu-item>
-
-              <a-menu-item>
+              <a-menu-item v-if="username === whiteName">
+                <a @click="ReIdentification(record)">重新识别</a>
+              </a-menu-item>
+              <a-menu-item v-if="!disableStatus">
                 <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
                   <a>删除</a>
                 </a-popconfirm>
-              </a-menu-item>
-              <a-menu-item v-if="record.sbJson">
-                <a @click="previewAi(record)">Ai识别</a>
               </a-menu-item>
             </a-menu>
           </a-dropdown>
@@ -322,209 +405,123 @@
 
     <zt-ljbj-modal ref="modalForm" @ok="modalFormOk"></zt-ljbj-modal>
     <ZtLjbjDetails ref="ZtLjbjDetailsRef" @preview="preview"> </ZtLjbjDetails>
-
-    <!-- AI识别数据弹框 -->
-    <a-modal
-      title="AI识别数据"
-      :visible="aiDataVisible"
-      :width="700"
-      @ok="handleAiDataOk"
-      @cancel="handleAiDataCancel"
-      :bodyStyle="{ padding: '0 24px' }"
-      :footer="null"
-    >
-      <div v-if="aiData" class="ai-data-content">
-        <a-descriptions title="图纸信息" :column="2" bordered size="middle">
-          <a-descriptions-item label="表面粗糙度" :span="1">
-            <!-- <a-tag color="blue">{{ aiData.bmccd || '-' }}</a-tag> -->
-            {{ aiData.bmccd || '-' }}
-          </a-descriptions-item>
-          <a-descriptions-item label="精度" :span="1">
-            <!-- <a-tag color="green">{{ aiData.jd || '-' }}</a-tag> -->
-            {{ aiData.jd || '-' }}
-          </a-descriptions-item>
-          <a-descriptions-item label="表面处理" :span="2">
-            <!-- <a-tag color="orange">{{ aiData.finish || '-' }}</a-tag> -->
-            {{ aiData.finish || '-' }}
-          </a-descriptions-item>
-          <a-descriptions-item label="材料" :span="2">
-            <!-- <a-tag color="purple">{{ aiData.mat || '-' }}</a-tag> -->
-            {{ aiData.mat || '-' }}
-          </a-descriptions-item>
-          <a-descriptions-item label="数量" :span="1">
-            <!-- <a-tag color="cyan">{{ aiData.pcs || '-' }}</a-tag> -->
-            {{ aiData.pcs || '-' }}
-          </a-descriptions-item>
-          <a-descriptions-item label="热处理" :span="1">
-            <!-- <a-tag color="red">{{ aiData.rcl || '-' }}</a-tag> -->
-            {{ aiData.rcl || '-' }}
-          </a-descriptions-item>
-        </a-descriptions>
-
-        <div class="modal-footer">
-          <a-button type="primary" @click="handleAiDataCancel">
-            <a-icon type="check" />
-            确定
-          </a-button>
-        </div>
-      </div>
-    </a-modal>
-  </a-card>
+  </div>
+  <!-- </a-card> -->
 </template>
 
 <script>
 import '@/assets/less/TableExpand.less'
 import { mixinDevice } from '@/utils/mixin'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
-import ZtLjbjModal from './module/ZtLjbjModal'
-import ZtLjbjDetails from './module/ZtLjbjDetails'
+import ZtLjbjModal from './module/ZtLjbjModal.vue'
+import ZtLjbjDetails from './module/ZtLjbjDetails.vue'
 import { filterMultiDictText, filterDictTextByCache } from '@/components/dict/JDictSelectUtil'
 import { ajaxGetDictItems } from '@api/api'
 import { httpAction, getAction, downFile } from '@/api/manage'
+import { whiteName } from '@/utils/util'
 import { floor, divide } from 'lodash'
-
+import { SuperQuery } from '@/utils/superQueryUtil'
+import { postAction } from '../../api/manage'
+console.log('SuperQuery', SuperQuery)
 export default {
   name: 'ZtLjbjList',
   mixins: [JeecgListMixin, mixinDevice],
   components: {
     ZtLjbjModal,
-    ZtLjbjDetails
+    ZtLjbjDetails,
+  },
+  props: {
+    disableStatus: {
+      type: Boolean,
+      default: false,
+    },
+    disableUpdateUser: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
+      whiteName,
       description: '零件报价附表管理页面',
       disableMixinCreated: true,
       // 表头
-      columns: [
+      columnsDefalut: [
         {
           title: '#',
           dataIndex: '',
           key: 'rowIndex',
           width: 60,
           align: 'center',
-          customRender: function(t, r, index) {
+          customRender: function (t, r, index) {
             return parseInt(index) + 1
-          }
+          },
         },
         {
           title: '状态',
           align: 'center',
           dataIndex: 'state_dictText',
-          scopedSlots: { customRender: 'state' }
+          scopedSlots: { customRender: 'state' },
         },
         {
           // width: 250,
+          width: 252,
           title: '报价信息',
           align: 'center',
           dataIndex: 'bjxx',
-          scopedSlots: { customRender: 'bjxx' }
+          width: '11vw',
+          width: this.vwToPx(11),
+          scopedSlots: { customRender: 'bjxx' },
         },
-        // {
-        //   title: '文件名',
-        //   align: 'center',
-        //   dataIndex: 'file',
-        //   width: 80,
-        //   scopedSlots: { customRender: 'file' }
-        // },
-        // {
-        //   title: '文件列表',
-        //   align: 'center',
-        //   dataIndex: 'files',
-        //   scopedSlots: { customRender: 'fileSlot' }
-        // },
         {
           title: '模型/图纸',
           align: 'center',
           dataIndex: 'bmclmc',
-          scopedSlots: { customRender: 'imgSlot' }
+          // width: 483,
+          width: this.vwToPx(26),
+          // width: '27vw',
+          scopedSlots: { customRender: 'imgSlot' },
         },
         {
           title: '加工要求',
           align: 'center',
           dataIndex: 'jgyq',
-          scopedSlots: { customRender: 'jgyq' }
+          width: '11vw',
+          width: this.vwToPx(10),
+          scopedSlots: { customRender: 'jgyq' },
         },
         {
           title: '费用（元）',
           align: 'center',
           dataIndex: 'fy',
-          scopedSlots: { customRender: 'fy' }
+          width: 197,
+          // width: '8vw',
+          width: this.vwToPx(8),
+          scopedSlots: { customRender: 'fy' },
         },
         {
           title: '占比（%）',
           dataIndex: 'zb',
-          scopedSlots: { customRender: 'zb' }
+          // width: 80,
+          // width: '8vw',
+          width: this.vwToPx(8),
+          scopedSlots: { customRender: 'zb' },
         },
-        // {
-        //   title: '材料',
-        //   align: 'center',
-        //   dataIndex: 'cl_dictText'
-        // },
-        // {
-        //   title: '表面处理',
-        //   align: 'center',
-        //   dataIndex: 'bmcl_dictText'
-        // },
-        // {
-        //   title: '热处理',
-        //   align: 'center',
-        //   dataIndex: 'rcl_dictText'
-        // },
-        // {
-        //   title: '机床',
-        //   align: 'center',
-        //   dataIndex: 'jc_dictText'
-        // },
-        // {
-        //   title: '精度',
-        //   align: 'center',
-        //   dataIndex: 'jd_dictText'
-        // },
-        // {
-        //   title: '表面粗糙度',
-        //   align: 'center',
-        //   dataIndex: 'bmccd_dictText'
-        // },
-        // {
-        //   title: '数量',
-        //   align: 'center',
-        //   dataIndex: 'num'
-        // },
-        // {
-        //   title: '实际体积（cm3）',
-        //   align: 'center',
-        //   dataIndex: 'sjtj'
-        // },
-        // {
-        //   title: '表面积(dm3)',
-        //   align: 'center',
-        //   dataIndex: 'bmj'
-        // },
-        // {
-        //   title: '毛坯尺寸(mm)',
-        //   align: 'center',
-        //   dataIndex: 'mpcc'
-        // },
-        // {
-        //   title: '毛坯尺寸(mm)',
-        //   align: 'center',
-        //   dataIndex: 'jgTime'
-        // },
         {
           title: '操作',
           dataIndex: 'action',
           align: 'center',
           fixed: 'right',
           width: 100,
-          scopedSlots: { customRender: 'action' }
-        }
+          scopedSlots: { customRender: 'action' },
+        },
       ],
       bjztColor: {
-        '0': '', //未开始报价
+        0: '', //未开始报价
         // '1': '#f50', //未解析
-        '1': '#87d068b0',
+        1: '#87d068b0',
         // '2': '#87d068b0', //自动报价完成
-        '2': '#87d068' //人工审核完成
+        2: '#87d068', //人工审核完成
         // '2': '#87d068b0', //自动报价完成
       },
       url: {
@@ -532,14 +529,14 @@ export default {
         delete: '/ZtKhBj/ztLjbj/delete',
         deleteBatch: '/ZtKhBj/ztLjbj/deleteBatch',
         exportXlsUrl: '/ZtKhBj/ztLjbj/exportXls',
-        importExcelUrl: 'ZtKhBj/ztLjbj/importExcel'
+        importExcelUrl: 'ZtKhBj/ztLjbj/importExcel',
       },
       dictOptions: {},
       superFieldList: [],
       statusList: [],
       currantType: '',
-      aiDataVisible: false,
-      aiData: null
+      currentAiData: {},
+      tableHeight: 400, //
     }
   },
   created() {
@@ -547,27 +544,130 @@ export default {
     this.getDictList()
   },
   computed: {
-    importExcelUrl: function() {
+    importExcelUrl: function () {
       return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
-    }
+    },
+    username() {
+      return this.$store.state.user.info.username
+    },
+    columns() {
+      return this.disableUpdateUser
+        ? this.columnsDefalut
+        : [
+            {
+              title: '#',
+              dataIndex: '',
+              key: 'rowIndex',
+              width: 60,
+              align: 'center',
+              customRender: function (t, r, index) {
+                return parseInt(index) + 1
+              },
+            },
+            {
+              title: '状态',
+              align: 'center',
+              width: 100,
+              dataIndex: 'state_dictText',
+              scopedSlots: { customRender: 'state' },
+            },
+            {
+              // width: 250,
+              title: '报价信息',
+              align: 'center',
+              width: 250,
+              dataIndex: 'bjxx',
+              scopedSlots: { customRender: 'bjxx' },
+            },
+            {
+              title: '模型/图纸',
+              align: 'center',
+              dataIndex: 'bmclmc',
+              scopedSlots: { customRender: 'imgSlot' },
+            },
+          ]
+    },
   },
   watch: {
     dataSource: {
       handler(val) {
         this.$emit('dataSource', val)
       },
-      deep: true
-    }
+      deep: true,
+    },
+  },
+  mounted() {
+    this.getTableHeight()
+    window.addEventListener('resize', this.getTableHeight)
+  },
+  beforeDestroy() {
+    window.removeEventListener('resize', this.getTableHeight)
   },
   methods: {
-    init() {
+    getTableHeight() {
+      this.$nextTick(() => {
+        this.tableHeight = this.$refs.myBox.offsetHeight - 106.5 - 65
+        console.log('disableStatus')
+        if (!this.disableUpdateUser) {
+          this.tableHeight = this.$refs.myBox.offsetHeight - 106.5
+        }
+      })
+    },
+    init(num) {
       const ztbjId = window.localStorage.getItem('zttlBjdId')
       if (ztbjId) {
         this.zttlBjdId = ztbjId
       }
       this.queryParam.mainId = this.zttlBjdId
-      this.loadData(0)
+      console.log('currantType', this.currantType)
+      console.log('this.currantType', this.currantType)
+      console.log('this.currantType', !this.currantType)
+      this.extraQueryParam.QueryParam = []
+      console.log('111111111111111', !['0', '1', '2'].includes(this.currantType))
+      if (!['0', '1', '2'].includes(this.currantType)) {
+        console.log(1111)
+        this.extraQueryParam.QueryParam.push(
+          SuperQuery.queryItem('state', '0,1,2', SuperQuery.FieldType.String, SuperQuery.FieldRule.在xx中)
+        )
+        this.extraQueryParam.QueryParam.MatchType = SuperQuery.QueryType.and
+      } else {
+        console.log(22222)
+        this.extraQueryParam.QueryParam = []
+        this.extraQueryParam.MatchType = ''
+      }
+      // 刷新的时候 默认为1页面开始
+      this.handleSuperQuery(null, null, num)
+      // this.loadData(0)
       // this.getSuperFieldList()
+    },
+    handleSuperQuery(params, matchType, num) {
+      //高级查询方法  2025-09-02 增加高级查询
+      if (!params) {
+        this.superQueryFlag = false
+        if (this.extraQueryParam.QueryParam.length > 0) {
+          let arr = [
+            SuperQuery.getSuperQueryObj(
+              this.extraQueryParam.MatchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
+              ...this.extraQueryParam.QueryParam
+            ),
+          ]
+          this.superQueryParams = JSON.stringify(arr)
+        }
+      } else {
+        this.superQueryFlag = true
+        let arr = [
+          SuperQuery.getSuperQueryObj(
+            this.extraQueryParam.MatchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
+            ...this.extraQueryParam.QueryParam
+          ),
+          SuperQuery.getSuperQueryObj(
+            matchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
+            ...params
+          ),
+        ]
+        this.superQueryParams = JSON.stringify(arr)
+      }
+      this.loadData(num)
     },
     NumberToFixed(value) {
       if (isFinite(value)) {
@@ -584,7 +684,7 @@ export default {
       if (this.selectedRowKeys && this.selectedRowKeys.length > 0) {
         param['selections'] = this.selectedRowKeys.join(',')
       }
-      downFile(this.url.exportXlsUrl, param, 'get').then(data => {
+      downFile(this.url.exportXlsUrl, param, 'get').then((data) => {
         if (!data) {
           this.$message.warning('文件下载失败')
           return
@@ -592,14 +692,14 @@ export default {
         if (typeof window.navigator.msSaveBlob !== 'undefined') {
           window.navigator.msSaveBlob(
             new Blob([data], {
-              type: 'application/vnd.ms-excel'
+              type: 'application/vnd.ms-excel',
             }),
             fileName + '.xls'
           )
         } else {
           let url = window.URL.createObjectURL(
             new Blob([data], {
-              type: 'application/vnd.ms-excel'
+              type: 'application/vnd.ms-excel',
             })
           )
           let link = document.createElement('a')
@@ -618,6 +718,27 @@ export default {
       this.$refs.ZtLjbjDetailsRef.title = '报价详情'
       this.$refs.ZtLjbjDetailsRef.edit(item)
     },
+    batchRecognize(keys) {
+      console.log('keys', keys)
+      if (keys.length == 0) {
+        return
+      }
+      console.log('keys', keys.join(','))
+      postAction('/ZtKhBj/ztLjbj/batchRecognize?ids=' + keys.join(',')).then((res) => {
+        if (res.success) {
+          console.log('res', res)
+          this.loadData()
+        }
+      })
+    },
+    ReIdentification(item) {
+      postAction('/ZtKhBj/ztLjbj/recognize?id=' + item.id).then((res) => {
+        if (res.success) {
+          console.log('res', res)
+          this.loadData()
+        }
+      })
+    },
     loadData(arg) {
       if (!this.url.list) {
         this.$message.error('请设置url.list属性!')
@@ -629,11 +750,11 @@ export default {
       }
       var params = this.getQueryParams() //查询条件
       this.loading = true
-      getAction(this.url.list, params).then(res => {
+      getAction(this.url.list, params).then((res) => {
         if (res.success) {
           //update-begin---author:zhangyafei    Date:20201118  for：适配不分页的数据列表------------
           this.dataSource = res.result.records || res.result
-          this.dataSource = this.dataSource.map(item => {
+          this.dataSource = this.dataSource.map((item) => {
             this.filterData(item)
             return item
           })
@@ -658,11 +779,19 @@ export default {
     // 数据处理
     filterData(item) {
       if (item.tuzFile) {
-        item.mc = item.tuzFile.split(',').filter(item => item.includes('.png') || item.includes('.jpg'))[0]
-        item.twoDFile = item.tuzFile.split(',').filter(item => item.includes('.png') || item.includes('.jpg'))[0]
+        item.mc = item.tuzFile.split(',').filter((item) => item.includes('.png') || item.includes('.jpg'))[0]
+        item.twoDFile = item.tuzFile.split(',').filter((item) => item.includes('.png') || item.includes('.jpg'))[0]
       }
       if (item.files) {
-        item.threeDFileLst = item.files.split(',').filter(item => item.includes('.png') || item.includes('.jpg'))[0]
+        item.threeDFileLst = item.files.split(',').filter((item) => item.includes('.png') || item.includes('.jpg'))[0]
+      }
+      if (item.sbJson) {
+        const tuzhi = this.showTooltip(null, item)
+        if (tuzhi && tuzhi.idCode) {
+          item.idCode = tuzhi.idCode
+        } else {
+          item.idCode = ''
+        }
       }
     },
     // calculatePercentage(fy, dj) {
@@ -707,10 +836,11 @@ export default {
       this.selectedRowKeys = []
       this.selectionRows = []
       this.ipagination.current = 1
-      this.loadData()
+      // this.loadData()
+      this.init()
     },
     getDictList() {
-      ajaxGetDictItems('bjzt').then(res => {
+      ajaxGetDictItems('bjzt').then((res) => {
         if (res.success) {
           this.statusList = res.result
           this.statusList.unshift({ label: '全部状态', value: '', title: '全部状态' })
@@ -719,32 +849,38 @@ export default {
         }
       })
     },
-    previewAi(item) {
-      console.log('item', item.sbJson)
+    getAiData(sbJson, field) {
       try {
-        const obj = JSON.parse(item.sbJson)
-        // 设置AI识别的数据
-        this.aiData = obj.tuZhi || {
-          bmccd: 'Ra 3.2',
-          finish: '清理毛刺',
-          jd: 0.02,
-          mat: '不导静电玻璃纤维,不防静电绿玻纤',
-          pcs: 2,
-          rcl: '无明确标注'
-        }
-        // 显示弹框
-        this.aiDataVisible = true
-        console.log('obj.tuZhi', this.aiData)
+        const obj = JSON.parse(sbJson)
+        const tuZhi = obj.tuZhi || {}
+        return tuZhi[field] || ''
       } catch (error) {
         console.error('解析AI数据失败:', error)
-        this.$message.error('AI数据格式错误')
+        return ''
       }
     },
-    handleAiDataOk() {
-      this.aiDataVisible = false
-    },
-    handleAiDataCancel() {
-      this.aiDataVisible = false
+    showTooltip(event, record) {
+      try {
+        const obj = JSON.parse(record.sbJson)
+        this.currentAiData = {}
+        this.currentAiData = obj.tuZhi || {
+          bmccd: '',
+          finish: '',
+          jd: 0.0,
+          mat: '',
+          pcs: 0,
+          rcl: '',
+        }
+        if (this.currentAiData.finish) {
+          this.currentAiData.finish = this.currentAiData.finish.split(',')
+        }
+        if (this.currentAiData.mat) {
+          this.currentAiData.mat = this.currentAiData.mat.split(',')
+        }
+        return obj.tuZhi
+      } catch (error) {
+        console.error('解析AI数据失败:', error)
+      }
     },
     handleModelEdit(item) {
       this.$emit('handleModelEdit', item)
@@ -762,23 +898,29 @@ export default {
       fieldList.push({ type: 'string', value: 'bmccd', text: '表面粗糙度', dictCode: 'zt_ccd,type,type' })
       fieldList.push({ type: 'int', value: 'num', text: '数量', dictCode: '' })
       fieldList.push({ type: 'double', value: 'sjtj', text: '实际体积（cm3）', dictCode: '' })
-      fieldList.push({ type: 'double', value: 'bmj', text: '表面积(dm3)', dictCode: '' })
+      fieldList.push({ type: 'double', value: 'bmj', text: '表面积(dm³)', dictCode: '' })
       fieldList.push({ type: 'string', value: 'mpcc', text: '毛坯尺寸(mm)', dictCode: '' })
       fieldList.push({ type: 'int', value: 'jgTime', text: '毛坯尺寸(mm)', dictCode: '' })
       this.superFieldList = fieldList
-    }
-  }
+    },
+  },
 }
 </script>
-<style scoped>
+<style scoped lange="less">
 @import '~@assets/less/common.less';
+.zt-ljbj-list {
+  /* height: calc(100vh - 52px - 59px - 93px - 12px); */
+  /* height: calc(100vh - 52px - 59px - 93px - 12px - 24px - 112px - 24px); */
+  /* height: calc(100vh - 52px - 59px - 93px - 12px - 24px - 112px - 24px); */
+  /* overflow: auto; */
+}
 .flex {
   display: flex;
   align-items: center;
 }
 .title {
   padding-left: 10px;
-  margin-bottom: 10px;
+  /* margin-bottom: 10px; */
   margin-right: 10px;
   font-weight: 700;
   font-size: 16px;
@@ -786,7 +928,7 @@ export default {
 }
 .select {
   margin-right: 10px;
-  margin-bottom: 10px;
+  /* margin-bottom: 10px; */
   display: flex;
   gap: 10px;
 }
@@ -837,7 +979,7 @@ export default {
   border-bottom: 1px solid transparent;
   padding-right: 6px;
   font-weight: 400;
-  font-size: 13px;
+  font-size: 12px;
 }
 .file_img {
   width: 8vw;
@@ -860,45 +1002,53 @@ export default {
   color: #1890ff !important;
 }
 
-/* AI数据弹框样式 */
-.ai-data-content {
-  padding: 16px 0;
+/* Vue 2 兼容语法 */
+::v-deep .my-tooltip .ant-tooltip-inner {
+  background-color: #fff !important;
+  color: #fff !important;
 }
 
-.ai-data-content .ant-descriptions-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #1890ff;
-  margin-bottom: 16px;
+::v-deep .ant-tooltip-inner {
+  background-color: #fff !important;
+  color: #000 !important;
 }
 
-.ai-data-content .ant-descriptions-item-label {
+.ai-descriptions {
+  display: flex;
+  width: 226px;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ai-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid #f5f5f5;
+}
+
+.ai-item:last-child {
+  border-bottom: none;
+}
+
+.ai-label {
   font-weight: 500;
-  color: #666;
-  width: 120px;
-  background-color: #fafafa;
-}
-
-.ai-data-content .ant-descriptions-item-content {
-  color: #333;
-  font-weight: 400;
-}
-
-.ai-data-content .ant-tag {
-  margin: 0;
-  padding: 4px 8px;
-  border-radius: 4px;
+  color: #595959;
   font-size: 13px;
-}
-
-.modal-footer {
-  text-align: center;
-  margin-top: 24px;
-  padding-top: 16px;
-  border-top: 1px solid #f0f0f0;
-}
-
-.modal-footer .ant-btn {
   min-width: 80px;
 }
+
+.ai-value {
+  color: #262626;
+  font-size: 13px;
+  text-align: right;
+  flex: 1;
+  margin-left: 12px;
+}
+.moxin {
+  justify-content: center !important;
+  width: 56vw !important;
+}
 </style>
+

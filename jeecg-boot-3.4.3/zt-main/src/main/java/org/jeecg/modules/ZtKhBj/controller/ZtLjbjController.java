@@ -1,6 +1,8 @@
 package org.jeecg.modules.ZtKhBj.controller;
 
 import java.io.File;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
@@ -14,6 +16,7 @@ import com.alibaba.fastjson.JSONObject;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.api.vo.Result;
+import org.jeecg.common.aspect.annotation.AutoDict;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.util.oConvertUtils;
@@ -32,9 +35,13 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 
+import org.jeecg.modules.ZtKhBj.util.FileProcessUtil;
 import org.jeecg.modules.ZtKhBj.vo.MsgJson;
 import org.jeecg.modules.aspect.annotation.ZtAutoDict;
 import org.jeecg.modules.aspect.annotation.ZtDict;
+import org.jeecg.modules.config.Enums.TaskEnum;
+import org.jeecg.modules.config.JmUtil;
+import org.jeecg.modules.config.TaskData;
 import org.jeecg.modules.enums.SocketLinkTypeEnum;
 import org.jeecg.modules.excel.util.ZtExcelExportUtil;
 import org.jeecg.modules.message.websocket.WebSocketSendUtil;
@@ -49,6 +56,7 @@ import org.jeecgframework.poi.excel.entity.ImportParams;
 import org.jeecgframework.poi.excel.view.JeecgEntityExcelView;
 import org.jeecg.common.system.base.controller.JeecgController;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
@@ -75,6 +83,10 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 	 @Autowired
 	 private WebSocketSendUtil webSocketSendUtil;
 
+	 @Autowired
+	 private JmUtil jmUtil;
+
+
 	/**
 	 * 分页列表查询
 	 *
@@ -99,6 +111,34 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 		return Result.OK(pageList);
 	}
 
+
+	 /**
+	  * 分页列表查询
+	  *
+	  * @param ztLjbj
+	  * @param pageNo
+	  * @param pageSize
+	  * @param req
+	  * @return
+	  */
+	 //@AutoLog(value = "零件报价附表-分页列表查询")
+	 @AutoDict
+	 @ApiOperation(value="零件报价附表-分页列表查询", notes="零件报价附表-分页列表查询")
+	 @GetMapping(value = "/queryHasOrderList")
+	 public Result<IPage<ZtLjbj>> queryHasOrderList(ZtLjbj ztLjbj,
+												@RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
+												@RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
+												HttpServletRequest req) {
+		 QueryWrapper<ZtLjbj> queryWrapper = QueryGenerator.initQueryWrapper(ztLjbj, req.getParameterMap());
+		 Page<ZtLjbj> page = new Page<ZtLjbj>(pageNo, pageSize);
+		 IPage<ZtLjbj> pageList = ztLjbjService.getLjbjHasOrderList(page, queryWrapper);
+		 // 设置费用明细
+		 ztLjbjService.setFymxList(pageList.getRecords());
+		 return Result.OK(pageList);
+	 }
+
+
+
 	/**
 	 *   添加
 	 *
@@ -120,9 +160,9 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 	  * @param response
 	  * @return
 	  */
-	 @PostMapping(value = "/aiZipUpload")
+	 @PostMapping(value = "/aiZipUpload2")
 	 @ApiOperation(value = "zip文件解析,并添加数据", notes = "")
-	 public Result<?> zipUpload(HttpServletRequest request, HttpServletResponse response) throws IOException {
+	 public Result<?> zipUpload2(HttpServletRequest request, HttpServletResponse response) throws IOException {
 		 MsgJson msgJson = new MsgJson();
 		 msgJson.setSuccess(false);
 		 // 获取当前用户
@@ -171,7 +211,7 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 		 String ddsbJson = JSONObject.toJSONString(msgJson);
 		 webSocketSendUtil.relayMessageSend(ddsbJson, type, SocketLinkTypeEnum.HT, userIds,time);
 
-		 ztLjbjService.sbZipDataAsync(absolutePath,id, ()->{
+		 ztLjbjService.sbZipDataAsyncExecutor(absolutePath,id, ()->{
 			 MsgJson websocket = new MsgJson();
 			 websocket.setSuccess(true);
 			 websocket.setMsg("开始识别");
@@ -200,6 +240,145 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 		 });
 		 return Result.ok();
 	 }
+
+
+
+	 /**
+	  * 文件解析  等待上传4 上传中3  等待识别2  识别中1  识别完成5
+	  * @param request
+	  * @param response
+	  * @return
+	  */
+	 @PostMapping(value = "/aiZipUpload")
+	 @ApiOperation(value = "zip文件解析,并添加数据", notes = "")
+	 public Result<?> aiZipUpload(HttpServletRequest request, HttpServletResponse response) throws IOException {
+		 MsgJson msgJson = new MsgJson();
+		 msgJson.setSuccess(false);
+		 // 获取当前用户
+		 LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+		 List<String> userIds = StrCommonUtil.split(sysUser.getId());
+		 // 获取上传文件对象
+		 String id = request.getParameter("id");
+		 String msgId = request.getParameter("msgId");
+		 msgJson.setMsgId(msgId);
+		 if (StringUtils.isBlank(id) || StringUtils.isBlank(msgId)){
+			 msgJson.setMsg("id 和 msgId 不能为空");
+			 msgJson.setState(5);
+			 String jsonString = JSONObject.toJSONString(msgJson);
+			 return Result.error(jsonString);
+		 }
+
+		 MultipartHttpServletRequest multipartRequest = (MultipartHttpServletRequest) request;
+		 MultipartFile file = multipartRequest.getFile("file");
+		 if (file == null){
+			 msgJson.setMsg("文件不能为空");
+			 msgJson.setState(5);
+			 String jsonString = JSONObject.toJSONString(msgJson);
+			 return Result.error(jsonString);
+		 }
+		 File zipfile = null;
+		 try {
+			 zipfile = ShpFileUtil.convert(file,id);
+			 // 解密压缩包
+			 Boolean flag = jmUtil.jmZip(zipfile.getAbsolutePath());
+			 if (!flag){
+				 msgJson.setMsg("文件解密错误");
+				 msgJson.setState(5);
+				 String jsonString = JSONObject.toJSONString(msgJson);
+				 return Result.error(jsonString);
+			 }
+		 } catch (IOException e) {
+			 //throw new RuntimeException(e);
+			 e.printStackTrace();
+			 msgJson.setMsg("文件错误");
+			 msgJson.setState(5);
+			 String jsonString = JSONObject.toJSONString(msgJson);
+			 return Result.error(jsonString);
+		 }
+
+		 // 文件绝对路径
+		 String absolutePath = zipfile.getAbsolutePath();
+		 TaskData taskData =new TaskData();
+		 // 等待识别
+		 taskData.setStatus(TaskEnum.DDSB.getValue());
+		 taskData.setAbsolutePath(absolutePath);
+		 taskData.setId(id);
+		 taskData.setMsgId(msgId);
+		 taskData.setName(zipfile.getName());
+		 taskData.setUserId(sysUser.getId());
+		 ztLjbjService.addSbZipData(taskData);
+		 return Result.ok();
+	 }
+
+
+	 /**
+	  * 获取解析的列表
+	  *
+	  * @param id
+	  * @return
+	  */
+	 @ApiOperation(value="零件报价附表-重新识别", notes="零件报价附表-重新识别")
+	 @PostMapping(value = "/recognize")
+	 public Result<?> recognize(@RequestParam(name="id",required=true) String id){
+		 String type="recognize";
+		 // 重新识别
+		 ztLjbjService.recognize(id);
+		 return Result.ok();
+	 }
+
+
+
+	 /**
+	  * 获取解析的列表
+	  *
+	  * @param ids
+	  * @return
+	  */
+	 @ApiOperation(value="零件报价附表-批量重新识别", notes="零件报价附表-批量重新识别")
+	 @PostMapping(value = "/batchRecognize")
+	 public Result<?> batchRecognize(@RequestParam(name="ids",required=true) String ids){
+		 List<String> idList = StrCommonUtil.split(ids);
+		 if (idList == null || idList.isEmpty()){
+			 return Result.error("错误没有数据");
+		 }
+		 log.info("批量重新识别开始，数据{}条",idList.size());
+		 for (String id : idList) {
+			 ztLjbjService.recognize(id);
+		 }
+		 log.info("批量重新识别结束");
+		 return Result.ok();
+	 }
+
+
+	 /**
+	  * 获取解析的列表
+	  *
+	  * @param id
+	  * @return
+	  */
+	 @ApiOperation(value="零件报价附表-获取解析的列表", notes="零件报价附表-获取解析的列表")
+	 @GetMapping(value = "/getAiZipUploadList")
+	 public Result<?> getAiZipUploadList(@RequestParam(name="id",required=true) String id) {
+		 List<TaskData> list = ztLjbjService.getAiZipUploadList(id);
+		 return Result.ok(list);
+	 }
+
+	 /**
+	  * 停止识别列表
+	  *
+	  * @param id
+	  * @return
+	  */
+	 @ApiOperation(value="零件报价附表-停止识别列表", notes="零件报价附表-停止识别列表")
+	 @GetMapping(value = "/stopAiZipUpload")
+	 public Result<?> stopAiZipUpload(@RequestParam(name="id",required=true) String id,@RequestParam(name="msgId",required=false) String msgId) {
+		 ztLjbjService.stopAiZipUpload(id,msgId);
+		 List<TaskData> list = ztLjbjService.getAiZipUploadList(id);
+		 return Result.ok(list);
+	 }
+
+
+
 
 	 /**
 	 *  编辑
@@ -302,6 +481,30 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 	 }
 
 
+	 /**
+	  *  计算报价信息不保存
+	  *
+	  * @param ztLjbj
+	  * @return
+	  */
+	 @AutoLog(value = "零件报价附表-计算报价信息不保存")
+	 @ApiOperation(value="零件报价附表-计算报价信息不保存", notes="零件报价附表-计算报价信息不保存")
+	 //@RequiresPermissions("org.jeecg.modules:zt_ljbj:edit")
+	 @RequestMapping(value = "/computeBj", method = {RequestMethod.PUT,RequestMethod.POST})
+	 public Result<?> computeBj(@RequestBody ZtLjbj ztLjbj) {
+		 String id = ztLjbj.getId();
+		 ZtLjbj byId = ztLjbjService.getById(id);
+		 if (byId==null){
+			 return Result.error("错误不存在该数据!");
+		 }
+		 // 计算报价
+		 ZtLjbj infoById  = ztLjbjService.computeBj(ztLjbj);
+		 return Result.OK("成功!",infoById);
+	 }
+
+
+
+
 
 
     /**
@@ -352,6 +555,10 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 		 item.setMz(ljbj.getMz());
 		 item.setJz(ljbj.getJz());
 
+		 BigDecimal bd = BigDecimal.valueOf(ljbj.getZzJg()).setScale(2, RoundingMode.HALF_UP);
+		 double dj = bd.doubleValue();
+		 item.setDj(dj);
+
 		 // 设置图片
 		 String files = ljbj.getFiles();
 		 String jpgPath ="";
@@ -372,29 +579,33 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 		 item.setJd(ljbj.getJd());
 		 item.setBmccd(ljbj.getBmccd());
 
-		 List<ZtFymx> fymxList = Optional.ofNullable(ljbj.getFymxList()).orElse(new ArrayList<>());
-		 StringBuilder fyInfo = new StringBuilder();
+//		 List<ZtFymx> fymxList = Optional.ofNullable(ljbj.getFymxList()).orElse(new ArrayList<>());
+//		 StringBuilder fyInfo = new StringBuilder();
 
-		 Double zfy = 0.0;
-		 for (ZtFymx ztFymx : fymxList) {
-			 String name = FyTypeEnum.getTextByValue(ztFymx.getType());
-			 ztFymx.setName(name);
-			 zfy += ztFymx.getFy();
+		 Double zfy = ljbj.getZzJg() * ljbj.getNum();
 
-			String temp = ztFymx.getName()+": "+ztFymx.getFy()+";\n";
-			fyInfo.append(temp);
-		 }
-		 item.setFyxq(fyInfo.toString());
+
+
+//		 for (ZtFymx ztFymx : fymxList) {
+//			 String name = FyTypeEnum.getTextByValue(ztFymx.getType());
+//			 ztFymx.setName(name);
+//			 zfy += ztFymx.getFy();
+//
+//			String temp = ztFymx.getName()+": "+ztFymx.getFy()+";\n";
+//			fyInfo.append(temp);
+//		 }
+//		 item.setFyxq(fyInfo.toString());
 
 		 // 计算总费用
-		 item.setZfy(zfy);
-		 if (zfy>0){
-			 item.setDj(ljbj.getZfy()/ljbj.getNum());
-		 }else {
-			 item.setDj(0.0);
-		 }
+//		 item.setZfy(zfy);
+//		 if (zfy>0){
+//			 item.setDj(ljbj.getZfy()/ljbj.getNum());
+//		 }else {
+//			 item.setDj(0.0);
+//		 }
+		 zfy = BigDecimal.valueOf(zfy).setScale(2, RoundingMode.HALF_UP).doubleValue();
 		 item.setNum(ljbj.getNum());
-		 item.setZfy(ljbj.getZfy());
+		 item.setZfy(zfy);
 		 return item;
 	 }
 

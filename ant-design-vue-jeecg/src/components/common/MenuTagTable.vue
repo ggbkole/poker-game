@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div style="min-height:100%;">
     <a-card style="border: none;">
       <div class="all">
         <div class="left">

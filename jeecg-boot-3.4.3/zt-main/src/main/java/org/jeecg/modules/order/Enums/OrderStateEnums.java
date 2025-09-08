@@ -1,0 +1,67 @@
+package org.jeecg.modules.order.Enums;
+
+import org.jeecg.modules.ZtKhBj.Enums.BJStateEnum;
+
+/**
+ * 未发布	0	编辑删除
+ * 已发布	1	编辑删除
+ * 确认订单	2	编辑删除
+ * 已交付	3
+ * 订单状态枚举类
+ */
+public enum OrderStateEnums {
+
+    /**
+     *
+     */
+    WFB("0", "未发布"),
+    YFB("1", "已发布"),
+    QRDD("2", "确认订单"),
+    YJF("3", "已交付");
+
+    private final String value;
+    private final String text;
+
+    OrderStateEnums(String value, String text) {
+        this.value = value;
+        this.text = text;
+    }
+
+    public String getValue() {
+        return value;
+    }
+
+    public String getText() {
+        return text;
+    }
+
+    /**
+     * 根据value 获取文本值
+     * @param value
+     * @return
+     */
+    public static String getTextByValue(String value) {
+        for (OrderStateEnums status : OrderStateEnums.values()) {
+            if (status.getValue().equals(value)) {
+                return status.getText();
+            }
+        }
+        return "";
+    }
+
+    /**
+     * 检查 值是否存在
+     * @param value
+     * @return
+     */
+    public static Boolean checkValueExist(String value) {
+        for (OrderStateEnums status : OrderStateEnums.values()) {
+            if (status.getValue().equals(value)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+
+}

@@ -1,5 +1,5 @@
 <template>
-  <a-card :bordered="false">
+  <a-card :bordered="false" style="min-height: 100%">
     <!-- 查询区域 -->
     <div class="table-page-search-wrapper">
       <a-form layout="inline" @keyup.enter.native="searchQuery">
@@ -13,7 +13,7 @@
       <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
       <a-button type="primary" icon="download" @click="handleExportXls('客户信息')">导出</a-button>
       <a-upload
-          v-if="username === whiteName"
+        v-if="username === whiteName"
         name="file"
         :showUploadList="false"
         :multiple="false"
@@ -33,13 +33,13 @@
         <a-menu slot="overlay">
           <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />删除</a-menu-item>
         </a-menu>
-        <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down"/></a-button>
+        <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
       </a-dropdown>
     </div>
 
     <!-- table区域-begin -->
     <div>
-      <div class="ant-alert ant-alert-info" style="margin-bottom: 16px;">
+      <div class="ant-alert ant-alert-info" style="margin-bottom: 16px">
         <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
         <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
         >项
@@ -64,18 +64,18 @@
           <div v-html="text"></div>
         </template>
         <template slot="imgSlot" slot-scope="text, record">
-          <span v-if="!text" style="font-size: 12px;font-style: italic;">无图片</span>
+          <span v-if="!text" style="font-size: 12px; font-style: italic">无图片</span>
           <img
             v-else
             :src="getImgView(text)"
             :preview="record.id"
             height="25px"
             alt=""
-            style="max-width:80px;font-size: 12px;font-style: italic;"
+            style="max-width: 80px; font-size: 12px; font-style: italic"
           />
         </template>
         <template slot="fileSlot" slot-scope="text">
-          <span v-if="!text" style="font-size: 12px;font-style: italic;">无文件</span>
+          <span v-if="!text" style="font-size: 12px; font-style: italic">无文件</span>
           <a-button v-else :ghost="true" type="primary" icon="download" size="small" @click="downloadFile(text)">
             下载
           </a-button>
@@ -86,7 +86,7 @@
 
           <a-divider type="vertical" />
           <a-dropdown>
-            <a class="ant-dropdown-link">更多 <a-icon type="down"/></a>
+            <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
             <a-menu slot="overlay">
               <a-menu-item>
                 <a @click="handleDetail(record)">详情</a>
@@ -117,7 +117,7 @@ export default {
   name: 'ZtKhxxList',
   mixins: [JeecgListMixin, mixinDevice],
   components: {
-    ZtKhxxModal
+    ZtKhxxModal,
   },
   data() {
     return {
@@ -131,29 +131,29 @@ export default {
           key: 'rowIndex',
           width: 60,
           align: 'center',
-          customRender: function(t, r, index) {
+          customRender: function (t, r, index) {
             return parseInt(index) + 1
-          }
+          },
         },
         {
           title: '客户名称',
           align: 'center',
-          dataIndex: 'name'
+          dataIndex: 'name',
         },
         {
           title: '单位',
           align: 'center',
-          dataIndex: 'dw'
+          dataIndex: 'dw',
         },
         {
           title: '手机号码',
           align: 'center',
-          dataIndex: 'sjhm'
+          dataIndex: 'sjhm',
         },
         {
           title: '利润率(%)',
           align: 'center',
-          dataIndex: 'lrl'
+          dataIndex: 'lrl',
         },
         {
           title: '操作',
@@ -161,25 +161,25 @@ export default {
           align: 'center',
           fixed: 'right',
           width: 147,
-          scopedSlots: { customRender: 'action' }
-        }
+          scopedSlots: { customRender: 'action' },
+        },
       ],
       url: {
         list: '/ZtKhxx/ztKhxx/list',
         delete: '/ZtKhxx/ztKhxx/delete',
         deleteBatch: '/ZtKhxx/ztKhxx/deleteBatch',
         exportXlsUrl: '/ZtKhxx/ztKhxx/exportXls',
-        importExcelUrl: 'ZtKhxx/ztKhxx/importExcel'
+        importExcelUrl: 'ZtKhxx/ztKhxx/importExcel',
       },
       dictOptions: {},
-      superFieldList: []
+      superFieldList: [],
     }
   },
   created() {
     this.getSuperFieldList()
   },
   computed: {
-    importExcelUrl: function() {
+    importExcelUrl: function () {
       return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
     },
     username() {
@@ -195,8 +195,8 @@ export default {
       fieldList.push({ type: 'string', value: 'sjhm', text: '手机号码', dictCode: '' })
       fieldList.push({ type: 'double', value: 'lrl', text: '利润率(%)', dictCode: '' })
       this.superFieldList = fieldList
-    }
-  }
+    },
+  },
 }
 </script>
 <style scoped>
