@@ -45,7 +45,7 @@
               </div>
               <a-table
                 :columns="clJgmxColumns"
-                :data-source="model.JtList"
+                :data-source="model.jtList"
                 :pagination="false"
                 size="small"
                 bordered
@@ -62,7 +62,7 @@
                     :step="0.01"
                     :precision="2"
                     style="width: 100%"
-                    placeholder="税后价格"
+                    placeholder="价格"
                     :formatter="(value) => `¥ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')"
                     :parser="(value) => value.replace(/¥\s?|(,*)/g, '')"
                   />
@@ -105,7 +105,7 @@ export default {
   data() {
     return {
       model: {
-        JtList:[],
+        jtList:[],
       },
          clJgmxColumns: [
         {
@@ -176,12 +176,12 @@ export default {
         num: 0,
         jg: 0,
       }
-      this.model.JtList.push(newItem)
+      this.model.jtList.push(newItem)
       // this.$message.success('新增明细成功')
     },
     // 删除具体信息
     deleteClJgmxItem(index) {
-      this.model.JtList.splice(index, 1)
+      this.model.jtList.splice(index, 1)
       // this.$message.success('删除成功')
     },
     add() {
@@ -189,8 +189,8 @@ export default {
     },
     edit(item) {
         const record = cloneObject(item)
-      if (!record.JtList) {
-        record.JtList = []
+      if (!record.jtList) {
+        record.jtList = []
       }
       this.model = Object.assign({}, record)
       this.visible = true

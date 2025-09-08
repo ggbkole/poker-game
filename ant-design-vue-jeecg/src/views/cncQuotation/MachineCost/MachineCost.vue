@@ -81,15 +81,17 @@
           </a-button>
         </template>
         <template slot="price" slot-scope="text, record">
-          11
-          <template v-if="record.clJgmxList">
+          <template v-if="record.jtList">
             <div
-              v-for="(item, index) in record.clJgmxList"
+              v-for="(item, index) in record.jtList"
               :key="item.id"
               :style="{ borderBottom: '1px solid #e8e8e8' }"
-              :class="{ border_bottom: index === record.clJgmxList.length - 1 }"
+              :class="{ border_bottom: index === record.jtList.length - 1 }"
             >
-              {{ item.hsdj }}
+             <!-- :class="{ border_bottom: index === record.jtList.length - 1 }" -->
+              {{item.num}}
+              /
+              {{ item.jg }}
             </div>
           </template>
         </template>
@@ -182,12 +184,12 @@ export default {
           align: 'center',
           dataIndex: 'gsdj',
         },
-        //  {
-        //   title: '价格(元)',
-        //   align: 'center',
-        //   dataIndex: 'price',
-        //   scopedSlots: { customRender: 'price' },
-        // },
+        {
+          title: '数量/价格(元)',
+          align: 'center',
+          dataIndex: 'price',
+          scopedSlots: { customRender: 'price' },
+        },
         {
           title: '操作',
           dataIndex: 'action',
@@ -237,13 +239,14 @@ export default {
 </script>
 <style scoped>
 @import '~@assets/less/common.less';
-/* /deep/ .ant-table-row-level-0 > td:nth-child(7) {
+/deep/ .ant-table-row-level-0 > td:nth-child(10) {
   padding: 0 !important;
+  /* background: #000 */
 }
-/deep/ .ant-table-row-level-0 > td:nth-child(8) {
+/* /deep/ .ant-table-row-level-0 > td:nth-child(8) {
   padding: 0 !important;
-}
+} */
 .border_bottom {
   border-bottom: none !important;
-} */
+} 
 </style>
