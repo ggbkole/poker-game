@@ -52,10 +52,16 @@
                 :row-key="(record, index) => index"
                 class="material-detail-table"
               >
-                <template slot="num" slot-scope="text, record, index">
-                  <a-input-number v-model="record.num" :min="0" style="width: 100%" placeholder="数量" />
+                <template slot="num" slot-scope="text, record">
+                  <a-input-number 
+                    v-model="record.num" 
+                    :min="0" 
+                    style="width: 100%" 
+                    placeholder="数量"
+                    :class="{ 'error': !record.num || record.num <= 0 }"
+                  />
                 </template>
-                <template slot="jg" slot-scope="text, record, index">
+                <template slot="jg" slot-scope="text, record">
                   <a-input-number
                     v-model="record.jg"
                     :min="0"
@@ -63,6 +69,7 @@
                     :precision="2"
                     style="width: 100%"
                     placeholder="价格"
+                    :class="{ 'error': !record.jg || record.jg <= 0 }"
                     :formatter="(value) => `¥ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')"
                     :parser="(value) => value.replace(/¥\s?|(,*)/g, '')"
                   />
@@ -197,6 +204,21 @@ export default {
     },
     submitForm() {
       const that = this
+      // 验证表格数据
+      if (this.model.jtList && this.model.jtList.length > 0) {
+        for (let i = 0; i < this.model.jtList.length; i++) {
+          const item = this.model.jtList[i]
+          if (!item.num || item.num <= 0) {
+            this.$message.error(`第${i + 1}行数量必须大于0`)
+            return
+          }
+          if (!item.jg || item.jg <= 0) {
+            this.$message.error(`第${i + 1}行价格必须大于0`)
+            return
+          }
+        }
+      }
+      
       // 触发表单验证
       this.$refs.form.validate(valid => {
         if (valid) {
@@ -228,3 +250,10 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.error {
+  border-color: #ff4d4f !important;
+  box-shadow: 0 0 0 2px rgba(255, 77, 79, 0.2) !important;
+}
+</style>
