@@ -118,7 +118,7 @@
           <a-menu slot="overlay">
             <a-menu-item :disabled="disabledDelete" key="1" @click="batchDel"><a-icon type="delete" />删除</a-menu-item>
           </a-menu>
-          <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
+          <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down"/></a-button>
         </a-dropdown>
       </template>
     </div>
@@ -207,7 +207,7 @@
             <a @click="handleEdit(record)">编辑</a>
             <a-divider type="vertical" />
             <a-dropdown>
-              <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
+              <a class="ant-dropdown-link">更多 <a-icon type="down"/></a>
               <a-menu slot="overlay">
                 <a-menu-item>
                   <a @click="handleDetail(record)">详情</a>
@@ -256,14 +256,14 @@ export default {
   name: 'ZtKhBjList',
   mixins: [JeecgListMixin, mixinDevice],
   components: {
-    ZtKhBjModal,
+    ZtKhBjModal
   },
   data() {
     return {
       whiteName,
       queryDate: '',
       queryParam: {
-        isSb: '',
+        isSb: ''
       },
       description: '客户报价主表管理页面',
       disableMixinCreated: true,
@@ -275,44 +275,34 @@ export default {
           key: 'rowIndex',
           width: 60,
           align: 'center',
-          customRender: function (t, r, index) {
+          customRender: function(t, r, index) {
             return parseInt(index) + 1
-          },
+          }
         },
         {
           title: '单号',
           align: 'center',
-          dataIndex: 'id',
+          dataIndex: 'id'
         },
         {
           title: '强瑞编码',
           align: 'center',
-          dataIndex: 'qrbm',
-        },
-        {
-          title: '试制号',
-          align: 'center',
-          dataIndex: '',
-        },
-        {
-          title: '零件名称',
-          align: 'center',
-          dataIndex: '',
+          dataIndex: 'qrbm'
         },
         {
           title: '状态',
           align: 'center',
-          dataIndex: 'state_dictText',
+          dataIndex: 'state_dictText'
         },
         {
           title: '创建时间',
           align: 'center',
-          dataIndex: 'createTime',
+          dataIndex: 'createTime'
         },
         {
           title: '客户信息',
           align: 'center',
-          dataIndex: 'kh_dictText',
+          dataIndex: 'kh_dictText'
         },
         // {
         //   title: '已审核报价数量',
@@ -333,21 +323,21 @@ export default {
           title: '总数量',
           align: 'center',
           dataIndex: 'totalNum',
-          width: 150,
+          width: 150
         },
         {
           title: '识别进度',
           align: 'center',
           dataIndex: 'sbProgress',
           width: 150,
-          scopedSlots: { customRender: 'sbProgress' },
+          scopedSlots: { customRender: 'sbProgress' }
         },
         {
           title: '报价进度',
           align: 'center',
           dataIndex: 'progress',
           width: 150,
-          scopedSlots: { customRender: 'progress' },
+          scopedSlots: { customRender: 'progress' }
         },
         {
           title: '操作',
@@ -355,19 +345,19 @@ export default {
           align: 'center',
           fixed: 'right',
           width: 147,
-          scopedSlots: { customRender: 'action' },
-        },
+          scopedSlots: { customRender: 'action' }
+        }
       ],
       url: {
         list: '/ZtKhBj/ztKhBj/list',
         delete: '/ZtKhBj/ztKhBj/delete',
         deleteBatch: '/ZtKhBj/ztKhBj/deleteBatch',
         exportXlsUrl: '/ZtKhBj/ztKhBj/exportXls',
-        importExcelUrl: 'ZtKhBj/ztKhBj/importExcel',
+        importExcelUrl: 'ZtKhBj/ztKhBj/importExcel'
       },
       dictOptions: {},
       superFieldList: [],
-      disableUpdateUser: false,
+      disableUpdateUser: false
     }
   },
   created() {
@@ -377,7 +367,7 @@ export default {
       const list = JSON.parse(buttonAuth)
       console.log('list', list)
       if (list && list.length > 0) {
-        list.filter((item) => {
+        list.filter(item => {
           if (item.action === 'upload:file') {
             this.disableUpdateUser = true
           }
@@ -397,16 +387,16 @@ export default {
   },
 
   computed: {
-    importExcelUrl: function () {
+    importExcelUrl: function() {
       return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
     },
     username() {
       return this.$store.state.user.info.username
     },
     // 人工审核完成状态才能归档
-    filterDisabled: function () {
+    filterDisabled: function() {
       if (!this.selectionRows.length) return false
-      return this.selectionRows.every((item) => {
+      return this.selectionRows.every(item => {
         const value = isFinite(item.totalNum / item.ybjNum) ? item.totalNum / item.ybjNum === 1 : false
         console.log(value)
         return value
@@ -416,16 +406,16 @@ export default {
       if (this.username === whiteName) {
         return false
       } else {
-        return !this.selectionRows.every((item) => item.state === '0')
+        return !this.selectionRows.every(item => item.state === '0')
       }
     },
     columns() {
       if (this.disableUpdateUser) {
-        return this.columnsDefalut.filter((item) => item.title !== '报价进度')
+        return this.columnsDefalut.filter(item => item.title !== '报价进度')
       } else {
         return this.columnsDefalut
       }
-    },
+    }
   },
   methods: {
     ...mapActions('uploadState', ['updateList', 'openModal']),
@@ -464,24 +454,24 @@ export default {
       this.$forceUpdate()
     },
     handleArchiving(type) {
-      const ids = this.selectionRows.map((item) => item.id)
+      const ids = this.selectionRows.map(item => item.id)
       console.log('ids', ids)
       const content = type === 1 ? '确认提交派单吗？' : '确认归档吗？'
       this.$confirm({
         content: content,
         onOk: () => {
           this.processIds(ids, type)
-        },
+        }
       })
     },
     async processIds(ids, type) {
-      const promises = ids.map((item) => {
+      const promises = ids.map(item => {
         return getAction(`/ZtKhBj/ztKhBj/changeById?id=${item}&state=${type}`)
       })
       try {
         const result = await Promise.all(promises)
         console.log('Result:', result)
-        if (result.every((item) => item.success)) {
+        if (result.every(item => item.success)) {
           this.$message.success('操作成功')
           // this.$message.success(result[0].message)
           this.selectedRowKeys = []
@@ -512,12 +502,12 @@ export default {
     customRow(record) {
       return {
         on: {
-          dblclick: (event) => {
+          dblclick: event => {
             console.log('record', record)
             this.handleDetail(record)
             console.log('双击行:', event)
-          },
-        },
+          }
+        }
       }
     },
     handleDetail(item) {
@@ -534,8 +524,8 @@ export default {
       // fieldList.push({ type: 'date', value: 'createTime', text: '创建时间' })
       // fieldList.push({ type: 'state', value: 'state', text: '状态', dictCode: 'bjzbzt' })
       this.superFieldList = fieldList
-    },
-  },
+    }
+  }
 }
 </script>
 <style scoped>

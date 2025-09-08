@@ -76,8 +76,16 @@ public class ZtKhBjController extends JeecgController<ZtKhBj, IZtKhBjService> {
 	public Result<IPage<ZtKhBj>> queryPageList(ZtKhBj ztKhBj,
 								   @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
+								   @RequestParam(name="isSb",defaultValue="false") Boolean isSb,
 								   HttpServletRequest req) {
 		QueryWrapper<ZtKhBj> queryWrapper = QueryGenerator.initQueryWrapper(ztKhBj, req.getParameterMap());
+		if (isSb){
+			List<String> spIdList = Optional.ofNullable(ztKhBjService.getSpIdList()).orElse(new ArrayList<>()) ;
+			if (spIdList.isEmpty()){
+				spIdList.add("1");
+			}
+			queryWrapper.lambda().in(ZtKhBj::getId, spIdList);
+		}
 		Page<ZtKhBj> page = new Page<ZtKhBj>(pageNo, pageSize);
 		IPage<ZtKhBj> pageList = ztKhBjService.page(page, queryWrapper);
 
@@ -204,9 +212,6 @@ public class ZtKhBjController extends JeecgController<ZtKhBj, IZtKhBjService> {
 	 public void exportInfo(HttpServletRequest request,HttpServletResponse response,ZtKhBj ztKhBj) throws IOException {
 		 // 导出管理
 		 QueryWrapper<ZtKhBj> queryWrapper = QueryGenerator.initQueryWrapper(ztKhBj, request.getParameterMap());
-		 Date todayStart = Date.from(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant());
-		 Date todayEnd = Date.from(LocalDate.now().atTime(23, 59, 59, 999_000_000).atZone(ZoneId.systemDefault()).toInstant());
-		 queryWrapper.between("create_time", todayStart, todayEnd);
 		 List<ZtKhBj> list =  Optional.ofNullable(ztKhBjService.list(queryWrapper)).orElse(new ArrayList<>());
 		 List<ZtKhBjExVo> voList = new ArrayList<>();
 		 for (ZtKhBj khBj : list) {

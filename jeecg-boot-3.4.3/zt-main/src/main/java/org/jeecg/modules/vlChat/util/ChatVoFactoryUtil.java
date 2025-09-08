@@ -368,6 +368,7 @@ public class ChatVoFactoryUtil {
         String absolutePath = file.getAbsolutePath();
         ProcessBuilder pb = new ProcessBuilder("D:\\Program Files\\Siemens\\NX 10.0\\UGII\\AutoQuoteEx.exe", absolutePath,"15");
         String json =null;
+        StpData stpData =null;
         try {
             Process process = pb.start();
             // 获取程序输出的JSON字符串
@@ -379,11 +380,11 @@ public class ChatVoFactoryUtil {
             }
             // 等待程序执行完成
             int exitCode = process.waitFor();
-
-        } catch (IOException | InterruptedException e) {
+            stpData = JSONObject.parseObject(json, StpData.class);
+        } catch (Exception e) {
             e.printStackTrace();
         }
-        StpData stpData = JSONObject.parseObject(json, StpData.class);
+
         if (stpData == null) {
             stpData = new StpData();
         }

@@ -19,4 +19,10 @@ public interface IZtLjJgccService extends IService<ZtLjJgcc> {
      * @return
      */
     List<ZtLjJgcc> getListByMainid(String mainId);
+
+    /**
+     * 根据零件主表删除数据
+     * @param id
+     */
+    void removeByMainId(String id);
 }

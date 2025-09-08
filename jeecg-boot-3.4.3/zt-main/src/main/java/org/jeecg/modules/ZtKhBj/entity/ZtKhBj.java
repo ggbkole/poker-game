@@ -121,4 +121,11 @@ public class ZtKhBj implements Serializable {
      */
     @TableField(exist = false)
     private List<ZtLjbj> list;
+
+
+    /**
+     * 识别进度
+     */
+    @TableField(exist = false)
+    private Double sbProgress;
 }

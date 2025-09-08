@@ -39,6 +39,7 @@ import org.jeecg.modules.ZtKhBj.util.FileProcessUtil;
 import org.jeecg.modules.ZtKhBj.vo.MsgJson;
 import org.jeecg.modules.aspect.annotation.ZtAutoDict;
 import org.jeecg.modules.aspect.annotation.ZtDict;
+import org.jeecg.modules.config.Enums.TaskEnum;
 import org.jeecg.modules.config.JmUtil;
 import org.jeecg.modules.config.TaskData;
 import org.jeecg.modules.enums.SocketLinkTypeEnum;
@@ -298,7 +299,8 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 		 // 文件绝对路径
 		 String absolutePath = zipfile.getAbsolutePath();
 		 TaskData taskData =new TaskData();
-		 taskData.setStatus(2);
+		 // 等待识别
+		 taskData.setStatus(TaskEnum.DDSB.getValue());
 		 taskData.setAbsolutePath(absolutePath);
 		 taskData.setId(id);
 		 taskData.setMsgId(msgId);
@@ -339,9 +341,11 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 		 if (idList == null || idList.isEmpty()){
 			 return Result.error("错误没有数据");
 		 }
+		 log.info("批量重新识别开始，数据{}条",idList.size());
 		 for (String id : idList) {
 			 ztLjbjService.recognize(id);
 		 }
+		 log.info("批量重新识别结束");
 		 return Result.ok();
 	 }
 
