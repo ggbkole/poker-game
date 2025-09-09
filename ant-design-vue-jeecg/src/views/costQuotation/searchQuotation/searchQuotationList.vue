@@ -3,8 +3,7 @@
     <!-- 查询区域 -->
     <div class="table-page-search-wrapper">
       <a-form layout="inline" @keyup.enter.native="searchQuery">
-        <a-row :gutter="24">
-          <a-col :span="5">
+        <a-row :gutter="24" style="display: flex;gap:20px;">
             <!-- <a-form-item label="创建时间">
               <j-date
                 :show-time="true"
@@ -17,8 +16,6 @@
             <a-form-item label="试制号">
               <a-input style="width: 200px" allow-clear v-model="queryParam.szh" placeholder="试制号" />
             </a-form-item>
-          </a-col>
-          <a-col :span="5">
             <a-form-item label="零件名称">
               <a-input
                 style="width: 200px; margin: 0 10px"
@@ -27,7 +24,6 @@
                 placeholder="零件名称"
               />
             </a-form-item>
-          </a-col>
 
           <a-col :xl="6" :lg="7" :md="8" :sm="24">
             <span style="float: left; overflow: hidden" class="table-page-search-submitButtons">
@@ -42,13 +38,6 @@
 
     <!-- table区域-begin -->
     <div>
-      <div class="ant-alert ant-alert-info" style="margin-bottom: 16px">
-        <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
-        <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
-        >项
-        <a style="margin-left: 24px" @click="onClearSelected">清空</a>
-      </div>
-
       <a-table
         ref="table"
         size="middle"
@@ -287,7 +276,7 @@ import { mixinDevice } from '@/utils/mixin'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 // import ZtCcdModal from './modules/ZtCcdModal'
 import PreviewFileAndEdit from '@views/QuotationDetails/PreviewFileAndEdit.vue'
-import ZtLjbjDetails from '@views/QuotationDetails/module/ZtLjbjDetails.vue'
+import ZtLjbjDetails from './modules/ZtLjbjDetails.vue'
 
 import { httpAction, getAction, downFile } from '@/api/manage'
 

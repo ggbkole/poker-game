@@ -4,8 +4,7 @@
     <a-spin :spinning="loading">
       <div class="table-page-search-wrapper">
         <a-form layout="inline" @keyup.enter.native="searchQuery">
-          <a-row :gutter="24">
-            <a-col :span="5">
+          <a-row :gutter="24" style="display: flex;gap:20px;">
               <!-- <a-form-item label="创建时间">
               <j-date
                 :show-time="true"
@@ -18,8 +17,6 @@
               <a-form-item label="试制号">
                 <a-input style="width: 200px" allow-clear v-model="queryParam.szh" placeholder="试制号" />
               </a-form-item>
-            </a-col>
-            <a-col :span="5">
               <a-form-item label="零件名称">
                 <a-input
                   style="width: 200px; margin: 0 10px"
@@ -28,7 +25,6 @@
                   placeholder="零件名称"
                 />
               </a-form-item>
-            </a-col>
 
             <a-col :xl="6" :lg="7" :md="8" :sm="24">
               <span style="float: left; overflow: hidden" class="table-page-search-submitButtons">

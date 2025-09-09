@@ -40,6 +40,8 @@
           </div>
           <a-input style="width: 200px" allow-clear v-model="queryParam.szh" placeholder="试制号" />
           <a-input style="width: 200px; margin: 0 10px" allow-clear v-model="queryParam.title" placeholder="零件名称" />
+          <!-- <a-input style="width: 200px; margin: 0 10px" allow-clear v-model="queryParam.name" placeholder="文件名" /> -->
+          <j-input style="width: 200px; margin-right: 10px" placeholder="文件名" v-model="queryParam.name"></j-input>
           <a-button @click="init(1)" type="primary" icon="">刷新</a-button>
           <template v-if="!disableStatus">
             <a-dropdown v-if="selectedRowKeys.length > 0">
