@@ -474,8 +474,18 @@ export default {
         this.zipFileListCopy = []
         //增加文件校验规则 缺失的不做后续处理
         if (this.errorMessages.length > 0) {
-          this.$message.error('文件校验失败，请查看错误信息')
-          return
+          // 检查是否有致命错误（缺少PDF文件等）
+          const hasFatalError = this.errorMessages.some(msg => 
+            msg.message.includes('[致命错误]')
+          )
+          
+          if (hasFatalError) {
+            this.$message.error('文件校验失败，请查看错误信息')
+            return
+          } else {
+            // 只有重复文件错误，显示警告但继续处理
+            this.$message.warning('部分文件已存在，将跳过上传')
+          }
         }
         this.zipFileListCopy = processedFiles.map((item, index) => {
           var that = this
@@ -808,7 +818,7 @@ export default {
         }
         const matchKey = this.getMatchKey(baseName)
         if (this.fileNameList.includes(matchKey)) {
-          const errorMessage = `文件组 "${matchKey}" 已存在，跳过上传。原文件: ${file.name}`
+          const errorMessage = `[重复文件] 文件组 "${matchKey}" 已存在，跳过上传。原文件: ${file.name}`
           console.warn(errorMessage)
           this.addErrorMessage(errorMessage)
         } else {
@@ -885,7 +895,7 @@ export default {
         // 若已存在同名文件组，则提示并跳过
         if (this.fileNameList.includes(baseName)) {
           const fileNames = files.map((f) => f.name).join(', ')
-          const errorMessage = `文件组 "${baseName}" 已存在，跳过上传。包含文件: ${fileNames}`
+          const errorMessage = `[重复文件] 文件组 "${baseName}" 已存在，跳过上传。包含文件: ${fileNames}`
           console.warn(errorMessage)
           this.addErrorMessage(errorMessage)
           continue
@@ -895,7 +905,7 @@ export default {
           // 如果不同时包含PDF和3D文件，则记录错误信息
           const fileNames = files.map((f) => f.name).join(', ')
           const missingType = !hasPdf ? 'PDF文件' : '3D文件'
-          const errorMessage = `文件组 "${baseName}" 缺少${missingType}，无法组合打包。包含文件: ${fileNames}`
+          const errorMessage = `[致命错误] 文件组 "${baseName}" 缺少${missingType}，无法组合打包。包含文件: ${fileNames}`
 
           console.warn(errorMessage)
           this.addErrorMessage(errorMessage)
@@ -1148,7 +1158,7 @@ export default {
   background: #1890ff;
   /* padding-left: 7px; */
 }
-/deep/ .ant-descriptions-item {
+::v-deep .ant-descriptions-item {
   /* display: flex;
   align-items: center; */
 }
@@ -1262,7 +1272,7 @@ export default {
   padding-right: 6px;
   font-weight: 400;
 }
-/deep/ .home_box .ant-spin-nested-loading .ant-spin-container {
+::v-deep .home_box .ant-spin-nested-loading .ant-spin-container {
   height: 100%;
 }
 </style>
