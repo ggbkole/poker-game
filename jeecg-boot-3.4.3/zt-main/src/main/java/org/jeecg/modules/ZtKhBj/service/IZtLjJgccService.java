@@ -4,6 +4,7 @@ import org.jeecg.modules.ZtKhBj.entity.ZtLjJgcc;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * @Description: 零件加工时长
@@ -25,4 +26,11 @@ public interface IZtLjJgccService extends IService<ZtLjJgcc> {
      * @param id
      */
     void removeByMainId(String id);
+
+    /**
+     * 根据零件ids 获取分组的加工时长 AB面详细信息
+     * @param ljIds
+     * @return
+     */
+    Map<String, List<ZtLjJgcc>> getMapListByMainids(List<String> ljIds);
 }

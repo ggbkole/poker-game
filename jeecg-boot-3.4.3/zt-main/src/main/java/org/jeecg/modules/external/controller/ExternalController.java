@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.aspect.annotation.AutoDict;
 import org.jeecg.common.system.query.QueryGenerator;
+import org.jeecg.modules.ZtKhBj.Enums.FyTypeEnum;
 import org.jeecg.modules.ZtKhBj.entity.ZtFymx;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjJgcc;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
@@ -60,25 +61,31 @@ public class ExternalController {
         ljbjInfoVo.setJgTime(jgTime);
         ljbjInfoVo.setDj(ljbj.getZzJg());
 
-
         List<ZtFymx> fymxList = Optional.ofNullable(ljbj.getFymxList()).orElse(new ArrayList<>()) ;
         List<LjbjInfoVo.Fymx> fyList = new ArrayList<>();
+        // 机加费用
+        Double jjFy = 0.0;
         for (ZtFymx ztFymx : fymxList) {
             LjbjInfoVo.Fymx item = new LjbjInfoVo.Fymx();
             item.setName(ztFymx.getName());
             Double dj = ChatVoFactoryUtil.roundHalfUpDecimals(ztFymx.getFy() / ljbj.getNum(),2);
             item.setDj(dj);
             fyList.add(item);
-        }
 
+            if (FyTypeEnum.JJF.getValue().equals(ztFymx.getType())){
+                jjFy = dj;
+            }
+        }
         List<ZtLjJgcc> ljJgccList = Optional.ofNullable(ljbj.getLjJgccList()).orElse(new ArrayList<>());
         List<LjbjInfoVo.LjJc> ljJcList = new ArrayList<>();
         for (ZtLjJgcc jgcc : ljJgccList) {
             LjbjInfoVo.LjJc item = new LjbjInfoVo.LjJc();
             item.setName(jgcc.getName());
+            // 加工时长
             double jcJgTime = ChatVoFactoryUtil.roundHalfUpDecimals(jgcc.getJgTime() / 60.0,2);
             item.setJgTime(jcJgTime);
-            item.setMoney(jgcc.getMoney());
+            // 加工费用 单价
+            item.setMoney(jjFy*jgcc.getScZb());
             ljJcList.add(item);
         }
 

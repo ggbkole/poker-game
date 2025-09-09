@@ -312,7 +312,7 @@ zt:
   ollama:
     chat: http://192.168.19.1:11434/api/chat
   ug:
-    url: http://127.0.0.1:8000/api/getStpData
+    url: http://192.168.3.56:8000/api/getStpData
   max_double: 0.55
   wapi:
     name: cpq

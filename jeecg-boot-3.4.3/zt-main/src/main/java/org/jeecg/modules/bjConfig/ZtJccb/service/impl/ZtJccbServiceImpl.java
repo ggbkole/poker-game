@@ -11,7 +11,9 @@ import org.jeecg.modules.bjConfig.ZtCcd.entity.ZtCcd;
 import org.jeecg.modules.bjConfig.ZtClcb.entity.ZtClcb;
 import org.jeecg.modules.bjConfig.ZtClcb.service.IZtClcbService;
 import org.jeecg.modules.bjConfig.ZtJccb.entity.ZtJccb;
+import org.jeecg.modules.bjConfig.ZtJccb.entity.ZtJccbJt;
 import org.jeecg.modules.bjConfig.ZtJccb.mapper.ZtJccbMapper;
+import org.jeecg.modules.bjConfig.ZtJccb.service.IZtJccbJtService;
 import org.jeecg.modules.bjConfig.ZtJccb.service.IZtJccbService;
 import org.jeecg.modules.bjConfig.ZtJdcb.entity.ZtJdcb;
 import org.jeecg.modules.bjConfig.bjzcfy.service.BjftTypeServiceImpl;
@@ -27,6 +29,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * @Description: 机床成本表
@@ -44,16 +47,17 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
     @Autowired
     private IZtClcbService ztClcbService;
 
-
     @Autowired
     private IZtFymxService ztFymxService;
-
 
     /**
      * 报价组成 配置
      */
     @Autowired
     private BjftTypeServiceImpl bjftTypeService;
+
+    @Autowired
+    private IZtJccbJtService ztJccbJtService;
 
     /**
      * 匹配机床
@@ -111,6 +115,7 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
 
 
 
+
     /**
      * 计算机床成本  机加费 = 机床单价(元/小时) × 加工时长（小时）× 真实加工时长系数 × (精度系数 × 粗糙度系数) × 数量
      * @param item
@@ -125,7 +130,7 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
         Integer num = item.getNum();
         ZtJccb jc = null;
         if (StringUtils.isNotBlank(jcxh) ){
-            jc = this.getById(jcxh);
+            jc = this.getInfoById(jcxh);
         }
         bjAllDataVo.setTableData(FyTypeEnum.JJF,jc);
         // 机床单价(元/小时) × 加工时长（小时）× 真实加工时长系数 × (精度系数 × 粗糙度系数) × 数量
@@ -138,7 +143,8 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
         Double  jcdj=0.0;
         // 如果匹配到机床
         if (jc!=null){
-            jcdj = jc.getGsdj();
+            // 根据数量匹配机床单价
+            jcdj = matchJcDj(jc,num);
             bz = "";
         }
         Double jdxs=1.0;
@@ -185,6 +191,28 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
 
         bjAllDataVo.setFymx(FyTypeEnum.JJF,ztFymx);
 
+    }
+
+
+    /**
+     * 根据阶梯价格 匹配机床单价
+     * @param jc
+     * @return
+     */
+    private Double matchJcDj(ZtJccb jc,Integer num) {
+        Double jcdj = jc.getGsdj();
+        List<ZtJccbJt> jtList = jc.getJtList();
+        if (jtList==null || jtList.isEmpty()){
+            return jcdj;
+        }
+        jtList.sort(Comparator.comparingInt(ZtJccbJt::getNum).reversed());
+        for (ZtJccbJt ztJccbJt : jtList) {
+            Integer jcNum = ztJccbJt.getNum();
+            if (num >= jcNum){
+               return ztJccbJt.getJg();
+            }
+        }
+        return jcdj;
     }
 
     /**
@@ -269,5 +297,107 @@ public class ZtJccbServiceImpl extends ServiceImpl<ZtJccbMapper, ZtJccb> impleme
     }
 
 
+    /**
+     * 根据id 删除数据
+     * @param id
+     */
+    @Override
+    public void myRemoveById(String id) {
+        boolean b = this.removeById(id);
+        if (b){
+         // 级联删除数据
+            ztJccbJtService.removeByMainId(id);
+        }
+    }
+
+    /**
+     * 通过主表ids 级联删除数据
+     * @param mainIds
+     */
+    @Override
+    public void myRemoveByIds(List<String> mainIds) {
+        boolean b = this.removeByIds(mainIds);
+        if (b){
+            ztJccbJtService.removeByMainIds(mainIds);
+        }
+    }
+
+    /**
+     * 设置详细信息
+     * @param records
+     */
+    @Override
+    public void setInfo(List<ZtJccb> records) {
+        if (records == null || records.isEmpty()){
+            return;
+        }
+        List<String> mainIds = records.stream().map(ZtJccb::getId).collect(Collectors.toList());
+        Map<String,List<ZtJccbJt>> map = ztJccbJtService.getMapList(mainIds);
+        for (ZtJccb record : records) {
+            List<ZtJccbJt> list = map.get(record.getId());
+            record.setJtList(list);
+        }
+    }
+
+    /**
+     * 根据id 查询详细的信息
+     * @param id
+     * @return
+     */
+    @Override
+    public ZtJccb getInfoById(String id) {
+        ZtJccb byId = this.getById(id);
+        if (byId == null){
+            return null;
+        }
+        List<ZtJccbJt> list = ztJccbJtService.listbyMainId(id);
+        byId.setJtList(list);
+        return byId;
+    }
+
+    /**
+     * 编辑详细的信息
+     * @param ztJccb
+     */
+    @Override
+    public void updateInfoById(ZtJccb ztJccb) {
+        this.updateById(ztJccb);
+        List<ZtJccbJt> jtList = ztJccb.getJtList();
+        if (jtList==null){
+            return;
+        }
+        // 先删除所有 后添加
+        String mainId = ztJccb.getId();
+        ztJccbJtService.removeByMainId(mainId);
+        if (jtList.isEmpty()){
+            return;
+        }
+        // 添加
+        for (ZtJccbJt ztJccbJt : jtList) {
+            ztJccbJt.setMainId(mainId);
+        }
+        ztJccbJtService.saveBatch(jtList);
+    }
+
+    /**
+     * 添加详细信息
+     * @param ztJccb
+     */
+    @Override
+    public void saveInfo(ZtJccb ztJccb) {
+        boolean save = this.save(ztJccb);
+        if (!save){
+            return;
+        }
+        List<ZtJccbJt> jtList = ztJccb.getJtList();
+        if (jtList==null ||  jtList.isEmpty()){
+            return;
+        }
+        String mainId = ztJccb.getId();
+        for (ZtJccbJt ztJccbJt : jtList) {
+            ztJccbJt.setMainId(mainId);
+        }
+        ztJccbJtService.saveBatch(jtList);
+    }
 
 }

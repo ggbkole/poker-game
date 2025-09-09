@@ -9,10 +9,8 @@ import org.springframework.stereotype.Service;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @Description: 零件加工时长
@@ -46,5 +44,21 @@ public class ZtLjJgccServiceImpl extends ServiceImpl<ZtLjJgccMapper, ZtLjJgcc> i
         QueryWrapper<ZtLjJgcc> deleteWrapper = new QueryWrapper<>();
         deleteWrapper.lambda().eq(ZtLjJgcc::getMainId,id);
         this.remove(deleteWrapper);
+    }
+
+    /**
+     * 根据详细信息 获取A B 面的详细信息
+     * @param ljIds
+     * @return
+     */
+    @Override
+    public Map<String, List<ZtLjJgcc>> getMapListByMainids(List<String> ljIds) {
+        if (ljIds==null || ljIds.isEmpty()){
+            return new HashMap<>();
+        }
+        QueryWrapper<ZtLjJgcc> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().in(ZtLjJgcc::getMainId,ljIds);
+        List<ZtLjJgcc> list =  Optional.ofNullable(this.list(queryWrapper)).orElse(new ArrayList<>());
+        return list.stream().collect(Collectors.groupingBy(ZtLjJgcc::getMainId));
     }
 }

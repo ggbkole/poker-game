@@ -527,6 +527,9 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
                  break;
              }
         }
+        // 变成单价
+        jjfMoney = ChatVoFactoryUtil.roundHalfUpDecimals(jjfMoney/ztLjbj.getNum(),2);
+
         Double yuMoney = jjfMoney;
         Integer yuJgTime = ljItem.getJgTime();
         for (int i = 0; i < jgccList.size(); i++) {
@@ -988,10 +991,15 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         queryWrapper.lambda().in(ZtFymx::getMainId,ljIds);
         List<ZtFymx> list = Optional.ofNullable(ztFymxService.list(queryWrapper)).orElse(new ArrayList<>());
 
+        // 获取A B 面的费用数据
+        Map<String, List<ZtLjJgcc>> jgccMap = ztLjJgccService.getMapListByMainids(ljIds);
+
         Map<String, List<ZtFymx>> groupedMap = list.stream().collect(Collectors.groupingBy(ZtFymx::getMainId));
         for (ZtLjbj record : records) {
             String id = record.getId();
             List<ZtFymx> ztFymxes = Optional.ofNullable(groupedMap.get(id)).orElse(new ArrayList<>());
+            List<ZtLjJgcc> jgccList = Optional.ofNullable(jgccMap.get(id)).orElse(new ArrayList<>());
+            record.setLjJgccList(jgccList);
             record.setFymxList(ztFymxes);
             for (ZtFymx ztFymx : ztFymxes) {
                 String name = FyTypeEnum.getTextByValue(ztFymx.getType());
@@ -1010,6 +1018,8 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
             record.setZfy(bjSum);
             record.setZzZfy(zzSum);
         }
+        // 设置A B 面详细信息
+
     }
 
     /**

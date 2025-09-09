@@ -1,8 +1,6 @@
 package org.jeecg.modules.bjConfig.ZtJccb.controller;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
@@ -71,6 +69,8 @@ public class ZtJccbController extends JeecgController<ZtJccb, IZtJccbService> {
 		QueryWrapper<ZtJccb> queryWrapper = QueryGenerator.initQueryWrapper(ztJccb, req.getParameterMap());
 		Page<ZtJccb> page = new Page<ZtJccb>(pageNo, pageSize);
 		IPage<ZtJccb> pageList = ztJccbService.page(page, queryWrapper);
+		List<ZtJccb> records = Optional.ofNullable(pageList.getRecords()).orElse(new ArrayList<>());
+		ztJccbService.setInfo(records);
 		return Result.OK(pageList);
 	}
 
@@ -103,7 +103,7 @@ public class ZtJccbController extends JeecgController<ZtJccb, IZtJccbService> {
 	//@RequiresPermissions("org.jeecg.modules:zt_jccb:add")
 	@PostMapping(value = "/add")
 	public Result<String> add(@RequestBody ZtJccb ztJccb) {
-		ztJccbService.save(ztJccb);
+		ztJccbService.saveInfo(ztJccb);
 		return Result.OK("添加成功！");
 	}
 
@@ -118,7 +118,7 @@ public class ZtJccbController extends JeecgController<ZtJccb, IZtJccbService> {
 	//@RequiresPermissions("org.jeecg.modules:zt_jccb:edit")
 	@RequestMapping(value = "/edit", method = {RequestMethod.PUT,RequestMethod.POST})
 	public Result<String> edit(@RequestBody ZtJccb ztJccb) {
-		ztJccbService.updateById(ztJccb);
+		ztJccbService.updateInfoById(ztJccb);
 		return Result.OK("编辑成功!");
 	}
 
@@ -133,7 +133,7 @@ public class ZtJccbController extends JeecgController<ZtJccb, IZtJccbService> {
 	//@RequiresPermissions("org.jeecg.modules:zt_jccb:delete")
 	@DeleteMapping(value = "/delete")
 	public Result<String> delete(@RequestParam(name="id",required=true) String id) {
-		ztJccbService.removeById(id);
+		ztJccbService.myRemoveById(id);
 		return Result.OK("删除成功!");
 	}
 
@@ -148,7 +148,7 @@ public class ZtJccbController extends JeecgController<ZtJccb, IZtJccbService> {
 	//@RequiresPermissions("org.jeecg.modules:zt_jccb:deleteBatch")
 	@DeleteMapping(value = "/deleteBatch")
 	public Result<String> deleteBatch(@RequestParam(name="ids",required=true) String ids) {
-		this.ztJccbService.removeByIds(Arrays.asList(ids.split(",")));
+		this.ztJccbService.myRemoveByIds(Arrays.asList(ids.split(",")));
 		return Result.OK("批量删除成功!");
 	}
 
@@ -162,7 +162,7 @@ public class ZtJccbController extends JeecgController<ZtJccb, IZtJccbService> {
 	@ApiOperation(value="机床成本表-通过id查询", notes="机床成本表-通过id查询")
 	@GetMapping(value = "/queryById")
 	public Result<ZtJccb> queryById(@RequestParam(name="id",required=true) String id) {
-		ZtJccb ztJccb = ztJccbService.getById(id);
+		ZtJccb ztJccb = ztJccbService.getInfoById(id);
 		if(ztJccb==null) {
 			return Result.error("未找到对应数据");
 		}

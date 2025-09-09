@@ -23,4 +23,41 @@ public interface IZtJccbService extends IService<ZtJccb>, CbMatchInterface {
      */
     public List<ZtJccb> matchJcList(String mpcc, String clId);
 
+    /**
+     * 根据id 级联删除数据
+     * @param id
+     */
+    void myRemoveById(String id);
+
+
+    /**
+     * 批量 级联删除数据
+     * @param list
+     */
+    void myRemoveByIds(List<String> list);
+
+    /**
+     * 设置 阶梯信息
+     * @param records
+     */
+    void setInfo(List<ZtJccb> records);
+
+    /**
+     * 通过id 查询详细的信息
+     * @param id
+     * @return
+     */
+    ZtJccb getInfoById(String id);
+
+    /**
+     * 编辑详细信息
+     * @param ztJccb
+     */
+    void updateInfoById(ZtJccb ztJccb);
+
+    /**
+     * 添加详细的信息
+     * @param ztJccb
+     */
+    void saveInfo(ZtJccb ztJccb);
 }
