@@ -169,7 +169,7 @@ export default {
   mixins: [JeecgListMixin, JEllipsis, mixinDevice],
   components: { ModelStl, AllPreview, PreviewFileAndEdit, OperatingArea, Expense, ZtLjbjList },
   computed: {
-    ...mapState('uploadState', ['errorMessages']),
+    ...mapState('uploadState', ['errorMessages', 'fileList']),
     importExcelUrl: function () {
       return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
     },
@@ -782,6 +782,9 @@ export default {
       this.clearErrorMessages()
       // 获取文件名列表 排除已有文件名称
       await this.getFileNameList()
+      if(this.fileList && this.fileList.length){
+      this.fileNameList = [...this.fileList.map(item => item.name.replace('.zip', '').trim()), ...this.fileNameList]
+      }
       console.log('this.fileNameList', this.fileNameList)
 
       const zipFiles = []
@@ -825,7 +828,7 @@ export default {
     async getFileNameList() {
       return getAction(`/ZtKhBj/ztLjbj/queryFileNameListByMainId?mainId=${this.zttlBjdId}`).then((res) => {
         if (res.code === 200) {
-          console.log('res-------------------------',res.result)
+          console.log('res-------------------------', res.result)
           if (res.result && res.result.length > 0) {
             this.fileNameList = res.result
           } else {
@@ -878,7 +881,7 @@ export default {
         // 检查文件组是否同时包含PDF和3D文件
         const hasPdf = files.some((file) => isPdfFile(file.name))
         const has3D = files.some((file) => is3DFile(file.name))
-        console.log('baseName',baseName)
+        console.log('baseName', baseName)
         // 若已存在同名文件组，则提示并跳过
         if (this.fileNameList.includes(baseName)) {
           const fileNames = files.map((f) => f.name).join(', ')

@@ -26,7 +26,7 @@
           <div>总数: {{ fileList.length }}个， 完成： {{ fileList.filter((item) => item.status === 5).length }}个</div>
           <div>
             <!-- <a-button style="margin-right: 10px" type="danger" @click="clearAllFileList"> 清除所有 </a-button> -->
-            <a-button type="danger" @click="confirm" v-if="!!fileList.length"> 暂停分析 </a-button>
+            <a-button type="danger" @click="confirm" v-if="!!fileList.length && username === 'kfadmin'"> 暂停分析 </a-button>
           </div>
         </div>
         <!-- 错误信息显示区域 -->
@@ -144,8 +144,9 @@ import { shuffle } from 'lodash'
 import { mapState, mapActions } from 'vuex'
 import { getAction } from '@api/manage'
 import demo from './demo.vue'
-import store from '@/store/'
+import { whiteName } from '@/utils/util'
 
+import store from '@/store/'
 import { h, TransitionGroup } from 'vue'
 
 export default {
@@ -178,6 +179,9 @@ export default {
       // } else {
       //   return 0
       // }
+    },
+    username() {
+      return this.$store.state.user.info.username
     },
   },
   watch: {},
