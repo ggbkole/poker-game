@@ -246,6 +246,7 @@ export default {
       // uploadAction: window._CONFIG['domianURL'] + '/sys/common/upload',
       // uploadAction: window._CONFIG['domianURL'] + '/ZtKhBj/ztLjbj/aiZipUpload',
       uploadAction: '/ZtKhBj/ztLjbj/aiZipUpload',
+      fileNameList: [],
       zttlBjdId: '',
       uploadData: {
         id: '',
@@ -338,6 +339,7 @@ export default {
     this.getZttlBjdId()
     // this.getDetails()
     this.initList()
+    // this.getFileNameList()
     console.log('activated')
   },
   deactivated() {
@@ -778,6 +780,9 @@ export default {
     async processFiles(fileList) {
       // 清空之前的错误信息
       this.clearErrorMessages()
+      // 获取文件名列表 排除已有文件名称
+      await this.getFileNameList()
+      console.log('this.fileNameList', this.fileNameList)
 
       const zipFiles = []
       const nonZipFiles = []
@@ -791,16 +796,44 @@ export default {
         }
       })
 
+      // 过滤已存在的zip文件（根据文件名基名判断），并记录错误
+      const filteredZipFiles = []
+      zipFiles.forEach((file) => {
+        let baseName = getFileNameWithoutExtension(file.name)
+        if (!CASE_SENSITIVE) {
+          baseName = baseName.toLowerCase()
+        }
+        const matchKey = this.getMatchKey(baseName)
+        if (this.fileNameList.includes(matchKey)) {
+          const errorMessage = `文件组 "${matchKey}" 已存在，跳过上传。原文件: ${file.name}`
+          console.warn(errorMessage)
+          this.addErrorMessage(errorMessage)
+        } else {
+          filteredZipFiles.push(file)
+        }
+      })
+
       // 按文件名分组非zip文件
       const groupedFiles = this.groupFilesByName(nonZipFiles)
-      // console.log('groupedFiles', groupedFiles)
+      console.log('groupedFiles', groupedFiles)
 
       // 为每个分组创建zip文件
       const createdZipFiles = await this.createZipFilesFromGroups(groupedFiles)
       // 合并原有的zip文件和新创建的zip文件
-      return [...zipFiles, ...createdZipFiles]
+      return [...filteredZipFiles, ...createdZipFiles]
     },
-
+    async getFileNameList() {
+      return getAction(`/ZtKhBj/ztLjbj/queryFileNameListByMainId?mainId=${this.zttlBjdId}`).then((res) => {
+        if (res.code === 200) {
+          console.log('res-------------------------',res.result)
+          if (res.result && res.result.length > 0) {
+            this.fileNameList = res.result
+          } else {
+            this.fileNameList = []
+          }
+        }
+      })
+    },
     // 按文件名分组文件，支持 _prt 后缀匹配（根据配置决定是否区分大小写）
     groupFilesByName(files) {
       const groups = {}
@@ -845,9 +878,17 @@ export default {
         // 检查文件组是否同时包含PDF和3D文件
         const hasPdf = files.some((file) => isPdfFile(file.name))
         const has3D = files.some((file) => is3DFile(file.name))
+        console.log('baseName',baseName)
+        // 若已存在同名文件组，则提示并跳过
+        if (this.fileNameList.includes(baseName)) {
+          const fileNames = files.map((f) => f.name).join(', ')
+          const errorMessage = `文件组 "${baseName}" 已存在，跳过上传。包含文件: ${fileNames}`
+          console.warn(errorMessage)
+          this.addErrorMessage(errorMessage)
+          continue
+        }
 
         if (!hasPdf || !has3D) {
-          // console.log('files---------', files)
           // 如果不同时包含PDF和3D文件，则记录错误信息
           const fileNames = files.map((f) => f.name).join(', ')
           const missingType = !hasPdf ? 'PDF文件' : '3D文件'
