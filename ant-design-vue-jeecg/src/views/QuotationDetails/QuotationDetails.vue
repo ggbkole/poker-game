@@ -709,7 +709,7 @@ export default {
       })
     },
     getAiZipUploadList(id) {
-      getAction(`/ZtKhBj/ztLjbj/getAiZipUploadList?id=${id}`).then((res) => {
+     return  getAction(`/ZtKhBj/ztLjbj/getAiZipUploadList?id=${id}`).then((res) => {
         if (res.code === 200) {
           // console.log('res', res)
           if (res.result.length > 0) {
@@ -785,13 +785,17 @@ export default {
     getUuid() {
       return uuidv4().replace(/-/g, '').substring(0, 8) // 取前8位
     },
-
+    sleep(time) {
+      return new Promise((resolve) => setTimeout(resolve, time))
+    },
     // 处理文件列表：分组并打包非zip文件
     async processFiles(fileList) {
       // 清空之前的错误信息
       this.clearErrorMessages()
       // 获取文件名列表 排除已有文件名称
       await this.getFileNameList()
+      await this.getAiZipUploadList(this.itemInfo.id)
+      await this.sleep(300) // 等待数据加载
       if(this.fileList && this.fileList.length){
       this.fileNameList = [...this.fileList.map(item => item.name.replace('.zip', '').trim()), ...this.fileNameList]
       }
