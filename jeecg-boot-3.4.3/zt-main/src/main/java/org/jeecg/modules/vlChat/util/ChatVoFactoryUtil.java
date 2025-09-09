@@ -497,6 +497,71 @@ public class ChatVoFactoryUtil {
         return stpData;
     }
 
+    public static StpData get56StpData(String url, File file){
+        JSONObject jsonObject = new JSONObject();
+        String absolutePath = file.getAbsolutePath();
+        absolutePath = absolutePath.replace("D:\\opt\\zt-bjtlnew\\", "Y:\\");
+        jsonObject.put("path",absolutePath);
+        StpData stpData = new StpData();
+
+        try {
+            JSONObject data = RestUtil.get(url, jsonObject);
+            JSONObject result = data.getJSONObject("result");
+            stpData  = result.toJavaObject(StpData.class);
+            String img = stpData.getImg();
+            String stl = stpData.getStl();
+            if (StringUtils.isNotBlank(img)){
+                // Y:\\upload\\20250907212508537684\\1964690165435707394\\00-df-jjzj-07_jig.stl
+                img = img.replace("Y:\\","D:\\opt\\zt-bjtlnew\\");
+            }
+            if (StringUtils.isNotBlank(stl)){
+                stl = stl.replace("Y:\\","D:\\opt\\zt-bjtlnew\\");
+            }
+            stpData.setStl(stl);
+            stpData.setImg(img);
+        }catch (Exception e){
+            e.printStackTrace();
+            log.error("错误：{}",e.getMessage());
+        }
+        // 检查数据
+        if (stpData.getSjTj()==null || stpData.getSjTj()<0){
+            stpData.setSjTj(0.0);
+        }
+        if (stpData.getTime()==null || stpData.getTime()<0){
+            stpData.setTime(0);
+        }
+        // 设置夹层时间 错误时设置默认值
+        List<JcVo> jcList = Optional.ofNullable(stpData.getJc()).orElse(new ArrayList<>());
+        for (JcVo item : jcList) {
+            if (item.getTime()==null || item.getTime()<0){
+                item.setTime(0);
+            }
+        }
+        stpData.setJc(jcList);
+
+        if (stpData.getMpcc()==null || stpData.getMpcc().isEmpty()){
+            List<Double> mpList = new ArrayList<>();
+            mpList.add(0.0);
+            mpList.add(0.0);
+            mpList.add(0.0);
+            stpData.setMpcc(mpList);
+        }
+        List<Double> mpcc = stpData.getMpcc();
+        for (int i = 0; i < mpcc.size(); i++) {
+            if (mpcc.get(i)<0){
+                mpcc.set(i,0.0);
+            }
+        }
+        if (stpData.getSjBmj()==null || stpData.getSjBmj()<0){
+            stpData.setSjBmj(0.0);
+        }
+
+        return stpData;
+    }
+
+
+
+
     /**
      * 对double 小数进行 4舍5入
      * @param number

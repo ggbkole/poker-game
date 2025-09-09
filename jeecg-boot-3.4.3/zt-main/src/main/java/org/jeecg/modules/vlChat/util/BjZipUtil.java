@@ -31,6 +31,9 @@ public class BjZipUtil {
     @Value("${zt.ug.url}")
     private String ugUrl;
 
+    @Value("${spring.profiles.active}")
+    private String active;
+
 
     @Value(value = "${jeecg.path.upload}")
     private String uploadpath;
@@ -62,8 +65,9 @@ public class BjZipUtil {
         TuzhiData tuzhiData = chatVoFactoryUtil.getImgData(chatUrl, pdfFilePath, dirPath);
 
         // 识别stp文件
-        StpData stpData = ChatVoFactoryUtil.getStpData(new File(stpFilePath));
-//        StpData stpData = ChatVoFactoryUtil.getStpData(ugUrl,new File(stpFilePath));
+//        StpData stpData = ChatVoFactoryUtil.getStpData(new File(stpFilePath));
+        StpData stpData=this.getStpData(stpFilePath);
+
 //        // 设置pdf 和 stp 文件路径
         tuzhiData.setFile2DPath(pdfFilePath);
         tuzhiData.setFile3DPath(stpFilePath);
@@ -136,7 +140,13 @@ public class BjZipUtil {
      * @return
      */
     public StpData  getStpData(String stpFilePath){
-        return ChatVoFactoryUtil.getStpData(new File(stpFilePath));
+        StpData stpData =null;
+        if ("dev".equals(active)) {
+            stpData = ChatVoFactoryUtil.getStpData(ugUrl,new File(stpFilePath));
+        }else {
+            stpData = ChatVoFactoryUtil.get56StpData(ugUrl,new File(stpFilePath));
+        }
+        return stpData;
     }
 
 

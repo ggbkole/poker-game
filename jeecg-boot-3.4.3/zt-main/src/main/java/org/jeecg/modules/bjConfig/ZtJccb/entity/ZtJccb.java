@@ -4,6 +4,8 @@ import java.io.Serializable;
 import java.io.UnsupportedEncodingException;
 import java.util.Date;
 import java.math.BigDecimal;
+import java.util.List;
+
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -84,4 +86,10 @@ public class ZtJccb implements Serializable {
 	@Excel(name = "工时单价(元/小时)", width = 15)
     @ApiModelProperty(value = "工时单价(元/小时)")
     private Double gsdj;
+
+    /**
+     * 机加费阶梯价
+     */
+    @TableField(exist = false)
+    private List<ZtJccbJt> JtList;
 }
