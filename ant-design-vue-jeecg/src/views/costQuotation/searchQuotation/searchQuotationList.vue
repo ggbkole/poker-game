@@ -3,29 +3,61 @@
     <!-- 查询区域 -->
     <div class="table-page-search-wrapper" style="margin-bottom: 24px">
       <a-form layout="inline" @keyup.enter.native="searchQuery">
-        <a-row :gutter="24" style="display: flex; gap: 10px">
+        <a-row :gutter="24" style="display: flex; gap: 10px; flex-wrap: wrap">
           <a-radio-group button-style="solid" v-model="currantType" @change="handleChange">
             <a-radio-button :value="item.value" v-for="item in statusList" :key="item.value">
               {{ item.title }}
             </a-radio-button>
           </a-radio-group>
-          <a-input style="width: 200px" allow-clear v-model="queryParam.szh" placeholder="试制号" />
-          <a-input style="width: 200px; margin: 0 10px" allow-clear v-model="queryParam.title" placeholder="零件名称" />
+          <a-input style="width: 150px" allow-clear v-model="queryParam.szh" placeholder="试制号" />
+          <a-input style="width: 150px; margin: 0 10px" allow-clear v-model="queryParam.title" placeholder="零件名称" />
           <j-input
             allow-clear
-            style="width: 200px; margin-right: 10px"
+            style="width: 150px; margin-right: 10px"
             placeholder="文件名"
             v-model="queryParam.name"
           ></j-input>
           <a-input
             allow-clear
-            style="width: 200px; margin-right: 10px"
+            style="width: 150px; margin-right: 10px"
             placeholder="加工时长"
             v-model="jgTime1"
           ></a-input>
           <a-button type="primary" @click="searchQuery" icon="search">查询</a-button>
           <a-button type="primary" @click="searchReset" icon="reload" style="margin: 0 8px">重置</a-button>
+          <a-dropdown v-if="selectedRowKeys.length > 0">
+            <template>
+              <a-menu slot="overlay">
+                <!-- <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />批量删除</a-menu-item> -->
+                <a-menu-item key="2" v-if="username === whiteName" @click="batchRecognize(selectionRows)"
+                  ><a-icon type="redo" />批量识别</a-menu-item
+                >
+              </a-menu>
+            </template>
+            <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
+          </a-dropdown>
           <a-button type="primary" @click="reviewList" icon="search">查看识别列表</a-button>
+          <div class="" style="padding-left: 10px">
+            <j-date
+              style="width: 200px"
+              :show-time="true"
+              date-format="YYYY-MM-DD"
+              placeholder="请选择创建时间"
+              class="query-group-cust"
+              v-model="queryParam.createTime_begin"
+              @change="onChangeDate"
+            ></j-date>
+            <span class="query-group-split-cust"></span>
+            <j-date
+              style="width: 200px"
+              :show-time="true"
+              date-format="YYYY-MM-DD"
+              placeholder="请选择结束时间"
+              class="query-group-cust"
+              v-model="queryParam.createTime_end"
+              @change="onChangeDate2"
+            ></j-date>
+          </div>
         </a-row>
       </a-form>
     </div>
@@ -184,7 +216,16 @@
                 <a-tag :color="bjztColor[record.state]" style="padding: 0 4px">
                   {{ record.state_dictText }}
                 </a-tag>
+                <a-icon type="sync" spin v-if="record.cxsbState === 1" style="" />
+                <a-icon type="pause-circle" v-if="record.cxsbState === 2" style="" />
+                <a-icon type="check-circle" v-if="record.cxsbState === 5" style="" />
               </div>
+            </div>
+
+            <div class="info-item">
+              <div class="info-icon"></div>
+              <span class="info-label">单号</span>
+              <j-ellipsis :value="record.mainId" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
             </div>
             <div class="info-item">
               <div class="info-icon"></div>
@@ -252,6 +293,22 @@
 
         <span slot="action" slot-scope="text, record" style="display: flex; flex-direction: column; gap: 12px">
           <a-button type="primary" size="small" @click="handleDetail(record)"> 详情 </a-button>
+          <a-dropdown>
+            <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
+            <a-menu slot="overlay">
+              <template v-if="username === whiteName">
+                <a-menu-item :disabled="!!record.cxsbState" @click="ReIdentification(record)">
+                  重新识别
+                  <!-- <a>重新识别</a> -->
+                </a-menu-item>
+              </template>
+              <!-- <a-menu-item v-if="!disableStatus">
+                <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
+                  <a>删除</a>
+                </a-popconfirm>
+              </a-menu-item> -->
+            </a-menu>
+          </a-dropdown>
         </span>
       </a-table>
     </div>
@@ -303,11 +360,12 @@ import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 import PreviewFileAndEdit from '@views/QuotationDetails/PreviewFileAndEdit.vue'
 import ZtLjbjDetails from './modules/ZtLjbjDetails.vue'
 import { SuperQuery } from '@/utils/superQueryUtil'
-import { httpAction, getAction, downFile } from '@/api/manage'
+import { httpAction, getAction, postAction, downFile } from '@/api/manage'
 import { ajaxGetDictItems } from '@api/api'
 import { whiteName } from '@/utils/util'
+
 export default {
-  name: 'ZtCcdList',
+  name: 'searchQuotationList',
   mixins: [JeecgListMixin, mixinDevice],
   components: {
     PreviewFileAndEdit,
@@ -338,7 +396,7 @@ export default {
         { title: '文件名', align: 'center', dataIndex: 'name' },
         { title: '零件名称', align: 'center', dataIndex: 'title' },
         { title: '试制号', align: 'center', dataIndex: 'szh' },
-        { title: '图片', align: 'center', dataIndex: 'img', scopedSlots: { customRender: 'img' }, width: 140 },
+        { title: '状态', align: 'center', dataIndex: 'img', scopedSlots: { customRender: 'img' }, width: 140 },
       ],
       jgTime1: '',
       threeFileType: ['.stp', '.step', '.sldprt', '.prt', '.ipt', '.par', '.catpart', '.igs', '.x_t', '.stl'],
@@ -498,6 +556,9 @@ export default {
         onChange: this.onSelectChange,
       }
     },
+    username() {
+      return this.$store.state.user.info.username
+    },
     // columns() {
     //   if (this.Reuse) {
     //     return this.columnsDefault.filter((item) => item.dataIndex !== 'action')
@@ -506,7 +567,50 @@ export default {
     // },
   },
   methods: {
-     handleChange() {
+    onChangeDate(date) {
+      // console.log('date', date)
+      if (!this.queryParam.createTime_end) {
+        this.queryParam.createTime_end = JSON.parse(JSON.stringify(date))
+      }
+      console.log(' this.queryParam.createTime_end', this.queryParam.createTime_end)
+      // this.queryDate = dateString
+    },
+    onChangeDate2(date) {
+      console.log('date', date)
+      this.queryParam.createTime_end = date
+      this.$forceUpdate()
+    },
+    ReIdentification(item) {
+      postAction('/ZtKhBj/ztLjbj/recognize?id=' + item.id).then((res) => {
+        if (res.success) {
+          console.log('res', res)
+          // this.loadData()
+          this.init()
+        }
+      })
+    },
+    batchRecognize(rows) {
+      console.log('rows', rows)
+      const keys = rows
+        .filter((item) => {
+          return !item.cxsbState
+        })
+        .map((item) => item.id)
+      console.log('keys', keys)
+      // return
+      if (keys.length == 0) {
+        return
+      }
+      console.log('keys', keys.join(','))
+      postAction('/ZtKhBj/ztLjbj/batchRecognize?ids=' + keys.join(',')).then((res) => {
+        if (res.success) {
+          console.log('res', res)
+          // this.loadData()
+          this.init()
+        }
+      })
+    },
+    handleChange() {
       this.queryParam.state = this.currantType
       this.selectedRowKeys = []
       this.selectionRows = []
@@ -570,11 +674,10 @@ export default {
     searchQuery() {
       // this.loadData(1);
       this.extraQueryParam.QueryParam = []
-      if(this.jgTime1){
-       this.queryParam.jgTime =  Number(this.jgTime1) * 60
-      }else{
-       this.queryParam.jgTime =  ''
-
+      if (this.jgTime1) {
+        this.queryParam.jgTime = Number(this.jgTime1) * 60
+      } else {
+        this.queryParam.jgTime = ''
       }
       this.handleSuperQuery(null, null)
       // 点击查询清空列表选中行
@@ -722,7 +825,7 @@ export default {
       // delete params.field
       // params.superQueryMatchType = 'and'
       // params.superQueryParams =
-        // '%5B%7B%22rule%22%3A%22ge%22%2C%22type%22%3A%22number%22%2C%22dbType%22%3A%22number%22%2C%22extendOption%22%3A%5B%22Y%22%2C%22N%22%5D%2C%22val%22%3A30%2C%22field%22%3A%22jg_time%22%7D%5D'
+      // '%5B%7B%22rule%22%3A%22ge%22%2C%22type%22%3A%22number%22%2C%22dbType%22%3A%22number%22%2C%22extendOption%22%3A%5B%22Y%22%2C%22N%22%5D%2C%22val%22%3A30%2C%22field%22%3A%22jg_time%22%7D%5D'
       this.loading = true
       getAction(this.url.list, params).then((res) => {
         if (res.success) {
@@ -861,7 +964,7 @@ export default {
   /* overflow: hidden; */
   /* text-overflow: ellipsis; */
   /* white-space: nowrap; */
-  /* max-width: 200px; */
+  /* max-width: 150px; */
   text-align: left;
 }
 .info-item > .info-label {

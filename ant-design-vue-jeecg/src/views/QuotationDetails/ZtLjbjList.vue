@@ -269,7 +269,7 @@
             <div class="info-item">
               <div class="info-icon"></div>
               <span class="info-label">单号</span>
-              <j-ellipsis :value="zttlBjdId" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
+              <j-ellipsis :value="record.mainId" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
             </div>
             <div class="info-item">
               <div class="info-icon"></div>
