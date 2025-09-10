@@ -48,7 +48,7 @@
               <template>
                 <a-menu slot="overlay">
                   <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />批量删除</a-menu-item>
-                  <a-menu-item key="2" v-if="username === whiteName" @click="batchRecognize(selectedRowKeys)"
+                  <a-menu-item key="2" v-if="username === whiteName" @click="batchRecognize(selectionRows)"
                     ><a-icon type="redo" />批量识别</a-menu-item
                   >
                 </a-menu>
@@ -105,9 +105,16 @@
           <div v-html="text"></div>
         </template>
         <template slot="state" slot-scope="text, record">
-          <a-tag :color="bjztColor[record.state]" style="padding: 0 4px">
-            {{ record.state_dictText }}
-          </a-tag>
+          <div>
+            <a-icon type="sync" spin v-if="record.cxsbState === 1" style="margin-bottom: 30px" />
+            <a-icon type="pause-circle"  v-if="record.cxsbState === 2" style="margin-bottom: 30px" />
+            <a-icon type="check-circle"  v-if="record.cxsbState === 5" style="margin-bottom: 30px" />
+            <div>
+              <a-tag :color="bjztColor[record.state]" style="padding: 0 4px">
+                {{ record.state_dictText }}
+              </a-tag>
+            </div>
+          </div>
         </template>
         <template slot="file" slot-scope="text, record">
           <div style="display: flex">
@@ -245,6 +252,11 @@
 
         <template slot="bjxx" slot-scope="text, record">
           <div class="info" style="width: 11vw">
+            <div class="info-item">
+              <div class="info-icon"></div>
+              <span class="info-label">单号</span>
+              <j-ellipsis :value="zttlBjdId" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
+            </div>
             <div class="info-item">
               <div class="info-icon"></div>
               <span class="info-label"> 零件名称</span>
@@ -391,9 +403,9 @@
               <a-menu-item>
                 <a @click="handleDetail(record)">详情</a>
               </a-menu-item>
-              <a-menu-item v-if="username === whiteName">
+              <!-- <a-menu-item v-if="username === whiteName">
                 <a @click="ReIdentification(record)">重新识别</a>
-              </a-menu-item>
+              </a-menu-item> -->
               <a-menu-item v-if="!disableStatus">
                 <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
                   <a>删除</a>
@@ -720,8 +732,11 @@ export default {
       this.$refs.ZtLjbjDetailsRef.title = '报价详情'
       this.$refs.ZtLjbjDetailsRef.edit(item)
     },
-    batchRecognize(keys) {
-      console.log('keys', keys)
+    batchRecognize(rows) {
+      console.log('rows', rows)
+      const keys = rows.filter((item) => {return !item.cxsbState}).map((item) => item.id)
+      console.log('keys',keys)
+      // return
       if (keys.length == 0) {
         return
       }
