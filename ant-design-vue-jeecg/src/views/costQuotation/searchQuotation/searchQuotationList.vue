@@ -1,36 +1,31 @@
 <template>
   <a-card :bordered="false" style="min-height: 100%">
     <!-- 查询区域 -->
-    <div class="table-page-search-wrapper">
+    <div class="table-page-search-wrapper" style="margin-bottom: 24px">
       <a-form layout="inline" @keyup.enter.native="searchQuery">
-        <a-row :gutter="24" style="display: flex;gap:20px;">
-            <!-- <a-form-item label="创建时间">
-              <j-date
-                :show-time="true"
-                date-format="YYYY-MM-DD HH:mm:ss"
-                placeholder="请选择创建时间"
-                class="query-group-cust"
-                v-model="queryParam.createTime_begin"
-              ></j-date>
-            </a-form-item> -->
-            <a-form-item label="试制号">
-              <a-input style="width: 200px" allow-clear v-model="queryParam.szh" placeholder="试制号" />
-            </a-form-item>
-            <a-form-item label="零件名称">
-              <a-input
-                style="width: 200px; margin: 0 10px"
-                allow-clear
-                v-model="queryParam.title"
-                placeholder="零件名称"
-              />
-            </a-form-item>
-
-          <a-col :xl="6" :lg="7" :md="8" :sm="24">
-            <span style="float: left; overflow: hidden" class="table-page-search-submitButtons">
-              <a-button type="primary" @click="searchQuery" icon="search">查询</a-button>
-              <a-button type="primary" @click="searchReset" icon="reload" style="margin-left: 8px">重置</a-button>
-            </span>
-          </a-col>
+        <a-row :gutter="24" style="display: flex; gap: 10px">
+          <a-radio-group button-style="solid" v-model="currantType" @change="handleChange">
+            <a-radio-button :value="item.value" v-for="item in statusList" :key="item.value">
+              {{ item.title }}
+            </a-radio-button>
+          </a-radio-group>
+          <a-input style="width: 200px" allow-clear v-model="queryParam.szh" placeholder="试制号" />
+          <a-input style="width: 200px; margin: 0 10px" allow-clear v-model="queryParam.title" placeholder="零件名称" />
+          <j-input
+            allow-clear
+            style="width: 200px; margin-right: 10px"
+            placeholder="文件名"
+            v-model="queryParam.name"
+          ></j-input>
+          <a-input
+            allow-clear
+            style="width: 200px; margin-right: 10px"
+            placeholder="加工时长"
+            v-model="jgTime1"
+          ></a-input>
+          <a-button type="primary" @click="searchQuery" icon="search">查询</a-button>
+          <a-button type="primary" @click="searchReset" icon="reload" style="margin: 0 8px">重置</a-button>
+          <a-button type="primary" @click="reviewList" icon="search">查看识别列表</a-button>
         </a-row>
       </a-form>
     </div>
@@ -184,12 +179,12 @@
 
         <template slot="bjxx" slot-scope="text, record">
           <div class="info" style="width: 11vw">
-              <div class="info-item" style="display: flex;justify-content: center;margin-bottom: 10px">
-             <div style="width:100px;margin-left:43px;sbJson">
-               <a-tag :color="bjztColor[record.state]" style="padding: 0 4px">
-                {{ record.state_dictText }}
-              </a-tag>
-             </div>
+            <div class="info-item" style="display: flex; justify-content: center; margin-bottom: 10px">
+              <div style="width: 100px; margin-left: 43px">
+                <a-tag :color="bjztColor[record.state]" style="padding: 0 4px">
+                  {{ record.state_dictText }}
+                </a-tag>
+              </div>
             </div>
             <div class="info-item">
               <div class="info-icon"></div>
@@ -231,7 +226,6 @@
               <span class="info-label"> 时间 </span>
               <j-ellipsis :value="record.createTime" :length="20"></j-ellipsis>
             </div>
-          
 
             <div class="info-item"></div>
             <div class="info-item"></div>
@@ -267,6 +261,37 @@
     <!-- 3D文件编辑 / 文件预览 -->
     <PreviewFileAndEdit ref="previewFileAndEditRef" :visible="visible" :preview="previewType" @close="closePreviewFile">
     </PreviewFileAndEdit>
+    <!-- 识别列表弹窗（参考 uploadModal 展示） -->
+    <a-modal
+      title="文件识别列表"
+      width="50vw"
+      :zIndex="999"
+      :visible="reviewVisible"
+      @cancel="reviewVisible = false"
+      :footer="null"
+    >
+      <a-card>
+        <div style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center">
+          <div>总数: {{ reviewListData.length }} 个</div>
+        </div>
+        <a-table
+          ref="reviewTable"
+          size="middle"
+          :scroll="{ x: true }"
+          rowKey="id"
+          :columns="reviewColumns"
+          :dataSource="reviewListData"
+        >
+          <template slot="img" slot-scope="text, record">
+            <div style="display: flex; gap: 8px; align-items: center; justify-content: center">
+              <a-icon type="sync" spin v-if="record.cxsbState === 1" style="" />
+              <a-icon type="pause-circle" v-if="record.cxsbState === 2" style="" />
+              <a-icon type="check-circle" v-if="record.cxsbState === 5" style="" />
+            </div>
+          </template>
+        </a-table>
+      </a-card>
+    </a-modal>
   </a-card>
 </template>
 
@@ -277,9 +302,9 @@ import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 // import ZtCcdModal from './modules/ZtCcdModal'
 import PreviewFileAndEdit from '@views/QuotationDetails/PreviewFileAndEdit.vue'
 import ZtLjbjDetails from './modules/ZtLjbjDetails.vue'
-
+import { SuperQuery } from '@/utils/superQueryUtil'
 import { httpAction, getAction, downFile } from '@/api/manage'
-
+import { ajaxGetDictItems } from '@api/api'
 import { whiteName } from '@/utils/util'
 export default {
   name: 'ZtCcdList',
@@ -299,6 +324,23 @@ export default {
       whiteName,
       visible: false,
       previewType: false,
+      // 识别列表数据
+      reviewVisible: false,
+      reviewListData: [],
+      reviewColumns: [
+        {
+          title: '序号',
+          dataIndex: 'index',
+          key: 'index',
+          width: 50,
+          customRender: (text, record, index) => `${index + 1}`,
+        },
+        { title: '文件名', align: 'center', dataIndex: 'name' },
+        { title: '零件名称', align: 'center', dataIndex: 'title' },
+        { title: '试制号', align: 'center', dataIndex: 'szh' },
+        { title: '图片', align: 'center', dataIndex: 'img', scopedSlots: { customRender: 'img' }, width: 140 },
+      ],
+      jgTime1: '',
       threeFileType: ['.stp', '.step', '.sldprt', '.prt', '.ipt', '.par', '.catpart', '.igs', '.x_t', '.stl'],
       description: '粗糙度成本管理页面',
       bjztColor: {
@@ -428,11 +470,14 @@ export default {
         importExcelUrl: 'ZtCcd/ztCcd/importExcel',
       },
       dictOptions: {},
+      statusList: [],
+      currantType: '',
       superFieldList: [],
     }
   },
   created() {
     this.getSuperFieldList()
+    this.getDictList()
   },
   computed: {
     importExcelUrl: function () {
@@ -461,6 +506,111 @@ export default {
     // },
   },
   methods: {
+     handleChange() {
+      this.queryParam.state = this.currantType
+      this.selectedRowKeys = []
+      this.selectionRows = []
+      this.ipagination.current = 1
+      // this.loadData()
+      this.init()
+    },
+    init(num) {
+      this.extraQueryParam.QueryParam = []
+      if (!['0', '1', '2'].includes(this.currantType)) {
+        console.log(1111)
+        this.extraQueryParam.QueryParam.push(
+          SuperQuery.queryItem('state', '0,1,2', SuperQuery.FieldType.String, SuperQuery.FieldRule.在xx中)
+        )
+        this.extraQueryParam.QueryParam.MatchType = SuperQuery.QueryType.and
+      } else {
+        this.extraQueryParam.QueryParam = []
+        this.extraQueryParam.MatchType = ''
+      }
+      // 刷新的时候 默认为1页面开始
+      this.handleSuperQuery(null, null, num)
+    },
+    getDictList() {
+      ajaxGetDictItems('bjzt').then((res) => {
+        if (res.success) {
+          this.statusList = res.result
+          this.statusList.unshift({ label: '全部状态', value: '', title: '全部状态' })
+        } else {
+          this.$message.warning(res.message)
+        }
+      })
+    },
+    reviewList() {
+      getAction(`/ZtKhBj/ztLjbj/sbList`).then((res) => {
+        if (res.success) {
+          console.log('res', res.result)
+
+          // 处理并展示示例数据 result
+          try {
+            let list = res.result || []
+            list = list.map((item) => {
+              const copy = { ...item }
+              if (copy.tuzFile) {
+                const files = String(copy.tuzFile).split(',')
+                copy.mc = files.find((p) => p.includes('.png') || p.includes('.jpg'))
+              }
+              if (copy.files) {
+                const files = String(copy.files).split(',')
+                copy.threeDFileLst = files.find((p) => p.includes('.png') || p.includes('.jpg'))
+              }
+              return copy
+            })
+            this.reviewListData = list.sort((a, b) => a.cxsbState - b.cxsbState)
+            this.reviewVisible = true
+          } catch (e) {
+            console.error(e)
+          }
+        }
+      })
+    },
+    searchQuery() {
+      // this.loadData(1);
+      this.extraQueryParam.QueryParam = []
+      if(this.jgTime1){
+       this.queryParam.jgTime =  Number(this.jgTime1) * 60
+      }else{
+       this.queryParam.jgTime =  ''
+
+      }
+      this.handleSuperQuery(null, null)
+      // 点击查询清空列表选中行
+      // https://gitee.com/jeecg/jeecg-boot/issues/I4KTU1
+      this.selectedRowKeys = []
+      this.selectionRows = []
+    },
+    handleSuperQuery(params, matchType, num) {
+      //高级查询方法
+      if (!params) {
+        this.superQueryFlag = false
+        if (this.extraQueryParam.QueryParam.length > 0) {
+          let arr = [
+            SuperQuery.getSuperQueryObj(
+              this.extraQueryParam.MatchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
+              ...this.extraQueryParam.QueryParam
+            ),
+          ]
+          this.superQueryParams = JSON.stringify(arr)
+        }
+      } else {
+        this.superQueryFlag = true
+        let arr = [
+          SuperQuery.getSuperQueryObj(
+            this.extraQueryParam.MatchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
+            ...this.extraQueryParam.QueryParam
+          ),
+          SuperQuery.getSuperQueryObj(
+            matchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
+            ...params
+          ),
+        ]
+        this.superQueryParams = JSON.stringify(arr)
+      }
+      this.loadData(num)
+    },
     handleDetail(item) {
       this.$refs.ZtLjbjDetailsRef.title = '报价详情'
       this.$refs.ZtLjbjDetailsRef.edit(item)
@@ -548,11 +698,11 @@ export default {
         }
         if (this.currentAiData.finish) {
           this.currentAiData.finish = this.currentAiData.finish.split(',')
-          console.log('currentAiData.finish', this.currentAiData.finish)
+          // console.log('currentAiData.finish', this.currentAiData.finish)
         }
         if (this.currentAiData.mat) {
           this.currentAiData.mat = this.currentAiData.mat.split(',')
-          console.log('currentAiData.finish', this.currentAiData.mat)
+          // console.log('currentAiData.finish', this.currentAiData.mat)
         }
         return obj.tuZhi
       } catch (error) {
@@ -569,6 +719,10 @@ export default {
         this.ipagination.current = 1
       }
       var params = this.getQueryParams() //查询条件
+      // delete params.field
+      // params.superQueryMatchType = 'and'
+      // params.superQueryParams =
+        // '%5B%7B%22rule%22%3A%22ge%22%2C%22type%22%3A%22number%22%2C%22dbType%22%3A%22number%22%2C%22extendOption%22%3A%5B%22Y%22%2C%22N%22%5D%2C%22val%22%3A30%2C%22field%22%3A%22jg_time%22%7D%5D'
       this.loading = true
       getAction(this.url.list, params).then((res) => {
         if (res.success) {

@@ -38,11 +38,25 @@
               </a-radio-group>
             </div>
           </div>
-          <a-input style="width: 200px" allow-clear v-model="queryParam.szh" placeholder="试制号" />
-          <a-input style="width: 200px; margin: 0 10px" allow-clear v-model="queryParam.title" placeholder="零件名称" />
+          <a-input style="width: 150px" allow-clear v-model="queryParam.szh" placeholder="试制号" />
+          <a-input style="width: 150px; margin: 0 10px" allow-clear v-model="queryParam.title" placeholder="零件名称" />
           <!-- <a-input style="width: 200px; margin: 0 10px" allow-clear v-model="queryParam.name" placeholder="文件名" /> -->
-          <j-input style="width: 200px; margin-right: 10px" placeholder="文件名" v-model="queryParam.name"></j-input>
-          <a-button @click="init(1)" type="primary" icon="">刷新</a-button>
+          <j-input style="width: 150px; margin-right: 10px" placeholder="文件名" v-model="queryParam.name"></j-input>
+          <a-input
+            allow-clear
+            style="width: 200px; margin-right: 10px"
+            placeholder="加工时长"
+            v-model="jgTime1"
+          ></a-input>
+          <!-- <a-input-number
+                        :value="jgTimeInMinutes"
+                        @change="onJgTimeChange"
+                        placeholder="请输入加工时长(分钟)"
+                        :precision="2"
+                        :min="0"
+                        style="width: 150px; margin-right: 10px"
+                      /> -->
+          <a-button @click="search" type="primary" icon="">刷新</a-button>
           <template v-if="!disableStatus">
             <a-dropdown v-if="selectedRowKeys.length > 0">
               <template>
@@ -107,8 +121,8 @@
         <template slot="state" slot-scope="text, record">
           <div>
             <a-icon type="sync" spin v-if="record.cxsbState === 1" style="margin-bottom: 30px" />
-            <a-icon type="pause-circle"  v-if="record.cxsbState === 2" style="margin-bottom: 30px" />
-            <a-icon type="check-circle"  v-if="record.cxsbState === 5" style="margin-bottom: 30px" />
+            <a-icon type="pause-circle" v-if="record.cxsbState === 2" style="margin-bottom: 30px" />
+            <a-icon type="check-circle" v-if="record.cxsbState === 5" style="margin-bottom: 30px" />
             <div>
               <a-tag :color="bjztColor[record.state]" style="padding: 0 4px">
                 {{ record.state_dictText }}
@@ -403,9 +417,13 @@
               <a-menu-item>
                 <a @click="handleDetail(record)">详情</a>
               </a-menu-item>
-              <!-- <a-menu-item v-if="username === whiteName">
-                <a @click="ReIdentification(record)">重新识别</a>
-              </a-menu-item> -->
+
+              <template v-if="username === whiteName">
+                <a-menu-item :disabled="!!record.cxsbState" @click="ReIdentification(record)">
+                  重新识别
+                  <!-- <a>重新识别</a> -->
+                </a-menu-item>
+              </template>
               <a-menu-item v-if="!disableStatus">
                 <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
                   <a>删除</a>
@@ -459,6 +477,7 @@ export default {
       whiteName,
       description: '零件报价附表管理页面',
       disableMixinCreated: true,
+      jgTime1: '',
       // 表头
       columnsDefalut: [
         {
@@ -558,6 +577,10 @@ export default {
     this.getDictList()
   },
   computed: {
+    // 将秒转换为分钟显示
+    jgTimeInMinutes() {
+      return this.queryParam.jgTime ? (Number(this.queryParam.jgTime) / 60).toFixed(2) : 0
+    },
     importExcelUrl: function () {
       return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
     },
@@ -618,6 +641,14 @@ export default {
     window.removeEventListener('resize', this.getTableHeight)
   },
   methods: {
+    search() {
+      if (this.jgTime1) {
+        this.queryParam.jgTime = Number(this.jgTime1) * 60
+      } else {
+        this.queryParam.jgTime = ''
+      }
+      this.init(1)
+    },
     getTableHeight() {
       this.$nextTick(() => {
         this.tableHeight = this.$refs.myBox.offsetHeight - 106.5 - 65
@@ -633,9 +664,6 @@ export default {
         this.zttlBjdId = ztbjId
       }
       this.queryParam.mainId = this.zttlBjdId
-      console.log('currantType', this.currantType)
-      console.log('this.currantType', this.currantType)
-      console.log('this.currantType', !this.currantType)
       this.extraQueryParam.QueryParam = []
       console.log('111111111111111', !['0', '1', '2'].includes(this.currantType))
       if (!['0', '1', '2'].includes(this.currantType)) {
@@ -643,6 +671,10 @@ export default {
         this.extraQueryParam.QueryParam.push(
           SuperQuery.queryItem('state', '0,1,2', SuperQuery.FieldType.String, SuperQuery.FieldRule.在xx中)
         )
+        // this.extraQueryParam.QueryParam.push(
+        //   SuperQuery.queryItem('jgTime', '300', SuperQuery.FieldType.String, SuperQuery.FieldRule.大于)
+        // )
+
         this.extraQueryParam.QueryParam.MatchType = SuperQuery.QueryType.and
       } else {
         console.log(22222)
@@ -734,8 +766,12 @@ export default {
     },
     batchRecognize(rows) {
       console.log('rows', rows)
-      const keys = rows.filter((item) => {return !item.cxsbState}).map((item) => item.id)
-      console.log('keys',keys)
+      const keys = rows
+        .filter((item) => {
+          return !item.cxsbState
+        })
+        .map((item) => item.id)
+      console.log('keys', keys)
       // return
       if (keys.length == 0) {
         return
