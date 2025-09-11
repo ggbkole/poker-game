@@ -3,8 +3,7 @@
     <!-- 查询区域 -->
     <div class="table-page-search-wrapper">
       <a-form layout="inline" @keyup.enter.native="searchQuery">
-        <a-row :gutter="24">
-          <a-col :span="8">
+        <a-row :gutter="24"  style="display: flex; gap: 10px; flex-wrap: wrap">
             <a-form-item label="创建时间">
               <j-date
                 :show-time="true"
@@ -24,13 +23,9 @@
                 @change="onChangeDate2"
               ></j-date>
             </a-form-item>
-          </a-col>
-          <a-col :span="4">
             <a-form-item label="单号">
               <a-input style="width: 200px" allow-clear v-model="queryParam.id" placeholder="单号" />
             </a-form-item>
-          </a-col>
-           <a-col :span="5">
             <a-form-item label="强瑞编码">
               <a-input
                 style="width: 200px; margin: 0 10px"
@@ -39,7 +34,6 @@
                 placeholder="强瑞编码"
               />
             </a-form-item>
-          </a-col> 
           <!-- <a-col :span="4">
             <a-form-item label="试制号">
               <a-input style="width: 200px" allow-clear v-model="queryParam.szh" placeholder="试制号" />
@@ -64,7 +58,6 @@
               </a-select>
             </a-form-item>
           </a-col> -->
-          <a-col :xl="6" :lg="7" :md="8" :sm="24">
             <span style="float: left; overflow: hidden" class="table-page-search-submitButtons">
               <a-button type="primary" @click="searchQuery" icon="search">查询</a-button>
               <a-button type="primary" @click="searchReset" icon="reload" style="margin-left: 8px">重置</a-button>
@@ -73,7 +66,6 @@
                 <a-icon :type="toggleSearchStatus ? 'up' : 'down'" />
               </a> -->
             </span>
-          </a-col>
         </a-row>
       </a-form>
     </div>

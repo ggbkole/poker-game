@@ -322,25 +322,26 @@
     <a-modal
       title="文件识别列表"
       width="50vw"
+      :dialog-style="{ top: '5vh' }"
       :zIndex="999"
       :visible="reviewVisible"
       @cancel="reviewClose"
       :footer="null"
     >
       <a-card>
-        <div style="display: flex;gap:10px" v-if="username === whiteName">
-          <div style="flex:1">
+        <div style="display: flex; gap: 10px" v-if="username === whiteName">
+          <div style="flex: 1">
             <p>未识别</p>
             <a-textarea readonly placeholder="" maxRows="10" v-model="reviewListDataStrNot" />
           </div>
-          <div style="flex:1">
+          <div style="flex: 1">
             <p>正在识别</p>
             <a-textarea readonly placeholder="" maxRows="10" v-model="reviewListDataStr" />
           </div>
         </div>
         <div style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center">
           <div>总数: {{ reviewListData.length }} 个</div>
-          <div>完成数: {{ reviewListData.filter((item) => item.cxsbState === 2).length }} 个</div>
+          <div>完成数: {{ reviewListData.filter((item) => item.cxsbState === 5).length }} 个</div>
           <!-- <div>
             <a-button type="primary" @click="getList"> 获取数据 </a-button>
           </div> -->
