@@ -324,12 +324,26 @@
       width="50vw"
       :zIndex="999"
       :visible="reviewVisible"
-      @cancel="reviewVisible = false"
+      @cancel="reviewClose"
       :footer="null"
     >
       <a-card>
+        <div style="display: flex;gap:10px" v-if="username === whiteName">
+          <div style="flex:1">
+            <p>未识别</p>
+            <a-textarea readonly placeholder="" maxRows="10" v-model="reviewListDataStrNot" />
+          </div>
+          <div style="flex:1">
+            <p>正在识别</p>
+            <a-textarea readonly placeholder="" maxRows="10" v-model="reviewListDataStr" />
+          </div>
+        </div>
         <div style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center">
           <div>总数: {{ reviewListData.length }} 个</div>
+          <div>完成数: {{ reviewListData.filter((item) => item.cxsbState === 2).length }} 个</div>
+          <!-- <div>
+            <a-button type="primary" @click="getList"> 获取数据 </a-button>
+          </div> -->
         </div>
         <a-table
           ref="reviewTable"
@@ -338,6 +352,7 @@
           rowKey="id"
           :columns="reviewColumns"
           :dataSource="reviewListData"
+          :customRow="rowClick2"
         >
           <template slot="img" slot-scope="text, record">
             <div style="display: flex; gap: 8px; align-items: center; justify-content: center">
@@ -385,6 +400,11 @@ export default {
       // 识别列表数据
       reviewVisible: false,
       reviewListData: [],
+      queryParam: {
+        szh: '',
+        title: '',
+        name: '',
+      },
       reviewColumns: [
         {
           title: '序号',
@@ -559,6 +579,24 @@ export default {
     username() {
       return this.$store.state.user.info.username
     },
+    reviewListDataStrNot() {
+      const list = this.reviewListData.filter((item) => item.cxsbState === 2) // 未识别
+      const ids = list.map((item) => item.id)
+      if (ids.length > 0) {
+        return ids.join(',')
+      } else {
+        return ''
+      }
+    },
+    reviewListDataStr() {
+      const list = this.reviewListData.filter((item) => item.cxsbState === 1) //正在识别
+      const ids = list.map((item) => item.id)
+      if (ids.length > 0) {
+        return ids.join(',')
+      } else {
+        return ''
+      }
+    },
     // columns() {
     //   if (this.Reuse) {
     //     return this.columnsDefault.filter((item) => item.dataIndex !== 'action')
@@ -567,6 +605,33 @@ export default {
     // },
   },
   methods: {
+    reviewClose() {
+      this.reviewVisible = false
+      this.searchQuery()
+    },
+    rowClick2(record, index) {
+      let that = this
+      return {
+        on: {
+          click: () => {
+            console.log('record', record)
+            console.log('record', record.title)
+            console.log('record', record.szh)
+            const { title, szh } = record
+            this.queryParam.title = title
+            this.queryParam.szh = szh
+            this.searchQuery()
+            // this.$bus.$emit('getNewData', { title, szh })
+          },
+        },
+      }
+    },
+    getList() {
+      console.log('reviewListData', this.reviewListData)
+      const list = this.reviewListData.filter((item) => item.cxsbState === 1 || item.cxsbState === 2)
+      const ids = list.map((item) => item.id)
+      console.log('ids', JSON.stringify(ids))
+    },
     onChangeDate(date) {
       // console.log('date', date)
       if (!this.queryParam.createTime_end) {

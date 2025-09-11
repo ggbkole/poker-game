@@ -361,9 +361,13 @@ export default {
         this.openModal(false)
       }
     })
-    this.$bus.$on('getNewData', () => {
+    this.$bus.$on('getNewData', (query) => {
       console.log('getNewData')
       this.getZttlBjdId()
+      // if(query &&  this.$refs.ZtLjbjListRef){
+      // this.$refs.ZtLjbjListRef.queryParam.title = query.title
+      // this.$refs.ZtLjbjListRef.queryParam.szh = query.szh
+      // }
     })
     // 20秒检查一次
     // this.timer = setInterval(() => {
