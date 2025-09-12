@@ -329,7 +329,7 @@
       :footer="null"
     >
       <a-card>
-        <div style="display: flex; gap: 10px" v-if="username === whiteName">
+        <div style="display: flex; gap: 10px" v-if="username === whiteName && false">
           <div style="flex: 1">
             <p>未识别</p>
             <a-textarea readonly placeholder="" maxRows="10" v-model="reviewListDataStrNot" />
@@ -341,6 +341,8 @@
         </div>
         <div style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center">
           <div>总数: {{ reviewListData.length }} 个</div>
+          <div>识别中: {{ reviewListData.filter((item) => item.cxsbState === 1).length }} 个</div>
+          <div>等待识别: {{ reviewListData.filter((item) => item.cxsbState === 2).length }} 个</div>
           <div>完成数: {{ reviewListData.filter((item) => item.cxsbState === 5).length }} 个</div>
           <!-- <div>
             <a-button type="primary" @click="getList"> 获取数据 </a-button>
