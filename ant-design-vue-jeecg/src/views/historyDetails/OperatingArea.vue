@@ -109,8 +109,8 @@
                   </a-form-model-item>
                 </a-col> -->
                 <a-col :span="12">
-                  <a-form-model-item label="表面积(dm³)" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="bmj">
-                    <a-input-number disabled v-model="model.bmj" placeholder="请输入表面积(dm³)" style="width: 100%" />
+                  <a-form-model-item label="表面积(dm²)" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="bmj">
+                    <a-input-number disabled v-model="model.bmj" placeholder="请输入表面积(dm²)" style="width: 100%" />
                   </a-form-model-item>
                 </a-col>
                 <a-col :span="12">

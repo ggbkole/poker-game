@@ -139,7 +139,7 @@
             </div>
             <div class="info info_file" style="width: 140px">
               <div class="info-item">
-                <span class="info-label">表面积(dm³)</span>
+                <span class="info-label">表面积(dm²)</span>
                 <j-ellipsis :value="record.bmj" :length="10"></j-ellipsis>
               </div>
               <div class="info-item">
