@@ -399,6 +399,13 @@
                   @click="finishEditPrice"
                   >保存</a-button
                 >
+                <a-button
+                  v-if="username === whiteName"
+                  style="width: 88px; height: 32px;margin-left: 10px"
+                  type="primary"
+                  @click="roleUpdateBj()"
+                  >仅修改</a-button
+                >
               </div>
             </div>
           </div>
@@ -434,8 +441,10 @@ import PrecisionCost from '@views/cncQuotation/PrecisionCost/PrecisionCost.vue' 
 import RoughnessCost from '@views/cncQuotation/RoughnessCost/RoughnessCost.vue' //粗糙度
 import MachineCost from '@/views/cncQuotation/MachineCost/MachineCostSelect.vue'
 import { httpAction, getAction } from '@/api/manage'
-import { toFixed } from '@/utils/util'
+import { toFixed, whiteName } from '@/utils/util'
+
 import { number } from 'echarts'
+import { postAction } from '../../api/manage'
 
 export default {
   name: 'PreviewFile',
@@ -468,6 +477,7 @@ export default {
   },
   data() {
     return {
+      whiteName,
       currentRef: '',
       refsMap: {
         // 材料
@@ -585,6 +595,9 @@ export default {
     jgTimeInMinutes() {
       return this.model.jgTime ? (Number(this.model.jgTime) / 60).toFixed(2) : 0
     },
+    username() {
+      return this.$store.state.user.info.username
+    },
   },
   watch: {
     // 监听mpcc值变化，自动分解到三个输入框
@@ -603,6 +616,15 @@ export default {
     },
   },
   methods: {
+    roleUpdateBj() {
+      this.isEditingPrice = false
+      if (this.model.szh.includes('错误')) {
+        this.$message.warning('请检查试制号')
+        return
+      }
+      // 调用接口保存数据
+      this.submitForm(true, true)
+    },
     // 更新毛坯尺寸组合值
     updateMpcc() {
       const { mpccLength, mpccWidth, mpccHeight } = this.model
@@ -784,7 +806,7 @@ export default {
         }
       })
     },
-    submitForm(flag) {
+    submitForm(flag, role) {
       console.log('flag', flag)
       const that = this
       // 触发表单验证
@@ -802,6 +824,10 @@ export default {
           }
           if (!this.model.zzJg) {
             this.model.zzJg = this.NumberToFixed(this.model.dj)
+          }
+          //
+          if (role) {
+            httpurl = '/ZtKhBj/ztLjbj/roleUpdateBj'
           }
           httpAction(httpurl, this.model, method)
             .then((res) => {
