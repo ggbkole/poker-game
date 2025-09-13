@@ -42,6 +42,7 @@ import org.jeecg.modules.aspect.annotation.ZtDict;
 import org.jeecg.modules.config.Enums.TaskEnum;
 import org.jeecg.modules.config.JmUtil;
 import org.jeecg.modules.config.TaskData;
+import org.jeecg.modules.config.TaskRecognize;
 import org.jeecg.modules.enums.SocketLinkTypeEnum;
 import org.jeecg.modules.excel.util.ZtExcelExportUtil;
 import org.jeecg.modules.message.websocket.WebSocketSendUtil;
@@ -103,13 +104,73 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 								   @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
+
+		Integer jgTime = ztLjbj.getJgTime();
+		ztLjbj.setJgTime(null);
 		QueryWrapper<ZtLjbj> queryWrapper = QueryGenerator.initQueryWrapper(ztLjbj, req.getParameterMap());
+		if (jgTime!=null) {
+			if (jgTime!=0){
+				queryWrapper.lambda().ge(ZtLjbj::getJgTime, jgTime);
+			}else {
+				queryWrapper.lambda().eq(ZtLjbj::getJgTime, jgTime);
+			}
+		}
+
 		Page<ZtLjbj> page = new Page<ZtLjbj>(pageNo, pageSize);
 		IPage<ZtLjbj> pageList = ztLjbjService.page(page, queryWrapper);
 		// 设置费用明细
 		ztLjbjService.setFymxList(pageList.getRecords());
+		// 设置重新识别的状态
+		ztLjbjService.setRecognizeState(pageList.getRecords());
 		return Result.OK(pageList);
 	}
+
+
+	 /**
+	  * 获取重新识别的列表
+	  * @param ztLjbj
+	  * @param req
+	  * @return
+	  */
+	 //@AutoLog(value = "零件报价附表-分页列表查询")
+	 @ApiOperation(value="零件报价附表-获取重新识别中的列表", notes="零件报价附表-获取重新识别的列表")
+	 @GetMapping(value = "/sbList")
+	 public Result<?> sbList(ZtLjbj ztLjbj,HttpServletRequest req) {
+		 List<TaskRecognize> sbTaskList = ztLjbjService.getSbTaskList();
+		 if (sbTaskList.isEmpty()) {
+			 return Result.OK(new ArrayList<>());
+		 }
+		 List<String> ids = sbTaskList.stream().map(TaskRecognize::getLjId).distinct().collect(Collectors.toList());
+		 QueryWrapper<ZtLjbj> queryWrapper = QueryGenerator.initQueryWrapper(ztLjbj, req.getParameterMap());
+		 queryWrapper.lambda().in(ZtLjbj::getId, ids);
+		 List<ZtLjbj> list = Optional.ofNullable(ztLjbjService.list(queryWrapper)).orElse(new ArrayList<>()) ;
+		 // 设置费用明细
+		 //ztLjbjService.setFymxList(list);
+		 // 设置重新识别的状态
+		 ztLjbjService.setRecognizeState(list);
+		 return Result.OK(list);
+	 }
+
+
+
+
+
+
+
+	 /**
+	  * 查询当前分组下的所有的文件名
+	  * @return
+	  */
+	 @ApiOperation(value="零件报价文件名-查询当前分组下的所有文件名", notes="零件报价文件名-查询当前分组下的所有文件名")
+	 @GetMapping(value = "/queryFileNameListByMainId")
+	 public Result<?> queryFileNameListByMainId( @RequestParam(name="mainId",required=true) String mainId ) {
+		 QueryWrapper<ZtLjbj> queryWrapper = new QueryWrapper<>();
+		 queryWrapper.lambda().eq(ZtLjbj::getMainId,mainId);
+		 List<ZtLjbj> list = Optional.ofNullable(ztLjbjService.list(queryWrapper)).orElse(new ArrayList<>());
+		 List<String> fileList = list.stream().map(ZtLjbj::getName).collect(Collectors.toList());
+		 return Result.OK(fileList);
+	 }
+
 
 
 	 /**
@@ -322,7 +383,8 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 	 public Result<?> recognize(@RequestParam(name="id",required=true) String id){
 		 String type="recognize";
 		 // 重新识别
-		 ztLjbjService.recognize(id);
+//		 ztLjbjService.recognize(id);
+		 ztLjbjService.addRecognizeTask(id);
 		 return Result.ok();
 	 }
 
@@ -341,11 +403,9 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 		 if (idList == null || idList.isEmpty()){
 			 return Result.error("错误没有数据");
 		 }
-		 log.info("批量重新识别开始，数据{}条",idList.size());
 		 for (String id : idList) {
-			 ztLjbjService.recognize(id);
+			 ztLjbjService.addRecognizeTask(id);
 		 }
-		 log.info("批量重新识别结束");
 		 return Result.ok();
 	 }
 
@@ -479,6 +539,37 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 		 ZtLjbj infoById = ztLjbjService.getInfoById(id);
 		 return Result.OK("计算报价成功!",infoById);
 	 }
+
+	 /**
+	  *  编辑
+	  *
+	  * @param ztLjbj
+	  * @return
+	  */
+	 @AutoLog(value = "零件报价附表-实体数据保存并更新报价-不修改状态数据")
+	 @ApiOperation(value="零件报价附表-实体数据保存并更新报价-不修改状态数据", notes="零件报价附表-实体数据保存并更新报价-不修改状态数据")
+	 //@RequiresPermissions("org.jeecg.modules:zt_ljbj:edit")
+	 @RequestMapping(value = "/roleUpdateBj", method = {RequestMethod.PUT,RequestMethod.POST})
+	 public Result<?> roleUpdateBj(@RequestBody ZtLjbj ztLjbj) {
+		 String id = ztLjbj.getId();
+		 ZtLjbj byId = ztLjbjService.getById(id);
+		 if (byId==null){
+			 return Result.error("错误不存在该数据!");
+		 }
+		 BJStateEnum enumByValue = BJStateEnum.getEnumByValue(byId.getState());
+		 if (enumByValue==null){
+			 enumByValue  =  BJStateEnum.WBJ;
+		 }
+		 // 保存数据
+		 ztLjbjService.updateById(ztLjbj);
+		 // 计算报价
+		 ztLjbjService.updateBjById(id,enumByValue);
+		 // 获取计算报价的信息
+		 ZtLjbj infoById = ztLjbjService.getInfoById(id);
+		 return Result.OK("计算报价成功!",infoById);
+	 }
+
+
 
 
 	 /**

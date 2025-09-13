@@ -315,7 +315,7 @@ zt:
     password: 2
     url: http://127.0.0.1:8083/zt-bjtlnew/
   nginx:
-    url: http://192.168.0.128:3002
+    url: http://192.168.12.5:8083
   kkFewView:
     url: http://112.74.124.199:8012/onlinePreview
   sms:

@@ -102,11 +102,11 @@ public class RestUtil {
         // 4. 创建HttpClient
         CloseableHttpClient httpClient = HttpClients.custom()
                 .setSSLSocketFactory(csf)
+                .setMaxConnTotal(40).setMaxConnPerRoute(20)
                 .build();
 
         // 5. 使用Apache的HTTP工厂（替换原有的SimpleClientHttpRequestFactory）
-        HttpComponentsClientHttpRequestFactory requestFactory =
-                new HttpComponentsClientHttpRequestFactory();
+        HttpComponentsClientHttpRequestFactory requestFactory = new HttpComponentsClientHttpRequestFactory();
         requestFactory.setHttpClient(httpClient);
 
         // 6. 设置超时时间（可选）

@@ -1,27 +1,33 @@
 package org.jeecg.modules.vlChat.util;
 
 import com.alibaba.fastjson.JSONObject;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.StringUtils;
+import org.jeecg.modules.bjConfig.rgcb.vo.UgServerConfig;
 import org.jeecg.modules.util.ImageCropperUtil;
 import org.jeecg.modules.util.ZipUtil;
-import org.jeecg.modules.vlChat.vo.ClBmcl;
-import org.jeecg.modules.vlChat.vo.StpData;
-import org.jeecg.modules.vlChat.vo.TuZhi;
-import org.jeecg.modules.vlChat.vo.TuzhiData;
+import org.jeecg.modules.vlChat.vo.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.ResourceAccessException;
 
 import java.io.File;
+import java.net.ConnectException;
+import java.net.SocketTimeoutException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * @author 13603
  */
+@Slf4j
 @Component
 public class BjZipUtil {
 
@@ -40,6 +46,16 @@ public class BjZipUtil {
 
     @Autowired
     private ChatVoFactoryUtil chatVoFactoryUtil;
+
+    /**
+     * ug 服务列表
+     */
+    @Autowired
+    private UgServerConfig ugServerConfig;
+
+    private Integer ugServerIndex = 0;
+
+
 
     /**
      * 获取zip压缩文件并解析图纸数据
@@ -66,7 +82,7 @@ public class BjZipUtil {
 
         // 识别stp文件
 //        StpData stpData = ChatVoFactoryUtil.getStpData(new File(stpFilePath));
-        StpData stpData=this.getStpData(stpFilePath);
+        StpData stpData= this.getStpData(stpFilePath);
 
 //        // 设置pdf 和 stp 文件路径
         tuzhiData.setFile2DPath(pdfFilePath);
@@ -139,12 +155,76 @@ public class BjZipUtil {
      * @param stpFilePath
      * @return
      */
-    public StpData  getStpData(String stpFilePath){
+    public StpData  getStpData(String stpFilePath) {
         StpData stpData =null;
-        if ("dev".equals(active)) {
-            stpData = ChatVoFactoryUtil.getStpData(ugUrl,new File(stpFilePath));
-        }else {
-            stpData = ChatVoFactoryUtil.get56StpData(ugUrl,new File(stpFilePath));
+        String ugUrlTemp = ugUrl;
+        List<UgServerConfig.UgServer> ugList =  Optional.ofNullable(ugServerConfig.getUgList()).orElse(new ArrayList<>()) ;
+        ugList = ugList.stream().filter(UgServerConfig.UgServer::getOpen).collect(Collectors.toList());
+        UgServerConfig.UgServer ugServer = null;
+        if (!ugList.isEmpty()){
+             ugServerIndex= ugServerIndex % ugList.size();
+             ugServer = ugList.get(ugServerIndex);
+             ugServerIndex++;
+            if (StringUtils.isNotBlank(ugServer.getUrl())){
+                ugUrlTemp = ugServer.getUrl();
+            }
+        }
+
+        try {
+            if ("dev".equals(active)) {
+                stpData = ChatVoFactoryUtil.getStpData(ugUrlTemp,new File(stpFilePath));
+            }else {
+                stpData = ChatVoFactoryUtil.get56StpData(ugUrlTemp,new File(stpFilePath));
+            }
+        }catch (ResourceAccessException e){
+            // 递归检查异常链，判断是否为连接被拒绝」
+            if (hasConnectException(e)) {
+                log.error("{}：UG服务未启动（连接被拒绝）", ugUrlTemp, e);
+                if (ugServer != null) {
+                    log.error("配置服务设置为false");
+                    ugServer.setOpen(false);
+                    return this.getStpData(stpFilePath);
+                }
+            } else {
+                // 其他异常（如超时），仅打日志，不特殊处理
+                log.error("{}：UG服务异常（非连接被拒绝）", ugUrlTemp, e);
+            }
+
+        }
+        if ( stpData == null){
+            stpData = new StpData();
+        }
+        // 检查数据
+        if (stpData.getSjTj()==null || stpData.getSjTj()<0){
+            stpData.setSjTj(0.0);
+        }
+        if (stpData.getTime()==null || stpData.getTime()<0){
+            stpData.setTime(0);
+        }
+        // 设置夹层时间 错误时设置默认值
+        List<JcVo> jcList = Optional.ofNullable(stpData.getJc()).orElse(new ArrayList<>());
+        for (JcVo item : jcList) {
+            if (item.getTime()==null || item.getTime()<0){
+                item.setTime(0);
+            }
+        }
+        stpData.setJc(jcList);
+
+        if (stpData.getMpcc()==null || stpData.getMpcc().isEmpty()){
+            List<Double> mpList = new ArrayList<>();
+            mpList.add(0.0);
+            mpList.add(0.0);
+            mpList.add(0.0);
+            stpData.setMpcc(mpList);
+        }
+        List<Double> mpcc = stpData.getMpcc();
+        for (int i = 0; i < mpcc.size(); i++) {
+            if (mpcc.get(i)<0){
+                mpcc.set(i,0.0);
+            }
+        }
+        if (stpData.getSjBmj()==null || stpData.getSjBmj()<0){
+            stpData.setSjBmj(0.0);
         }
         return stpData;
     }
@@ -168,6 +248,24 @@ public class BjZipUtil {
 //    TuzhiData aiTemp = bjZipUtil.getTuzhiDataByZip(file, "111");
 
 
+    /**
+     * 递归检查异常链，是否包含 ConnectException（排除 SocketTimeoutException）
+     */
+    private boolean hasConnectException(Throwable throwable) {
+        while (throwable != null) {
+            // 如果是「连接被拒绝」，返回true
+            if (throwable instanceof ConnectException) {
+                return true;
+            }
+            // 如果是「超时」，直接返回false（排除该情况）
+            if (throwable instanceof SocketTimeoutException) {
+                return false;
+            }
+            // 继续递归检查下层异常
+            throwable = throwable.getCause();
+        }
+        return false;
+    }
 
 
 

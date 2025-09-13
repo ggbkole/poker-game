@@ -33,13 +33,13 @@ public enum BJStateEnum {
      * @param value
      * @return
      */
-    public static String getTextByValue(String value) {
+    public static BJStateEnum getEnumByValue(String value) {
         for (BJStateEnum status : BJStateEnum.values()) {
             if (status.getValue().equals(value)) {
-                return status.getText();
+                return status;
             }
         }
-        return "";
+        return null;
     }
 
     /**

@@ -43,7 +43,7 @@ public class ZtCcdServiceImpl extends ServiceImpl<ZtCcdMapper, ZtCcd> implements
         // 提取出数字部分
         bmccd = extractNumber(bmccd);
         if (bmccd==null){
-            return;
+            bmccd = "Ra3.2";
         }
         QueryWrapper<ZtCcd> queryWrapper = new QueryWrapper<>();
         queryWrapper.lambda().eq(ZtCcd::getType,bmccd);

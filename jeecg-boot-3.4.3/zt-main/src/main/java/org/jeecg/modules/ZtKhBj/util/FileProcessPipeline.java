@@ -95,6 +95,10 @@ public class FileProcessPipeline<T extends Task> {
                             //task.setStop(false);
                             // 处理任务
                             taskProcessor.accept(task);
+                        } catch (Exception e) {
+                            // 记录日志，但不要重新抛出异常
+                            System.err.println("任务处理失败: " + e.getMessage());
+                            e.printStackTrace();
                         }  finally {
                             task.setStop(false);
                             // 减少剩余任务计数

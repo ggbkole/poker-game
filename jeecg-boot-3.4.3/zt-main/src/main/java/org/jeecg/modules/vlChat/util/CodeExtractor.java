@@ -101,7 +101,7 @@ public class CodeExtractor {
      */
     private static boolean checkFh(String input) {
         boolean b1 = input.length() >= 6 && input.length() <= 15;
-        boolean b2 = input.length()>=15 && input.length() <= 25 && input.contains("+");
+        boolean b2 = input.length()>=15 && input.length() <= 32 && input.contains("+");
         if (b1 || b2){
             return true;
         }

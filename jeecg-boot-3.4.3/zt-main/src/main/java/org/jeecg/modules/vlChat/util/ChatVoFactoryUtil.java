@@ -10,6 +10,7 @@ import org.jeecg.common.exception.JeecgBootException;
 import org.jeecg.common.util.RestUtil;
 import org.jeecg.modules.ZtKhBj.util.QRCodeReaderUtil;
 import org.jeecg.modules.ZtKhBj.util.SzhUtil;
+import org.jeecg.modules.ZtKhBj.util.TzQrCodeUtil;
 import org.jeecg.modules.ZtKhBj.vo.QrPurchaseOrder;
 import org.jeecg.modules.order.mapper.ErpSzhInfoMapper;
 import org.jeecg.modules.order.vo.ErpSzhInfo;
@@ -19,6 +20,7 @@ import org.jeecg.modules.vlChat.annotation.ApiChat;
 import org.jeecg.modules.vlChat.vo.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.ResourceAccessException;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -26,8 +28,11 @@ import java.io.*;
 import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.net.ConnectException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -121,6 +126,22 @@ public class ChatVoFactoryUtil {
         return Base64.getEncoder().encodeToString(bytes);
     }
 
+    /**
+     * 图片路径转为base64
+     * @param path
+     * @return
+     */
+    private static String imageToBase64(String path)  {
+        byte[] bytes = new byte[0];
+        try {
+            Path filePath = Paths.get(path);
+            bytes = Files.readAllBytes(filePath);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        return Base64.getEncoder().encodeToString(bytes);
+    }
+
 
     /**
      * 获取识别的数据
@@ -198,13 +219,10 @@ public class ChatVoFactoryUtil {
         String mat = StrCommonUtil.stringSplitAdd(tuZhi.getMat(), clBmclItem.getMat());
         tuZhi.setMat(mat);
         tuZhi.setTitle(clBmclItem.getTitle());
-
-
         // 根据二维码 提取内容 第一步 如果没有 才需要进行接下来的识别
-        String qrCodeBase64 = ImageCropperUtil.imageCropperQrcode(imgPath);
-        QrPurchaseOrder qrPurchaseOrder = QRCodeReaderUtil.qrCodeByBase64(qrCodeBase64);
-
+        QrPurchaseOrder qrPurchaseOrder = TzQrCodeUtil.getQrPurchaseByBase64(imgPath);
         if (qrPurchaseOrder!=null){
+            log.info("识别出图纸二维码数据：{}",JSONObject.toJSONString(qrPurchaseOrder));
             // 材料
             String material = qrPurchaseOrder.getMaterial();
             if (StringUtils.isNotBlank(material)){
@@ -448,7 +466,7 @@ public class ChatVoFactoryUtil {
      * @param file
      * @return
      */
-    public static StpData getStpData(String url, File file){
+    public static StpData getStpData(String url, File file)throws ResourceAccessException{
         JSONObject jsonObject = new JSONObject();
         jsonObject.put("path",file.getAbsolutePath());
         StpData stpData = new StpData();
@@ -457,47 +475,17 @@ public class ChatVoFactoryUtil {
             JSONObject data = RestUtil.get(url, jsonObject);
             JSONObject result = data.getJSONObject("result");
             stpData  = result.toJavaObject(StpData.class);
-        }catch (Exception e){
+        }catch (ResourceAccessException  e) {
+            log.error("连接异常", e); // 日志会包含完整堆栈信息
+            throw e; // 抛出连接异常让上层处理
+        } catch (Exception e){
             e.printStackTrace();
             log.error("错误：{}",e.getMessage());
         }
-        // 检查数据
-        if (stpData.getSjTj()==null || stpData.getSjTj()<0){
-            stpData.setSjTj(0.0);
-        }
-        if (stpData.getTime()==null || stpData.getTime()<0){
-            stpData.setTime(0);
-        }
-        // 设置夹层时间 错误时设置默认值
-        List<JcVo> jcList = Optional.ofNullable(stpData.getJc()).orElse(new ArrayList<>());
-        for (JcVo item : jcList) {
-            if (item.getTime()==null || item.getTime()<0){
-                item.setTime(0);
-            }
-        }
-        stpData.setJc(jcList);
-
-        if (stpData.getMpcc()==null || stpData.getMpcc().isEmpty()){
-            List<Double> mpList = new ArrayList<>();
-            mpList.add(0.0);
-            mpList.add(0.0);
-            mpList.add(0.0);
-            stpData.setMpcc(mpList);
-        }
-        List<Double> mpcc = stpData.getMpcc();
-        for (int i = 0; i < mpcc.size(); i++) {
-            if (mpcc.get(i)<0){
-                mpcc.set(i,0.0);
-            }
-        }
-        if (stpData.getSjBmj()==null || stpData.getSjBmj()<0){
-            stpData.setSjBmj(0.0);
-        }
-
         return stpData;
     }
 
-    public static StpData get56StpData(String url, File file){
+    public static StpData get56StpData(String url, File file) throws ResourceAccessException {
         JSONObject jsonObject = new JSONObject();
         String absolutePath = file.getAbsolutePath();
         absolutePath = absolutePath.replace("D:\\opt\\zt-bjtlnew\\", "Y:\\");
@@ -519,7 +507,11 @@ public class ChatVoFactoryUtil {
             }
             stpData.setStl(stl);
             stpData.setImg(img);
-        }catch (Exception e){
+        }catch (ResourceAccessException  e) {
+            log.error("连接异常", e); // 日志会包含完整堆栈信息
+            throw e; // 抛出连接异常让上层处理
+        }
+        catch (Exception e){
             e.printStackTrace();
             log.error("错误：{}",e.getMessage());
         }

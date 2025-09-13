@@ -1,9 +1,6 @@
 package org.jeecg.modules.bjConfig;
 
-import org.jeecg.modules.bjConfig.rgcb.vo.Bmcl;
-import org.jeecg.modules.bjConfig.rgcb.vo.Mpyl;
-import org.jeecg.modules.bjConfig.rgcb.vo.Qtcb;
-import org.jeecg.modules.bjConfig.rgcb.vo.Rgcb;
+import org.jeecg.modules.bjConfig.rgcb.vo.*;
 import org.jeecg.modules.ztSystem.util.VariableRecordUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
@@ -53,5 +50,14 @@ public class VariableServerConfig {
     @Bean
     public Mpyl mpylSystem(){
         return variableRecordUtil.addVariableObj("mpyl", Mpyl.class);
+    }
+
+    /**
+     * ug服务列表配置
+     * @return
+     */
+    @Bean
+    public UgServerConfig ugServerSystem(){
+        return variableRecordUtil.addVariableObj("ugurl", UgServerConfig.class);
     }
 }

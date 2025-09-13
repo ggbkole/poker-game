@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import lombok.extern.slf4j.Slf4j;
+import okhttp3.internal.concurrent.Task;
 import org.apache.commons.io.FileUtils;
 import org.jeecg.common.exception.JeecgBootException;
 import org.jeecg.modules.GisSystem.util.ShpFileUtil;
@@ -22,6 +23,7 @@ import org.jeecg.modules.ZtKhBj.service.IZtLjJgccService;
 import org.jeecg.modules.ZtKhBj.service.IZtLjbjService;
 import org.jeecg.modules.ZtKhBj.util.FileProcessUtil;
 import org.jeecg.modules.ZtKhBj.util.ProcessData;
+import org.jeecg.modules.ZtKhBj.util.RecognizeProcessUtil;
 import org.jeecg.modules.ZtKhBj.vo.BjAllDataVo;
 import org.jeecg.modules.ZtKhBj.vo.MsgJson;
 import org.jeecg.modules.bjConfig.ZtKhxx.entity.ZtKhxx;
@@ -35,6 +37,7 @@ import org.jeecg.modules.bjConfig.util.CbMatchInterface;
 import org.jeecg.modules.bjConfig.util.CbMatchUtil;
 import org.jeecg.modules.config.Enums.TaskEnum;
 import org.jeecg.modules.config.TaskData;
+import org.jeecg.modules.config.TaskRecognize;
 import org.jeecg.modules.enums.SocketLinkTypeEnum;
 import org.jeecg.modules.message.websocket.WebSocketSendUtil;
 import org.jeecg.modules.order.mapper.ErpSzhInfoMapper;
@@ -48,6 +51,7 @@ import org.jeecg.modules.vlChat.vo.JcVo;
 import org.jeecg.modules.vlChat.vo.StpData;
 import org.jeecg.modules.vlChat.vo.TuZhi;
 import org.jeecg.modules.vlChat.vo.TuzhiData;
+import org.jeecg.modules.ztSystem.entity.SysTreeTag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
@@ -67,6 +71,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -181,12 +186,25 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     FileProcessUtil<TaskData> fileProcessUtil = new FileProcessUtil<>(taskProcessor);
 
 
+    /**
+     * 重新识别的任务
+     */
+    Consumer<TaskRecognize> recognizeTaskProcessor = taskData ->{
+        taskData.setStatus(TaskEnum.SBZ.getValue());
+        try {
+            this.recognize(taskData.getLjId());
+        }catch (Exception e){
+            log.error("重新识别出现错误，{}",e.getMessage());
+        }
+        taskData.setStatus(TaskEnum.SBWC.getValue());
+    };
+    RecognizeProcessUtil recognizeProcessUtil = new RecognizeProcessUtil(recognizeTaskProcessor);
 
 
     /**
      * 执行线程池
      */
-    private final ExecutorService executor  = Executors.newFixedThreadPool(2);
+    private final ExecutorService executorList  = Executors.newFixedThreadPool(2);
 
 
     /**
@@ -315,9 +333,6 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
 
 
 
-
-
-
     @Override
     public ZtLjbj getSbZipData(File zipFile, String id) {
         ZtKhBj byId = ztKhBjService.getById(id);
@@ -346,7 +361,14 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         TuZhi tuZhi = tuzhiData.getTuZhi();
         // 实际的体积
         ljbj.setSjtj(stpData.getSjTj());
-        ljbj.setBmj(stpData.getSjBmj());
+        // 表面积单位转换：cm² 转 dm²
+        Double sjBmjCm2 = stpData.getSjBmj(); // 获取平方厘米单位的表面积
+        Double sjBmjDm2 = 0.0;
+        if (sjBmjCm2 != null) {
+            sjBmjDm2 = sjBmjCm2 / 100.0; // 进行单位转换
+            sjBmjDm2 = BigDecimal.valueOf(sjBmjDm2).setScale(4, RoundingMode.HALF_UP).doubleValue();
+        }
+        ljbj.setBmj(sjBmjDm2);
         ljbj.setJgTime(stpData.getTime() > 0 ? stpData.getTime() : 0);
         List<Double> mpcc = stpData.getMpcc();
         // 使用 BigDecimal 进行精确四舍五入
@@ -424,7 +446,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
             startHandler.run();
             this.sbZipData(file, id);
-        }, executor);
+        }, executorList);
 
         // 异常处理
         future.exceptionally(ex -> {
@@ -677,6 +699,47 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         return true;
     }
 
+    /**
+     * 添加重新识别的队列
+     * @param id
+     */
+    @Override
+    public void addRecognizeTask(String id) {
+        TaskRecognize taskRecognize = new TaskRecognize();
+        taskRecognize.setMsgId(IdWorker.getIdStr());
+        taskRecognize.setLjId(id);
+        taskRecognize.setStatus(TaskEnum.DDSB.getValue());
+        recognizeProcessUtil.add(taskRecognize);
+    }
+
+    /**
+     * 设置重新识别的状态  TaskEnum 的枚举值
+     * @param records
+     */
+    @Override
+    public void setRecognizeState(List<ZtLjbj> records) {
+        List<TaskRecognize> list =  Optional.ofNullable(recognizeProcessUtil.getList()).orElse(new ArrayList<>());
+        Map<String, TaskRecognize> recognizeMap = list.stream().collect(Collectors.toMap(
+                TaskRecognize::getLjId,
+                task -> task,
+                (existing, replacement) -> existing
+        ));
+        for (ZtLjbj record : records) {
+            TaskRecognize taskRecognize = recognizeMap.get(record.getId());
+            if (taskRecognize == null){
+                continue;
+            }
+            record.setCxsbState(taskRecognize.getStatus());
+        }
+    }
+
+    /**
+     * 获取识别中的列表
+     * @return
+     */
+    public List<TaskRecognize>  getSbTaskList() {
+        return Optional.ofNullable(recognizeProcessUtil.getList()).orElse(new ArrayList<>());
+    }
 
 
     /**
@@ -944,7 +1007,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
             // 提取基准路径后的部分
             return normalizedPath.substring(index + upLoadPath.length()+1);
         }
-        return "";
+        return normalizedPath;
     }
 
 

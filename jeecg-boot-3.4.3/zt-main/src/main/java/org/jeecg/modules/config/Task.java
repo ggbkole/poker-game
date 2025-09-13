@@ -5,6 +5,7 @@ import lombok.Setter;
 
 public class Task {
     @Getter
+    @Setter
     private String msgId;
 
 

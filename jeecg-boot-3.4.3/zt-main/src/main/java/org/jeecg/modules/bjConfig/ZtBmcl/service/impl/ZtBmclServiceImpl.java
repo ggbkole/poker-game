@@ -149,7 +149,7 @@ public class ZtBmclServiceImpl extends ServiceImpl<ZtBmclMapper, ZtBmcl> impleme
 
                 info="毛重(kg) × 按重量核算单价（元/kg）× 数量";
                 mz = ChatVoFactoryUtil.roundHalfUpToTwoDecimals(mz);
-                jsgs = mz+"*"+bmclItem.getZldj() * num;
+                jsgs = mz+"*"+bmclItem.getZldj() +"*"+num;
            // 不然安装件数来算
             }else {
                 fy = bmclItem.getSldj()* num;

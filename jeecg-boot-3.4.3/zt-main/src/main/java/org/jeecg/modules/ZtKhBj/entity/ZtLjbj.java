@@ -135,7 +135,7 @@ public class ZtLjbj implements Serializable {
 	@Excel(name = "实际体积（cm3）", width = 15)
     @ApiModelProperty(value = "实际体积（cm3）")
     private java.lang.Double sjtj;
-	/**表面积(dm3)*/
+	/**表面积(dm2)*/
 	@Excel(name = "表面积(dm2)", width = 15)
     @ApiModelProperty(value = "表面积(dm2)")
     private java.lang.Double bmj;
@@ -189,6 +189,13 @@ public class ZtLjbj implements Serializable {
 	@Excel(name = "识别的Json数据", width = 15)
 	@ApiModelProperty(value = "识别的Json数据")
 	private String sbJson;
+
+	/**
+	 *
+	 * 重新识别的状态 TaskEnum
+	 */
+	@TableField(exist = false)
+	private Integer cxsbState;
 
 
 

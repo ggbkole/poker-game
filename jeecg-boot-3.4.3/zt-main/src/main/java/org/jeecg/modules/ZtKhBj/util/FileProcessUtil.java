@@ -6,6 +6,10 @@ import org.jeecg.modules.config.TaskData;
 import java.util.*;
 import java.util.function.Consumer;
 
+/**
+ * 批量上传识别的工具
+ * @param <T>
+ */
 public class FileProcessUtil<T extends Task> {
     /**
      * 保存多个通道的数据
@@ -21,16 +25,16 @@ public class FileProcessUtil<T extends Task> {
     /**
      * 管道数量 TODO 管道max
      */
-    private final Integer max = 20;
+    private final Integer max = 30;
 
     /**
      * 根据id 获取一个管道
      */
-    public  ProcessData<T> createProcessDataId(String lineId){
+    public ProcessData<T> createProcessDataId(String lineId){
         ProcessData<T> tProcessData = map.get(lineId);
         if (tProcessData == null){
             Integer remaining = remainingCount();
-            Integer  consumerCount = remaining.equals(max) ? 6 : remaining > 7 ? 4 : 1;
+            Integer  consumerCount = remaining.equals(max) ? 6 : remaining > 7 ? 4 : 2;
             FileProcessPipeline<T> tFileProcessPipeline = new FileProcessPipeline<T>(lineId,consumerCount,taskProcessor);
             List<T>  list = new ArrayList<>();
             tProcessData = new ProcessData<>();

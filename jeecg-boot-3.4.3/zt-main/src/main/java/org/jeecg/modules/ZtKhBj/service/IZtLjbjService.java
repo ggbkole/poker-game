@@ -7,6 +7,7 @@ import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import com.baomidou.mybatisplus.extension.service.IService;
 import org.jeecg.modules.ZtKhBj.util.ProcessData;
 import org.jeecg.modules.config.TaskData;
+import org.jeecg.modules.config.TaskRecognize;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
@@ -153,4 +154,23 @@ public interface IZtLjbjService extends IService<ZtLjbj> {
      * @param id
      */
     Boolean recognize(String id);
+
+    /**
+     * 添加重新识别的队列
+     * @param id
+     */
+    void addRecognizeTask(String id);
+
+    /**
+     * 设置重新识别的状态
+     * @param records
+     */
+    void setRecognizeState(List<ZtLjbj> records);
+
+
+    /**
+     * 获取识别中的列表
+     * @return
+     */
+    public List<TaskRecognize>  getSbTaskList();
 }
