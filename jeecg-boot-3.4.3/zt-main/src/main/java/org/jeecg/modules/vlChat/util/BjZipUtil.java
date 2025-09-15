@@ -20,6 +20,8 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -77,12 +79,32 @@ public class BjZipUtil {
         String stpFilePath = stpFileOpt.orElseThrow(() ->
                 new IllegalArgumentException("解压结果中未找到STP文件")
         );
-        // 提取图片数据
-        TuzhiData tuzhiData = chatVoFactoryUtil.getImgData(chatUrl, pdfFilePath, dirPath);
 
-        // 识别stp文件
-//        StpData stpData = ChatVoFactoryUtil.getStpData(new File(stpFilePath));
-        StpData stpData= this.getStpData(stpFilePath);
+        // 异步执行第一个个任务
+        CompletableFuture<TuzhiData> tuzhiDataFuture = CompletableFuture.supplyAsync(() ->
+                chatVoFactoryUtil.getImgData(chatUrl, pdfFilePath, dirPath)
+        );
+        // 异步执行第二个任务
+        CompletableFuture<StpData> stpDataFuture = CompletableFuture.supplyAsync(() ->
+                this.getStpData(stpFilePath)
+        );
+        // 等待所有任务完成并获取结果
+        CompletableFuture<Void> allOf = CompletableFuture.allOf(tuzhiDataFuture, stpDataFuture);
+
+        // 阻塞等待所有任务完成
+        TuzhiData tuzhiData = null;
+        StpData stpData =null;
+        try {
+            allOf.get();
+            // 获取每个任务的结果
+            tuzhiData = tuzhiDataFuture.get();
+            stpData = stpDataFuture.get();
+        } catch (Exception e) {
+            // 提取图片数据
+            log.error("异步执行异常：{}",e.getMessage());
+            tuzhiData = chatVoFactoryUtil.getImgData(chatUrl, pdfFilePath, dirPath);
+            stpData = this.getStpData(stpFilePath);
+        }
 
 //        // 设置pdf 和 stp 文件路径
         tuzhiData.setFile2DPath(pdfFilePath);

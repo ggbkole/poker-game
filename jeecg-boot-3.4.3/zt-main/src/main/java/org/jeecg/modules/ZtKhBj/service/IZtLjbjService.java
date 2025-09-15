@@ -107,6 +107,9 @@ public interface IZtLjbjService extends IService<ZtLjbj> {
      */
     List<ZtLjbj> getInfoListByMainId(String id);
 
+
+    List<ZtLjbj> getListByMainId(String id);
+
     /**
      * 更新报价
      * @param id
@@ -135,6 +138,7 @@ public interface IZtLjbjService extends IService<ZtLjbj> {
      * @return
      */
     List<TaskData> getAiZipUploadList(String id);
+
 
     /**
      * 获取识别的进度列表

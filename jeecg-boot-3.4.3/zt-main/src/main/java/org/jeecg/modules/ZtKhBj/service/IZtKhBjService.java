@@ -40,4 +40,9 @@ public interface IZtKhBjService extends IService<ZtKhBj> {
      * @return
      */
     List<String> getSpIdList();
+
+    /**
+     * 增加一个单号
+     */
+    void mySave(ZtKhBj ztKhBj);
 }

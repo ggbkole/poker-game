@@ -102,7 +102,7 @@ public class RestUtil {
         // 4. 创建HttpClient
         CloseableHttpClient httpClient = HttpClients.custom()
                 .setSSLSocketFactory(csf)
-                .setMaxConnTotal(40).setMaxConnPerRoute(20)
+                .setMaxConnTotal(60).setMaxConnPerRoute(40)
                 .build();
 
         // 5. 使用Apache的HTTP工厂（替换原有的SimpleClientHttpRequestFactory）
@@ -110,8 +110,8 @@ public class RestUtil {
         requestFactory.setHttpClient(httpClient);
 
         // 6. 设置超时时间（可选）
-        requestFactory.setConnectTimeout(30*60*1000);
-        requestFactory.setReadTimeout(30*60*1000);
+        requestFactory.setConnectTimeout(25*60*1000);
+        requestFactory.setReadTimeout(25*60*1000);
 
         // 7. 创建RestTemplate
         RT = new RestTemplate(requestFactory);
