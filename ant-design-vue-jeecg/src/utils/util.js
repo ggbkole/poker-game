@@ -16,6 +16,22 @@ export function welcome() {
   return arr[index]
 }
 
+export function formatNumberWithCommas(number) {
+  // 检查输入是否为有效数字
+  if (typeof number !== 'number' || isNaN(number)) {
+    return ''; // 或者返回其他错误信息
+  }
+  return number.toLocaleString();
+}
+// 获取当前日期
+export function getCurrentDate() {
+  const currentDate = new Date();
+  const year = currentDate.getFullYear();
+  const month = String(currentDate.getMonth() + 1).padStart(2, '0');
+  const day = String(currentDate.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 export function toFixed(value) {
   if (isFinite(value)) {
     const num = Number(value)

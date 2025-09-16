@@ -401,7 +401,7 @@
                 >
                 <a-button
                   v-if="username === whiteName"
-                  style="width: 88px; height: 32px;margin-left: 10px"
+                  style="width: 88px; height: 32px; margin-left: 10px"
                   type="primary"
                   @click="roleUpdateBj()"
                   >仅修改</a-button
@@ -414,7 +414,17 @@
     </div>
 
     <!-- 选择弹框 -->
-    <a-modal title="选择" width="1200px" :zIndex="1002" :visible="dialogVisible" @cancel="handleCancel" @ok="handleOk">
+    <a-modal
+      title="选择"
+      :width="currentRef === 'cl' ? '1400px' : '1200px'"
+      :zIndex="1002"
+      :visible="dialogVisible"
+      @cancel="handleCancel"
+      :dialogStyle="{
+        top: '2.5vh',
+      }"
+      @ok="handleOk"
+    >
       <!-- 材料成本 -->
       <MaterialCost v-if="currentRef === 'cl'" ref="clRef" :Reuse="true" />
       <!-- 表面处理 -->
@@ -442,10 +452,6 @@ import RoughnessCost from '@views/cncQuotation/RoughnessCost/RoughnessCost.vue' 
 import MachineCost from '@/views/cncQuotation/MachineCost/MachineCostSelect.vue'
 import { httpAction, getAction } from '@/api/manage'
 import { toFixed, whiteName } from '@/utils/util'
-
-import { number } from 'echarts'
-import { postAction } from '../../api/manage'
-
 export default {
   name: 'PreviewFile',
   components: {
@@ -758,19 +764,19 @@ export default {
         return
       }
       // 触发表单验证
-      httpAction(this.url.edit, this.model, 'put')
-        .then((res) => {
-          if (res.success) {
-            console.log('res', res)
-            // that.$message.success(res.message)
-            // that.$emit('ok')
-          } else {
-            // that.$message.warning(res.message)
-          }
-        })
-        .finally(() => {
-          that.confirmLoading = false
-        })
+      // httpAction(this.url.edit, this.model, 'put')
+      //   .then((res) => {
+      //     if (res.success) {
+      //       console.log('res', res)
+      //       // that.$message.success(res.message)
+      //       // that.$emit('ok')
+      //     } else {
+      //       // that.$message.warning(res.message)
+      //     }
+      //   })
+      //   .finally(() => {
+      //     that.confirmLoading = false
+      //   })
       this.$refs.form.validate((valid) => {
         if (valid) {
           this.computeBjFlag = true

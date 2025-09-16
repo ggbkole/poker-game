@@ -94,6 +94,13 @@
                 <div><a-icon type="export" /></div>
                 导出全部报价单
               </div>
+                <!-- <div
+                class="btn"
+                @click="handleClickExportXls()"
+              >
+                <div><a-icon type="export" /></div>
+                导出全部报价单
+              </div> -->
             </div>
           </div>
         </div>

@@ -41,9 +41,14 @@
           <a-input style="width: 150px" allowClear v-model="queryParam.szh" placeholder="试制号" />
           <a-input style="width: 150px; margin: 0 10px" allowClear v-model="queryParam.title" placeholder="零件名称" />
           <!-- <a-input style="width: 200px; margin: 0 10px" allow-clear v-model="queryParam.name" placeholder="文件名" /> -->
-          <j-input allowClear style="width: 150px; margin-right: 10px"  placeholder="文件名" v-model="queryParam.name"></j-input>
+          <j-input
+            allowClear
+            style="width: 150px; margin-right: 10px"
+            placeholder="文件名"
+            v-model="queryParam.name"
+          ></j-input>
           <a-input
-          allowClear
+            allowClear
             allow-clear
             style="width: 200px; margin-right: 10px"
             placeholder="加工时长"
@@ -555,6 +560,17 @@ export default {
           scopedSlots: { customRender: 'action' },
         },
       ],
+      ipagination: {
+        current: 1,
+        pageSize: 50,
+        pageSizeOptions: ['10', '20', '30', '50'],
+        showTotal: (total, range) => {
+          return range[0] + '-' + range[1] + ' 共' + total + '条'
+        },
+        showQuickJumper: true,
+        showSizeChanger: true,
+        total: 0,
+      },
       bjztColor: {
         0: '', //未开始报价
         // '1': '#f50', //未解析
@@ -664,7 +680,7 @@ export default {
         }
       })
     },
-    init(num,szh,title) {
+    init(num, szh, title) {
       const ztbjId = window.localStorage.getItem('zttlBjdId')
       if (ztbjId) {
         this.zttlBjdId = ztbjId

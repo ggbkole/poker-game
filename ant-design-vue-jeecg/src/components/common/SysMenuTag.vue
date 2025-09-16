@@ -436,6 +436,11 @@
 				// 获取得到的数据; 如果是单选
 				if (!this.multiple) {
 					let tempId = this.checkedKeys[0];
+					if(!tempId){
+					this.$emit("update:value", '');
+					this.$emit("myChange", '');
+					return
+					}
 					let TreeDataList = JSON.parse(JSON.stringify(this.gData)); // 将树列表数据 拷贝一份
 					let dataArr = treeToArray(TreeDataList, []); // 将拷贝树列表 转成数组列表格式
 					let arr = dataArr.filter(item => item.id == tempId);
@@ -486,6 +491,9 @@
 						this.gData = res.result
 						this.dataList = []
 						this.generateList(res.result)
+					}else{
+						this.gData = [];
+						this.dataList = [];
 					}
 				})
 			},

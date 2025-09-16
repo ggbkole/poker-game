@@ -4,6 +4,11 @@
       <a-form-model ref="form" :model="model" :rules="validatorRules" slot="detail">
         <a-row>
           <a-col :span="24">
+            <a-form-model-item label="分类标签" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="">
+              <sys-input-menu-tag :value.sync="model.tagId" :template-code="menuText"></sys-input-menu-tag>
+            </a-form-model-item>
+          </a-col>
+          <a-col :span="24">
             <a-form-model-item label="材质类型" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="czlx">
               <j-dict-select-tag type="list" v-model="model.czlx" dictCode="clType" placeholder="请选择材质类型" />
             </a-form-model-item>
@@ -115,16 +120,23 @@
 <script>
 import { httpAction, getAction } from '@/api/manage'
 import { cloneObject } from '@/utils/util'
+import sysInputMenuTag from '@comp/common/SysInputMenuTag'
 
 export default {
   name: 'ZtClcbForm',
-  components: {},
+  components: {
+    sysInputMenuTag,
+  },
   props: {
     //表单禁用
     disabled: {
       type: Boolean,
       default: false,
       required: false,
+    },
+    menuText: {
+      type: String,
+      required: true,
     },
   },
   data() {

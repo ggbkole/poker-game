@@ -608,6 +608,11 @@ export default {
     // },
   },
   methods: {
+    searchReset() {
+      this.queryParam = {}
+      this.currantType = ''
+      this.loadData(1);
+    },
     reviewClose() {
       this.reviewVisible = false
       this.searchQuery()

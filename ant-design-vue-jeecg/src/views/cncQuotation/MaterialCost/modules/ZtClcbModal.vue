@@ -8,7 +8,7 @@
     :okButtonProps="{ class:{'jee-hidden': disableSubmit} }"
     @cancel="handleCancel"
     cancelText="关闭">
-    <zt-clcb-form ref="realForm" @ok="submitCallback" :disabled="disableSubmit"></zt-clcb-form>
+    <zt-clcb-form ref="realForm" @ok="submitCallback" :disabled="disableSubmit" :menuText="menuText"></zt-clcb-form>
   </j-modal>
 </template>
 
@@ -19,6 +19,12 @@
     name: 'ZtClcbModal',
     components: {
       ZtClcbForm
+    },
+    props: {
+      menuText: {
+        type: String,
+        required: true
+      }
     },
     data () {
       return {

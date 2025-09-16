@@ -85,7 +85,7 @@
   .chart-card-content {
     margin-bottom: 12px;
     position: relative;
-    height: 46px;
+    // height: 46px;
     width: 100%;
 
     .content-fix {

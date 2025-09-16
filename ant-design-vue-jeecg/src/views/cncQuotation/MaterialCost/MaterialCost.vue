@@ -37,134 +37,137 @@
 
     <!-- table区域-begin -->
     <div>
-      <div
-        class="ant-alert ant-alert-info"
-        style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center"
-      >
-        <div class="info-left" style="display: flex; flex: 1">
-          <a-radio-group
-            v-model="queryParam.czlx"
-            :default-value="queryParam.czlx"
-            button-style="solid"
-            @change="handleTypeChange"
-          >
-            <a-radio-button value="">全部</a-radio-button>
-            <a-radio-button v-for="item in materialTypeOptions" :key="item.value" :value="item.value">
-              {{ item.text }}
-            </a-radio-button>
-          </a-radio-group>
-          <j-input
-            style="width: 20%; margin-left: 10vw; margin-right: 10px"
-            placeholder="模糊查询"
-            v-model="queryParam.czmc"
-          ></j-input>
-          <a-button type="primary" @click="loadData(1)">查询</a-button>
-          <a-button style="margin-left: 8px" @click="searchReset">重置</a-button>
+      <MenuTagTable ref="menuTag" :title="menuText" :template-code="menuText" @myChange="tagChange">
+        <div
+          class="ant-alert ant-alert-info"
+          style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center"
+        >
+          <div class="info-left" style="display: flex; flex: 1">
+            <a-radio-group
+              v-model="queryParam.czlx"
+              :default-value="queryParam.czlx"
+              button-style="solid"
+              @change="handleTypeChange"
+            >
+              <!-- <a-radio-button value="">全部</a-radio-button> -->
+              <a-radio-button v-for="item in materialTypeOptions" :key="item.value" :value="item.value">
+                {{ item.text }}
+              </a-radio-button>
+            </a-radio-group>
+            <j-input
+              style="width: 20%; margin-left: 10vw; margin-right: 10px"
+              placeholder="模糊查询"
+              v-model="queryParam.czmc"
+            ></j-input>
+            <a-button type="primary" @click="loadData(1)">查询</a-button>
+            <a-button style="margin-left: 8px" @click="searchReset">重置</a-button>
+          </div>
+          <div class="info-right">
+            <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
+            <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
+            >项
+            <a style="margin-left: 24px" @click="onClearSelected">清空</a>
+          </div>
         </div>
-        <div class="info-right">
-          <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
-          <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
-          >项
-          <a style="margin-left: 24px" @click="onClearSelected">清空</a>
-        </div>
-      </div>
-      <a-table
-        ref="table"
-        size="middle"
-        :scroll="{ x: true }"
-        bordered
-        rowKey="id"
-        :rowSelection="rowSelection"
-        :columns="columns"
-        :dataSource="dataSource"
-        :pagination="ipagination"
-        :loading="loading"
-        class="j-table-force-nowrap"
-        @change="handleTableChange"
-        :customRow="rowClick"
-      >
-        <!-- :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange }" -->
-        <template slot="htmlSlot" slot-scope="text">
-          <div v-html="text"></div>
-        </template>
-        <template slot="imgSlot" slot-scope="text, record">
-          <span v-if="!text" style="font-size: 12px; font-style: italic">无图片</span>
-          <img
-            v-else
-            :src="getImgView(text)"
-            :preview="record.id"
-            height="25px"
-            alt=""
-            style="max-width: 80px; font-size: 12px; font-style: italic"
-          />
-        </template>
-        <template slot="fileSlot" slot-scope="text">
-          <span v-if="!text" style="font-size: 12px; font-style: italic">无文件</span>
-          <a-button v-else :ghost="true" type="primary" icon="download" size="small" @click="downloadFile(text)">
-            下载
-          </a-button>
-        </template>
-        <template slot="czmc" slot-scope="text, record">
-          <a-tooltip :destroyTooltipOnHide="true" :mouseEnterDelay="0.5">
-            <template slot="title"
-              ><span v-if="aliasDataText">
-                {{ aliasDataText }}
-              </span>
+        <!-- <MaterialCostList :Reuse="false" :menu-id="tagId" @getKey="getKey"></MaterialCostList> -->
+        <a-table
+          ref="table"
+          size="middle"
+          :scroll="{ x: true }"
+          bordered
+          rowKey="id"
+          :rowSelection="rowSelection"
+          :columns="columns"
+          :dataSource="dataSource"
+          :pagination="ipagination"
+          :loading="loading"
+          class="j-table-force-nowrap"
+          @change="handleTableChange"
+          :customRow="rowClick"
+        >
+          <!-- :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange }" -->
+          <template slot="htmlSlot" slot-scope="text">
+            <div v-html="text"></div>
+          </template>
+          <template slot="imgSlot" slot-scope="text, record">
+            <span v-if="!text" style="font-size: 12px; font-style: italic">无图片</span>
+            <img
+              v-else
+              :src="getImgView(text)"
+              :preview="record.id"
+              height="25px"
+              alt=""
+              style="max-width: 80px; font-size: 12px; font-style: italic"
+            />
+          </template>
+          <template slot="fileSlot" slot-scope="text">
+            <span v-if="!text" style="font-size: 12px; font-style: italic">无文件</span>
+            <a-button v-else :ghost="true" type="primary" icon="download" size="small" @click="downloadFile(text)">
+              下载
+            </a-button>
+          </template>
+          <template slot="czmc" slot-scope="text, record">
+            <a-tooltip :destroyTooltipOnHide="true" :mouseEnterDelay="0.5">
+              <template slot="title"
+                ><span v-if="aliasDataText">
+                  {{ aliasDataText }}
+                </span>
+              </template>
+              <div @mouseenter="tooltipReview(record)">{{ text }}</div>
+            </a-tooltip>
+          </template>
+          <template slot="price" slot-scope="text, record">
+            <template v-if="record.clJgmxList">
+              <div
+                v-for="(item, index) in record.clJgmxList"
+                :key="item.id"
+                :style="{ borderBottom: '1px solid #e8e8e8' }"
+                :class="{ border_bottom: index === record.clJgmxList.length - 1 }"
+              >
+                {{ item.hsdj }}
+              </div>
             </template>
-            <div @mouseenter="tooltipReview(record)">{{ text }}</div>
-          </a-tooltip>
-        </template>
-        <template slot="price" slot-scope="text, record">
-          <template v-if="record.clJgmxList">
-            <div
-              v-for="(item, index) in record.clJgmxList"
-              :key="item.id"
-              :style="{ borderBottom: '1px solid #e8e8e8' }"
-              :class="{ border_bottom: index === record.clJgmxList.length - 1 }"
-            >
-              {{ item.hsdj }}
-            </div>
           </template>
-        </template>
 
-        <template slot="clJgmxList" slot-scope="text, record">
-          <template v-if="text">
-            <div
-              v-for="(item, index) in text"
-              :key="item.id"
-              :style="{ borderBottom: '1px solid #e8e8e8' }"
-              :class="{ border_bottom: index === text.length - 1 }"
-            >
-              {{ item.zxHd + ' ~ ' + item.zdHd }}
-            </div>
+          <template slot="clJgmxList" slot-scope="text, record">
+            <template v-if="text">
+              <div
+                v-for="(item, index) in text"
+                :key="item.id"
+                :style="{ borderBottom: '1px solid #e8e8e8' }"
+                :class="{ border_bottom: index === text.length - 1 }"
+              >
+                {{ item.zxHd + ' ~ ' + item.zdHd }}
+              </div>
+            </template>
           </template>
-        </template>
 
-        <span slot="action" slot-scope="text, record">
-          <a @click="handleEdit(record)">编辑</a>
+          <span slot="action" slot-scope="text, record">
+            <a @click="handleEdit(record)">编辑</a>
 
-          <a-divider type="vertical" />
-          <a-dropdown>
-            <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
-            <a-menu slot="overlay">
-              <a-menu-item>
-                <a @click="review(record)">查看别名</a>
-              </a-menu-item>
-              <a-menu-item>
-                <a @click="handleDetail(record)">详情</a>
-              </a-menu-item>
-              <a-menu-item>
-                <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
-                  <a>删除</a>
-                </a-popconfirm>
-              </a-menu-item>
-            </a-menu>
-          </a-dropdown>
-        </span>
-      </a-table>
+            <a-divider type="vertical" />
+            <a-dropdown>
+              <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
+              <a-menu slot="overlay">
+                <a-menu-item>
+                  <a @click="review(record)">查看别名</a>
+                </a-menu-item>
+                <a-menu-item>
+                  <a @click="handleDetail(record)">详情</a>
+                </a-menu-item>
+                <a-menu-item>
+                  <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
+                    <a>删除</a>
+                  </a-popconfirm>
+                </a-menu-item>
+              </a-menu>
+            </a-dropdown>
+          </span>
+        </a-table>
+      </MenuTagTable>
     </div>
 
-    <zt-clcb-modal ref="modalForm" @ok="modalFormOk"></zt-clcb-modal>
+    <zt-clcb-modal ref="modalForm" @ok="modalFormOk" :menuText="menuText"></zt-clcb-modal>
     <WflModal
       listUrl="/ZtClcb/ztClcb/xsdQuery"
       type="cl"
@@ -231,6 +234,7 @@ import { whiteName } from '@/utils/util'
 import { initDictOptions } from '@/components/dict/JDictSelectUtil'
 import { debounce } from 'lodash-es'
 import { axios } from '@/utils/request'
+import MenuTagTable from '@comp/common/MenuTagTable'
 
 export default {
   name: 'ZtClcbList',
@@ -239,6 +243,7 @@ export default {
     ZtClcbModal,
     WflModal,
     RightAction,
+    MenuTagTable,
   },
   props: {
     Reuse: {
@@ -331,6 +336,17 @@ export default {
         exportXlsUrl: '/ZtClcb/ztClcb/exportXls',
         importExcelUrl: 'ZtClcb/ztClcb/importExcel',
       },
+       ipagination: {
+        current: 1,
+        pageSize: 50,
+        pageSizeOptions: ['10', '20', '30', '50'],
+        showTotal: (total, range) => {
+          return range[0] + "-" + range[1] + " 共" + total + "条"
+        },
+        showQuickJumper: true,
+        showSizeChanger: true,
+        total: 0
+      },
       dictOptions: {},
       superFieldList: [],
       // 材质类型选项
@@ -370,6 +386,9 @@ export default {
 
         { title: '操作', align: 'center', dataIndex: 'aliasAction', scopedSlots: { customRender: 'aliasAction' } },
       ],
+      tagId: '',
+      userId: '',
+      menuText: '',
     }
   },
   created() {
@@ -406,6 +425,18 @@ export default {
     },
   },
   methods: {
+    tagChange(data) {
+      console.log('tagChange', data)
+      this.tagId = data
+      this.queryParam.tagId = data
+      console.log('queryParam', this.queryParam)
+      this.loadData(1)
+    },
+    getKey(userItem) {
+      console.log('userItem', userItem)
+      let userId = userItem.id
+      this.$refs.menuTag.setKeyId(userItem.menuId)
+    },
     rowClick(record, index) {
       let that = this
       return {
@@ -479,6 +510,10 @@ export default {
     // 处理材质类型切换
     handleTypeChange(value) {
       console.log('材质类型切换:', value)
+      if (value && value.target) {
+        this.menuText = value.target.value
+      }
+      delete this.queryParam.tagId
       // 重新加载数据
       this.loadData(1)
     },
