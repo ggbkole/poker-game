@@ -12,6 +12,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import org.jeecg.modules.config.TaskData;
 import org.jeecg.modules.myValidator.ZtDictCheck;
 import org.jeecg.modules.validation.AddAction;
 import org.jeecg.modules.validation.DeleteAction;
@@ -128,4 +129,10 @@ public class ZtKhBj implements Serializable {
      */
     @TableField(exist = false)
     private Double sbProgress;
+
+    /**
+     * 识别的队列
+     */
+    @TableField(exist = false)
+    private List<TaskData> sbTaskData;
 }

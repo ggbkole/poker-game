@@ -9,6 +9,7 @@ import org.jeecg.modules.ZtKhBj.mapper.ZtKhBjMapper;
 import org.jeecg.modules.ZtKhBj.service.IZtKhBjService;
 import org.jeecg.modules.ZtKhBj.service.IZtLjbjService;
 import org.jeecg.modules.ZtKhBj.util.ProcessData;
+import org.jeecg.modules.bjConfig.util.OrderNumberGenerator;
 import org.jeecg.modules.config.Enums.TaskEnum;
 import org.jeecg.modules.config.TaskData;
 import org.jeecg.modules.vlChat.util.ChatVoFactoryUtil;
@@ -127,6 +128,7 @@ public class ZtKhBjServiceImpl extends ServiceImpl<ZtKhBjMapper, ZtKhBj> impleme
                 .collect(Collectors.toList());
         double successRate = BigDecimal.valueOf((double) success.size() / recognizeList.size()).setScale(2, RoundingMode.HALF_UP).doubleValue();
         record.setSbProgress(successRate);
+        record.setSbTaskData(recognizeList);
     }
 
     @Override
@@ -136,5 +138,13 @@ public class ZtKhBjServiceImpl extends ServiceImpl<ZtKhBjMapper, ZtKhBj> impleme
             return Collections.emptyList();
         }
         return new ArrayList<>(mapProgressList.keySet());
+    }
+
+    @Override
+    public void mySave(ZtKhBj ztKhBj) {
+        // 设置单号
+        String orderId = OrderNumberGenerator.generateOrderNumber();
+        ztKhBj.setId(orderId);
+        this.save(ztKhBj);
     }
 }

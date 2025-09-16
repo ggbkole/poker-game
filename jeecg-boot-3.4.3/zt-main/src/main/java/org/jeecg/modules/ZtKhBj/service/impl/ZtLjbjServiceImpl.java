@@ -376,7 +376,9 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         Mpyl.Flyl flyl =  mpylConfig.getFlyl();
         Double c = BigDecimal.valueOf(mpcc.get(0)+flyl.getLength()).setScale(2, RoundingMode.HALF_UP).doubleValue();
         Double k = BigDecimal.valueOf(mpcc.get(1)+flyl.getWidth()).setScale(2, RoundingMode.HALF_UP).doubleValue();
-        Double g = BigDecimal.valueOf(mpcc.get(2)+flyl.getHeight()).setScale(2, RoundingMode.HALF_UP).doubleValue()  ;
+        Double g = BigDecimal.valueOf(mpcc.get(2)+flyl.getHeight()).setScale(2, RoundingMode.HALF_UP).doubleValue();
+        g = processDouble(g);
+
         ljbj.setMpcc(c+"x"+k+"x"+g);
         // 设置件数
         ljbj.setNum(tuZhi.getPcs());
@@ -436,6 +438,24 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
             jgccList.add(jgcc);
         }
         ljbj.setLjJgccList(jgccList);
+    }
+
+    /**
+     * 如果尺寸是 奇数需要加1
+     * @param g
+     * @return
+     */
+    public static double processDouble(double g) {
+        // 处理小数部分：如果有小数，向上进一
+        double ceilValue = Math.ceil(g);
+        // 判断进一后的整数部分是否为奇数
+        if ((int) ceilValue % 2 != 0) {
+            // 如果是奇数，再加1
+            return ceilValue + 1.0;
+        } else {
+            // 如果是偶数，保持不变
+            return ceilValue;
+        }
     }
 
 
@@ -678,8 +698,35 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         imgFilePath = bjZipUtil.getPath(imgFilePath);
         stpFilePath = bjZipUtil.getPath(stpFilePath);
         // 开始重新识别
-        TuzhiData tuzhiData = bjZipUtil.getImgData(imgFilePath);
-        StpData stpData = bjZipUtil.getStpData(stpFilePath);
+
+        // 异步执行第一个个任务
+        String finalImgFilePath = imgFilePath;
+        CompletableFuture<TuzhiData> tuzhiDataFuture = CompletableFuture.supplyAsync(() ->
+                bjZipUtil.getImgData(finalImgFilePath)
+        );
+        // 异步执行第二个任务
+        String finalStpFilePath = stpFilePath;
+        CompletableFuture<StpData> stpDataFuture = CompletableFuture.supplyAsync(() ->
+                 bjZipUtil.getStpData(finalStpFilePath)
+        );
+        // 等待所有任务完成并获取结果
+        CompletableFuture<Void> allOf = CompletableFuture.allOf(tuzhiDataFuture, stpDataFuture);
+
+        // 阻塞等待所有任务完成
+        TuzhiData tuzhiData = null;
+        StpData stpData =null;
+        try {
+            allOf.get();
+            // 获取每个任务的结果
+            tuzhiData = tuzhiDataFuture.get();
+            stpData = stpDataFuture.get();
+        } catch (Exception e) {
+            // 提取图片数据
+            log.error("异步执行异常：{}",e.getMessage());
+            tuzhiData =  bjZipUtil.getImgData(finalImgFilePath);
+            stpData = bjZipUtil.getStpData(finalStpFilePath);
+        }
+
         tuzhiData.setFile3DPath(stpFilePath);
         tuzhiData.setFile2DPath(pdfFilePath);
         tuzhiData.setStpData(stpData);
@@ -1099,6 +1146,18 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         return list;
     }
 
+    /**
+     * 根据主表id 获取列表数据
+     * @param id
+     * @return
+     */
+    @Override
+    public List<ZtLjbj> getListByMainId(String id) {
+        QueryWrapper<ZtLjbj> queryWrapper =new QueryWrapper<>();
+        queryWrapper.lambda().eq(ZtLjbj::getMainId,id);
+        List<ZtLjbj> list = Optional.ofNullable(this.list(queryWrapper)).orElse(new ArrayList<>()) ;
+        return list;
+    }
 
 
 }

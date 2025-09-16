@@ -107,10 +107,7 @@ public class ZtKhBjController extends JeecgController<ZtKhBj, IZtKhBjService> {
 	//@RequiresPermissions("org.jeecg.modules:zt_kh_bj:add")
 	@PostMapping(value = "/add")
 	public Result<String> add(@RequestBody @Validated({AddAction.class}) ZtKhBj ztKhBj) {
-		// 设置单号
-		String orderId = OrderNumberGenerator.generateOrderNumber();
-		ztKhBj.setId(orderId);
-		ztKhBjService.save(ztKhBj);
+		ztKhBjService.mySave(ztKhBj);
 		return Result.OK("添加成功！");
 	}
 

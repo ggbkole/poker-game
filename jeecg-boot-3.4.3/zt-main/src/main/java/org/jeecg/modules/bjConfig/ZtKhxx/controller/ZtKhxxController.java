@@ -1,8 +1,6 @@
 package org.jeecg.modules.bjConfig.ZtKhxx.controller;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
@@ -71,6 +69,10 @@ public class ZtKhxxController extends JeecgController<ZtKhxx, IZtKhxxService> {
 		IPage<ZtKhxx> pageList = ztKhxxService.page(page, queryWrapper);
 		return Result.OK(pageList);
 	}
+
+
+
+
 
 	/**
 	 *   添加

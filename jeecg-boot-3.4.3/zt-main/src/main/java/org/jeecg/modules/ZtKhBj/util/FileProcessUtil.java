@@ -135,6 +135,23 @@ public class FileProcessUtil<T extends Task> {
         return tProcessData;
     }
 
+
+    /**
+     * 获取全部在识别的数据
+     * @return
+     */
+    public List<ProcessData<T>> getProcessList() {
+        Set<String> ids = map.keySet();
+        List<ProcessData<T>> list = new ArrayList<>();
+        for (String id : ids) {
+            ProcessData<T> item = getProcessLineId(id);
+            list.add(item);
+        }
+        return list;
+    }
+
+
+
     /**
      * 获取数据Map的数据
      * @return
