@@ -299,6 +299,9 @@ public class ZtCommonTjServiceImpl implements ZtCommonTjService {
             }
             // 替换高级查询参数
             String filterSql = tjVo.getFilterSql();
+            if (StringUtils.isBlank(filterSql)){
+                continue;
+            }
             // 转化为
             try {
                 filterSql = URLDecoder.decode(filterSql, StandardCharsets.UTF_8.toString());

@@ -127,7 +127,11 @@ public class ZtLxbmServiceImpl extends ServiceImpl<ZtLxbmMapper, ZtLxbm> impleme
             String imgPath = getPathStr(tuzhiData.getFileImgPath());
             item.setTp(imgPath);
             item.setHasSb("1");
-            this.save(item);
+            try {
+                this.save(item);
+            }catch (Exception e){
+                log.error(e.getMessage());
+            }
             return null;
         }
         return clItem;
@@ -201,7 +205,11 @@ public class ZtLxbmServiceImpl extends ServiceImpl<ZtLxbmMapper, ZtLxbm> impleme
             String imgPath = getPathStr(tuzhiData.getFileImgPath());
             item.setTp(imgPath);
             item.setHasSb("1");
-            this.save(item);
+            try {
+                this.save(item);
+            }catch (Exception e){
+                log.error(e.getMessage());
+            }
             return null;
         }
         return bmItem;

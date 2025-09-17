@@ -4,6 +4,7 @@ import org.jeecg.modules.config.Task;
 import org.jeecg.modules.config.TaskData;
 
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 /**
@@ -32,7 +33,7 @@ public class FileProcessUtil<T extends Task> {
      */
     public ProcessData<T> createProcessDataId(String lineId){
         ProcessData<T> tProcessData = map.get(lineId);
-        if (tProcessData == null){
+        if (tProcessData == null || tProcessData.getProcessPipeline().isShutdown){
             Integer remaining = remainingCount();
             Integer  consumerCount = remaining.equals(max) ? 6 : remaining > 7 ? 4 : 2;
             FileProcessPipeline<T> tFileProcessPipeline = new FileProcessPipeline<T>(lineId,consumerCount,taskProcessor);
@@ -185,7 +186,39 @@ public class FileProcessUtil<T extends Task> {
      * @param lineId
      */
     public void removeLine(String lineId){
-        map.remove(lineId);
+        ProcessData<T> processData = map.remove(lineId);
+        if (processData != null && processData.getProcessPipeline() != null) {
+            try {
+                processData.getProcessPipeline().shutdown(5, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
+
+
+
+    /**
+     * 关闭所有管道，释放资源
+     */
+    public void shutdownAll() {
+        // 遍历所有管道并关闭
+        for (Map.Entry<String, ProcessData<T>> entry : map.entrySet()) {
+            FileProcessPipeline<T> pipeline = entry.getValue().getProcessPipeline();
+            if (pipeline != null && !pipeline.isShutdown) {
+                try {
+                    // 等待30秒关闭每个管道
+                    pipeline.shutdown(10, TimeUnit.SECONDS);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    // 记录中断日志
+                    org.slf4j.LoggerFactory.getLogger(FileProcessUtil.class)
+                            .warn("关闭管道{}时被中断", entry.getKey(), e);
+                }
+            }
+        }
+        // 清空映射
+        map.clear();
     }
 
 }

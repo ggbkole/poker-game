@@ -60,6 +60,10 @@ import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.servlet.ServletContext;
+import javax.servlet.ServletContextEvent;
+import javax.servlet.ServletContextListener;
+import javax.servlet.annotation.WebListener;
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -82,7 +86,8 @@ import java.util.stream.Collectors;
  */
 @Service
 @Slf4j
-public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> implements IZtLjbjService {
+@WebListener
+public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> implements IZtLjbjService, ServletContextListener {
 
     /**
      * 人工成本配置
@@ -184,6 +189,23 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     };
 
     FileProcessUtil<TaskData> fileProcessUtil = new FileProcessUtil<>(taskProcessor);
+
+
+    /**
+     * 应用关闭时执行：调用shutdownAll()关闭所有管道，释放线程资源
+     */
+    @Override
+    public void contextDestroyed(ServletContextEvent sce) {
+        ServletContext servletContext = sce.getServletContext();
+        // 2. 调用shutdownAll()关闭所有管道
+        if (fileProcessUtil != null) {
+            log.info("开始关闭所有FileProcessPipeline管道...");
+            fileProcessUtil.shutdownAll();
+            log.info("所有FileProcessPipeline管道已关闭");
+        } else {
+            log.warn("未找到FileProcessUtil实例，无需关闭管道");
+        }
+    }
 
 
     /**

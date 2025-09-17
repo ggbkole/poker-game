@@ -64,6 +64,12 @@ public class ZtClcb implements Serializable {
     @ApiModelProperty(value = "材质类型")
     @Dict(dicCode = "clType")
     private String czlx;
+
+    /**材质类型*/
+    @Excel(name = "分类标签",needMerge = true, width = 15)
+    @ApiModelProperty(value = "分类标签")
+    private String tagId;
+
 	/**材质名称*/
 	@Excel(name = "材质名称",needMerge = true, width = 15)
     @ApiModelProperty(value = "材质名称")

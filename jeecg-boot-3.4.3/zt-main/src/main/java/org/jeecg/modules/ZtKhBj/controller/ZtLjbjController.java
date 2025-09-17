@@ -28,6 +28,7 @@ import org.jeecg.modules.ZtKhBj.entity.ZtFymx;
 import org.jeecg.modules.ZtKhBj.entity.ZtKhBj;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbjExport;
+import org.jeecg.modules.ZtKhBj.service.IZtFileUploadService;
 import org.jeecg.modules.ZtKhBj.service.IZtLjbjService;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -87,6 +88,8 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 	 @Autowired
 	 private JmUtil jmUtil;
 
+	 @Autowired
+	 private IZtFileUploadService ztFileUploadService;
 
 	/**
 	 * 分页列表查询
@@ -367,7 +370,10 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 		 taskData.setMsgId(msgId);
 		 taskData.setName(zipfile.getName());
 		 taskData.setUserId(sysUser.getId());
+
 		 ztLjbjService.addSbZipData(taskData);
+		 // 增加提交记录
+		 ztFileUploadService.add(taskData);
 		 return Result.ok();
 	 }
 

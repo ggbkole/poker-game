@@ -147,13 +147,20 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
      * @return
      */
     private Double getHsdj(List<ZtClJgmx> clJgmxList, Double hd) {
+
         clJgmxList = Optional.ofNullable(clJgmxList).orElse(new ArrayList<>());
         for (ZtClJgmx ztClJgmx : clJgmxList) {
             if (hd>=ztClJgmx.getZxHd() && hd <= ztClJgmx.getZdHd()){
                return ztClJgmx.getHsdj();
             }
         }
-        return 0.0;
+        // 如果没有完全匹配的范围，查找最小厚度大于等于当前厚度的材料
+        // 按最小厚度升序排序，找到第一个最小厚度大于等于当前厚度的材料
+        return clJgmxList.stream()
+                .filter(jgmx -> hd <= jgmx.getZxHd())
+                .min(Comparator.comparingDouble(ZtClJgmx::getZxHd))
+                .map(ZtClJgmx::getHsdj)
+                .orElse(0.0);
     }
 
     @Override

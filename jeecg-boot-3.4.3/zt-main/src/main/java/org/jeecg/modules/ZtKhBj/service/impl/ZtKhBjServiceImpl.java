@@ -6,6 +6,7 @@ import org.jeecg.modules.ZtKhBj.Enums.BJStateEnum;
 import org.jeecg.modules.ZtKhBj.entity.ZtKhBj;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import org.jeecg.modules.ZtKhBj.mapper.ZtKhBjMapper;
+import org.jeecg.modules.ZtKhBj.service.IZtFileUploadService;
 import org.jeecg.modules.ZtKhBj.service.IZtKhBjService;
 import org.jeecg.modules.ZtKhBj.service.IZtLjbjService;
 import org.jeecg.modules.ZtKhBj.util.ProcessData;
@@ -38,6 +39,9 @@ public class ZtKhBjServiceImpl extends ServiceImpl<ZtKhBjMapper, ZtKhBj> impleme
     @Autowired
     private IZtLjbjService ztLjbjService;
 
+    @Autowired
+    private IZtFileUploadService ztFileUploadService;
+
     @Value("${jeecg.path.upload}")
     private String upLoadPath;
 
@@ -48,6 +52,9 @@ public class ZtKhBjServiceImpl extends ServiceImpl<ZtKhBjMapper, ZtKhBj> impleme
     @Override
     public void myRemoveById(String id) {
         this.removeById(id);
+        // 删除上传文件记录表
+        ztFileUploadService.removeByMainId(id);
+
         ztLjbjService.removeByMainId(id);
         // 删除目录文件
         // 文件夹路径
