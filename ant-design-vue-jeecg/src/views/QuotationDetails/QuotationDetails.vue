@@ -94,7 +94,7 @@
                 <div><a-icon type="export" /></div>
                 导出全部报价单
               </div>
-                <!-- <div
+              <!-- <div
                 class="btn"
                 @click="handleClickExportXls()"
               >
@@ -486,10 +486,8 @@ export default {
         //增加文件校验规则 缺失的不做后续处理
         if (this.errorMessages.length > 0) {
           // 检查是否有致命错误（缺少PDF文件等）
-          const hasFatalError = this.errorMessages.some(msg => 
-            msg.message.includes('[致命错误]')
-          )
-          
+          const hasFatalError = this.errorMessages.some((msg) => msg.message.includes('[致命错误]'))
+
           if (hasFatalError) {
             this.$message.error('文件校验失败，请查看错误信息')
             return
@@ -720,7 +718,7 @@ export default {
       })
     },
     getAiZipUploadList(id) {
-     return  getAction(`/ZtKhBj/ztLjbj/getAiZipUploadList?id=${id}`).then((res) => {
+      return getAction(`/ZtKhBj/ztLjbj/getAiZipUploadList?id=${id}`).then((res) => {
         if (res.code === 200) {
           // console.log('res', res)
           if (res.result.length > 0) {
@@ -807,8 +805,8 @@ export default {
       await this.getFileNameList()
       await this.getAiZipUploadList(this.itemInfo.id)
       await this.sleep(300) // 等待数据加载
-      if(this.fileList && this.fileList.length){
-      this.fileNameList = [...this.fileList.map(item => item.name.replace('.zip', '').trim()), ...this.fileNameList]
+      if (this.fileList && this.fileList.length) {
+        this.fileNameList = [...this.fileList.map((item) => item.name.replace('.zip', '').trim()), ...this.fileNameList]
       }
       console.log('this.fileNameList', this.fileNameList)
 
@@ -1019,6 +1017,10 @@ export default {
     },
     handleEdit(item, preview, twoFile) {
       // console.log('handleEdit----------', item, preview)
+      if (!item.files) {
+        this.$message.warning('暂无数据')
+        return
+      }
       item.threeDFile = item.files.split(',').filter((item) => item.includes('.stl'))[0]
       // console.log('handleEdit----------', item, preview)
       if (!item.threeDFile || !item.files) {

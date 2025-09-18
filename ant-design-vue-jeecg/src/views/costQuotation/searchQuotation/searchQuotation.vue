@@ -223,7 +223,7 @@ import { whiteName } from '@/utils/util'
 import { floor } from 'lodash-es'
 
 export default {
-  name: 'ZtKhBjList',
+  name: 'searchQuotation',
   mixins: [JeecgListMixin, mixinDevice],
   components: {
     // ZtKhBjModal,

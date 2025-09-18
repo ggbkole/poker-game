@@ -23,7 +23,8 @@
             placeholder="加工时长"
             v-model="jgTime1"
           ></a-input>
-          <a-button type="primary" @click="searchQuery" icon="search">查询</a-button>
+          <!-- <a-button type="primary" @click="searchQuery()" icon="search">查询</a-button> -->
+          <a-button type="primary" @click="searchQuery(1)" icon="search">查询</a-button>
           <a-button type="primary" @click="searchReset" icon="reload" style="margin: 0 8px">重置</a-button>
           <a-dropdown v-if="selectedRowKeys.length > 0">
             <template>
@@ -296,6 +297,7 @@
           <a-dropdown>
             <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
             <a-menu slot="overlay">
+              <a-menu-item  @click="handleEdit(record)"> 报价信息 </a-menu-item>
               <template v-if="username === whiteName">
                 <a-menu-item :disabled="!!record.cxsbState" @click="ReIdentification(record)">
                   重新识别
@@ -316,10 +318,25 @@
     <ZtLjbjDetails ref="ZtLjbjDetailsRef" @preview="preview"> </ZtLjbjDetails>
 
     <!-- 3D文件编辑 / 文件预览 -->
-    <PreviewFileAndEdit ref="previewFileAndEditRef" :visible="visible" :preview="previewType" @close="closePreviewFile">
+    <PreviewFileAndEdit
+      ref="previewFileAndEditRef"
+      :visible="visible"
+      :preview="false"
+      @close="closePreviewFile"
+      @confirmClose="confirmClose"
+    >
+      <OperatingArea
+        :ljDisable="true"
+        :disableStatus="true"
+        ref="operatingAreaRef"
+        @close="closePreviewFile"
+        @changeTu="changeTu"
+        @successClose="successClose"
+      >
+      </OperatingArea>
     </PreviewFileAndEdit>
     <!-- 识别列表弹窗（参考 uploadModal 展示） -->
-    <a-modal
+    <j-modal
       title="文件识别列表"
       width="50vw"
       :dialog-style="{ top: '5vh' }"
@@ -366,7 +383,7 @@
           </template>
         </a-table>
       </a-card>
-    </a-modal>
+    </j-modal>
   </a-card>
 </template>
 
@@ -376,6 +393,7 @@ import { mixinDevice } from '@/utils/mixin'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 // import ZtCcdModal from './modules/ZtCcdModal'
 import PreviewFileAndEdit from '@views/QuotationDetails/PreviewFileAndEdit.vue'
+import OperatingArea from '@views/QuotationDetails/OperatingArea.vue'
 import ZtLjbjDetails from './modules/ZtLjbjDetails.vue'
 import { SuperQuery } from '@/utils/superQueryUtil'
 import { httpAction, getAction, postAction, downFile } from '@/api/manage'
@@ -387,6 +405,7 @@ export default {
   mixins: [JeecgListMixin, mixinDevice],
   components: {
     PreviewFileAndEdit,
+    OperatingArea,
     ZtLjbjDetails,
   },
   props: {
@@ -611,7 +630,7 @@ export default {
     searchReset() {
       this.queryParam = {}
       this.currantType = ''
-      this.loadData(1);
+      this.loadData(1)
     },
     reviewClose() {
       this.reviewVisible = false
@@ -744,7 +763,7 @@ export default {
         }
       })
     },
-    searchQuery() {
+    searchQuery(num = null) {
       // this.loadData(1);
       this.extraQueryParam.QueryParam = []
       if (this.jgTime1) {
@@ -752,7 +771,7 @@ export default {
       } else {
         this.queryParam.jgTime = ''
       }
-      this.handleSuperQuery(null, null)
+      this.handleSuperQuery(null, null, num)
       // 点击查询清空列表选中行
       // https://gitee.com/jeecg/jeecg-boot/issues/I4KTU1
       this.selectedRowKeys = []
@@ -798,6 +817,20 @@ export default {
         // this.initList(false)
       }
     },
+    changeTu() {
+      this.$refs.previewFileAndEditRef.handleChange()
+    },
+    confirmClose(flag) {
+      if (flag) {
+        this.$refs.previewFileAndEditRef.successClose()
+      } else {
+        this.$refs.operatingAreaRef.confirm()
+      }
+      // this.$refs.previewFileAndEditRef.successClose()
+    },
+    successClose() {
+      this.$refs.previewFileAndEditRef.successClose()
+    },
     preview(item, previewShow, twoFile) {
       console.log('preview', item, previewShow, twoFile)
       this.handleEdit(item, previewShow, twoFile)
@@ -809,6 +842,10 @@ export default {
     },
     handleEdit(item, preview, twoFile) {
       // console.log('handleEdit----------', item, preview)
+      if (!item.files) {
+        this.$message.warning('暂无数据')
+        return
+      }
       item.threeDFile = item.files.split(',').filter((item) => item.includes('.stl'))[0]
       // console.log('handleEdit----------', item, preview)
       if (!item.threeDFile || !item.files) {

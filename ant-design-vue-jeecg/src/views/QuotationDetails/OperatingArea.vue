@@ -25,12 +25,12 @@
                 </a-col> -->
                 <a-col :span="12">
                   <a-form-model-item label="零件名称" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="cl">
-                    <a-input v-model="model.title" placeholder="请输入材质名称"></a-input>
+                    <a-input :disabled="ljDisable" v-model="model.title" placeholder="请输入材质名称"></a-input>
                   </a-form-model-item>
                 </a-col>
                 <a-col :span="12">
                   <a-form-model-item label="试制号" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="">
-                    <a-input v-model="model.szh" placeholder="请输入材质名称"></a-input>
+                    <a-input v-model="model.szh" :disabled="ljDisable" placeholder="请输入材质名称"></a-input>
                   </a-form-model-item>
                 </a-col>
                 <a-col :span="12">
@@ -44,7 +44,7 @@
                         dictCode="zt_clcb,czmc,id"
                         placeholder="请选择材料"
                       />
-                      <a-button size="small" @click="openModal('cl')">选择</a-button>
+                      <a-button size="small" @click="openModal('cl')" :disabled="ljDisable">选择</a-button>
                     </div>
                   </a-form-model-item>
                 </a-col>
@@ -58,7 +58,7 @@
                         dictCode="zt_bmcl,name,id"
                         placeholder="请选择表面处理"
                       />
-                      <a-button size="small" @click="openModal('bmcl')">选择</a-button>
+                      <a-button size="small" @click="openModal('bmcl')" :disabled="ljDisable">选择</a-button>
                     </div>
                   </a-form-model-item>
                 </a-col>
@@ -72,7 +72,7 @@
                         dictCode="zt_rcl,type,id"
                         placeholder="请选择热处理"
                       />
-                      <a-button size="small" @click="openModal('rcl')">选择</a-button>
+                      <a-button size="small" @click="openModal('rcl')" :disabled="ljDisable">选择</a-button>
                     </div>
                   </a-form-model-item>
                 </a-col>
@@ -85,7 +85,7 @@
                         </a-select-option>
                       </a-select>
                       <!-- {{ model.jc }} -->
-                      <a-button size="small" @click="openModal('jc')">选择</a-button>
+                      <a-button size="small" @click="openModal('jc')" :disabled="ljDisable">选择</a-button>
                     </div>
                   </a-form-model-item>
                 </a-col>
@@ -99,7 +99,7 @@
                         dictCode="zt_jdcb,type,id"
                         placeholder="请选择精度"
                       />
-                      <a-button size="small" @click="openModal('jd')">选择</a-button>
+                      <a-button size="small" @click="openModal('jd')" :disabled="ljDisable">选择</a-button>
                     </div>
                   </a-form-model-item>
                 </a-col>
@@ -113,13 +113,19 @@
                         dictCode="zt_ccd,type,id"
                         placeholder="请选择表面粗糙度"
                       />
-                      <a-button size="small" @click="openModal('bmccd')">选择</a-button>
+                      <a-button size="small" @click="openModal('bmccd')" :disabled="ljDisable">选择</a-button>
                     </div>
                   </a-form-model-item>
                 </a-col>
                 <a-col :span="12">
                   <a-form-model-item label="数量" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="num">
-                    <a-input-number :min="1" v-model="model.num" placeholder="请输入数量" style="width: 100%" />
+                    <a-input-number
+                      :disabled="ljDisable"
+                      :min="1"
+                      v-model="model.num"
+                      placeholder="请输入数量"
+                      style="width: 100%"
+                    />
                   </a-form-model-item>
                 </a-col>
                 <!-- <a-col :span="12">
@@ -134,7 +140,12 @@
                 </a-col> -->
                 <a-col :span="12">
                   <a-form-model-item label="表面积(dm²)" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="bmj">
-                    <a-input-number v-model="model.bmj" placeholder="请输入表面积(dm²)" style="width: 100%" />
+                    <a-input-number
+                      :disabled="ljDisable"
+                      v-model="model.bmj"
+                      placeholder="请输入表面积(dm²)"
+                      style="width: 100%"
+                    />
                   </a-form-model-item>
                 </a-col>
                 <a-col :span="12">
@@ -151,7 +162,13 @@
                     prop="mpcc"
                   >
                     <a-input-group compact>
-                      <a-input v-model="model.mpccLength" placeholder="长" style="width: 20%" @input="updateMpcc" />
+                      <a-input
+                        :disabled="ljDisable"
+                        v-model="model.mpccLength"
+                        placeholder="长"
+                        style="width: 20%"
+                        @input="updateMpcc"
+                      />
                       <a-input
                         style="
                           width: 10%;
@@ -165,6 +182,7 @@
                         disabled
                       />
                       <a-input
+                        :disabled="ljDisable"
                         v-model="model.mpccWidth"
                         placeholder="宽"
                         style="width: 20%; border-left: 0; border-right: 0"
@@ -183,6 +201,7 @@
                         disabled
                       />
                       <a-input
+                        :disabled="ljDisable"
                         v-model="model.mpccHeight"
                         placeholder="高"
                         style="width: 20%; border-left: 0"
@@ -215,6 +234,7 @@
                         </div>
                       </template>
                       <a-input-number
+                        :disabled="ljDisable"
                         :value="jgTimeInMinutes"
                         @change="onJgTimeChange"
                         placeholder="请输入加工时长(分钟)"
@@ -227,6 +247,7 @@
                       <a-input-number
                         :value="jgTimeInMinutes"
                         @change="onJgTimeChange"
+                        :disabled="ljDisable"
                         placeholder="请输入加工时长(分钟)"
                         :precision="2"
                         :min="0"
@@ -477,6 +498,11 @@ export default {
       required: false,
     },
     disableStatus: {
+      type: Boolean,
+      default: false,
+    },
+    ljDisable: {
+      // 零件的报价信息禁用
       type: Boolean,
       default: false,
     },
@@ -959,6 +985,7 @@ export default {
 </script>
 <style scoped>
 .home {
+  /* cursor: not-allowed !important; */
 }
 .container {
   display: flex;
