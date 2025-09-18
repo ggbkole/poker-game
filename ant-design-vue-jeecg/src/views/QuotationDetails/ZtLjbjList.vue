@@ -62,7 +62,7 @@
                         :min="0"
                         style="width: 150px; margin-right: 10px"
                       /> -->
-          <a-button @click="search" type="primary" icon="">刷新</a-button>
+          <a-button @click="search" type="primary" icon="">查询</a-button>
           <template v-if="!disableStatus">
             <a-dropdown v-if="selectedRowKeys.length > 0">
               <template>

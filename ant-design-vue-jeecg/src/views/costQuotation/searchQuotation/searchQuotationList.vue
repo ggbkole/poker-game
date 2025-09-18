@@ -294,10 +294,69 @@
 
         <span slot="action" slot-scope="text, record" style="display: flex; flex-direction: column; gap: 12px">
           <a-button type="primary" size="small" @click="handleDetail(record)"> 详情 </a-button>
+          <a-popover
+            title="AI识别数据"
+            placement="left"
+            v-if="record.sbJson && username === whiteName"
+            @mouseenter="showTooltip($event, record)"
+          >
+            <template slot="content">
+              <div class="ai-descriptions">
+                <div class="ai-item">
+                  <span class="ai-label">零件名称:</span>
+                  <j-ellipsis class="ai-value" :value="currentAiData.title" :length="20"></j-ellipsis>
+                </div>
+                <div class="ai-item">
+                  <span class="ai-label">试制号:</span>
+                  <j-ellipsis class="ai-value" :value="currentAiData.idCode" :length="20"></j-ellipsis>
+                </div>
+                <div class="ai-item">
+                  <span class="ai-label">表面粗糙度:</span>
+                  <!-- <span class="ai-value">{{ currentAiData.bmccd || '-' }}</span> -->
+                  <j-ellipsis class="ai-value" :value="currentAiData.bmccd" :length="10"></j-ellipsis>
+                </div>
+                <div class="ai-item">
+                  <span class="ai-label">精度:</span>
+                  <!-- <span class="ai-value">{{ currentAiData.jd || '-' }}</span> -->
+                  <j-ellipsis class="ai-value" :value="currentAiData.jd" :length="10"></j-ellipsis>
+                </div>
+                <div class="ai-item">
+                  <span class="ai-label">表面处理:</span>
+                  <!-- <span class="ai-value">{{ currentAiData.finish || '-' }}</span> -->
+                  <div>
+                    <div v-for="(item, index) in currentAiData.finish" :key="index" style="text-align: right">
+                      <j-ellipsis class="ai-value" :value="item" :length="10"></j-ellipsis>
+                    </div>
+                  </div>
+                </div>
+                <div class="ai-item">
+                  <span class="ai-label"  @click="copyText(currentAiData.mat)">材料:</span>
+                  <!-- <span class="ai-value">{{ currentAiData.mat || '-' }}</span> -->
+                  <!-- <j-ellipsis class="ai-value" :value="currentAiData.mat" :length="10"></j-ellipsis> -->
+                  <div>
+                    <div v-for="(item, index) in currentAiData.mat" :key="index" style="text-align: right">
+                      <j-ellipsis class="ai-value" :value="item" :length="10"></j-ellipsis>
+                    </div>
+                  </div>
+                </div>
+                <div class="ai-item">
+                  <span class="ai-label">数量:</span>
+                  <!-- <span class="ai-value">{{ currentAiData.pcs || '-' }}</span> -->
+                  <j-ellipsis class="ai-value" :value="currentAiData.pcs" :length="10"></j-ellipsis>
+                </div>
+                <div class="ai-item">
+                  <span class="ai-label">热处理:</span>
+                  <!-- <span class="ai-value">{{ currentAiData.rcl || '-' }}</span> -->
+                  <j-ellipsis class="ai-value" :value="currentAiData.rcl" :length="10"></j-ellipsis>
+                </div>
+              </div>
+            </template>
+            <a> Ai识别 </a>
+          </a-popover>
           <a-dropdown>
             <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
             <a-menu slot="overlay">
-              <a-menu-item  @click="handleEdit(record)"> 报价信息 </a-menu-item>
+              <a-menu-item @click="handleEdit(record)"> 报价信息 </a-menu-item>
               <template v-if="username === whiteName">
                 <a-menu-item :disabled="!!record.cxsbState" @click="ReIdentification(record)">
                   重新识别
@@ -321,7 +380,7 @@
     <PreviewFileAndEdit
       ref="previewFileAndEditRef"
       :visible="visible"
-      :preview="false"
+      :preview="previewType"
       @close="closePreviewFile"
       @confirmClose="confirmClose"
     >
@@ -417,6 +476,7 @@ export default {
   data() {
     return {
       whiteName,
+      currentAiData: {},
       visible: false,
       previewType: false,
       // 识别列表数据
@@ -627,6 +687,13 @@ export default {
     // },
   },
   methods: {
+    async copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text)
+      } catch (err) {
+        console.error('复制失败: ', err)
+      }
+    },
     searchReset() {
       this.queryParam = {}
       this.currantType = ''
@@ -647,7 +714,7 @@ export default {
             const { title, szh } = record
             this.queryParam.title = title
             this.queryParam.szh = szh
-            this.searchQuery()
+            this.searchQuery(1)
             // this.$bus.$emit('getNewData', { title, szh })
           },
         },
