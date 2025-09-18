@@ -513,6 +513,9 @@ export default {
         this.$message.error('请设置url.list属性!')
         return
       }
+      if(!this.mainId){
+        return
+      }
       //加载数据 若传入参数1则加载第一页的内容
       if (arg === 1) {
         this.ipagination.current = 1

@@ -37,7 +37,13 @@
 
     <!-- table区域-begin -->
     <div>
-      <MenuTagTable ref="menuTag" :title="menuText" :template-code="menuText" @myChange="tagChange">
+      <MenuTagTable
+        ref="menuTag"
+        :title="menuText"
+        :template-code="menuText"
+        @myChange="tagChange"
+        v-if="queryParam.czlx"
+      >
         <div
           class="ant-alert ant-alert-info"
           style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center"
@@ -49,7 +55,7 @@
               button-style="solid"
               @change="handleTypeChange"
             >
-              <!-- <a-radio-button value="">全部</a-radio-button> -->
+              <a-radio-button value="">全部</a-radio-button>
               <a-radio-button v-for="item in materialTypeOptions" :key="item.value" :value="item.value">
                 {{ item.text }}
               </a-radio-button>
@@ -165,6 +171,134 @@
           </span>
         </a-table>
       </MenuTagTable>
+      <div v-else>
+        <div
+          class="ant-alert ant-alert-info"
+          style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center"
+        >
+          <div class="info-left" style="display: flex; flex: 1">
+            <a-radio-group
+              v-model="queryParam.czlx"
+              :default-value="queryParam.czlx"
+              button-style="solid"
+              @change="handleTypeChange"
+            >
+              <a-radio-button value="">全部</a-radio-button>
+              <a-radio-button v-for="item in materialTypeOptions" :key="item.value" :value="item.value">
+                {{ item.text }}
+              </a-radio-button>
+            </a-radio-group>
+            <j-input
+              style="width: 20%; margin-left: 10vw; margin-right: 10px"
+              placeholder="模糊查询"
+              v-model="queryParam.czmc"
+            ></j-input>
+            <a-button type="primary" @click="loadData(1)">查询</a-button>
+            <a-button style="margin-left: 8px" @click="searchReset">重置</a-button>
+          </div>
+          <div class="info-right">
+            <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
+            <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
+            >项
+            <a style="margin-left: 24px" @click="onClearSelected">清空</a>
+          </div>
+        </div>
+        <!-- <MaterialCostList :Reuse="false" :menu-id="tagId" @getKey="getKey"></MaterialCostList> -->
+        <a-table
+          ref="table"
+          size="middle"
+          :scroll="{ x: true }"
+          bordered
+          rowKey="id"
+          :rowSelection="rowSelection"
+          :columns="columns"
+          :dataSource="dataSource"
+          :pagination="ipagination"
+          :loading="loading"
+          class="j-table-force-nowrap"
+          @change="handleTableChange"
+          :customRow="rowClick"
+        >
+          <!-- :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange }" -->
+          <template slot="htmlSlot" slot-scope="text">
+            <div v-html="text"></div>
+          </template>
+          <template slot="imgSlot" slot-scope="text, record">
+            <span v-if="!text" style="font-size: 12px; font-style: italic">无图片</span>
+            <img
+              v-else
+              :src="getImgView(text)"
+              :preview="record.id"
+              height="25px"
+              alt=""
+              style="max-width: 80px; font-size: 12px; font-style: italic"
+            />
+          </template>
+          <template slot="fileSlot" slot-scope="text">
+            <span v-if="!text" style="font-size: 12px; font-style: italic">无文件</span>
+            <a-button v-else :ghost="true" type="primary" icon="download" size="small" @click="downloadFile(text)">
+              下载
+            </a-button>
+          </template>
+          <template slot="czmc" slot-scope="text, record">
+            <a-tooltip :destroyTooltipOnHide="true" :mouseEnterDelay="0.5">
+              <template slot="title"
+                ><span v-if="aliasDataText">
+                  {{ aliasDataText }}
+                </span>
+              </template>
+              <div @mouseenter="tooltipReview(record)">{{ text }}</div>
+            </a-tooltip>
+          </template>
+          <template slot="price" slot-scope="text, record">
+            <template v-if="record.clJgmxList">
+              <div
+                v-for="(item, index) in record.clJgmxList"
+                :key="item.id"
+                :style="{ borderBottom: '1px solid #e8e8e8' }"
+                :class="{ border_bottom: index === record.clJgmxList.length - 1 }"
+              >
+                {{ item.hsdj }}
+              </div>
+            </template>
+          </template>
+
+          <template slot="clJgmxList" slot-scope="text, record">
+            <template v-if="text">
+              <div
+                v-for="(item, index) in text"
+                :key="item.id"
+                :style="{ borderBottom: '1px solid #e8e8e8' }"
+                :class="{ border_bottom: index === text.length - 1 }"
+              >
+                {{ item.zxHd + ' ~ ' + item.zdHd }}
+              </div>
+            </template>
+          </template>
+
+          <span slot="action" slot-scope="text, record">
+            <a @click="handleEdit(record)">编辑</a>
+
+            <a-divider type="vertical" />
+            <a-dropdown>
+              <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
+              <a-menu slot="overlay">
+                <a-menu-item>
+                  <a @click="review(record)">查看别名</a>
+                </a-menu-item>
+                <a-menu-item>
+                  <a @click="handleDetail(record)">详情</a>
+                </a-menu-item>
+                <a-menu-item>
+                  <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
+                    <a>删除</a>
+                  </a-popconfirm>
+                </a-menu-item>
+              </a-menu>
+            </a-dropdown>
+          </span>
+        </a-table>
+      </div>
     </div>
 
     <zt-clcb-modal ref="modalForm" @ok="modalFormOk" :menuText="menuText"></zt-clcb-modal>
@@ -278,8 +412,13 @@ export default {
           dataIndex: 'czmc',
           scopedSlots: { customRender: 'czmc' },
         },
+         {
+          title: '精准关键词',
+          align: 'center',
+          dataIndex: 'preciseKeyWord',
+        },
         {
-          title: '关键词',
+          title: '模糊关键词',
           align: 'center',
           dataIndex: 'keyWord',
         },
@@ -336,16 +475,16 @@ export default {
         exportXlsUrl: '/ZtClcb/ztClcb/exportXls',
         importExcelUrl: 'ZtClcb/ztClcb/importExcel',
       },
-       ipagination: {
+      ipagination: {
         current: 1,
         pageSize: 50,
         pageSizeOptions: ['10', '20', '30', '50'],
         showTotal: (total, range) => {
-          return range[0] + "-" + range[1] + " 共" + total + "条"
+          return range[0] + '-' + range[1] + ' 共' + total + '条'
         },
         showQuickJumper: true,
         showSizeChanger: true,
-        total: 0
+        total: 0,
       },
       dictOptions: {},
       superFieldList: [],

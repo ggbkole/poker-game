@@ -1,9 +1,9 @@
 <template>
   <div class="page-header-index-wide">
-    <a-row :gutter="24" style="width: 99%">
+    <a-row class="header_box">
       <a-col :sm="24" :md="12" :xl="6" :style="{ marginBottom: '24px' }">
         <chart-card :loading="loading" title="总上传图纸" :total="total_num | NumberFormat">
-          <a-tooltip title="指标说明" slot="action">
+          <a-tooltip title="总上传图纸" slot="action">
             <a-icon type="info-circle-o" />
           </a-tooltip>
           <!-- <div>
@@ -23,10 +23,10 @@
         <!-- {{ titleUnit }} -->
         <chart-card
           :loading="loading"
-          :title="titleUnit + '上传图纸'"
+          :title="titleUnit ? titleUnit + '上传图纸' : '上传图纸'"
           :total="litjCode.num | NumberFormat"
         >
-          <a-tooltip title="指标说明" slot="action">
+          <a-tooltip :title="titleUnit ? titleUnit + '上传图纸' : '上传图纸'" slot="action">
             <a-icon type="info-circle-o" />
           </a-tooltip>
           <div>
@@ -40,10 +40,10 @@
       <a-col :sm="24" :md="12" :xl="4" :style="{ marginBottom: '24px' }">
         <chart-card
           :loading="loading"
-          :title="titleUnit + '报价数量'"
-          :total="litjCode.num_state[0].count | NumberFormat"
+          :title="titleUnit ? titleUnit + '报价数量' : '报价数量'"
+          :total="bjTotal | NumberFormat"
         >
-          <a-tooltip title="指标说明" slot="action">
+          <a-tooltip title="AI报价+人工审核数量" slot="action">
             <a-icon type="info-circle-o" />
           </a-tooltip>
           <!-- <div>
@@ -54,14 +54,14 @@
           > -->
         </chart-card>
       </a-col>
-
+      <!-- {{ wbjTotal }} -->
       <a-col :sm="24" :md="12" :xl="4" :style="{ marginBottom: '24px' }">
         <chart-card
           :loading="loading"
-          :title="titleUnit + '未报价数量'"
-          :total="litjCode.num_state[1].count | NumberFormat"
+          :title="titleUnit ? titleUnit + '未报价数量' : '未报价数量'"
+          :total="wbjTotal | NumberFormat"
         >
-          <a-tooltip title="指标说明" slot="action">
+          <a-tooltip :title="titleUnit ? titleUnit + '未报价数量' : '未报价数量'" slot="action">
             <a-icon type="info-circle-o" />
           </a-tooltip>
           <!-- <div>
@@ -77,13 +77,13 @@
           <!-- <template slot="footer">日均销售额<span>￥ 234.56</span></template> -->
         </chart-card>
       </a-col>
-      <a-col :sm="24" :md="12" :xl="6" :style="{ marginBottom: '24px' }">
+      <a-col :sm="24" :md="12" :xl="6" :style="{ marginTop: '10px' }">
         <!-- <chart-card :loading="loading" title="当天未报价数量" :total="total4 | NumberFormat">
           <a-tooltip title="指标说明" slot="action">
             <a-icon type="info-circle-o" />
           </a-tooltip>
         </chart-card> -->
-        <div id="chartP" ref="chartP" style="width: 90%; height: 200px"></div>
+        <div id="chartP" ref="chartP" style="width: 90%; height: 188px"></div>
       </a-col>
       <!-- <a-col :sm="24" :md="12" :xl="6" :style="{ marginBottom: '24px' }">
         <chart-card :loading="loading" title="运营活动效果" total="78%">
@@ -106,22 +106,24 @@
         </chart-card>
       </a-col> -->
     </a-row>
-    <div class="extra-wrapper" slot="tabBarExtraContent">
-      <div class="extra-item">
-        <a :class="{ active: activeTimeFilter === 'today' }" @click="handleTimeFilter('today')">今日</a>
-        <a :class="{ active: activeTimeFilter === 'week' }" @click="handleTimeFilter('week')">本周</a>
-        <a :class="{ active: activeTimeFilter === 'month' }" @click="handleTimeFilter('month')">本月</a>
-        <a :class="{ active: activeTimeFilter === 'year' }" @click="handleTimeFilter('year')">本年</a>
+    <div style="box-shadow: 2px -2px 4px rgba(0, 0, 0, 0.2);">
+      <div class="extra-wrapper" slot="tabBarExtraContent">
+        <div class="extra-item">
+          <a :class="{ active: activeTimeFilter === 'today' }" @click="handleTimeFilter('today')">今日</a>
+          <a :class="{ active: activeTimeFilter === 'week' }" @click="handleTimeFilter('week')">本周</a>
+          <a :class="{ active: activeTimeFilter === 'month' }" @click="handleTimeFilter('month')">本月</a>
+          <a :class="{ active: activeTimeFilter === 'year' }" @click="handleTimeFilter('year')">本年</a>
+        </div>
+        <a-range-picker
+          :style="{ width: '256px' }"
+          v-model="pickerText"
+          value-format="YYYY-MM-DD"
+          @change="handleDateRangeChange"
+        />
       </div>
-      <a-range-picker
-        :style="{ width: '256px' }"
-        v-model="pickerText"
-        value-format="YYYY-MM-DD"
-        @change="handleDateRangeChange"
-      />
-    </div>
-    <div style="display: flex; justify-content: center">
-      <div id="chartP2" style="height: 600px; width: 80%"></div>
+      <div style="display: flex; justify-content: center; border-top: 1px solid #e8e8e8; padding-top: 10px">
+        <div id="chartP2" style="height: 600px; width: 80%"></div>
+      </div>
     </div>
 
     <a-card v-if="false" :loading="loading" :bordered="false" :body-style="{ padding: '0' }">
@@ -260,13 +262,39 @@ export default {
   computed: {
     titleUnit() {
       console.log('activeTimeFilter', this.activeTimeFilter)
-      console.log('pickerText',this.pickerText)
-      if(this.pickerText && this.pickerText.length > 0){
-        return this.pickerText.map(date => date.substring(5)).join('至')
+      console.log('pickerText', this.pickerText)
+      if (this.pickerText && this.pickerText.length > 0) {
+        return this.pickerText.map((date) => date.substring(5)).join('至')
       }
       if (this.activeTimeFilter) {
         return this.TimeFilterMap[this.activeTimeFilter]
       }
+    },
+    // 报价数量
+    bjTotal() {
+      if (this.litjCode && this.litjCode.num_state && this.litjCode.num_state.length > 0) {
+        const obj = this.litjCode.num_state.find((item) => item.state === 'AI报价完成')
+        const obj2 = this.litjCode.num_state.find((item) => item.state === '人工审核完成')
+        if (obj) {
+          return obj.count + obj2.count
+        } else {
+          return 0
+        }
+      }
+      return 0
+    },
+    // 今日未报价数量
+    wbjTotal() {
+      // return this.litjCode.num_state
+      if (this.litjCode && this.litjCode.num_state && this.litjCode.num_state.length > 0) {
+        const obj = this.litjCode.num_state.find((item) => item.state === '未报价')
+        if (obj) {
+          return obj.count
+        } else {
+          return 0
+        }
+      }
+      return 0
     },
     sbl() {
       if (isFinite(this.total3 / this.total2)) {
@@ -351,6 +379,7 @@ export default {
       console.log('dom---', dom)
       this.myChart = echarts.init(dom)
       const option = {
+        color: ['#505372', '#b6d634', '#505372', '#ff994d'],
         tooltip: {
           trigger: 'item',
           formatter: '{b} : {c} ({d}%)',
@@ -444,6 +473,10 @@ export default {
               emphasis: { focus: 'series' },
             },
             {
+              tooltip: {
+                trigger: 'item',
+                formatter: '{b} : {c} ({d}%)',
+              },
               type: 'pie',
               id: 'pie',
               radius: '30%',
@@ -570,10 +603,20 @@ export default {
         case 'today':
           return [today, today]
         case 'week':
+          // const weekStart = new Date(today)
+          // weekStart.setDate(today.getDate() - today.getDay())
+          // const weekEnd = new Date(weekStart)
+          // weekEnd.setDate(weekStart.getDate() + 6)
+          // return [weekStart, weekEnd]
+          const dayOfWeek = today.getDay() // 0 = Sunday, 1 = Monday...
           const weekStart = new Date(today)
-          weekStart.setDate(today.getDate() - today.getDay())
+          // Adjust day to be Monday (1)
+          const diff = today.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1)
+          weekStart.setDate(diff)
+
           const weekEnd = new Date(weekStart)
           weekEnd.setDate(weekStart.getDate() + 6)
+
           return [weekStart, weekEnd]
         case 'month':
           const monthStart = new Date(now.getFullYear(), now.getMonth(), 1)
@@ -729,16 +772,31 @@ export default {
       }).then((res) => {
         if (res.success) {
           const { litjCode } = res.result
+          // const colors = ['#bae0ff 蓝色', '#d9d9d9 未报价', '#1890ff 深蓝色']
           const colors = ['#bae0ff', '#d9d9d9', '#1890ff']
+          // const colors = ['#1890ff', '#b6d634', '#ff994d']
+          // ai#505372 未报价#ff994d 人工审核#b6d634
           // 颜色处理
+          console.log('litjCode.num_state', litjCode.num_state)
           litjCode.num_state = litjCode.num_state.map((item, index) => {
+            console.log('item, index', item.state, index)
+            item.itemStyle = {}
+            if (item.state === '未报价') {
+              item.itemStyle.color = '#ff994d'
+            }
+            if (item.state === 'AI报价完成') {
+              item.itemStyle.color = '#505372'
+            }
+            if (item.state === '人工审核完成') {
+              item.itemStyle.color = '#b6d634'
+            }
             return {
               ...item,
               value: item.count,
               name: item.state,
-              itemStyle: {
-                color: colors[index],
-              },
+              // itemStyle: {
+              //   color: colors[index],
+              // },
             }
           })
           this.litjCode = litjCode
@@ -852,6 +910,13 @@ export default {
 </script>
 
 <style lang="less" scoped>
+.header_box {
+  width: 100%;
+  margin-top: 1px;
+  display: flex;
+  gap: '10px';
+  // box-shadow: 2px 4px 4px rgba(0, 0, 0, 0.2);
+}
 .circle-cust {
   position: relative;
   top: 28px;

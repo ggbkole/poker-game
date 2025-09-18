@@ -18,8 +18,13 @@
               <a-input v-model="model.czmc" placeholder="请输入材质名称"></a-input>
             </a-form-model-item>
           </a-col>
+              <a-col :span="24">
+            <a-form-model-item label="精准关键词" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="">
+              <a-input v-model="model.preciseKeyWord" placeholder="请输入关键词"></a-input>
+            </a-form-model-item>
+          </a-col>
           <a-col :span="24">
-            <a-form-model-item label="关键词" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="">
+            <a-form-model-item label="模糊关键词" :labelCol="labelCol" :wrapperCol="wrapperCol" prop="">
               <a-input v-model="model.keyWord" placeholder="请输入关键词"></a-input>
             </a-form-model-item>
           </a-col>
