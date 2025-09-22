@@ -71,6 +71,9 @@
                   <a-menu-item key="2" v-if="username === whiteName" @click="batchRecognize(selectionRows)"
                     ><a-icon type="redo" />批量识别</a-menu-item
                   >
+                  <a-menu-item key="3" v-if="username === whiteName" @click="batchMatch(selectionRows)"
+                    ><a-icon type="retweet" />批量匹配</a-menu-item
+                  >
                 </a-menu>
               </template>
               <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
@@ -420,17 +423,18 @@
               <!-- <a-menu-item>
                 <a @click="handleEdit(record)">编辑</a>
               </a-menu-item> -->
-              <a-menu-item>
+              <a-menu-item key="1">
                 <a @click="handleDetail(record)">详情</a>
               </a-menu-item>
 
               <template v-if="username === whiteName">
-                <a-menu-item :disabled="!!record.cxsbState" @click="ReIdentification(record)">
+                <a-menu-item key="2" :disabled="!!record.cxsbState" @click="ReIdentification(record)">
                   重新识别
                   <!-- <a>重新识别</a> -->
                 </a-menu-item>
+                <a-menu-item key="3" @click="ReMatch(record)"> 重新匹配 </a-menu-item>
               </template>
-              <a-menu-item v-if="!disableStatus">
+              <a-menu-item v-if="!disableStatus" key="4">
                 <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
                   <a>删除</a>
                 </a-popconfirm>
@@ -786,6 +790,41 @@ export default {
       this.$refs.ZtLjbjDetailsRef.title = '报价详情'
       this.$refs.ZtLjbjDetailsRef.edit(item)
     },
+    batchMatch(rows) {
+      console.log('rows', rows)
+      const keys = rows
+        .filter((item) => {
+          return !item.cxsbState
+          // return true
+        })
+        .map((item) => item.id)
+      console.log('keys', keys)
+      // return
+      if (keys.length == 0) {
+        return
+      }
+      console.log('keys', keys.join(','))
+      postAction('/ZtKhBj/ztLjbj/batchRematchBj?ids=' + keys.join(',')).then((res) => {
+        if (res.success) {
+          this.$message.success(res.message)
+          this.selectedRowKeys = []
+          this.selectionRows = []
+          console.log('res', res)
+          // this.loadData()
+          this.init()
+        }
+      })
+    },
+    ReMatch(item) {
+      getAction('/ZtKhBj/ztLjbj/rematchBj?id=' + item.id).then((res) => {
+        if (res.success) {
+          this.$message.success(res.message)
+          console.log('res', res)
+          // this.loadData()
+          this.init()
+        }
+      })
+    },
     batchRecognize(rows) {
       console.log('rows', rows)
       const keys = rows
@@ -802,6 +841,8 @@ export default {
       postAction('/ZtKhBj/ztLjbj/batchRecognize?ids=' + keys.join(',')).then((res) => {
         if (res.success) {
           console.log('res', res)
+          this.selectedRowKeys = []
+          this.selectionRows = []
           this.loadData()
         }
       })

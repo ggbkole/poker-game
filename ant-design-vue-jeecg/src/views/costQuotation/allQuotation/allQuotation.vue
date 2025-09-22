@@ -34,6 +34,11 @@
               placeholder="强瑞编码"
             />
           </a-form-item>
+          <a-form-item label="客户信息" style="width: 200px">
+            <a-select v-model="queryParam.kh" default-value="" allowClear  placeholder="请选择">
+              <a-select-option :value="item.id" v-for="item in khList" :key="item.id">{{ item.name }}</a-select-option>
+            </a-select>
+          </a-form-item>
           <!-- <a-col :span="4">
             <a-form-item label="试制号">
               <a-input style="width: 200px" allow-clear v-model="queryParam.szh" placeholder="试制号" />
@@ -280,6 +285,7 @@ export default {
       queryDate: '',
       queryParam: {
         isSb: '',
+        kh: '',
       },
       description: '客户报价主表管理页面',
       disableMixinCreated: true,
@@ -397,6 +403,7 @@ export default {
       },
       dictOptions: {},
       superFieldList: [],
+      khList: [],
       disableUpdateUser: false,
     }
   },
@@ -418,6 +425,7 @@ export default {
     // this.queryParam.state = '0'
     this.getSuperFieldList()
     this.init()
+    this.getZtKhxxList()
   },
   activated() {
     console.log('activated')
@@ -459,6 +467,17 @@ export default {
   },
   methods: {
     ...mapActions('uploadState', ['updateList', 'openModal']),
+    getZtKhxxList() {
+      const params = {
+        current: 1,
+        pageSize: 99999,
+      }
+      getAction('ZtKhxx/ztKhxx/list', params).then((res) => {
+        if (res.success) {
+          this.khList = res.result.records || res.result
+        }
+      })
+    },
     init(num) {
       this.extraQueryParam.QueryParam = []
       this.extraQueryParam.QueryParam.push(
@@ -472,6 +491,77 @@ export default {
       this.handleSuperQuery(null, null, num)
       // this.loadData(0)
       // this.getSuperFieldList()
+    },
+    handleSuperQuery(params, matchType) {
+      this.superQueryParams = ''
+      //高级查询方法
+      if (!params) {
+        this.superQueryFlag = false
+        if (this.extraQueryParam.QueryParam.length > 0) {
+          let arr = [
+            SuperQuery.getSuperQueryObj(
+              this.extraQueryParam.MatchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
+              ...this.extraQueryParam.QueryParam
+            ),
+          ]
+          const newarr = arr.filter((item) => {
+            if (item.superQueryParams) {
+              const arr = JSON.parse(item.superQueryParams)
+              console.log('arr-------', arr)
+              if (arr.length > 0) {
+                return true
+              } else {
+                return false
+              }
+            } else {
+              return false
+            }
+          })
+          this.superQueryParams = newarr.length ? JSON.stringify(newarr) : ''
+        }
+      } else {
+        this.superQueryFlag = true
+        let arr
+        if (this.extraQueryParam.QueryParam.length > 0) {
+          arr = [
+            SuperQuery.getSuperQueryObj(
+              this.extraQueryParam.MatchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
+              ...this.extraQueryParam.QueryParam
+            ),
+            SuperQuery.getSuperQueryObj(
+              matchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
+              ...params
+            ),
+          ]
+        } else {
+          arr = [
+            SuperQuery.getSuperQueryObj(
+              matchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
+              ...params
+            ),
+          ]
+        }
+        console.log('arr', arr)
+
+        const newarr = arr.filter((item) => {
+          if (item.superQueryParams) {
+            console.log('item.superQueryParams', item.superQueryParams)
+            const arr = JSON.parse(item.superQueryParams)
+            console.log('arr-------', arr)
+            console.log('arr-------', arr.length)
+            if (arr.length > 0) {
+              return true
+            } else {
+              return false
+            }
+          } else {
+            return false
+          }
+        })
+        console.log('newarr', newarr)
+        this.superQueryParams = newarr.length ? JSON.stringify(newarr) : ''
+      }
+      this.loadData()
     },
     fileUploadList(item) {
       getAction(`/ZtKhBj/ztFileUpload/queryList?pid=${item.id}`).then((res) => {

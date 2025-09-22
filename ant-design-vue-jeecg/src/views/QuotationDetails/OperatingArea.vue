@@ -394,6 +394,7 @@
                   </span>
                 </div>
               </div>
+              <!-- state 为1 得时候禁用（派单状态） -->
               <div style="display: flex; justify-content: flex-end; flex-direction: row" v-if="!disableStatus">
                 <template v-if="visibleConfirm">
                   <a-popconfirm
@@ -427,6 +428,43 @@
                   @click="roleUpdateBj()"
                   >仅修改</a-button
                 >
+              </div>
+              <!-- 人工审核状态下 kfadmin可以仅修改-->
+              <div style="display: flex; justify-content: flex-end; flex-direction: row" v-else>
+                <template v-if="username === whiteName">
+                  <template v-if="visibleConfirm">
+                    <a-popconfirm
+                      title="是否要保存价格？"
+                      :visible="visibleConfirm"
+                      ok-text="是"
+                      cancel-text="否"
+                      @confirm="confirmSubmit"
+                      @cancel="cancelSubmit"
+                    >
+                      <a-button
+                        :disabled="Number(model.dj) ? false : true"
+                        style="width: 88px; height: 32px"
+                        type="primary"
+                        >保存</a-button
+                      >
+                    </a-popconfirm>
+                  </template>
+                  <a-button
+                    v-else
+                    :disabled="Number(model.dj) ? false : true"
+                    style="width: 88px; height: 32px"
+                    type="primary"
+                    @click="finishEditPrice"
+                    >保存</a-button
+                  >
+                  <a-button
+                    v-if="username === whiteName"
+                    style="width: 88px; height: 32px; margin-left: 10px"
+                    type="primary"
+                    @click="roleUpdateBj()"
+                    >仅修改</a-button
+                  >
+                </template>
               </div>
             </div>
           </div>

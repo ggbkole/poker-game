@@ -30,8 +30,11 @@
             <template>
               <a-menu slot="overlay">
                 <!-- <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />批量删除</a-menu-item> -->
-                <a-menu-item key="2" v-if="username === whiteName" @click="batchRecognize(selectionRows)"
+                <a-menu-item key="1" v-if="username === whiteName" @click="batchRecognize(selectionRows)"
                   ><a-icon type="redo" />批量识别</a-menu-item
+                >
+                <a-menu-item key="2" v-if="username === whiteName" @click="batchMatch(selectionRows)"
+                  ><a-icon type="retweet" />批量匹配</a-menu-item
                 >
               </a-menu>
             </template>
@@ -294,6 +297,7 @@
 
         <span slot="action" slot-scope="text, record" style="display: flex; flex-direction: column; gap: 12px">
           <a-button type="primary" size="small" @click="handleDetail(record)"> 详情 </a-button>
+          <a type="primary" size="small" @click="handleEdit(record)"> 报价信息 </a>
           <a-popover
             title="AI识别数据"
             placement="left"
@@ -330,10 +334,10 @@
                   </div>
                 </div>
                 <div class="ai-item">
-                  <span class="ai-label"  @click="copyText(currentAiData.mat)">材料:</span>
+                  <span class="ai-label">材料:</span>
                   <!-- <span class="ai-value">{{ currentAiData.mat || '-' }}</span> -->
                   <!-- <j-ellipsis class="ai-value" :value="currentAiData.mat" :length="10"></j-ellipsis> -->
-                  <div>
+                  <div style="cursor: pointer" @click="copyText(currentAiData.mat)">
                     <div v-for="(item, index) in currentAiData.mat" :key="index" style="text-align: right">
                       <j-ellipsis class="ai-value" :value="item" :length="10"></j-ellipsis>
                     </div>
@@ -356,18 +360,16 @@
           <a-dropdown>
             <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
             <a-menu slot="overlay">
-              <a-menu-item @click="handleEdit(record)"> 报价信息 </a-menu-item>
+              <!-- <a-menu-item @click="handleEdit(record)"> 报价信息 </a-menu-item> -->
               <template v-if="username === whiteName">
-                <a-menu-item :disabled="!!record.cxsbState" @click="ReIdentification(record)">
-                  重新识别
-                  <!-- <a>重新识别</a> -->
-                </a-menu-item>
+                <a-menu-item :disabled="!!record.cxsbState" @click="ReIdentification(record)"> 重新识别 </a-menu-item>
+                <a-menu-item :disabled="!!record.cxsbState" @click="ReMatch(record)"> 重新匹配 </a-menu-item>
               </template>
-              <!-- <a-menu-item v-if="!disableStatus">
+              <a-menu-item v-if="username === whiteName">
                 <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
                   <a>删除</a>
                 </a-popconfirm>
-              </a-menu-item> -->
+              </a-menu-item>
             </a-menu>
           </a-dropdown>
         </span>
@@ -624,8 +626,10 @@ export default {
       ],
       url: {
         list: '/ZtKhBj/ztLjbj/list',
-        delete: '/ZtCcd/ztCcd/delete',
-        deleteBatch: '/ZtCcd/ztCcd/deleteBatch',
+        // delete: '/ZtCcd/ztCcd/delete',
+        delete: '/ZtKhBj/ztLjbj/delete',
+        // deleteBatch: '/ZtCcd/ztCcd/deleteBatch',
+        deleteBatch: '/ZtKhBj/ztLjbj/delete',
         exportXlsUrl: '/ZtCcd/ztCcd/exportXls',
         importExcelUrl: 'ZtCcd/ztCcd/importExcel',
       },
@@ -748,6 +752,41 @@ export default {
         }
       })
     },
+     batchMatch(rows) {
+      console.log('rows', rows)
+      const keys = rows
+        .filter((item) => {
+          // return true
+          return !item.cxsbState
+        })
+        .map((item) => item.id)
+      console.log('keys', keys)
+      // return
+      if (keys.length == 0) {
+        return
+      }
+      console.log('keys', keys.join(','))
+      postAction('/ZtKhBj/ztLjbj/batchRematchBj?ids=' + keys.join(',')).then((res) => {
+        if (res.success) {
+          this.selectedRowKeys = []
+          this.selectionRows = []
+          console.log('res', res)
+          this.$message.success(res.message)
+          // this.loadData()
+          this.init()
+        }
+      })
+    },
+    ReMatch(item) {
+      getAction('/ZtKhBj/ztLjbj/rematchBj?id=' + item.id).then((res) => {
+        if (res.success) {
+          console.log('res', res)
+          this.$message.success(res.message)
+          // this.loadData()
+          this.init()
+        }
+      })
+    },
     batchRecognize(rows) {
       console.log('rows', rows)
       const keys = rows
@@ -765,10 +804,13 @@ export default {
         if (res.success) {
           console.log('res', res)
           // this.loadData()
+          this.selectedRowKeys = []
+          this.selectionRows = []
           this.init()
         }
       })
     },
+   
     handleChange() {
       this.queryParam.state = this.currantType
       this.selectedRowKeys = []

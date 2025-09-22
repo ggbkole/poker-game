@@ -6,21 +6,9 @@
           <a-tooltip title="总上传图纸" slot="action">
             <a-icon type="info-circle-o" />
           </a-tooltip>
-          <!-- <div>
-            <trend flag="up" style="margin-right: 16px">
-              <span slot="term">周同比</span>
-              12%
-            </trend>
-            <trend flag="down">
-              <span slot="term">日同比</span>
-              11%
-            </trend>
-          </div> -->
-          <!-- <template slot="footer">日均上传量<span>￥ 234.56</span></template> -->
         </chart-card>
       </a-col>
       <a-col :sm="24" :md="12" :xl="4" :style="{ marginBottom: '24px' }">
-        <!-- {{ titleUnit }} -->
         <chart-card
           :loading="loading"
           :title="titleUnit ? titleUnit + '上传图纸' : '上传图纸'"
@@ -30,11 +18,7 @@
             <a-icon type="info-circle-o" />
           </a-tooltip>
           <div>
-            <!-- <mini-area /> -->
           </div>
-          <!-- <template slot="footer"
-            >日订单量<span> {{ litjCode.num | NumberFormat }}</span></template
-          > -->
         </chart-card>
       </a-col>
       <a-col :sm="24" :md="12" :xl="4" :style="{ marginBottom: '24px' }">
@@ -46,15 +30,9 @@
           <a-tooltip title="AI报价+人工审核数量" slot="action">
             <a-icon type="info-circle-o" />
           </a-tooltip>
-          <!-- <div>
-            <mini-bar :height="40" />
-          </div> -->
-          <!-- <template slot="footer"
-            >识别率 <span>{{ sbl }}%</span></template
-          > -->
+        
         </chart-card>
       </a-col>
-      <!-- {{ wbjTotal }} -->
       <a-col :sm="24" :md="12" :xl="4" :style="{ marginBottom: '24px' }">
         <chart-card
           :loading="loading"
@@ -64,20 +42,10 @@
           <a-tooltip :title="titleUnit ? titleUnit + '未报价数量' : '未报价数量'" slot="action">
             <a-icon type="info-circle-o" />
           </a-tooltip>
-          <!-- <div>
-            <trend flag="up" style="margin-right: 16px">
-              <span slot="term">周同比</span>
-              12%
-            </trend>
-            <trend flag="down">
-              <span slot="term">日同比</span>
-              11%
-            </trend>
-          </div> -->
-          <!-- <template slot="footer">日均销售额<span>￥ 234.56</span></template> -->
+          
         </chart-card>
       </a-col>
-      <a-col :sm="24" :md="12" :xl="6" :style="{ marginTop: '10px' }">
+      <a-col :sm="24" :md="12" :xl="6" :style="{ marginTop: '10px' }" v-if="false">
         <!-- <chart-card :loading="loading" title="当天未报价数量" :total="total4 | NumberFormat">
           <a-tooltip title="指标说明" slot="action">
             <a-icon type="info-circle-o" />
@@ -85,31 +53,25 @@
         </chart-card> -->
         <div id="chartP" ref="chartP" style="width: 90%; height: 188px"></div>
       </a-col>
-      <!-- <a-col :sm="24" :md="12" :xl="6" :style="{ marginBottom: '24px' }">
-        <chart-card :loading="loading" title="运营活动效果" total="78%">
-          <a-tooltip title="指标说明" slot="action">
+      <a-col :sm="24" :md="12" :xl="4" :style="{ marginBottom: '24px' }">
+        <chart-card
+          :loading="loading"
+          :title="titleUnit ? titleUnit + '人工审核完成数量' : '人工审核完成数量'"
+          :total="rgTotal | NumberFormat"
+        >
+          <a-tooltip :title="titleUnit ? titleUnit + '人工审核完成数量' : '人工审核完成数量'" slot="action">
             <a-icon type="info-circle-o" />
           </a-tooltip>
-          <div>
-            <mini-progress color="rgb(19, 194, 194)" :target="80" :percentage="78" :height="8" />
-          </div>
-          <template slot="footer">
-            <trend flag="down" style="margin-right: 16px;">
-              <span slot="term">同周比</span>
-              12%
-            </trend>
-            <trend flag="up">
-              <span slot="term">日环比</span>
-              80%
-            </trend>
-          </template>
+          
         </chart-card>
-      </a-col> -->
+      </a-col>
+    
     </a-row>
-    <div style="box-shadow: 2px -2px 4px rgba(0, 0, 0, 0.2);">
+    <div style="box-shadow: 2px -2px 4px rgba(0, 0, 0, 0.2)">
       <div class="extra-wrapper" slot="tabBarExtraContent">
         <div class="extra-item">
           <a :class="{ active: activeTimeFilter === 'today' }" @click="handleTimeFilter('today')">今日</a>
+          <a :class="{ active: activeTimeFilter === 'yesterday' }" @click="handleTimeFilter('yesterday')">昨天</a>
           <a :class="{ active: activeTimeFilter === 'week' }" @click="handleTimeFilter('week')">本周</a>
           <a :class="{ active: activeTimeFilter === 'month' }" @click="handleTimeFilter('month')">本月</a>
           <a :class="{ active: activeTimeFilter === 'year' }" @click="handleTimeFilter('year')">本年</a>
@@ -121,94 +83,28 @@
           @change="handleDateRangeChange"
         />
       </div>
-      <div style="display: flex; justify-content: center; border-top: 1px solid #e8e8e8; padding-top: 10px">
-        <div id="chartP2" style="height: 600px; width: 80%"></div>
+      <div
+        style="
+          display: flex;
+          justify-content: center;
+          border-top: 1px solid #e8e8e8;
+          padding-top: 10px;
+          flex-direction: column;
+        "
+      >
+        <div class="flex">
+          <div style="flex: 1">
+            <h3 align="center" v-if="titleUnit">{{ titleUnit }}汇总</h3>
+            <div id="chartPie1" style="height: 300px"></div>
+          </div>
+          <div style="flex: 1">
+            <h3 align="center">{{ currentChartText }}</h3>
+            <div id="chartPie2" style="height: 300px"></div>
+          </div>
+        </div>
+        <div id="chartP2" style="height: 300px; width: 98%"></div>
       </div>
     </div>
-
-    <a-card v-if="false" :loading="loading" :bordered="false" :body-style="{ padding: '0' }">
-      <div class="salesCard">
-        <a-tabs default-active-key="-1" size="large" :tab-bar-style="{ marginBottom: '24px', paddingLeft: '16px' }">
-          <div class="extra-wrapper" slot="tabBarExtraContent">
-            <div class="extra-item">
-              <a :class="{ active: activeTimeFilter === 'today' }" @click="handleTimeFilter('today')">今日</a>
-              <a :class="{ active: activeTimeFilter === 'week' }" @click="handleTimeFilter('week')">本周</a>
-              <a :class="{ active: activeTimeFilter === 'month' }" @click="handleTimeFilter('month')">本月</a>
-              <a :class="{ active: activeTimeFilter === 'year' }" @click="handleTimeFilter('year')">本年</a>
-            </div>
-            <a-range-picker
-              :style="{ width: '256px' }"
-              v-model="pickerText"
-              value-format="YYYY-MM-DD"
-              @change="handleDateRangeChange"
-            />
-          </div>
-          <a-tab-pane loading="true" tab="图表" key="-1">
-            <a-row>
-              <a-col :xl="24" :lg="24" :md="24" :sm="24" :xs="24">
-                <!-- <bar title="上传趋势排行" :dataSource="barData" yaxisText="上传量" /> -->
-              </a-col>
-            </a-row>
-          </a-tab-pane>
-          <a-tab-pane loading="true" tab="上传趋势" key="1">
-            <a-row>
-              <!-- <a-col :xl="16" :lg="12" :md="12" :sm="24" :xs="24"> -->
-              <a-col :xl="24" :lg="24" :md="24" :sm="24" :xs="24">
-                <bar title="上传趋势排行" :dataSource="barData" yaxisText="上传量" />
-              </a-col>
-              <!-- <a-col :xl="8" :lg="12" :md="12" :sm="24" :xs="24">
-                <rank-list title="门店销售排行榜" :list="rankList"/>
-              </a-col> -->
-            </a-row>
-          </a-tab-pane>
-          <a-tab-pane tab="识别率趋势" key="2">
-            <a-row>
-              <a-col :xl="24" :lg="24" :md="24" :sm="24" :xs="24">
-                <!-- <a-col :xl="16" :lg="12" :md="12" :sm="24" :xs="24"> -->
-                <bar title="识别率趋势" :dataSource="barData" yaxisText="识别率" />
-              </a-col>
-              <!-- <a-col :xl="8" :lg="12" :md="12" :sm="24" :xs="24">
-                <rank-list title="门店销售排行榜" :list="rankList"/>
-              </a-col> -->
-            </a-row>
-          </a-tab-pane>
-        </a-tabs>
-      </div>
-    </a-card>
-
-    <a-row v-if="false">
-      <a-col :span="24">
-        <a-card :loading="loading" :bordered="false" title="最近一周访问量统计" :style="{ marginTop: '24px' }">
-          <a-row>
-            <a-col :span="6">
-              <head-info title="今日IP" :content="loginfo.todayIp"></head-info>
-            </a-col>
-            <a-col :span="2">
-              <a-spin class="circle-cust">
-                <a-icon slot="indicator" type="environment" style="font-size: 24px" />
-              </a-spin>
-            </a-col>
-            <a-col :span="6">
-              <head-info title="今日访问" :content="loginfo.todayVisitCount"></head-info>
-            </a-col>
-            <a-col :span="2">
-              <a-spin class="circle-cust">
-                <a-icon slot="indicator" type="team" style="font-size: 24px" />
-              </a-spin>
-            </a-col>
-            <a-col :span="6">
-              <head-info title="总访问量" :content="loginfo.totalVisitCount"></head-info>
-            </a-col>
-            <a-col :span="2">
-              <a-spin class="circle-cust">
-                <a-icon slot="indicator" type="rise" style="font-size: 24px" />
-              </a-spin>
-            </a-col>
-          </a-row>
-          <line-chart-multid :fields="visitFields" :dataSource="visitInfo"></line-chart-multid>
-        </a-card>
-      </a-col>
-    </a-row>
   </div>
 </template>
 
@@ -296,6 +192,17 @@ export default {
       }
       return 0
     },
+    rgTotal() {
+      if (this.litjCode && this.litjCode.num_state && this.litjCode.num_state.length > 0) {
+        const obj = this.litjCode.num_state.find((item) => item.state === '人工审核完成')
+        if (obj) {
+          return obj.count
+        } else {
+          return 0
+        }
+      }
+      return 0
+    },
     sbl() {
       if (isFinite(this.total3 / this.total2)) {
         return ((this.total3 / this.total2) * 100).toFixed(2)
@@ -342,11 +249,15 @@ export default {
       myChart2: null,
       TimeFilterMap: {
         today: '今日',
+        yesterday: '昨日',
         week: '本周',
         month: '本月',
         year: '本年',
       },
       source: [], // echarts数据
+      PieChart2: null,
+      num_state: [],
+      currentChartText: '',
     }
   },
   created() {
@@ -368,6 +279,9 @@ export default {
     this.getTotalNum() // 获取总数
     this.getTotalToday(todayDate, tomorrowDate) // 获取今日总数
     this.getTjListByCodeshour(todayDate, tomorrowDate) //获取时间范围`
+    // 获取echarts dom
+    const Piedom2 = document.querySelector('#chartPie2')
+    this.PieChart2 = echarts.init(Piedom2)
     // this.getTjListByCodesTime(todayDate, tomorrowDate) //获取时间范围
     // this.renderBarChart()
     // this.renderBarChart2()
@@ -387,6 +301,10 @@ export default {
         legend: {
           left: 'left',
         },
+        label: {
+          formatter: `{b}: ({d}%)`,
+          // formatter: `{b}: {@${source[0][1]}} ({d}%)`,
+        },
         series: [
           {
             type: 'pie',
@@ -404,8 +322,94 @@ export default {
       }
       this.myChart.setOption(option)
     },
+    renderPieChart() {
+      const Piedom1 = document.querySelector('#chartPie1')
+      this.myChart = echarts.init(Piedom1)
+      const option = {
+        color: ['#505372', '#b6d634', '#505372', '#ff994d'],
+        tooltip: {
+          trigger: 'item',
+          formatter: '{b} : {c} ({d}%)',
+        },
+        legend: {
+          left: 'left',
+        },
+        label: {
+          formatter: '{b}: {c} ({d}%)', // 注意：这里的 formatter 需要调整
+        },
+        series: [
+          {
+            type: 'pie',
+            radius: '50%',
+            data: [...this.num_state],
+            emphasis: {
+              itemStyle: {
+                shadowBlur: 10,
+                shadowOffsetX: 0,
+                shadowColor: 'rgba(0, 0, 0, 0.5)',
+              },
+            },
+          },
+        ],
+      }
+      this.myChart.setOption(option)
+    },
+    renderPieChart2(list) {
+      // const Piedom2 = document.querySelector('#chartPie2')
+      // this.PieChart2 = echarts.init(Piedom2)
+
+      const option = {
+        color: ['#505372', '#b6d634', '#505372', '#ff994d'],
+        tooltip: {
+          trigger: 'item',
+          formatter: '{b} : {c} ({d}%)',
+        },
+        legend: {
+          left: 'left',
+        },
+        label: {
+          formatter: '{b}: {c} ({d}%)', // 注意：这里的 formatter 需要调整
+        },
+        series: [
+          {
+            type: 'pie',
+            radius: '50%',
+            data: [...list],
+            emphasis: {
+              itemStyle: {
+                shadowBlur: 10,
+                shadowOffsetX: 0,
+                shadowColor: 'rgba(0, 0, 0, 0.5)',
+              },
+            },
+          },
+        ],
+      }
+      this.PieChart2.setOption(option)
+    },
     renderBarChart2(source, flag) {
       this.$nextTick(() => {
+        this.renderPieChart()
+        // this.renderPieChart2()
+        const list = [
+          {
+            count: 156,
+            state: 'AI报价完成',
+            itemStyle: { color: '#505372' },
+            value: source[3][1],
+            name: 'AI报价完成',
+          },
+          { count: 15, state: '未报价', itemStyle: { color: '#ff994d' }, value: source[4][1], name: '未报价' },
+          {
+            count: 0,
+            state: '人工审核完成',
+            itemStyle: { color: '#b6d634' },
+            value: source[2][1],
+            name: '人工审核完成',
+          },
+        ]
+        this.currentChartText = source[0][1]
+        this.renderPieChart2(list)
         const dom = document.querySelector('#chartP2')
         console.log('dom', dom)
         console.log('render', source)
@@ -446,7 +450,7 @@ export default {
           },
           xAxis: { type: 'category' },
           yAxis: { gridIndex: 0 },
-          grid: { top: '55%' },
+          grid: { top: '10%' },
           series: [
             {
               type: 'line',
@@ -472,108 +476,101 @@ export default {
               seriesLayoutBy: 'row',
               emphasis: { focus: 'series' },
             },
-            {
-              tooltip: {
-                trigger: 'item',
-                formatter: '{b} : {c} ({d}%)',
-              },
-              type: 'pie',
-              id: 'pie',
-              radius: '30%',
-              center: ['50%', '25%'],
-              emphasis: {
-                focus: 'self',
-              },
-              label: {
-                formatter: `{b}: {@${source[0][1]}} ({d}%)`,
-              },
-              // 这里的 data 指定了饼图所需的数据
-              // AI #505372 未报价 #ff994d 人工审核完成 #b6d634
-              data: [
-                {
-                  name: 'AI报价完成',
-                  value: source[3][1],
-                  itemStyle: {
-                    color: '#505372',
-                  },
-                },
-                {
-                  name: '未报价',
-                  value: source[4][1],
-                  itemStyle: {
-                    color: '#ff994d',
-                  },
-                },
-                {
-                  name: '人工审核完成',
-                  value: source[2][1],
-                  itemStyle: {
-                    color: '#b6d634',
-                  },
-                },
-              ],
-              label: {
-                formatter: '{b}: {c} ({d}%)', // 注意：这里的 formatter 需要调整
-              },
-              // encode: {
-              //   itemName: 'product',
-              //   value: '9/15',
-              //   tooltip: '9/15',
-              // },
-            },
+            // {
+            //   tooltip: {
+            //     trigger: 'item',
+            //     formatter: '{b} : {c} ({d}%)',
+            //   },
+            //   type: 'pie',
+            //   id: 'pie',
+            //   radius: '30%',
+            //   center: ['50%', '25%'],
+            //   emphasis: {
+            //     focus: 'self',
+            //   },
+            //   label: {
+            //     formatter: `{b}: {@${source[0][1]}} ({d}%)`,
+            //   },
+            //   // 这里的 data 指定了饼图所需的数据
+            //   // AI #505372 未报价 #ff994d 人工审核完成 #b6d634
+            //   data: [
+            //     {
+            //       name: 'AI报价完成',
+            //       value: source[3][1],
+            //       itemStyle: {
+            //         color: '#505372',
+            //       },
+            //     },
+            //     {
+            //       name: '未报价',
+            //       value: source[4][1],
+            //       itemStyle: {
+            //         color: '#ff994d',
+            //       },
+            //     },
+            //     {
+            //       name: '人工审核完成',
+            //       value: source[2][1],
+            //       itemStyle: {
+            //         color: '#b6d634',
+            //       },
+            //     },
+            //   ],
+            //   label: {
+            //     formatter: '{b}: {c} ({d}%)', // 注意：这里的 formatter 需要调整
+            //   },
+            //   // encode: {
+            //   //   itemName: 'product',
+            //   //   value: '9/15',
+            //   //   tooltip: '9/15',
+            //   // },
+            // },
           ],
         }
+
         this.myChart2.on('updateAxisPointer', function (event) {
           const xAxisInfo = event.axesInfo[0]
-          console.log('xAxisInfo', xAxisInfo)
           if (xAxisInfo) {
+            // console.log('xAxisInfo',xAxisInfo)
             const dimension = xAxisInfo.value + 1
             console.log('dimension', dimension)
             console.log('setOption', that.myChart2)
-            that.myChart2.setOption({
-              series: {
-                id: 'pie',
-                // label: {
-                //   formatter: '{b}: {@[' + dimension + ']} ({d}%)',
-                // },
-                label: {
-                  // formatter: '{b}: {@9/15} ({d}%)',
-                  formatter: `{b}: {@${source[0][1]}} ({d}%)`,
-                },
-                data: [
-                  // { name: 'AI报价完成', value: 59.1 },
-                  // { name: '未报价', value: 40.1 },
-                  // { name: '人工审核完成', value: 25.2 },
-                  // AI #505372 未报价 #ff994d 人工审核完成 #b6d634
+            console.log('source[dimension]', source[dimension])
+            that.currentChartText = source[dimension]
+            console.log('currentChartText', that.currentChartText)
+            // source[0]
+            console.log('x轴', source[0][0], source[0][dimension])
+            console.log('总上传', source[1][0], source[1][dimension])
+            console.log('人工审核完成', source[2][0], source[2][dimension])
+            console.log('AI报价完成', source[3][0], source[3][dimension])
+            console.log('未报价', source[4][0], source[4][dimension])
+            that.currentChartText = source[0][dimension]
 
-                  {
-                    name: 'AI报价完成',
-                    value: source[3][dimension],
-                    itemStyle: {
-                      color: '#505372',
-                    },
-                  },
-                  {
-                    name: '未报价',
-                    value: source[4][dimension],
-                    itemStyle: {
-                      color: '#ff994d',
-                    },
-                  },
-                  {
-                    name: '人工审核完成',
-                    value: source[2][dimension],
-                    itemStyle: {
-                      color: '#b6d634',
-                    },
-                  },
-                ],
-                // encode: {
-                //   value: dimension,
-                //   tooltip: dimension,
-                // },
+            const list = [
+              {
+                count: 156,
+                state: 'AI报价完成',
+                itemStyle: { color: '#505372' },
+                value: source[3][dimension],
+                name: 'AI报价完成',
               },
-            })
+              {
+                count: 15,
+                state: '未报价',
+                itemStyle: { color: '#ff994d' },
+                value: source[4][dimension],
+                name: '未报价',
+              },
+              {
+                count: 0,
+                state: '人工审核完成',
+                itemStyle: { color: '#b6d634' },
+                value: source[2][dimension],
+                name: '人工审核完成',
+              },
+            ]
+
+            that.renderPieChart2(list)
           }
         })
         this.myChart2.setOption(option)
@@ -602,12 +599,11 @@ export default {
       switch (type) {
         case 'today':
           return [today, today]
+        case 'yesterday':
+          const data = this.getTodayAndTomorrow()
+          console.log('data---',data)
+          return [...data]
         case 'week':
-          // const weekStart = new Date(today)
-          // weekStart.setDate(today.getDate() - today.getDay())
-          // const weekEnd = new Date(weekStart)
-          // weekEnd.setDate(weekStart.getDate() + 6)
-          // return [weekStart, weekEnd]
           const dayOfWeek = today.getDay() // 0 = Sunday, 1 = Monday...
           const weekStart = new Date(today)
           // Adjust day to be Monday (1)
@@ -629,6 +625,21 @@ export default {
         default:
           return null
       }
+    },
+    getTodayAndTomorrow() {
+      const today = new Date()
+      const tomorrow = new Date(today)
+      tomorrow.setDate(tomorrow.getDate() - 1) // 昨天
+
+      // 格式化日期为 YYYY-MM-DD
+      const formatDate = (date) => {
+        const year = date.getFullYear()
+        const month = String(date.getMonth() + 1).padStart(2, '0')
+        const day = String(date.getDate()).padStart(2, '0')
+        return `${year}-${month}-${day}`
+      }
+      // return `${formatDate(today)} ${formatDate(tomorrow)}`
+      return [formatDate(tomorrow),formatDate(today)]
     },
 
     // 更新图表数据
@@ -670,18 +681,12 @@ export default {
       this.getTotalToday(startDate, endDate) // 获取今日总数
       this.getTjListByCodesTime(startDate, endDate) //获取时间范围
       // 这里可以根据时间范围重新获取数据
-      // this.loadChartData(startDate, endDate)
     },
 
     // 加载图表数据
     loadChartData(startDate, endDate) {
       // 模拟根据时间范围生成不同的数据
       this.generateBarData(startDate, endDate)
-
-      // 这里可以调用实际的API获取数据
-      // 例如：
-      // this.fetchUploadTrendData(startDate, endDate)
-      // this.fetchRecognitionRateData(startDate, endDate)
     },
 
     // 生成柱状图数据
@@ -801,10 +806,8 @@ export default {
           })
           this.litjCode = litjCode
           console.log('litjCode-------', this.litjCode)
-          this.renderBarChart(this.litjCode.num_state)
-          // if (res.result) {
-          //   this.total2 = res.result.total || 0
-          // }
+          this.num_state = this.litjCode.num_state
+          
         }
       })
     },
@@ -818,11 +821,6 @@ export default {
           this.source = obj.source
           console.log('obj.source---------', obj.source)
           this.renderBarChart2(obj.source)
-          // ljbj_time.aibj
-          // ljbj_time.wbj
-          // ljbj_time.ybj
-
-          console.log('res', res)
         }
       })
     },
@@ -838,11 +836,6 @@ export default {
           console.log('obj.source--------', obj.source)
           this.renderBarChart2(obj.source, true)
 
-          // ljbj_time.aibj
-          // ljbj_time.wbj
-          // ljbj_time.ybj
-
-          console.log('res', res)
         }
       })
     },
@@ -914,7 +907,7 @@ export default {
   width: 100%;
   margin-top: 1px;
   display: flex;
-  gap: '10px';
+  justify-content: space-between;
   // box-shadow: 2px 4px 4px rgba(0, 0, 0, 0.2);
 }
 .circle-cust {
@@ -977,5 +970,8 @@ export default {
       font-size: 1rem;
     }
   }
+}
+.flex {
+  display: flex;
 }
 </style>

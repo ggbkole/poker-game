@@ -712,6 +712,7 @@ export default {
             // console.log('itemInfo-----------', this.itemInfo)
             window.localStorage.setItem('itemInfo', JSON.stringify(this.itemInfo))
             this.disableStatus = this.itemInfo.state === '1' ? true : false
+            // console.log('disableStatus',!this.disableStatus)
           }
         }
         // this.itemInfo =  {}
@@ -807,6 +808,8 @@ export default {
       await this.sleep(300) // 等待数据加载
       if (this.fileList && this.fileList.length) {
         this.fileNameList = [...this.fileList.map((item) => item.name.replace('.zip', '').trim()), ...this.fileNameList]
+        // 暂时去掉zip文件名，避免重复，后续需要再加上
+        // this.fileNameList = []
       }
       console.log('this.fileNameList', this.fileNameList)
 

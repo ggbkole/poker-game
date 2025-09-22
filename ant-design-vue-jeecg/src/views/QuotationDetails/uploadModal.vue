@@ -12,7 +12,7 @@
       >
       </a-progress>
     </div>
-    <a-modal
+    <j-modal
       title="文件列表"
       width="40vw"
       :zIndex="999"
@@ -135,7 +135,7 @@
           </li>
         </transition-group> -->
       </a-card>
-    </a-modal>
+    </j-modal>
   </div>
 </template>
 
