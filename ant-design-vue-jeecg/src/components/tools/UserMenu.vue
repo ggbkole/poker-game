@@ -1,11 +1,51 @@
 <template>
   <div class="user-wrapper" :class="theme">
-    <!-- <span class="action">
-      <a class="logout_title" href="javascript:;" @click="jump">
+    <span class="action" @click="getQueryCf">
+      <!-- <a class="logout_title" href="javascript:;" @click="jump">
         <a-icon type="swap"/>
         <span v-if="isDesktop()">&nbsp;切换至地图</span>
-      </a>
-    </span> -->
+      </a> -->
+      <div>
+        <a-popover v-model="visible" placement="bottomRight" trigger="click" v-if="true" :destroyInactivePanel="true">
+          <template slot="content">
+            {{ activeKey }}
+            <div style="overflow-y: scroll; width: 450px">
+              <!-- v-model="activeKey"  -->
+              <!-- accordion -->
+              <a-collapse>
+                <a-collapse-panel :header="item.label" v-for="(item, index) in dataList" :key="index">
+                  <!-- + ` (${item.value.length})` -->
+                  <!-- <span slot="extra">{{ item.value.length }}</span> -->
+                  <a-badge slot="extra" :count="item.value.length"> </a-badge>
+
+                  <p
+                    style="cursor: pointer"
+                    class="pstyle"
+                    v-for="i in item.value"
+                    :key="i.szh"
+                    @click="judetails(item.label, i)"
+                  >
+                    {{ i.szh }} - {{ i.title }}
+                    <span> ({{ i.count }}) </span>
+                  </p>
+                </a-collapse-panel>
+              </a-collapse>
+            </div>
+            <!-- <p v-for="(item, index) in dataList" :key="index">{{ item.label }}</p> -->
+          </template>
+          <template slot="title">
+            <div style="display: flex; justify-content: space-between">
+              <span>重复的列表数据</span>
+              <a-icon @click="hide" type="close-circle" />
+              <!-- <span @click="hide">关闭</span> -->
+            </div>
+          </template>
+          <a-badge :count="total">
+            <a-icon :style="{ fontSize: '20px' }" type="exception" />
+          </a-badge>
+        </a-popover>
+      </div>
+    </span>
 
     <!-- update_begin author:zhaoxin date:20191129 for: 做头部菜单栏导航 -->
     <!-- update-begin author:sunjianlei date:20191@20 for: 解决全局样式冲突的问题 -->
@@ -116,6 +156,7 @@ import Vue from 'vue'
 import { UI_CACHE_DB_DICT_DATA } from '@/store/mutation-types'
 import AllPreview from '@/components/common/AllPreview'
 import Exportimporterror from '@/components/common/Exportimporterror'
+import { postAction } from '../../api/manage'
 
 export default {
   name: 'UserMenu',
@@ -125,8 +166,11 @@ export default {
       // update-begin author:sunjianlei date:20200219 for: 头部菜单搜索规范命名 --------------
       searchMenuOptions: [],
       searchMenuComp: 'span',
-      searchMenuVisible: false
+      searchMenuVisible: false,
       // update-begin author:sunjianlei date:20200219 for: 头部菜单搜索规范命名 --------------
+      dataList: [],
+      activeKey: '',
+      visible: false,
     }
   },
   components: {
@@ -135,20 +179,21 @@ export default {
     DepartSelect,
     AllPreview,
     Exportimporterror,
-    SettingDrawer
+    SettingDrawer,
   },
   props: {
     theme: {
       type: String,
       required: false,
-      default: 'dark'
-    }
+      default: 'dark',
+    },
   },
   /* update_begin author:zhaoxin date:20191129 for: 做头部菜单栏导航*/
   created() {
     let lists = []
     this.searchMenus(lists, this.permissionMenuList)
     this.searchMenuOptions = [...lists]
+    this.getQueryCf()
   },
   mounted() {
     //如果是单点登录模式
@@ -162,11 +207,19 @@ export default {
   computed: {
     ...mapState({
       // 后台菜单
-      permissionMenuList: state => state.user.permissionList,
+      permissionMenuList: (state) => state.user.permissionList,
       // 全局附件预览
-      pdfIsShow: state => state.AllPreviewX.pdfIsShow,
-      pdfList: state => state.AllPreviewX.pdfList
-    })
+      pdfIsShow: (state) => state.AllPreviewX.pdfIsShow,
+      pdfList: (state) => state.AllPreviewX.pdfList,
+    }),
+    total() {
+      if (this.dataList.length > 0) {
+        const arr = this.dataList.map((item) => item.value).flat()
+        return arr.length
+      } else {
+        return 0
+      }
+    },
   },
   /* update_end author:zhaoxin date:20191129 for: 做头部菜单栏导航*/
   watch: {
@@ -176,15 +229,186 @@ export default {
       handler() {
         this.searchMenuVisible = false
         this.searchMenuComp = this.isMobile() ? 'a-modal' : 'span'
-      }
-    }
+      },
+    },
     // update-end author:sunjianlei date:20200219 for: 菜单搜索改为动态组件，在手机端呈现出弹出框
   },
   methods: {
+    judetails(label, i) {
+      console.log(label, i)
+      getAction('/ZtKhBj/ztKhBj/list', { id: label }).then((res) => {
+        if (res.code === 200) {
+          const { records } = res.result
+          if (records.length) {
+            const itemInfo = records[0]
+            // console.log('itemInfo-----------', this.itemInfo)
+            window.localStorage.setItem('itemInfo', JSON.stringify(itemInfo))
+            // this.$router.push({ name: `QuotationDetails?szh=${i.szh}&title=${i.title}`, params: { id: itemInfo.id } })
+            const params = {
+              id: itemInfo.id,
+              szh: i.szh,
+              title: i.title,
+              disableRequest: true,
+            }
+            console.log('params', params)
+            this.$router.push({ name: `QuotationDetails`, params })
+            this.$nextTick(() => {
+              setTimeout(() => {
+                this.$bus.$emit('cfhandle', params)
+              }, 300)
+            })
+          }
+        }
+        // this.itemInfo =  {}
+      })
+    },
+    hide() {
+      console.log(111)
+      this.visible = false
+    },
+    getQueryCf() {
+      postAction('/ZtKhBj/ztLjbj/queryCf', {}).then((res) => {
+        if (res.success) {
+          console.log('1111', res.result)
+          if (res.result) {
+            const list = Object.keys(res.result).map((key) => {
+              return {
+                label: key,
+                value: res.result[key],
+              }
+            })
+            if (list.length) {
+              // const arr = this.countDuplicates([
+              //   {
+              //     label: '20250902171426352765',
+              //     value: [
+              //       {
+              //         szh: '1H00994728-1',
+              //         main_id: '20250902171426352765',
+              //         title: '56前挡固定块',
+              //       },
+              //       {
+              //         szh: '1H00994728-1',
+              //         main_id: '20250902171426352765',
+              //         title: '56前挡固定块',
+              //       },
+              //       {
+              //         szh: '297180858113-3',
+              //         main_id: '20250902171426352765',
+              //         title: '固定块A',
+              //       },
+              //       {
+              //         szh: '297180858113-3',
+              //         main_id: '20250902171426352765',
+              //         title: '固定块A',
+              //       },
+              //     ],
+              //   },
+              //   {
+              //     label: '20250917141153777000',
+              //     value: [
+              //       {
+              //         szh: '1H00994728-16',
+              //         main_id: '20250902171426352765',
+              //         title: '56前挡固定块',
+              //       },
+              //       {
+              //         szh: '1H00994728-16',
+              //         main_id: '20250902171426352765',
+              //         title: '56前挡固定块',
+              //       },
+              //       {
+              //         szh: '297180858113-32',
+              //         main_id: '20250902171426352765',
+              //         title: '固定块A',
+              //       },
+              //       {
+              //         szh: '297180858113-32',
+              //         main_id: '20250902171426352765',
+              //         title: '固定块A',
+              //       },
+              //     ],
+              //   },
+              // ])
+              const arr = this.countDuplicates(list)
+              console.log('arr', arr)
+              this.dataList = arr
+              if (this.datalist) console.log('dataList', this.dataList)
+              console.log('dataList', JSON.stringify(this.dataList))
+            } else {
+              this.dataList = []
+            }
+          }
+          // this.$store.commit('queryCf', res.result)
+        }
+      })
+    },
+    countDuplicates(data) {
+      const result = {}
+      data.forEach((item) => {
+        const label = item.label
+        const valueCounts = {}
+        item.value.forEach((v) => {
+          const key = `${v.szh}|${v.title}` // 使用 szh 和 title 组合作为唯一键
+          if (valueCounts[key]) {
+            valueCounts[key].count++
+          } else {
+            valueCounts[key] = {
+              szh: v.szh,
+              title: v.title,
+              count: 1,
+            }
+          }
+        })
+        result[label] = Object.values(valueCounts)
+      })
+      if (result) {
+        return Object.keys(result).map((key) => {
+          return {
+            label: key,
+            value: result[key],
+          }
+        })
+      } else {
+        return []
+      }
+    },
+    countDuplicates2(data) {
+      const counts = new Map()
+      // 遍历外部数组
+      for (const item of data) {
+        // 检查 item.value 是否存在且为数组
+        if (Array.isArray(item.value)) {
+          // 遍历内部 value 数组
+          for (const subItem of item.value) {
+            // 确保 szh 和 title 字段存在
+            if (subItem.szh && subItem.title) {
+              // 创建一个唯一的 key，使用 | 分隔 szh 和 title
+              const key = `${subItem.szh}|${subItem.title}`
+
+              // 如果 key 已经在 Map 中，增加其计数，否则初始化为 1
+              counts.set(key, (counts.get(key) || 0) + 1)
+            }
+          }
+        }
+      }
+      // 将 Map 转换为一个更易读的数组对象格式
+      const result = []
+      for (const [key, count] of counts.entries()) {
+        const [szh, title] = key.split('|')
+        result.push({
+          szh,
+          title,
+          count,
+        })
+      }
+
+      return result
+    },
     pdfIsOn() {
       let obj = {
         show: false,
-        list: []
+        list: [],
       }
       this.$store.commit('pdfIsOn', obj)
     },
@@ -201,8 +425,8 @@ export default {
         tripartiteInfo: {
           Token: '',
           type: '',
-          'Tenant-Id': ''
-        }
+          'Tenant-Id': '',
+        },
       }
       let mapUrl = window._CONFIG['blmap_base'] + encodeURIComponent(JSON.stringify(info))
       window.open(mapUrl, 'mapSystem')
@@ -235,14 +459,14 @@ export default {
               window.location.reload()
               // update-end author:scott date:20211223 for:【JTC-198】退出登录体验不好
             })
-            .catch(err => {
+            .catch((err) => {
               that.$message.error({
                 title: '错误',
-                description: err.message
+                description: err.message,
               })
             })
         },
-        onCancel() {}
+        onCancel() {},
       })
     },
     updatePassword() {
@@ -271,7 +495,7 @@ export default {
     },
     // update_begin author:sunjianlei date:20191230 for: 解决外部链接打开失败的问题
     searchMethods(value) {
-      let route = this.searchMenuOptions.filter(item => item.id === value)[0]
+      let route = this.searchMenuOptions.filter((item) => item.id === value)[0]
       //update-begin-author:sunjianlei date:20220111 for: 【JTC-702】【菜单搜索】菜单搜索里点击跳转的菜单，无法将Token信息传递过去
       if (route.component.includes('layouts/IframePageView')) {
         this.$router.push(route)
@@ -286,10 +510,10 @@ export default {
     /*update_begin author:liushaoqian date:20200507 for: 刷新缓存*/
     clearCache() {
       getAction('sys/dict/refleshCache')
-        .then(res => {
+        .then((res) => {
           if (res.success) {
             //重新加载缓存
-            getAction('sys/dict/queryAllDictItems').then(res => {
+            getAction('sys/dict/queryAllDictItems').then((res) => {
               if (res.success) {
                 Vue.ls.remove(UI_CACHE_DB_DICT_DATA)
                 Vue.ls.set(UI_CACHE_DB_DICT_DATA, res.result, 7 * 24 * 60 * 60 * 1000)
@@ -298,13 +522,13 @@ export default {
             this.$message.success('刷新缓存完成！')
           }
         })
-        .catch(e => {
+        .catch((e) => {
           this.$message.warn('刷新缓存失败！')
           console.log('刷新失败', e)
         })
-    }
+    },
     /*update_end author:liushaoqian date:20200507 for: 刷新缓存*/
-  }
+  },
 }
 </script>
 
@@ -333,5 +557,16 @@ export default {
 .logout_title {
   color: inherit;
   text-decoration: none;
+}
+.pstyle {
+  cursor: pointer;
+  border-radius: 5px;
+  padding: 5px 20px;
+  margin-bottom: 5px;
+  display: flex;
+  justify-content: space-between;
+}
+.pstyle:hover {
+  background: #00000030;
 }
 </style>
