@@ -8,11 +8,27 @@
       <div>
         <a-popover v-model="visible" placement="bottomRight" trigger="click" v-if="true" :destroyInactivePanel="true">
           <template slot="content">
-            {{ activeKey }}
-            <div style="overflow-y: scroll; width: 450px; height: 400px">
+            <div style="overflow-y: scroll; width: 450px; height: 400px;box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);">
+              <p
+                style="cursor: pointer"
+                class="pstyle"
+                v-for="(i, key) in dataList"
+                :key="i.szh + key"
+                @click="copyText(i.szh + '-' + i.title)"
+              >
+                <span>
+                  <span @click.stop="copyText(i.szh)">{{ i.szh }}</span> -
+                  <span @click.stop="copyText(i.title)">{{ i.title }}</span>
+                </span>
+                <span>
+                  ({{ i.count }})
+                  <!-- <a href="javascript:;" style="margin-left: 2px" @click="judetails(item.label, i)">跳转</a> -->
+                  <a href="javascript:;" style="margin-left: 2px" @click="judetails('', i)">跳转</a>
+                </span>
+              </p>
               <!-- v-model="activeKey"  -->
               <!-- accordion -->
-              <a-collapse>
+              <a-collapse v-if="false">
                 <a-collapse-panel :header="item.label" v-for="(item, index) in dataList" :key="index">
                   <!-- + ` (${item.value.length})` -->
                   <!-- <span slot="extra">{{ item.value.length }}</span> -->
@@ -220,8 +236,8 @@ export default {
     }),
     total() {
       if (this.dataList.length > 0) {
-        const arr = this.dataList.map((item) => item.value).flat()
-        return arr.length
+        // const arr = this.dataList.map((item) => item.value).flat()
+        return this.dataList.length
       } else {
         return 0
       }
@@ -349,9 +365,10 @@ export default {
               //     ],
               //   },
               // ])
-              const arr = this.countDuplicates(list)
+              const arr = this.countDuplicates2(list)
               console.log('arr', arr)
               this.dataList = arr
+              console.log('this.dataList', this.dataList)
               // if (this.datalist) console.log('dataList', this.dataList)
               // console.log('dataList', JSON.stringify(this.dataList))
             } else {
@@ -592,6 +609,7 @@ export default {
   margin-bottom: 5px;
   display: flex;
   justify-content: space-between;
+  border-bottom: 1px solid #00000030;
 }
 .pstyle:hover {
   background: #00000030;
