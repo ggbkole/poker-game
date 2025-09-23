@@ -592,14 +592,6 @@ export const JeecgListMixin = {
       // 示例：20   vw 转换成 px
       return (window.innerWidth * vw) / 100;
     },
-     // 拷贝文本
-    async copyText(text) {
-      try {
-        await navigator.clipboard.writeText(text)
-      } catch (err) {
-        console.error('复制失败: ', err)
-      }
-    },
   }
 
 }

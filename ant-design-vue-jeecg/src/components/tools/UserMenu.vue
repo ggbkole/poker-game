@@ -8,7 +8,7 @@
       <div>
         <a-popover v-model="visible" placement="bottomRight" trigger="click" v-if="true" :destroyInactivePanel="true">
           <template slot="content">
-            <div style="overflow-y: scroll; width: 450px; height: 400px;box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);">
+            <div style="overflow-y: scroll; width: 450px; height: 400px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15)">
               <p
                 style="cursor: pointer"
                 class="pstyle"
@@ -20,8 +20,9 @@
                   <span @click.stop="copyText(i.szh)">{{ i.szh }}</span> -
                   <span @click.stop="copyText(i.title)">{{ i.title }}</span>
                 </span>
-                <span>
-                  ({{ i.count }})
+                <span style="display: flex; align-items: center; gap: 8px">
+                  <!-- ({{ i.count }}) -->
+                  <a-badge :count="i.count" />
                   <!-- <a href="javascript:;" style="margin-left: 2px" @click="judetails(item.label, i)">跳转</a> -->
                   <a href="javascript:;" style="margin-left: 2px" @click="judetails('', i)">跳转</a>
                 </span>
@@ -570,8 +571,26 @@ export default {
       try {
         await navigator.clipboard.writeText(text)
       } catch (err) {
-        console.error('复制失败: ', err)
+        // console.error('复制失败: ', err)
+        this.fallbackCopy(text)
       }
+    },
+    fallbackCopy(text) {
+      // 兼容方案：创建隐藏 textarea 手动执行 execCommand
+      const textarea = document.createElement('textarea')
+      textarea.value = text
+      textarea.style.position = 'fixed'
+      textarea.style.opacity = '0'
+      document.body.appendChild(textarea)
+      textarea.focus()
+      textarea.select()
+      try {
+        const ok = document.execCommand('copy')
+        console.log(ok ? '已复制到剪贴板' : '复制失败，请手动复制')
+      } catch (e) {
+        console.log('复制失败，请手动复制')
+      }
+      document.body.removeChild(textarea)
     },
   },
 }

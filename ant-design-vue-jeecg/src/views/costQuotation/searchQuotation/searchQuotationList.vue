@@ -10,7 +10,12 @@
             </a-radio-button>
           </a-radio-group>
           <a-input style="width: 150px" allow-clear v-model.trim="queryParam.szh" placeholder="试制号" />
-          <a-input style="width: 150px; margin: 0 10px" allow-clear v-model.trim="queryParam.title" placeholder="零件名称" />
+          <a-input
+            style="width: 150px; margin: 0 10px"
+            allow-clear
+            v-model.trim="queryParam.title"
+            placeholder="零件名称"
+          />
           <j-input
             allow-clear
             style="width: 150px; margin-right: 10px"
@@ -653,8 +658,8 @@ export default {
       this.searchQuery(1)
     })
     console.log('params--------', this.$route.params)
-    console.log('params--------', )
-    if(Object.keys(this.$route.params).length === 0){
+    console.log('params--------')
+    if (Object.keys(this.$route.params).length === 0) {
       this.searchQuery(1)
     }
   },
@@ -713,8 +718,26 @@ export default {
       try {
         await navigator.clipboard.writeText(text)
       } catch (err) {
-        console.error('复制失败: ', err)
+        // console.error('复制失败: ', err)
+        this.fallbackCopy(text)
       }
+    },
+    fallbackCopy(text) {
+      // 兼容方案：创建隐藏 textarea 手动执行 execCommand
+      const textarea = document.createElement('textarea')
+      textarea.value = text
+      textarea.style.position = 'fixed'
+      textarea.style.opacity = '0'
+      document.body.appendChild(textarea)
+      textarea.focus()
+      textarea.select()
+      try {
+        const ok = document.execCommand('copy')
+        console.log(ok ? '已复制到剪贴板' : '复制失败，请手动复制')
+      } catch (e) {
+        console.log('复制失败，请手动复制')
+      }
+      document.body.removeChild(textarea)
     },
     searchReset() {
       this.queryParam = {}
