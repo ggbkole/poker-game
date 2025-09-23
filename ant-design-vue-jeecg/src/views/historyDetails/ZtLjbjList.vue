@@ -205,7 +205,7 @@
             <div class="info-item">
               <div class="info-icon"></div>
               <span class="info-label"> 试制号</span>
-              <j-ellipsis :value="record.idCode" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
+              <j-ellipsis :value="record.szh" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
             </div>
             <div class="info-item">
               <div class="info-icon"></div>

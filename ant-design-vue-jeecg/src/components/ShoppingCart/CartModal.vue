@@ -49,7 +49,7 @@
                 <div class="product-name" :title="record.title" style="margin-bottom: 0">
                   零件名称:{{ record.title }}
                 </div>
-                <div class="product-name" :title="record.idCode">试制号:{{ record.idCode }}</div>
+                <div class="product-name" :title="record.szh">试制号:{{ record.szh }}</div>
                 <div class="product-specs">
                   <div v-if="record.specifications.bmcl_dictText" class="spec-item">
                     <span class="spec-label">表面处理:</span>

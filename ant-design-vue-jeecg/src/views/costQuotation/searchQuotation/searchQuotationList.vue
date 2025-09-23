@@ -9,13 +9,13 @@
               {{ item.title }}
             </a-radio-button>
           </a-radio-group>
-          <a-input style="width: 150px" allow-clear v-model="queryParam.szh" placeholder="试制号" />
-          <a-input style="width: 150px; margin: 0 10px" allow-clear v-model="queryParam.title" placeholder="零件名称" />
+          <a-input style="width: 150px" allow-clear v-model.trim="queryParam.szh" placeholder="试制号" />
+          <a-input style="width: 150px; margin: 0 10px" allow-clear v-model.trim="queryParam.title" placeholder="零件名称" />
           <j-input
             allow-clear
             style="width: 150px; margin-right: 10px"
             placeholder="文件名"
-            v-model="queryParam.name"
+            v-model.trim="queryParam.name"
           ></j-input>
           <a-input
             allow-clear
@@ -239,7 +239,7 @@
             <div class="info-item">
               <div class="info-icon"></div>
               <span class="info-label"> 试制号</span>
-              <j-ellipsis :value="record.idCode" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
+              <j-ellipsis :value="record.szh" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
             </div>
             <div class="info-item">
               <div class="info-icon"></div>
@@ -478,6 +478,7 @@ export default {
   data() {
     return {
       whiteName,
+      disableMixinCreated: true,
       currentAiData: {},
       visible: false,
       previewType: false,
@@ -643,6 +644,23 @@ export default {
     this.getSuperFieldList()
     this.getDictList()
   },
+  mounted() {
+    this.$bus.$on('cfhandle', (params) => {
+      console.log('cfhandle', params)
+      console.log('on--------', this.$router, this.$route)
+      this.queryParam.szh = params.szh
+      this.queryParam.title = params.title
+      this.searchQuery(1)
+    })
+    console.log('params--------', this.$route.params)
+    console.log('params--------', )
+    if(Object.keys(this.$route.params).length === 0){
+      this.searchQuery(1)
+    }
+  },
+  destroyed() {
+    this.$bus.$off('cfhandle')
+  },
   computed: {
     importExcelUrl: function () {
       return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
@@ -752,7 +770,7 @@ export default {
         }
       })
     },
-     batchMatch(rows) {
+    batchMatch(rows) {
       console.log('rows', rows)
       const keys = rows
         .filter((item) => {
@@ -810,7 +828,7 @@ export default {
         }
       })
     },
-   
+
     handleChange() {
       this.queryParam.state = this.currantType
       this.selectedRowKeys = []

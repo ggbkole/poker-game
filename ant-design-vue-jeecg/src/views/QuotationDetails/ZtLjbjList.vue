@@ -38,14 +38,14 @@
               </a-radio-group>
             </div>
           </div>
-          <a-input style="width: 150px" allowClear v-model="queryParam.szh" placeholder="试制号" />
-          <a-input style="width: 150px; margin: 0 10px" allowClear v-model="queryParam.title" placeholder="零件名称" />
+          <a-input style="width: 150px" allowClear v-model.trim="queryParam.szh" placeholder="试制号" />
+          <a-input style="width: 150px; margin: 0 10px" allowClear v-model.trim="queryParam.title" placeholder="零件名称" />
           <!-- <a-input style="width: 200px; margin: 0 10px" allow-clear v-model="queryParam.name" placeholder="文件名" /> -->
           <j-input
             allowClear
             style="width: 150px; margin-right: 10px"
             placeholder="文件名"
-            v-model="queryParam.name"
+            v-model.trim="queryParam.name"
           ></j-input>
           <a-input
             allowClear

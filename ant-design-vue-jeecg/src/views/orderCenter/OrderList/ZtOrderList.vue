@@ -138,9 +138,11 @@
                       </a-tooltip>
                     </div>
                     <div>
-                      <a-tooltip :title="record.ljbj.idCode">
+                      <a-tooltip :title="record.ljbj.szh">
                         <span style="font-size: 14px; color: #262626ad; font-weight: 500">试制号: </span
-                        >{{ record.ljbj.idCode }}
+                        >
+                        <!-- {{ record.ljbj.idCode }} -->
+                        {{ record.ljbj.szh }}
                       </a-tooltip>
                     </div>
                   </div>

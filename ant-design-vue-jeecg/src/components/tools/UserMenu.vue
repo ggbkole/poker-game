@@ -9,7 +9,7 @@
         <a-popover v-model="visible" placement="bottomRight" trigger="click" v-if="true" :destroyInactivePanel="true">
           <template slot="content">
             {{ activeKey }}
-            <div style="overflow-y: scroll; width: 450px">
+            <div style="overflow-y: scroll; width: 450px; height: 400px">
               <!-- v-model="activeKey"  -->
               <!-- accordion -->
               <a-collapse>
@@ -21,12 +21,18 @@
                   <p
                     style="cursor: pointer"
                     class="pstyle"
-                    v-for="i in item.value"
-                    :key="i.szh"
-                    @click="judetails(item.label, i)"
+                    v-for="(i, key) in item.value"
+                    :key="i.szh + key"
+                    @click="copyText(i.szh + '-' + i.title)"
                   >
-                    {{ i.szh }} - {{ i.title }}
-                    <span> ({{ i.count }}) </span>
+                    <span>
+                      <span @click.stop="copyText(i.szh)">{{ i.szh }}</span> -
+                      <span @click.stop="copyText(i.title)">{{ i.title }}</span>
+                    </span>
+                    <span>
+                      ({{ i.count }})
+                      <a href="javascript:;" style="margin-left: 2px" @click="judetails(item.label, i)">跳转</a>
+                    </span>
                   </p>
                 </a-collapse-panel>
               </a-collapse>
@@ -236,6 +242,20 @@ export default {
   methods: {
     judetails(label, i) {
       console.log(label, i)
+      const params = {
+        // id: itemInfo.id,
+        szh: i.szh,
+        title: i.title,
+        disableRequest: true,
+      }
+      console.log('params', params)
+      this.$router.push({ name: `costQuotation-searchQuotation-searchQuotationList`, params })
+      this.$nextTick(() => {
+        setTimeout(() => {
+          this.$bus.$emit('cfhandle', params)
+        }, 300)
+      })
+      return
       getAction('/ZtKhBj/ztKhBj/list', { id: label }).then((res) => {
         if (res.code === 200) {
           const { records } = res.result
@@ -259,7 +279,6 @@ export default {
             })
           }
         }
-        // this.itemInfo =  {}
       })
     },
     hide() {
@@ -333,8 +352,8 @@ export default {
               const arr = this.countDuplicates(list)
               console.log('arr', arr)
               this.dataList = arr
-              if (this.datalist) console.log('dataList', this.dataList)
-              console.log('dataList', JSON.stringify(this.dataList))
+              // if (this.datalist) console.log('dataList', this.dataList)
+              // console.log('dataList', JSON.stringify(this.dataList))
             } else {
               this.dataList = []
             }
@@ -528,6 +547,14 @@ export default {
         })
     },
     /*update_end author:liushaoqian date:20200507 for: 刷新缓存*/
+    // 拷贝文本
+    async copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text)
+      } catch (err) {
+        console.error('复制失败: ', err)
+      }
+    },
   },
 }
 </script>

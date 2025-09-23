@@ -28,3 +28,11 @@ Vue.filter('ellipsis', function (value, vlength = 25) {
   }
   return value
 })
+
+Vue.filter('comma', function (value) {
+  if (value === null || value === undefined) return ''
+  const num = Number(value)
+  if (isNaN(num)) return value
+  const [integer, decimal] = num.toFixed(2).split('.') // 保留两位小数
+  return integer.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (decimal ? '.' + decimal : '')
+})

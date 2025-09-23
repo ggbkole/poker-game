@@ -65,7 +65,7 @@
                   <div class="product-name" :title="record.ljbj.title" style="margin-bottom: 0">
                     零件名称:{{ record.ljbj.title }}
                   </div>
-                  <div class="product-name" :title="record.ljbj.idCode">试制号:{{ record.ljbj.idCode }}</div>
+                  <div class="product-name" :title="record.ljbj.szh">试制号:{{ record.ljbj.szh }}</div>
                   <!-- <div class="product-name" :title="record.ljbj.idCode">
                   {{ record.ljbj.idCode }}
                 </div> -->

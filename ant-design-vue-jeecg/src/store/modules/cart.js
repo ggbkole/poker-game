@@ -54,6 +54,7 @@ const cart = {
           name: product.name,
           title: product.title,
           idCode: product.idCode,
+          szh: product.szh,
           price: product.zzJg || product.price || 0,
           quantity: product.num || 1,
           image: product.mc || product.threeDFileLst,

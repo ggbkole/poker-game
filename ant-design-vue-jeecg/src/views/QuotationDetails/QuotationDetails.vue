@@ -25,6 +25,11 @@
                 <a-descriptions-item label="客户信息">
                   <j-ellipsis :value="itemInfo.kh_dictText" :length="10"></j-ellipsis>
                 </a-descriptions-item>
+                <a-descriptions-item label="强瑞编码">
+                  <j-ellipsis  :value="itemInfo.qrbm" :length="30"></j-ellipsis>
+                  <!-- <j-ellipsis class="wrap-text" :value="itemInfo.qrbm" :length="50"></j-ellipsis> -->
+                  <!-- <j-ellipsis :value="itemInfo.qrbm" :length="10"></j-ellipsis> -->
+                </a-descriptions-item>
                 <a-descriptions-item label="报价进度" class="test">
                   <div class="progress">
                     <div class="progtrss-text">
@@ -51,7 +56,7 @@
                 <div class="" style="color: rgba(0, 0, 0, 0.85)">总费用(元)</div>
                 <div class="total">
                   <template v-if="itemInfo.fyTotal">
-                    {{ Number(itemInfo.fyTotal).toFixed(2) }}
+                    {{ Number(itemInfo.fyTotal).toFixed(2) | comma }}
                   </template>
                   <template v-else> 0 </template>
                 </div>
@@ -379,50 +384,45 @@ export default {
       // this.$refs.ZtLjbjListRef.queryParam.szh = query.szh
       // }
     })
-    this.$bus.$on('cfhandle', (params) => {
-      console.log('cfhandle', params)
-      console.log('on--------', this.$router, this.$route)
-      // creatd
-      const buttonAuth = window.sessionStorage.getItem('LOGIN_USER_BUTTON_AUTH')
-      if (buttonAuth) {
-        const list = JSON.parse(buttonAuth)
-        console.log('list', list)
-        if (list && list.length > 0) {
-          list.filter((item) => {
-            if (item.action === 'upload:file') {
-              this.disableUpdateUser = true
-            }
-          })
-        }
-      }
-      //
-      if (params && params.id) {
-        this.zttlBjdId = params.id
-        this.uploadData.id = this.zttlBjdId
-        window.localStorage.setItem('zttlBjdId', this.zttlBjdId)
-      } else {
-        const ztbjId = window.localStorage.getItem('zttlBjdId')
-        if (ztbjId) {
-          this.zttlBjdId = ztbjId
-          this.uploadData.id = this.zttlBjdId
-        }
-      }
-      const itemStr = window.localStorage.getItem('itemInfo')
-      // console.log('itemStr', itemStr)
-      if (itemStr) {
-        // 有值，解析 JSON
-        const item = JSON.parse(itemStr)
-        this.itemInfo = item
-        // console.log('------------------------', item.itemInfo)
-        this.getAiZipUploadList(item.id)
-        this.setItemid(item.id)
-      }
-      // this.getZttlBjdId()
-      this.$refs.ZtLjbjListRef.queryParam.title = params.title
-      this.$refs.ZtLjbjListRef.queryParam.szh = params.szh
-      this.$refs.ZtLjbjListRef.search()
-      // this.initList()
-    })
+    // 零件列表通知eventbus跳转事件
+    // this.$bus.$on('cfhandle', (params) => {
+    //   console.log('cfhandle', params)
+    //   console.log('on--------', this.$router, this.$route)
+    //   const buttonAuth = window.sessionStorage.getItem('LOGIN_USER_BUTTON_AUTH')
+    //   if (buttonAuth) {
+    //     const list = JSON.parse(buttonAuth)
+    //     console.log('list', list)
+    //     if (list && list.length > 0) {
+    //       list.filter((item) => {
+    //         if (item.action === 'upload:file') {
+    //           this.disableUpdateUser = true
+    //         }
+    //       })
+    //     }
+    //   }
+    //   if (params && params.id) {
+    //     this.zttlBjdId = params.id
+    //     this.uploadData.id = this.zttlBjdId
+    //     window.localStorage.setItem('zttlBjdId', this.zttlBjdId)
+    //   } else {
+    //     const ztbjId = window.localStorage.getItem('zttlBjdId')
+    //     if (ztbjId) {
+    //       this.zttlBjdId = ztbjId
+    //       this.uploadData.id = this.zttlBjdId
+    //     }
+    //   }
+    //   const itemStr = window.localStorage.getItem('itemInfo')
+    //   if (itemStr) {
+    //     // 有值，解析 JSON
+    //     const item = JSON.parse(itemStr)
+    //     this.itemInfo = item
+    //     this.getAiZipUploadList(item.id)
+    //     this.setItemid(item.id)
+    //   }
+    //   this.$refs.ZtLjbjListRef.queryParam.title = params.title
+    //   this.$refs.ZtLjbjListRef.queryParam.szh = params.szh
+    //   this.$refs.ZtLjbjListRef.search()
+    // })
   },
   destroyed: function () {
     // 在组件卸载前清除定时器
@@ -1205,7 +1205,8 @@ export default {
   transform: scale(1.5);
 }
 .quotation-right {
-  flex: 1;
+  /* flex: 1; */
+  width: 39%;
   display: flex;
   justify-content: flex-end;
   gap: 10px;
@@ -1310,5 +1311,9 @@ export default {
 }
 ::v-deep .home_box .ant-spin-nested-loading .ant-spin-container {
   height: 100%;
+}
+.wrap-text {
+  word-wrap: break-word; /* 兼容旧浏览器 */
+  overflow-wrap: break-word; /* 标准写法 */
 }
 </style>
