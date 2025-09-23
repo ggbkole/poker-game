@@ -265,7 +265,8 @@ export default {
         disableRequest: true,
       }
       console.log('params', params)
-      this.$router.push({ name: `costQuotation-searchQuotation-searchQuotationList`, params })
+      this.$router.push({ path: `/costQuotation/searchQuotation/searchQuotationList`, params })
+      // this.$router.push({ name: `costQuotation-searchQuotation-searchQuotationList`, params })
       this.$nextTick(() => {
         setTimeout(() => {
           this.$bus.$emit('cfhandle', params)
