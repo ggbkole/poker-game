@@ -39,7 +39,12 @@
             </div>
           </div>
           <a-input style="width: 150px" allowClear v-model.trim="queryParam.szh" placeholder="试制号" />
-          <a-input style="width: 150px; margin: 0 10px" allowClear v-model.trim="queryParam.title" placeholder="零件名称" />
+          <a-input
+            style="width: 150px; margin: 0 10px"
+            allowClear
+            v-model.trim="queryParam.title"
+            placeholder="零件名称"
+          />
           <!-- <a-input style="width: 200px; margin: 0 10px" allow-clear v-model="queryParam.name" placeholder="文件名" /> -->
           <j-input
             allowClear
@@ -92,7 +97,7 @@
       <a-table
         ref="table"
         size="middle"
-        :scroll="{ x: true, y: tableHeight }"
+        :scroll="{ x: true,  y: tableHeight }"
         rowKey="id"
         :columns="columns"
         :dataSource="dataSource"
@@ -353,7 +358,15 @@
         </template>
 
         <span slot="action" slot-scope="text, record" style="display: flex; flex-direction: column; gap: 12px">
-          <!-- <a @click="handleEdit(record)">编辑</a> -->
+          <!-- PM账号 -->
+          <template v-if="!disableUpdateUser">
+               <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
+                  <a>删除</a>
+                </a-popconfirm>
+          </template>
+          <!-- 其他账号 -->
+          <template v-else>
+                <!-- <a @click="handleEdit(record)">编辑</a> -->
           <a @click="handleModelEdit(record)">完善报价</a>
           <!--  trigger="click" -->
           <a-popover
@@ -441,6 +454,7 @@
               </a-menu-item>
             </a-menu>
           </a-dropdown>
+          </template>
         </span>
       </a-table>
     </div>
@@ -647,6 +661,14 @@ export default {
               align: 'center',
               dataIndex: 'bmclmc',
               scopedSlots: { customRender: 'imgSlot' },
+            },
+            {
+              title: '操作',
+              dataIndex: 'action',
+              align: 'center',
+              fixed: 'right',
+              width: 100,
+              scopedSlots: { customRender: 'action' },
             },
           ]
     },
@@ -1165,6 +1187,7 @@ export default {
 .moxin {
   justify-content: center !important;
   width: 56vw !important;
+  width: 50vw !important;
 }
 </style>
 
