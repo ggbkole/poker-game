@@ -14,21 +14,17 @@ public class RecognizeProcessUtil {
     ProcessData<TaskRecognize>  processData;
 
     private final Consumer<TaskRecognize> taskProcessor;
-    private final Integer max = 18;
+    private Integer max = 18;
     /**
      * 构造函数
      * @param taskProcessor
      */
-    public RecognizeProcessUtil(Consumer<TaskRecognize> taskProcessor) {
+    public RecognizeProcessUtil(Consumer<TaskRecognize> taskProcessor,Integer max) {
         this.taskProcessor = taskProcessor;
-        /**
-         * 同时的并发数
-         */
-        FileProcessPipeline<TaskRecognize> tFileProcessPipeline = new FileProcessPipeline<>("1", max,taskProcessor);
-        List<TaskRecognize> list = new ArrayList<>();
         processData  = new ProcessData<>();
-        processData.setProcessPipeline(tFileProcessPipeline);
-        processData.setTaskData(list);
+        processData.setProcessPipeline(null);
+        processData.setTaskData(new ArrayList<>());
+        this.max = max;
     }
 
     /**
@@ -36,8 +32,8 @@ public class RecognizeProcessUtil {
      * @param item
      */
     public void add(TaskRecognize item){
+        List<TaskRecognize> taskData = getList();
         FileProcessPipeline<TaskRecognize> pipeLine = processData.getProcessPipeline();
-        List<TaskRecognize> taskData = processData.getTaskData();
         pipeLine.submitTask(item);
         taskData.add(item);
     }
@@ -48,14 +44,13 @@ public class RecognizeProcessUtil {
      */
     public List<TaskRecognize> getList(){
         FileProcessPipeline<TaskRecognize> pipeLine = processData.getProcessPipeline();
-        List<TaskRecognize> taskData = processData.getTaskData();
         // 如果全部已经完成
-        if (pipeLine.isAllTasksCompleted()){
+        if (pipeLine ==null || pipeLine.isAllTasksCompleted()){
             FileProcessPipeline<TaskRecognize> tFileProcessPipeline = new FileProcessPipeline<>("1", max,taskProcessor);
             processData.setProcessPipeline(tFileProcessPipeline);
             processData.setTaskData(new ArrayList<>());
         }
-        return taskData;
+        return processData.getTaskData();
     }
 
 

@@ -1,6 +1,7 @@
 package org.jeecg.modules.ZtKhBj.service.impl;
 
 import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.apache.commons.io.FileUtils;
 import org.jeecg.modules.ZtKhBj.Enums.BJStateEnum;
 import org.jeecg.modules.ZtKhBj.entity.ZtKhBj;
@@ -42,8 +43,16 @@ public class ZtKhBjServiceImpl extends ServiceImpl<ZtKhBjMapper, ZtKhBj> impleme
     @Autowired
     private IZtFileUploadService ztFileUploadService;
 
+
+    @Autowired
+    private ZtKhBjMapper ztKhBjMapper;
+
+
     @Value("${jeecg.path.upload}")
     private String upLoadPath;
+
+
+
 
     /**
      * 根据id 删除数据
@@ -153,5 +162,31 @@ public class ZtKhBjServiceImpl extends ServiceImpl<ZtKhBjMapper, ZtKhBj> impleme
         String orderId = OrderNumberGenerator.generateOrderNumber();
         ztKhBj.setId(orderId);
         this.save(ztKhBj);
+    }
+
+    /**
+     * 根据试制号 查询一条数据
+     * @param str
+     * @return
+     */
+    @Override
+    public ZtKhBj getSzh(String str) {
+        QueryWrapper<ZtKhBj> wrapper = new QueryWrapper<>();
+        wrapper.lambda().eq(ZtKhBj::getQrbm,str);
+        return this.getOne(wrapper);
+    }
+
+    /**
+     * 查询错误的文件
+     * @return
+     */
+    @Override
+    public List<String> getErrorList() {
+        List<String> ids =  ztLjbjService.getMainIdErrorList();
+        List<String> strings = ztKhBjMapper.selectMainIdsWithInconsistentSzh();
+        Set<String> idSet = new HashSet<>();
+        idSet.addAll(ids);
+        idSet.addAll(strings);
+        return new ArrayList<>(idSet);
     }
 }

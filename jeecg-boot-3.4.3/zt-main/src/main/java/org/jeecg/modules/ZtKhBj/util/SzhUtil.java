@@ -38,7 +38,7 @@ public class SzhUtil {
      * @param codes
      * @return
      */
-    private Boolean checkSzhs(String codes){
+    public Boolean checkSzhs(String codes){
         if (!codes.contains("+")){
             return checkSzh(codes);
         }
@@ -87,6 +87,8 @@ public class SzhUtil {
         }
         szhBase64= ImageCropperUtil.cropImageByRatios(path, 0.016, 0.25, 0.85, 0.018);
         idCode =getSzhBase64(szhBase64);
+        // 去掉所有的空格
+        idCode = idCode.replaceAll("\\s+", "");
         if (StringUtils.isNotBlank(idCode)) {
             return  idCode;
         }
@@ -111,4 +113,23 @@ public class SzhUtil {
         }
         return idCode;
     }
+
+    /**
+     * 根据字符串 提取试制号
+     * @param szhStr
+     * @return
+     */
+    public String getSzhByStr(String szhStr){
+        String idCode = CodeExtractor.extractCodeOcr(szhStr);
+        Boolean b = checkSzhs(idCode);
+        if (b){
+            return idCode;
+        }
+        return null;
+    }
+
+
+
+
+
 }

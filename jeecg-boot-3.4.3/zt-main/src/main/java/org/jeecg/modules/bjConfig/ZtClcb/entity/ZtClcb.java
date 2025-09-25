@@ -76,9 +76,15 @@ public class ZtClcb implements Serializable {
     private String czmc;
 
     /**关键词*/
-    @Excel(name = "关键词",needMerge = true, width = 15)
-    @ApiModelProperty(value = "关键词")
+    @Excel(name = "模糊关键词",needMerge = true, width = 15)
+    @ApiModelProperty(value = "模糊关键词")
     private String keyWord;
+
+
+    /**关键词*/
+    @Excel(name = "精准关键词",needMerge = true, width = 15)
+    @ApiModelProperty(value = "精准关键词")
+    private String preciseKeyWord;
 
 
 	/**密度(g/ cm³)*/

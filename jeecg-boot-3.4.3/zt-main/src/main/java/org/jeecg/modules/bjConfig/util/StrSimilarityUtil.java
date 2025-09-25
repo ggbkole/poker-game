@@ -77,6 +77,44 @@ public class StrSimilarityUtil {
         return  (all * WEIGHT_ALL)+(keyWork * WEIGHT_KEYWORD);
     }
 
+    /**
+     * 带精准关键词的匹配
+     * @param targetStr
+     * @param sourceStr
+     * @param likeKeyWork
+     * @param preciseKeyWork
+     * @return
+     */
+    public static double calculateCombinedSimilarityAndKeyWork(String targetStr, String sourceStr,String likeKeyWork,String preciseKeyWork) {
+        // 如果精准的关键词没有匹配上 直接就是 匹配度为0.0
+        Boolean b = similarityAndKeyWork(targetStr, preciseKeyWork);
+        if (!b){
+            return 0.0;
+        }
+        // 进入匹配
+        return calculateCombinedSimilarity(targetStr,sourceStr,likeKeyWork);
+    }
+
+    /**
+     * 是否包含精确关键词
+     * @param targetStr
+     * @param preciseKeyWork
+     * @return
+     */
+    public static Boolean similarityAndKeyWork(String targetStr, String preciseKeyWork){
+        List<String> preciseKeyWorks = StrCommonUtil.split(preciseKeyWork);
+        if (preciseKeyWorks.isEmpty()){
+            return true;
+        }
+        for (String keyWork : preciseKeyWorks) {
+            boolean flag = targetStr.toLowerCase().contains(keyWork.toLowerCase());
+            if (flag){
+                return true;
+            }
+        }
+        return false;
+    }
+
 
     /**
      * 匹配是否包含所有关键词

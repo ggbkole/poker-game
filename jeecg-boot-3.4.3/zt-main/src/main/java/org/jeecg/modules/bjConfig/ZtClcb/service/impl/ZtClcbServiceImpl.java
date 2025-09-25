@@ -18,6 +18,7 @@ import org.jeecg.modules.bjConfig.ZtLxbm.service.IZtLxbmService;
 import org.jeecg.modules.bjConfig.bjzcfy.service.BjftTypeServiceImpl;
 import org.jeecg.modules.bjConfig.util.MatchPriority;
 import org.jeecg.modules.bjConfig.util.StrSimilarityUtil;
+import org.jeecg.modules.util.StrCommonUtil;
 import org.jeecg.modules.vlChat.util.ChatVoFactoryUtil;
 import org.jeecg.modules.vlChat.vo.TuZhi;
 import org.jeecg.modules.vlChat.vo.TuzhiData;
@@ -71,6 +72,9 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
             return;
         }
         cl = cl.replaceAll("\\s", "");
+        if (cl.contains("+")){
+            cl = cl.split("\\+")[0];
+        }
         // 不为空
         List<ZtClcb> clbmList = this.getClbmList();
         // 获取相似度最高的材料
@@ -304,8 +308,15 @@ public class ZtClcbServiceImpl extends ServiceImpl<ZtClcbMapper, ZtClcb> impleme
         for (ZtClcb ztClcb : list) {
             String czmc = ztClcb.getCzmc();
             String keyWord = ztClcb.getKeyWord();
+            String preciseKeyWord = ztClcb.getPreciseKeyWord();
             List<String> bmList = ztClcb.getLxbmList().stream().map(ZtLxbm::getName).collect(Collectors.toList());
             bmList.add(czmc);
+            // 如果不包含 精准关键词直接 就是
+            Boolean b = StrSimilarityUtil.similarityAndKeyWork(name, preciseKeyWord);
+            if (!b){
+                ztClcb.setXsd(0.0);
+                continue;
+            }
             double ssdMax = ztLxbmService.getSsdMax(name, bmList, keyWord);
             ztClcb.setXsd(ssdMax);
         }

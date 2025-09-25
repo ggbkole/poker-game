@@ -1,6 +1,7 @@
 package org.jeecg.modules.ZtKhBj.mapper;
 
 import java.util.List;
+import java.util.Map;
 
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -20,4 +21,10 @@ public interface ZtLjbjMapper extends BaseMapper<ZtLjbj> {
     public List<ZtLjbj> getHasOrderList(@Param(Constants.WRAPPER) Wrapper<ZtLjbj> queryWrapper );
 
     public IPage<ZtLjbj>  getHasOrderPageList(IPage<ZtLjbj> page,@Param(Constants.WRAPPER) Wrapper<ZtLjbj> queryWrapper );
+
+    /**
+     * 查询试制号 和零件名称重复的数据
+     * @return
+     */
+    List<Map<String, String>> queryCf();
 }

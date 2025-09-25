@@ -97,11 +97,12 @@ public class ZtLxbmServiceImpl extends ServiceImpl<ZtLxbmMapper, ZtLxbm> impleme
         for (ZtClcb ztClcb : clbmList) {
             String czmc = ztClcb.getCzmc();
             String keyWord = ztClcb.getKeyWord();
+            String preciseKeyWord = ztClcb.getPreciseKeyWord();
             List<String> bmList = ztClcb.getLxbmList().stream().map(ZtLxbm::getName).collect(Collectors.toList());
             bmList.add(czmc);
             for (String bm : bmList) {
                 for (String name : nameList) {
-                    double fs = StrSimilarityUtil.calculateCombinedSimilarity(name, bm,keyWord);
+                    double fs = StrSimilarityUtil.calculateCombinedSimilarityAndKeyWork(name, bm,keyWord,preciseKeyWord);
                     if (fs > max){
                         clItem = ztClcb;
                         max = fs;

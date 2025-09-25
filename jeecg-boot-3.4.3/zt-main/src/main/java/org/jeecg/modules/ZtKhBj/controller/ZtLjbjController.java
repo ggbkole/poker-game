@@ -340,6 +340,19 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 			 String jsonString = JSONObject.toJSONString(msgJson);
 			 return Result.error(jsonString);
 		 }
+		 String originalFileName = file.getOriginalFilename();
+		 if (!originalFileName.toLowerCase().endsWith(".zip")) {
+			 return Result.error("错误：请上传.zip格式的文件");
+		 }
+		 String fileName = originalFileName.substring(0, originalFileName.length() - 4);
+		 // 获取上传的文件列表 并且去重
+		 List<String> uploadList = ztLjbjService.getHistoryFileNames(id);
+		 Set<String> uploadSetList = new HashSet<>(uploadList);
+		 // 如果已经存在就无需重复提交
+		 if (uploadSetList.contains(fileName)) {
+			 return Result.error("识别列表中文件名已经存在，添加到识别队列失败");
+		 }
+
 		 File zipfile = null;
 		 try {
 			 zipfile = ShpFileUtil.convert(file,id);
@@ -370,50 +383,13 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 		 taskData.setMsgId(msgId);
 		 taskData.setName(zipfile.getName());
 		 taskData.setUserId(sysUser.getId());
-
 		 ztLjbjService.addSbZipData(taskData);
 		 // 增加提交记录
 		 ztFileUploadService.add(taskData);
-		 return Result.ok();
+		 return Result.ok("添加成功");
 	 }
 
 
-	 /**
-	  * 获取解析的列表
-	  *
-	  * @param id
-	  * @return
-	  */
-	 @ApiOperation(value="零件报价附表-重新识别", notes="零件报价附表-重新识别")
-	 @PostMapping(value = "/recognize")
-	 public Result<?> recognize(@RequestParam(name="id",required=true) String id){
-		 String type="recognize";
-		 // 重新识别
-//		 ztLjbjService.recognize(id);
-		 ztLjbjService.addRecognizeTask(id);
-		 return Result.ok();
-	 }
-
-
-
-	 /**
-	  * 获取解析的列表
-	  *
-	  * @param ids
-	  * @return
-	  */
-	 @ApiOperation(value="零件报价附表-批量重新识别", notes="零件报价附表-批量重新识别")
-	 @PostMapping(value = "/batchRecognize")
-	 public Result<?> batchRecognize(@RequestParam(name="ids",required=true) String ids){
-		 List<String> idList = StrCommonUtil.split(ids);
-		 if (idList == null || idList.isEmpty()){
-			 return Result.error("错误没有数据");
-		 }
-		 for (String id : idList) {
-			 ztLjbjService.addRecognizeTask(id);
-		 }
-		 return Result.ok();
-	 }
 
 
 	 /**
@@ -576,8 +552,6 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 	 }
 
 
-
-
 	 /**
 	  *  计算报价信息不保存
 	  *
@@ -600,11 +574,100 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 	 }
 
 
+	 /**
+	  *  根据ai识别的旧json数据进行重新匹配计算
+	  *
+	  * @param id
+	  * @return
+	  */
+	 @AutoLog(value = "零件报价附表-根据ai识别的旧json数据进行重新匹配计算")
+	 @ApiOperation(value="零件报价附表-根据ai识别的旧json数据进行重新匹配计算", notes="零件报价附表-根据ai识别的旧json数据进行重新匹配计算")
+	 //@RequiresPermissions("org.jeecg.modules:zt_ljbj:edit")
+	 @GetMapping(value = "/rematchBj")
+	 public Result<?> rematchBj(@RequestParam(name="id",required=true) String id) {
+		 ztLjbjService.rematchBj(id);
+		 return Result.OK("成功!");
+	 }
+
+
+	 /**
+	  * 根据ai识别的旧json数据进行批量重新匹配计算
+	  *
+	  * @param ids
+	  * @return
+	  */
+	 @ApiOperation(value="零件报价附表-根据ai识别的旧json数据进行批量重新匹配计算", notes="零件报价附表-根据ai识别的旧json数据进行批量重新匹配计算")
+	 @PostMapping(value = "/batchRematchBj")
+	 public Result<?> batchRematchBj(@RequestParam(name="ids",required=true) String ids){
+		 List<String> idList = StrCommonUtil.split(ids);
+		 if (idList == null || idList.isEmpty()){
+			 return Result.error("错误没有数据");
+		 }
+		 ztLjbjService.batchRematchBj(idList);
+		 return Result.OK("成功!");
+	 }
 
 
 
 
-    /**
+
+	 /**
+	  * 重新识别
+	  *
+	  * @param id
+	  * @return
+	  */
+	 @ApiOperation(value="零件报价附表-重新识别", notes="零件报价附表-重新识别")
+	 @PostMapping(value = "/recognize")
+	 public Result<?> recognize(@RequestParam(name="id",required=true) String id){
+		 String type="recognize";
+		 // 重新识别
+//		 ztLjbjService.recognize(id);
+		 ztLjbjService.addRecognizeTask(id);
+		 return Result.ok();
+	 }
+
+
+
+	 /**
+	  * 批量重新识别
+	  *
+	  * @param ids
+	  * @return
+	  */
+	 @ApiOperation(value="零件报价附表-批量重新识别", notes="零件报价附表-批量重新识别")
+	 @PostMapping(value = "/batchRecognize")
+	 public Result<?> batchRecognize(@RequestParam(name="ids",required=true) String ids){
+		 List<String> idList = StrCommonUtil.split(ids);
+		 if (idList == null || idList.isEmpty()){
+			 return Result.error("错误没有数据");
+		 }
+		 for (String id : idList) {
+			 ztLjbjService.addRecognizeTask(id);
+		 }
+		 return Result.ok();
+	 }
+
+	 /**
+	  * 查询重复的历史数据
+	  * @return
+	  */
+	 @ApiOperation(value="零件报价附表-查询【试制号】和【零件名称】重复的列表数据", notes="零件报价附表-查询【试制号】和【零件名称】重复的列表数据")
+	 @PostMapping(value = "/queryCf")
+	 public Result<?> queryCf(){
+		 List<Map<String,String>> mapList = ztLjbjService.queryCf();
+		 Map<String,List<Map<String,String>>> map = new HashMap<>();
+		 for (Map<String, String> item : mapList) {
+			 String dh = item.get("main_id");
+             List<Map<String, String>> itemList = map.computeIfAbsent(dh, k -> new ArrayList<>());
+             itemList.add(item);
+		 }
+		 return Result.ok(map);
+	 }
+
+
+
+	 /**
     * 导出excel
     *
     * @param request

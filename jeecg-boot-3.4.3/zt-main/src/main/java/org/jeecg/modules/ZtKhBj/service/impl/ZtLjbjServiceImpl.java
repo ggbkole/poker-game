@@ -60,6 +60,7 @@ import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.annotation.PostConstruct;
 import javax.servlet.ServletContext;
 import javax.servlet.ServletContextEvent;
 import javax.servlet.ServletContextListener;
@@ -110,6 +111,9 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
 
     @Autowired
     private BjZipUtil bjZipUtil;
+
+    @Value("${zt.ug.max}")
+    private Integer max;
 
     @Autowired
     private CbMatchUtil cbMatchUtil;
@@ -188,7 +192,32 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         taskData.setStatus(TaskEnum.SBWC.getValue());
     };
 
-    FileProcessUtil<TaskData> fileProcessUtil = new FileProcessUtil<>(taskProcessor);
+    /**
+     * 重新识别的任务
+     */
+    Consumer<TaskRecognize> recognizeTaskProcessor = taskData ->{
+        taskData.setStatus(TaskEnum.SBZ.getValue());
+        try {
+            this.recognize(taskData.getLjId());
+        }catch (Exception e){
+            log.error("重新识别出现错误，{}",e.getMessage());
+        }
+        taskData.setStatus(TaskEnum.SBWC.getValue());
+    };
+
+
+    FileProcessUtil<TaskData> fileProcessUtil = null;
+    RecognizeProcessUtil recognizeProcessUtil =null;
+
+    /**
+     * 初始化执行
+     */
+    @PostConstruct
+    public void init() {
+        fileProcessUtil = new FileProcessUtil<>(taskProcessor,max);
+        recognizeProcessUtil = new RecognizeProcessUtil(recognizeTaskProcessor,20);
+    }
+
 
 
     /**
@@ -208,19 +237,8 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     }
 
 
-    /**
-     * 重新识别的任务
-     */
-    Consumer<TaskRecognize> recognizeTaskProcessor = taskData ->{
-        taskData.setStatus(TaskEnum.SBZ.getValue());
-        try {
-            this.recognize(taskData.getLjId());
-        }catch (Exception e){
-            log.error("重新识别出现错误，{}",e.getMessage());
-        }
-        taskData.setStatus(TaskEnum.SBWC.getValue());
-    };
-    RecognizeProcessUtil recognizeProcessUtil = new RecognizeProcessUtil(recognizeTaskProcessor);
+
+
 
 
     /**
@@ -306,10 +324,21 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     public void sbZipData(TaskData taskData) {
         String id = taskData.getId();
         File zipFile = new File(taskData.getAbsolutePath());
-        ZtLjbj ljbj = this.getSbZipData(zipFile, id);
+       ZtLjbj ljbj = this.getSbZipData(zipFile, id);
+        // TODO 测试设置
+//        String uid= IdWorker.getIdStr();
+//        ZtLjbj ljbj = new ZtLjbj();
+//        ljbj.setId(uid);
+//        ljbj.setMainId(id);
+//        String fileName = zipFile.getName();
+//        int dotIndex = fileName.lastIndexOf('.');
+//        fileName =  (dotIndex == -1) ? fileName : fileName.substring(0, dotIndex);
+//        ljbj.setName(fileName);
+        // TODO 测试设置
         if (taskData.getStop() != null &&  taskData.getStop()){
             return;
         }
+
         // 保存材料表 和  零件加工时长 列表 A面和B面 等等
         this.mySave(ljbj);
         // 判断是否 可以进行自动报价
@@ -330,6 +359,9 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         this.save(ljbj);
         String id = ljbj.getId();
         List<ZtLjJgcc> ljJgccList = ljbj.getLjJgccList();
+        if (ljJgccList==null || ljJgccList.isEmpty()){
+            return;
+        }
         for (ZtLjJgcc jgcc : ljJgccList) {
             jgcc.setMainId(id);
         }
@@ -354,7 +386,12 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     }
 
 
-
+    /**
+     * 通过压缩文件 获取并设置匹配零件信息
+     * @param zipFile
+     * @param id
+     * @return
+     */
     @Override
     public ZtLjbj getSbZipData(File zipFile, String id) {
         ZtKhBj byId = ztKhBjService.getById(id);
@@ -808,6 +845,78 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
      */
     public List<TaskRecognize>  getSbTaskList() {
         return Optional.ofNullable(recognizeProcessUtil.getList()).orElse(new ArrayList<>());
+    }
+
+    /**
+     * 获取某个分组的 历史的和正在识别的文件名称列表
+     * @param orderId
+     * @return
+     */
+    @Override
+    public List<String> getHistoryFileNames(String orderId) {
+        List<ZtLjbj> list =  Optional.ofNullable(this.getListByMainId(orderId)).orElse(new ArrayList<>());
+        List<TaskData> aiZipUploadList = this.getAiZipUploadList(orderId);
+        List<String> fileNames = new ArrayList<>();
+        for (ZtLjbj ztLjbj : list) {
+            fileNames.add(ztLjbj.getName());
+        }
+        for (TaskData taskData : aiZipUploadList) {
+            String name = taskData.getName();
+            name = name.substring(0, name.length() - 4);
+            fileNames.add(name);
+        }
+        fileNames = fileNames.stream().distinct().collect(Collectors.toList());
+        return fileNames;
+    }
+
+    /**
+     * 重新使用原来的 ai识别的json 数据重新匹配
+     * @param id
+     */
+    @Override
+    public void rematchBj(String id) {
+        // 通过压缩文件 获取并设置匹配零件信息
+        ZtLjbj item = this.getById(id);
+        TuzhiData tuzhiData = JSONObject.parseObject(item.getSbJson(), TuzhiData.class);
+        setLjBjData(item,tuzhiData);
+        BJStateEnum enumByValue;
+        Boolean flag = hasWs(item);
+        if (flag){
+            enumByValue  =  BJStateEnum.WBJ;
+        }else {
+            enumByValue  =  BJStateEnum.ZDBJWC;
+        }
+        // 保存数据
+        this.updateById(item);
+        // 计算报价
+        this.updateBjById(id,enumByValue);
+    }
+
+    /**
+     * 重新使用原来的 ai识别的json 数据批量重新匹配
+     * @param idList
+     */
+    @Override
+    public void batchRematchBj(List<String> idList) {
+        for (String id : idList) {
+            this.rematchBj(id);
+        }
+    }
+
+    /**
+     * 查询重复的历史数据
+     * @return
+     */
+    @Override
+    public List<Map<String, String>> queryCf() {
+        return ztLjbjMapper.queryCf();
+    }
+
+    @Override
+    public List<String> getMainIdErrorList() {
+        List<Map<String, String>> mapList = Optional.ofNullable(ztLjbjMapper.queryCf()).orElse(new ArrayList<>()) ;
+        List<String> mainIds = mapList.stream().map(item -> item.get("main_id")).distinct().collect(Collectors.toList());
+        return mainIds;
     }
 
 

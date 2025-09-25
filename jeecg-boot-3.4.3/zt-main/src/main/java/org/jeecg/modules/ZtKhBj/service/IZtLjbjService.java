@@ -177,4 +177,36 @@ public interface IZtLjbjService extends IService<ZtLjbj> {
      * @return
      */
     public List<TaskRecognize>  getSbTaskList();
+
+
+    /**
+     * 获取已经识别的 或者正在识别的数据
+     * @param orderId
+     * @return
+     */
+    List<String> getHistoryFileNames(String orderId);
+
+    /**
+     * 重新匹配数据
+     * @param id
+     */
+    void rematchBj(String id);
+
+    /**
+     * 批量重新识别
+     * @param idList
+     */
+    void batchRematchBj(List<String> idList);
+
+    /**
+     * 查询重复的历史数据
+     * @return
+     */
+    List<Map<String, String>> queryCf();
+
+    /**
+     * 查询重复的数据 所在的分组数据
+     * @return
+     */
+    List<String> getMainIdErrorList();
 }

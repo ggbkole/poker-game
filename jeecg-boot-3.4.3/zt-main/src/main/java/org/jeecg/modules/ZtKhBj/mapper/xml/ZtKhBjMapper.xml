@@ -2,4 +2,14 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="org.jeecg.modules.ZtKhBj.mapper.ZtKhBjMapper">
 
+
+    <!-- 查询主表中存在附表szh不一致的主表ID -->
+    <select id="selectMainIdsWithInconsistentSzh" resultType="java.lang.String">
+        SELECT DISTINCT a.id AS main_id
+        FROM zt_kh_bj a
+        INNER JOIN zt_ljbj b ON a.id = b.main_id  -- 假设B表通过main_id关联到A表
+        WHERE a.qrbm != b.szh  -- 主表与附表的szh不一致
+    </select>
+
+
 </mapper>

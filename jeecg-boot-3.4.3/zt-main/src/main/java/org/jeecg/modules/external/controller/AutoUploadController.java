@@ -1,9 +1,11 @@
 package org.jeecg.modules.external.controller;
 
+import cn.hutool.crypto.SecureUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.aspect.annotation.AutoDict;
 import org.jeecg.common.aspect.annotation.AutoLog;
@@ -13,6 +15,7 @@ import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import org.jeecg.modules.ZtKhBj.service.IZtKhBjService;
 import org.jeecg.modules.ZtKhBj.service.IZtLjbjService;
 import org.jeecg.modules.ZtKhBj.util.ProcessData;
+import org.jeecg.modules.ZtKhBj.util.SzhUtil;
 import org.jeecg.modules.aspect.annotation.ZtAutoDict;
 import org.jeecg.modules.bjConfig.ZtKhxx.entity.ZtKhxx;
 import org.jeecg.modules.bjConfig.ZtKhxx.service.IZtKhxxService;
@@ -50,6 +53,9 @@ public class AutoUploadController {
 
     @Autowired
     private IZtLjbjService ztLjbjService;
+
+    @Autowired
+    private SzhUtil szhUtil;
 
 
 
@@ -91,7 +97,11 @@ public class AutoUploadController {
         String id = ztKhxx.getId();
 
         QueryWrapper<ZtKhBj> query = new QueryWrapper<>();
-        String qrbm = autoUploadKhBj.getQrbm();
+        String qrbmStr = autoUploadKhBj.getQrbm();
+        String qrbm = szhUtil.getSzhByStr(qrbmStr);
+        if (StringUtils.isBlank(qrbm)) {
+            qrbm = "错误"+SecureUtil.md5(qrbmStr);
+        }
         query.lambda().eq(ZtKhBj::getKh, id).eq(ZtKhBj::getQrbm, qrbm);
         List<ZtKhBj> khList = Optional.ofNullable(ztKhBjService.list(query)).orElse(new ArrayList<>());
         ZtKhBj ztKhBj =null;
@@ -107,6 +117,21 @@ public class AutoUploadController {
     }
 
 
+    /**
+     *
+     * @return
+     */
+    @AutoLog(value = "自动上传-传递文件夹名称，提取试制号")
+    @ApiOperation(value="自动上传-传递文件夹名称，提取试制号", notes="客户报价主表-传递文件夹名称，提取试制号")
+    //@RequiresPermissions("org.jeecg.modules:zt_kh_bj:add")
+    @PostMapping(value = "/matchSzh")
+    public Result<?> matchSzh(@RequestParam(name="str", required = true) String str){
+        String strItem = szhUtil.getSzhByStr(str);
+        if (StringUtils.isBlank(strItem)) {
+            strItem = "错误"+SecureUtil.md5(str);
+        }
+        return Result.OK(strItem);
+    }
 
 
 
@@ -173,16 +198,7 @@ public class AutoUploadController {
     //@RequiresPermissions("org.jeecg.modules:zt_kh_bj:add")
     @PostMapping(value = "/getHistoryFileNames")
     public Result<?> getHistoryFileNames(@RequestParam(name="orderId", required = true) String orderId){
-        List<ZtLjbj> list =  Optional.ofNullable(ztLjbjService.getListByMainId(orderId)).orElse(new ArrayList<>());
-        List<TaskData> aiZipUploadList = ztLjbjService.getAiZipUploadList(orderId);
-        List<String> fileNames = new ArrayList<>();
-        for (ZtLjbj ztLjbj : list) {
-            fileNames.add(ztLjbj.getName());
-        }
-        for (TaskData taskData : aiZipUploadList) {
-            fileNames.add(taskData.getName());
-        }
-        fileNames = fileNames.stream().distinct().collect(Collectors.toList());
+        List<String> fileNames = ztLjbjService.getHistoryFileNames(orderId);
         return Result.OK(fileNames);
     }
 
