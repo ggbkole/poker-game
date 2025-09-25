@@ -8,7 +8,7 @@
       <div>
         <a-popover v-model="visible" placement="bottomRight" trigger="click" v-if="true" :destroyInactivePanel="true">
           <template slot="content">
-            <div style="overflow-y: scroll; width: 450px; height: 400px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15)">
+            <div v-if="true" style="overflow-y: scroll; width: 450px; height: 400px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15)">
               <p
                 style="cursor: pointer"
                 class="pstyle"
@@ -27,9 +27,8 @@
                   <a href="javascript:;" style="margin-left: 2px" @click="judetails('', i)">跳转</a>
                 </span>
               </p>
-              <!-- v-model="activeKey"  -->
-              <!-- accordion -->
-              <a-collapse v-if="false">
+            </div>
+             <a-collapse v-else>
                 <a-collapse-panel :header="item.label" v-for="(item, index) in dataList" :key="index">
                   <!-- + ` (${item.value.length})` -->
                   <!-- <span slot="extra">{{ item.value.length }}</span> -->
@@ -53,8 +52,6 @@
                   </p>
                 </a-collapse-panel>
               </a-collapse>
-            </div>
-            <!-- <p v-for="(item, index) in dataList" :key="index">{{ item.label }}</p> -->
           </template>
           <template slot="title">
             <div style="display: flex; justify-content: space-between">
@@ -63,7 +60,7 @@
               <!-- <span @click="hide">关闭</span> -->
             </div>
           </template>
-          <a-badge :count="total">
+          <a-badge :count="total" :overflow-count="999">
             <a-icon :style="{ fontSize: '20px' }" type="exception" />
           </a-badge>
         </a-popover>
@@ -258,14 +255,12 @@ export default {
   },
   methods: {
     judetails(label, i) {
-      console.log(label, i)
       const params = {
         // id: itemInfo.id,
         szh: i.szh,
         title: i.title,
         disableRequest: true,
       }
-      console.log('params', params)
       this.$router.push({ path: `/costQuotation/searchQuotation/searchQuotationList`, params })
       // this.$router.push({ name: `costQuotation-searchQuotation-searchQuotationList`, params })
       this.$nextTick(() => {
@@ -273,31 +268,31 @@ export default {
           this.$bus.$emit('cfhandle', params)
         }, 300)
       })
-      return
-      getAction('/ZtKhBj/ztKhBj/list', { id: label }).then((res) => {
-        if (res.code === 200) {
-          const { records } = res.result
-          if (records.length) {
-            const itemInfo = records[0]
-            // console.log('itemInfo-----------', this.itemInfo)
-            window.localStorage.setItem('itemInfo', JSON.stringify(itemInfo))
-            // this.$router.push({ name: `QuotationDetails?szh=${i.szh}&title=${i.title}`, params: { id: itemInfo.id } })
-            const params = {
-              id: itemInfo.id,
-              szh: i.szh,
-              title: i.title,
-              disableRequest: true,
-            }
-            console.log('params', params)
-            this.$router.push({ name: `QuotationDetails`, params })
-            this.$nextTick(() => {
-              setTimeout(() => {
-                this.$bus.$emit('cfhandle', params)
-              }, 300)
-            })
-          }
-        }
-      })
+      // return
+      // getAction('/ZtKhBj/ztKhBj/list', { id: label }).then((res) => {
+      //   if (res.code === 200) {
+      //     const { records } = res.result
+      //     if (records.length) {
+      //       const itemInfo = records[0]
+      //       // console.log('itemInfo-----------', this.itemInfo)
+      //       window.localStorage.setItem('itemInfo', JSON.stringify(itemInfo))
+      //       // this.$router.push({ name: `QuotationDetails?szh=${i.szh}&title=${i.title}`, params: { id: itemInfo.id } })
+      //       const params = {
+      //         id: itemInfo.id,
+      //         szh: i.szh,
+      //         title: i.title,
+      //         disableRequest: true,
+      //       }
+      //       console.log('params', params)
+      //       this.$router.push({ name: `QuotationDetails`, params })
+      //       this.$nextTick(() => {
+      //         setTimeout(() => {
+      //           this.$bus.$emit('cfhandle', params)
+      //         }, 300)
+      //       })
+      //     }
+      //   }
+      // })
     },
     hide() {
       console.log(111)
@@ -306,7 +301,6 @@ export default {
     getQueryCf() {
       postAction('/ZtKhBj/ztLjbj/queryCf', {}).then((res) => {
         if (res.success) {
-          console.log('1111', res.result)
           if (res.result) {
             const list = Object.keys(res.result).map((key) => {
               return {
@@ -368,9 +362,10 @@ export default {
               //   },
               // ])
               const arr = this.countDuplicates2(list)
-              console.log('arr', arr)
+              // const arr = this.countDuplicates(list)
+              // console.log('arr', arr)
               this.dataList = arr
-              console.log('this.dataList', this.dataList)
+              // console.log('this.dataList', this.dataList)
               // if (this.datalist) console.log('dataList', this.dataList)
               // console.log('dataList', JSON.stringify(this.dataList))
             } else {

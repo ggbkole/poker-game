@@ -26,7 +26,7 @@
                   <j-ellipsis :value="itemInfo.kh_dictText" :length="10"></j-ellipsis>
                 </a-descriptions-item>
                 <a-descriptions-item label="强瑞编码">
-                  <j-ellipsis  :value="itemInfo.qrbm" :length="30"></j-ellipsis>
+                  <j-ellipsis :value="itemInfo.qrbm" :length="30"></j-ellipsis>
                   <!-- <j-ellipsis class="wrap-text" :value="itemInfo.qrbm" :length="50"></j-ellipsis> -->
                   <!-- <j-ellipsis :value="itemInfo.qrbm" :length="10"></j-ellipsis> -->
                 </a-descriptions-item>
@@ -350,9 +350,9 @@ export default {
   activated() {
     this.getZttlBjdId()
     // this.getDetails()
-    if(this.$route.params && this.$route.params.disableRequest){
-    }else{
-    this.initList()
+    if (this.$route.params && this.$route.params.disableRequest) {
+    } else {
+      this.initList()
     }
     // this.getFileNameList()
     console.log('activated')
@@ -1211,6 +1211,11 @@ export default {
   justify-content: flex-end;
   gap: 10px;
   height: 100%;
+}
+
+/* 当 box1 消失时，box2 占满 */
+.quotation-info:not(:has(.quotation-left)) .quotation-right {
+  flex: 1;
 }
 .upload {
   width: 300px;

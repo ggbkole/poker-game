@@ -1,45 +1,188 @@
 <template>
-  <a-card :bordered="false" style="min-height: 100%">
-    <!-- 查询区域 -->
-    <div class="table-page-search-wrapper">
-      <a-form layout="inline" @keyup.enter.native="searchQuery">
-        <a-row :gutter="24" style="display: flex; gap: 10px; flex-wrap: wrap">
-          <a-form-item label="创建时间">
-            <j-date
-              :show-time="true"
-              date-format="YYYY-MM-DD"
-              placeholder="请选择创建时间"
-              class="query-group-cust"
-              v-model="queryParam.createTime_begin"
-              @change="onChangeDate"
-            ></j-date>
-            <span class="query-group-split-cust"></span>
-            <j-date
-              :show-time="true"
-              date-format="YYYY-MM-DD"
-              placeholder="请选择结束时间"
-              class="query-group-cust"
-              v-model="queryParam.createTime_end"
-              @change="onChangeDate2"
-            ></j-date>
-          </a-form-item>
-          <a-form-item label="单号">
-            <a-input style="width: 200px" allow-clear v-model="queryParam.id" placeholder="单号" />
-          </a-form-item>
-          <a-form-item label="强瑞编码">
-            <a-input
-              style="width: 200px; margin: 0 10px"
-              allow-clear
-              v-model="queryParam.qrbm"
-              placeholder="强瑞编码"
-            />
-          </a-form-item>
-          <a-form-item label="客户信息" style="width: 200px">
-            <a-select v-model="queryParam.kh" default-value="" allowClear  placeholder="请选择">
-              <a-select-option :value="item.id" v-for="item in khList" :key="item.id">{{ item.name }}</a-select-option>
-            </a-select>
-          </a-form-item>
-          <!-- <a-col :span="4">
+  <a-card :bordered="false" style="min-height: 100%; position: relative">
+    <a-tooltip v-if="false">
+      <template slot="title"> 切换布局 </template>
+      <a-icon
+        style="position: absolute; left: 20px; top: 10px; z-index: 999"
+        type="retweet"
+        @click="pageType = !pageType"
+      />
+    </a-tooltip>
+    <!-- 新版布局 -->
+    <both-sides-solt boxWidth="27%" v-if="pageType">
+      <template #left> </template>
+      <template #right>
+        <div>
+          <!-- <div
+          class="ant-alert ant-alert-info"
+          style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center"
+        >
+          <div class="info-left" style="display: flex; flex: 1">
+            <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
+            <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
+            >项
+            <a style="margin-left: 24px" @click="onClearSelected">清空</a>
+          </div>
+          <div class="info-right">
+            <a-radio-group default="" button-style="solid" @change="searchQuery" v-model="queryParam.isSb">
+              <a-radio-button value="" key="1">全部</a-radio-button>
+              <a-radio-button value="true" key="2">识别中</a-radio-button>
+            </a-radio-group>
+          </div>
+        </div> -->
+          <a-table
+            ref="table"
+            size="middle"
+            :scroll="{ x: true }"
+            bordered
+            rowKey="id"
+            :columns="columns"
+            :dataSource="dataSource"
+            :pagination="ipagination"
+            :loading="loading"
+            :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange }"
+            class="j-table-force-nowrap"
+            :customRow="customRow"
+            @change="handleTableChange"
+          >
+            <template slot="htmlSlot" slot-scope="text">
+              <div v-html="text"></div>
+            </template>
+            <template slot="imgSlot" slot-scope="text, record">
+              <span v-if="!text" style="font-size: 12px; font-style: italic">无图片</span>
+              <img
+                v-else
+                :src="getImgView(text)"
+                :preview="record.id"
+                height="25px"
+                alt=""
+                style="max-width: 80px; font-size: 12px; font-style: italic"
+              />
+            </template>
+            <template slot="fileSlot" slot-scope="text">
+              <span v-if="!text" style="font-size: 12px; font-style: italic">无文件</span>
+              <a-button v-else :ghost="true" type="primary" icon="download" size="small" @click="downloadFile(text)">
+                下载
+              </a-button>
+            </template>
+            <template slot="sbProgress" slot-scope="text, record">
+              <a-progress type="circle" :percent="filterProgress(text)" :width="40" />
+              <!-- :format="customFormat" -->
+              <!-- <a-progress
+            style="width: 110px"
+            :percent="calculatePercentage(record.totalNum, record.zdbjNum)"
+            size="small"
+          /> -->
+            </template>
+            <template slot="progress" slot-scope="text, record">
+              <!-- 审核 {{ record.ybjNum }}
+          <br />
+          总 {{ record.totalNum }}
+          <br />
+          自动报价{{ record.zdbjNum }}
+          <br />
+          自动报价{{ record.zdbjNum * 0.5 }}
+          <br />
+          进度 {{ record.zdbjNum * 0.5 + record.ybjNum }} -->
+              <a-progress
+                style="width: 110px"
+                :percent="calculatePercentage(record.totalNum, record.zdbjNum * 0.5 + record.ybjNum)"
+                size="small"
+              />
+            </template>
+            <span slot="action" slot-scope="text, record">
+              <template v-if="!disableUpdateUser">
+                <a @click="handleEdit(record)">编辑</a>
+                <a-divider type="vertical" />
+                <a-dropdown>
+                  <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
+                  <a-menu slot="overlay">
+                    <a-menu-item>
+                      <a @click="fileUploadList(record)">文件上传记录</a>
+                    </a-menu-item>
+                    <a-menu-item>
+                      <a @click="handleDetail(record)">详情</a>
+                    </a-menu-item>
+                    <template v-if="record.state === '0'">
+                      <a-menu-item>
+                        <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
+                          <a>删除</a>
+                        </a-popconfirm>
+                      </a-menu-item>
+                    </template>
+                    <!-- kfadmin -->
+                    <template v-else-if="record.state === '1' && username === whiteName">
+                      <a-menu-item>
+                        <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
+                          <a>删除</a>
+                        </a-popconfirm>
+                      </a-menu-item>
+                    </template>
+                    <!-- <a-menu-item v-if="record.state === '1' && username === whiteName">
+                <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
+                  <a>删除</a>
+                </a-popconfirm>
+              </a-menu-item> -->
+                  </a-menu>
+                </a-dropdown>
+              </template>
+              <!-- PM账号开放权限 -->
+              <template v-else>
+                <template v-if="record.state === '0'">
+                  <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
+                    <a>删除</a>
+                  </a-popconfirm>
+                </template>
+              </template>
+            </span>
+          </a-table>
+        </div>
+      </template>
+    </both-sides-solt>
+    <!-- 旧版布局 -->
+    <template v-else>
+      <!-- 查询区域 -->
+      <div class="table-page-search-wrapper">
+        <a-form layout="inline" @keyup.enter.native="searchQuery">
+          <a-row :gutter="24" style="display: flex; gap: 10px; flex-wrap: wrap">
+            <a-form-item label="创建时间">
+              <j-date
+                :show-time="true"
+                date-format="YYYY-MM-DD"
+                placeholder="请选择创建时间"
+                class="query-group-cust"
+                v-model="queryParam.createTime_begin"
+                @change="onChangeDate"
+              ></j-date>
+              <span class="query-group-split-cust"></span>
+              <j-date
+                :show-time="true"
+                date-format="YYYY-MM-DD"
+                placeholder="请选择结束时间"
+                class="query-group-cust"
+                v-model="queryParam.createTime_end"
+                @change="onChangeDate2"
+              ></j-date>
+            </a-form-item>
+            <a-form-item label="单号">
+              <a-input style="width: 200px" allow-clear v-model.trim="queryParam.id" placeholder="单号" />
+            </a-form-item>
+            <a-form-item label="强瑞编码">
+              <a-input
+                style="width: 200px; margin: 0 10px"
+                allow-clear
+                v-model.trim="queryParam.qrbm"
+                placeholder="强瑞编码"
+              />
+            </a-form-item>
+            <a-form-item label="客户信息" style="width: 200px">
+              <a-select v-model="queryParam.kh" default-value="" allowClear placeholder="请选择">
+                <a-select-option :value="item.id" v-for="item in khList" :key="item.id">{{
+                  item.name
+                }}</a-select-option>
+              </a-select>
+            </a-form-item>
+            <!-- <a-col :span="4">
             <a-form-item label="试制号">
               <a-input style="width: 200px" allow-clear v-model="queryParam.szh" placeholder="试制号" />
             </a-form-item>
@@ -54,7 +197,7 @@
               />
             </a-form-item>
           </a-col> -->
-          <!-- <a-col :span="5">
+            <!-- <a-col :span="5">
             <a-form-item label="识别状态">
               <a-select v-model="queryParam.isSb" style="width: 120px" @change="searchQuery">
                 <a-select-option value=""> 全部 </a-select-option>
@@ -63,128 +206,132 @@
               </a-select>
             </a-form-item>
           </a-col> -->
-          <span style="float: left; overflow: hidden" class="table-page-search-submitButtons">
-            <a-button type="primary" @click="searchQuery" icon="search">查询</a-button>
-            <a-button type="primary" @click="searchReset" icon="reload" style="margin-left: 8px">重置</a-button>
-            <!-- <a @click="handleToggleSearch" style="margin-left: 8px">
+            <span style="float: left; overflow: hidden" class="table-page-search-submitButtons">
+              <a-button type="primary" @click="searchQuery" icon="search">查询</a-button>
+              <a-button type="primary" @click="searchReset" icon="reload" style="margin-left: 8px">重置</a-button>
+              <!-- <a @click="handleToggleSearch" style="margin-left: 8px">
                 {{ toggleSearchStatus ? '收起' : '展开' }}
                 <a-icon :type="toggleSearchStatus ? 'up' : 'down'" />
               </a> -->
-          </span>
-        </a-row>
-      </a-form>
-    </div>
-    <!-- 查询区域-END -->
+            </span>
+          </a-row>
+        </a-form>
+      </div>
+      <!-- 查询区域-END -->
 
-    <!-- 操作按钮区域 -->
-    <div class="table-operator">
-      <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
-      <template v-if="!disableUpdateUser">
-        <a-button type="primary" icon="download" @click="handleExportXls('客户报价主表', 'get')">导出</a-button>
-        <a-upload
-          v-if="username === whiteName"
-          name="file"
-          :showUploadList="false"
-          :multiple="false"
-          :headers="tokenHeader"
-          :action="importExcelUrl"
-          @change="handleImportExcel"
-        >
-          <a-button type="primary" icon="import">导入</a-button>
-        </a-upload>
-        <!-- 高级查询区域 -->
-        <j-super-query
-          :fieldList="superFieldList"
-          ref="superQueryModal"
-          @handleSuperQuery="handleSuperQuery"
-        ></j-super-query>
-        <!-- <a-date-picker
+      <!-- 操作按钮区域 -->
+      <div class="table-operator">
+        <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
+        <template v-if="!disableUpdateUser">
+          <a-button type="primary" icon="download" @click="handleExportXls('客户报价主表', 'get')">导出</a-button>
+          <a-upload
+            v-if="username === whiteName"
+            name="file"
+            :showUploadList="false"
+            :multiple="false"
+            :headers="tokenHeader"
+            :action="importExcelUrl"
+            @change="handleImportExcel"
+          >
+            <a-button type="primary" icon="import">导入</a-button>
+          </a-upload>
+          <!-- 高级查询区域 -->
+          <j-super-query
+            :fieldList="superFieldList"
+            ref="superQueryModal"
+            @handleSuperQuery="handleSuperQuery"
+          ></j-super-query>
+          <!-- <a-date-picker
           v-model="queryDate"
           format="YYYY-MM-DD"
           value-format="YYYY-MM-DD"
           placeholder="选择日期"
           style="width: 200px"
         /> -->
-        <!-- <a-button style="margin: 0 8px" type="primary" icon="search" @click="init">查询</a-button> -->
-        <a-button type="primary" icon="switcher" :disabled="!filterDisabled" @click="handleArchiving(2)">归档</a-button>
-        <a-button type="primary" icon="switcher" :disabled="!filterDisabled" @click="handleArchiving(1)"
-          >提交派单</a-button
-        >
-        <!-- <a-button type="primary" icon="switcher" @click="IdentifyProgress()">查看识别进度</a-button> -->
-        <a-dropdown v-if="selectedRowKeys.length > 0">
-          <a-menu slot="overlay">
-            <a-menu-item :disabled="disabledDelete" key="1" @click="batchDel"><a-icon type="delete" />删除</a-menu-item>
-          </a-menu>
-          <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
-        </a-dropdown>
-      </template>
-    </div>
-
-    <!-- table区域-begin -->
-    <div>
-      <div
-        class="ant-alert ant-alert-info"
-        style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center"
-      >
-        <div class="info-left" style="display: flex; flex: 1">
-          <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
-          <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
-          >项
-          <a style="margin-left: 24px" @click="onClearSelected">清空</a>
-        </div>
-        <div class="info-right">
-          <a-radio-group default="" button-style="solid" @change="searchQuery" v-model="queryParam.isSb">
-            <a-radio-button value="" key="1">全部</a-radio-button>
-            <a-radio-button value="true" key="2">识别中</a-radio-button>
-          </a-radio-group>
-        </div>
+          <!-- <a-button style="margin: 0 8px" type="primary" icon="search" @click="init">查询</a-button> -->
+          <a-button type="primary" icon="switcher" :disabled="!filterDisabled" @click="handleArchiving(2)"
+            >归档</a-button
+          >
+          <a-button type="primary" icon="switcher" :disabled="!filterDisabled" @click="handleArchiving(1)"
+            >提交派单</a-button
+          >
+          <!-- <a-button type="primary" icon="switcher" @click="IdentifyProgress()">查看识别进度</a-button> -->
+          <a-dropdown v-if="selectedRowKeys.length > 0">
+            <a-menu slot="overlay">
+              <a-menu-item :disabled="disabledDelete" key="1" @click="batchDel"
+                ><a-icon type="delete" />删除</a-menu-item
+              >
+            </a-menu>
+            <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
+          </a-dropdown>
+        </template>
       </div>
-      <a-table
-        ref="table"
-        size="middle"
-        :scroll="{ x: true }"
-        bordered
-        rowKey="id"
-        :columns="columns"
-        :dataSource="dataSource"
-        :pagination="ipagination"
-        :loading="loading"
-        :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange }"
-        class="j-table-force-nowrap"
-        :customRow="customRow"
-        @change="handleTableChange"
-      >
-        <template slot="htmlSlot" slot-scope="text">
-          <div v-html="text"></div>
-        </template>
-        <template slot="imgSlot" slot-scope="text, record">
-          <span v-if="!text" style="font-size: 12px; font-style: italic">无图片</span>
-          <img
-            v-else
-            :src="getImgView(text)"
-            :preview="record.id"
-            height="25px"
-            alt=""
-            style="max-width: 80px; font-size: 12px; font-style: italic"
-          />
-        </template>
-        <template slot="fileSlot" slot-scope="text">
-          <span v-if="!text" style="font-size: 12px; font-style: italic">无文件</span>
-          <a-button v-else :ghost="true" type="primary" icon="download" size="small" @click="downloadFile(text)">
-            下载
-          </a-button>
-        </template>
-        <template slot="sbProgress" slot-scope="text, record">
-          <a-progress type="circle" :percent="filterProgress(text)" :width="40" />
-          <!-- :format="customFormat" -->
-          <!-- <a-progress
+
+      <!-- table区域-begin -->
+      <div>
+        <div
+          class="ant-alert ant-alert-info"
+          style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center"
+        >
+          <div class="info-left" style="display: flex; flex: 1">
+            <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
+            <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
+            >项
+            <a style="margin-left: 24px" @click="onClearSelected">清空</a>
+          </div>
+          <div class="info-right">
+            <a-radio-group default="" button-style="solid" @change="searchQuery" v-model="queryParam.isSb">
+              <a-radio-button value="" key="1">全部</a-radio-button>
+              <a-radio-button value="true" key="2">识别中</a-radio-button>
+            </a-radio-group>
+          </div>
+        </div>
+        <a-table
+          ref="table"
+          size="middle"
+          :scroll="{ x: true }"
+          bordered
+          rowKey="id"
+          :columns="columns"
+          :dataSource="dataSource"
+          :pagination="ipagination"
+          :loading="loading"
+          :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange }"
+          class="j-table-force-nowrap"
+          :customRow="customRow"
+          @change="handleTableChange"
+        >
+          <template slot="htmlSlot" slot-scope="text">
+            <div v-html="text"></div>
+          </template>
+          <template slot="imgSlot" slot-scope="text, record">
+            <span v-if="!text" style="font-size: 12px; font-style: italic">无图片</span>
+            <img
+              v-else
+              :src="getImgView(text)"
+              :preview="record.id"
+              height="25px"
+              alt=""
+              style="max-width: 80px; font-size: 12px; font-style: italic"
+            />
+          </template>
+          <template slot="fileSlot" slot-scope="text">
+            <span v-if="!text" style="font-size: 12px; font-style: italic">无文件</span>
+            <a-button v-else :ghost="true" type="primary" icon="download" size="small" @click="downloadFile(text)">
+              下载
+            </a-button>
+          </template>
+          <template slot="sbProgress" slot-scope="text, record">
+            <a-progress type="circle" :percent="filterProgress(text)" :width="40" />
+            <!-- :format="customFormat" -->
+            <!-- <a-progress
             style="width: 110px"
             :percent="calculatePercentage(record.totalNum, record.zdbjNum)"
             size="small"
           /> -->
-        </template>
-        <template slot="progress" slot-scope="text, record">
-          <!-- 审核 {{ record.ybjNum }}
+          </template>
+          <template slot="progress" slot-scope="text, record">
+            <!-- 审核 {{ record.ybjNum }}
           <br />
           总 {{ record.totalNum }}
           <br />
@@ -193,73 +340,82 @@
           自动报价{{ record.zdbjNum * 0.5 }}
           <br />
           进度 {{ record.zdbjNum * 0.5 + record.ybjNum }} -->
-          <a-progress
-            style="width: 110px"
-            :percent="calculatePercentage(record.totalNum, record.zdbjNum * 0.5 + record.ybjNum)"
-            size="small"
-          />
-        </template>
-        <span slot="action" slot-scope="text, record">
-          <template v-if="!disableUpdateUser">
-            <a @click="handleEdit(record)">编辑</a>
-            <a-divider type="vertical" />
-            <a-dropdown>
-              <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
-              <a-menu slot="overlay">
-                <a-menu-item>
-                  <a @click="fileUploadList(record)">文件上传记录</a>
-                </a-menu-item>
-                <a-menu-item>
-                  <a @click="handleDetail(record)">详情</a>
-                </a-menu-item>
-                <template v-if="record.state === '0'">
+            <a-progress
+              style="width: 110px"
+              :percent="calculatePercentage(record.totalNum, record.zdbjNum * 0.5 + record.ybjNum)"
+              size="small"
+            />
+          </template>
+          <span slot="action" slot-scope="text, record">
+            <template v-if="!disableUpdateUser">
+              <a @click="handleEdit(record)">编辑</a>
+              <a-divider type="vertical" />
+              <a-dropdown>
+                <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
+                <a-menu slot="overlay">
                   <a-menu-item>
-                    <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
-                      <a>删除</a>
-                    </a-popconfirm>
+                    <a @click="fileUploadList(record)">文件上传记录</a>
                   </a-menu-item>
-                </template>
-                <template v-else-if="record.state === '1' && username === whiteName">
                   <a-menu-item>
-                    <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
-                      <a>删除</a>
-                    </a-popconfirm>
+                    <a @click="handleDetail(record)">详情</a>
                   </a-menu-item>
-                </template>
-                <!-- <a-menu-item v-if="record.state === '1' && username === whiteName">
+                  <template v-if="record.state === '0'">
+                    <a-menu-item>
+                      <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
+                        <a>删除</a>
+                      </a-popconfirm>
+                    </a-menu-item>
+                  </template>
+                  <template v-else-if="record.state === '1' && username === whiteName">
+                    <a-menu-item>
+                      <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
+                        <a>删除</a>
+                      </a-popconfirm>
+                    </a-menu-item>
+                  </template>
+                  <!-- <a-menu-item v-if="record.state === '1' && username === whiteName">
                 <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
                   <a>删除</a>
                 </a-popconfirm>
               </a-menu-item> -->
-              </a-menu>
-            </a-dropdown>
-          </template>
-        </span>
-      </a-table>
-    </div>
-
-    <zt-kh-bj-modal ref="modalForm" @ok="modalFormOk"></zt-kh-bj-modal>
-
-    <!-- 文件列表模态框 -->
-    <j-modal
-      title="文件上传记录"
-      :visible="fileListModalVisible"
-      :width="800"
-      @cancel="closeFileListModal"
-      :footer="null"
-    >
-      <div style="height: 50vh; overflow: auto">
-        <a-table
-          :columns="fileListColumns"
-          :dataSource="fileListData"
-          :pagination="false"
-          size="small"
-          bordered
-          rowKey="id"
-        >
+                </a-menu>
+              </a-dropdown>
+            </template>
+            <!-- PM账号开放权限 -->
+            <template v-else>
+              <template v-if="record.state === '0'">
+                <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
+                  <a>删除</a>
+                </a-popconfirm>
+              </template>
+            </template>
+          </span>
         </a-table>
       </div>
-    </j-modal>
+
+      <zt-kh-bj-modal ref="modalForm" @ok="modalFormOk"></zt-kh-bj-modal>
+
+      <!-- 文件列表模态框 -->
+      <j-modal
+        title="文件上传记录"
+        :visible="fileListModalVisible"
+        :width="800"
+        @cancel="closeFileListModal"
+        :footer="null"
+      >
+        <div style="height: 50vh; overflow: auto">
+          <a-table
+            :columns="fileListColumns"
+            :dataSource="fileListData"
+            :pagination="false"
+            size="small"
+            bordered
+            rowKey="id"
+          >
+          </a-table>
+        </div>
+      </j-modal>
+    </template>
   </a-card>
 </template>
 
@@ -269,6 +425,8 @@ import { SuperQuery } from '@/utils/superQueryUtil'
 import { mixinDevice } from '@/utils/mixin'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 import ZtKhBjModal from './modules/ZtKhBjModal'
+import bothSidesSolt from '@views/resultMenu/bothSidesSoltCopy'
+// import bothSidesSolt from '@views/resultMenu/bothSidesSolt'
 import { getAction, postAction, putAction } from '@/api/manage'
 import { whiteName } from '@/utils/util'
 import { mapState, mapActions } from 'vuex'
@@ -278,10 +436,12 @@ export default {
   mixins: [JeecgListMixin, mixinDevice],
   components: {
     ZtKhBjModal,
+    bothSidesSolt,
   },
   data() {
     return {
       whiteName,
+      pageType: false, // 切换新旧版本
       queryDate: '',
       queryParam: {
         isSb: '',
