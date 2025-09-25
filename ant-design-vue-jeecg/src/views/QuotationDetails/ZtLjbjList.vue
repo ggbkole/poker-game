@@ -93,6 +93,82 @@
           <a style="margin-left: 24px" @click="onClearSelected">清空</a>
         </div>
       </div>
+
+      <!-- PM账号批量删除 -->
+        <div
+        v-else
+        class="ant-alert ant-alert-info"
+        style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center"
+      >
+        <!-- {{ disableStatus }} :disableStatus <br />
+        {{ disableUpdateUser }} :disableUpdateUser -->
+        <div class="info-left" style="display: flex; flex: 1">
+          <div class="flex">
+            <div class="title">零件列表</div>
+            <div class="select">
+              <a-radio-group button-style="solid" v-model="currantType" @change="handleChange">
+                <a-radio-button :value="item.value" v-for="item in statusList" :key="item.value">
+                  {{ item.title }}
+                </a-radio-button>
+              </a-radio-group>
+            </div>
+          </div>
+          <a-input style="width: 150px" allowClear v-model.trim="queryParam.szh" placeholder="试制号" />
+          <a-input
+            style="width: 150px; margin: 0 10px"
+            allowClear
+            v-model.trim="queryParam.title"
+            placeholder="零件名称"
+          />
+          <!-- <a-input style="width: 200px; margin: 0 10px" allow-clear v-model="queryParam.name" placeholder="文件名" /> -->
+          <j-input
+            allowClear
+            style="width: 150px; margin-right: 10px"
+            placeholder="文件名"
+            v-model.trim="queryParam.name"
+          ></j-input>
+          <a-input
+            allowClear
+            allow-clear
+            style="width: 200px; margin-right: 10px"
+            placeholder="加工时长"
+            v-model="jgTime1"
+          ></a-input>
+          <!-- <a-input-number
+                        :value="jgTimeInMinutes"
+                        @change="onJgTimeChange"
+                        placeholder="请输入加工时长(分钟)"
+                        :precision="2"
+                        :min="0"
+                        style="width: 150px; margin-right: 10px"
+                      /> -->
+          <a-button @click="search" type="primary" icon="">查询</a-button>
+          <template v-if="!disableStatus">
+            <a-dropdown v-if="selectedRowKeys.length > 0">
+              <template>
+                <a-menu slot="overlay">
+                  <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />批量删除</a-menu-item>
+                  <a-menu-item key="2" v-if="username === whiteName" @click="batchRecognize(selectionRows)"
+                    ><a-icon type="redo" />批量识别</a-menu-item
+                  >
+                  <a-menu-item key="3" v-if="username === whiteName" @click="batchMatch(selectionRows)"
+                    ><a-icon type="retweet" />批量匹配</a-menu-item
+                  >
+                </a-menu>
+              </template>
+              <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
+            </a-dropdown>
+          </template>
+          <div class="table-operator" style="display: flex"></div>
+        </div>
+        <div class="info-right">
+          <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
+          <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
+          >项
+          <a style="margin-left: 24px" @click="onClearSelected">清空</a>
+        </div>
+      </div>
+      <!-- PM账号end -->
       <!-- dataSource -->
       <a-table
         ref="table"

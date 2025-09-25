@@ -4,7 +4,7 @@
       <a-spin :spinning="spinning" class="spnning-H">
         <div class="QuotationDetails">
           <div class="quotation-info">
-            <div class="quotation-left" v-if="!disableUpdateUser">
+            <div class="quotation-left">
               <a-descriptions title="" style="margin-top: 10px">
                 <a-descriptions-item label="报价单号">
                   <!-- <span>{{ itemInfo.bjdh }} </span> -->
@@ -45,6 +45,7 @@
                 </a-descriptions-item>
               </a-descriptions>
               <div
+               v-if="!disableUpdateUser"
                 class="item"
                 style="
                   text-align: center;

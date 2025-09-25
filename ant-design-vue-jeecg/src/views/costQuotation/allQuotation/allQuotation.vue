@@ -280,9 +280,12 @@
             <a style="margin-left: 24px" @click="onClearSelected">清空</a>
           </div>
           <div class="info-right">
-            <a-radio-group default="" button-style="solid" @change="searchQuery" v-model="queryParam.isSb">
+            <a-radio-group default="" button-style="solid" @change="changeRadio" v-model="queryParam.isSb">
               <a-radio-button value="" key="1">全部</a-radio-button>
               <a-radio-button value="true" key="2">识别中</a-radio-button>
+              <a-badge :count="errTotalNum">
+                <a-radio-button value="3" key="3">错误</a-radio-button>
+              </a-badge>
             </a-radio-group>
           </div>
         </div>
@@ -565,6 +568,7 @@ export default {
       superFieldList: [],
       khList: [],
       disableUpdateUser: false,
+      errTotalNum: 0,
     }
   },
   created() {
@@ -585,6 +589,7 @@ export default {
     // this.queryParam.state = '0'
     this.getSuperFieldList()
     this.init()
+    this.getErrorList()
     this.getZtKhxxList()
   },
   activated() {
@@ -627,6 +632,58 @@ export default {
   },
   methods: {
     ...mapActions('uploadState', ['updateList', 'openModal']),
+    changeRadio() {
+      console.log('queryParam.isSb', this.queryParam.isSb)
+      if (this.queryParam.isSb === '3') {
+        this.url.list = '/ZtKhBj/ztKhBj/errorList'
+        this.loadData(1)
+      } else {
+        this.url.list = '/ZtKhBj/ztKhBj/list'
+        this.searchQuery()
+      }
+    },
+    getErrorList() {
+      getAction('/ZtKhBj/ztKhBj/errorList').then((res) => {
+        if (res.success) {
+          console.log('res', res)
+          if (res.result.total) {
+            this.errTotalNum = res.result.total
+          }
+        }
+      })
+    },
+    loadData(arg) {
+      if (!this.url.list) {
+        this.$message.error('请设置url.list属性!')
+        return
+      }
+      //加载数据 若传入参数1则加载第一页的内容
+      if (arg === 1) {
+        this.ipagination.current = 1
+      }
+      var params = this.getQueryParams() //查询条件
+      // console.log('params', params)
+      this.loading = true
+      getAction(this.url.list, params).then((res) => {
+        if (res.success) {
+          //update-begin---author:zhangyafei    Date:20201118  for：适配不分页的数据列表------------
+          this.dataSource = res.result.records || res.result
+          if (res.result.total) {
+            this.ipagination.total = res.result.total
+            if (this.url.list === '/ZtKhBj/ztKhBj/errorList') {
+              this.errTotalNum = res.result.total
+            }
+          } else {
+            this.ipagination.total = 0
+          }
+          //update-end---author:zhangyafei    Date:20201118  for：适配不分页的数据列表------------
+        }
+        if (res.code === 510) {
+          this.$message.warning(res.message)
+        }
+        this.loading = false
+      })
+    },
     getZtKhxxList() {
       const params = {
         current: 1,
