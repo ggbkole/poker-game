@@ -40,7 +40,9 @@ public class CodeExtractor {
             // 检查当前项是否符合长度条件
             if (checkFh(item)) {
                 // 检查下一项是否存在且长度为1，如果是则拼接
-                if (i + 1 < splitList.length && splitList[i + 1].length() == 1) {
+                if (i + 2 < splitList.length && splitList[i + 1].length() == 1  && splitList[i + 2].length() == 1) {
+                    return item + "-" + splitList[i + 1] + "-"+splitList[i + 2];
+                }else if (i + 1 < splitList.length && splitList[i + 1].length() == 1) {
                     return item + "-" + splitList[i + 1];
                 } else {
                     return item;
@@ -66,7 +68,6 @@ public class CodeExtractor {
         // 这里匹配非字母、非数字、非下划线的字符
         String regex = "[^a-zA-Z0-9()\\-+]";
         input = input.replaceAll(regex, "\n");
-
         String[] lines = input.split("\n");
         for (String line : lines) {
             line = line.replaceAll("\\s+", "");
@@ -85,11 +86,8 @@ public class CodeExtractor {
         if (str == null || str.isEmpty()) {
             return false;
         }
-
-        // 正则表达式解析：
-        // ^[^\\u4e00-\\u9fa5]*$ 确保不包含任何中文字符
-        // (?=(.*\\d){5,}) 正向预查确保至少包含5个数字
-        String regex = "^(?=(.*\\d){5,})[^\\u4e00-\\u9fa5]*$";
+        // 确保不包含中文
+        String regex = "^[^\\u4e00-\\u9fa5]*$";
         return str.matches(regex);
     }
 

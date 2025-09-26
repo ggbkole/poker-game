@@ -37,4 +37,33 @@
         ${ew.customSqlSegment}
     </select>
 
+
+    <!-- 查询存在重复szh和title的记录 -->
+    <select id="queryCf" resultType="java.util.HashMap">
+        SELECT
+            main_id,
+            t.szh,
+            t.title
+        FROM
+            zt_ljbj t
+                INNER JOIN (
+                SELECT
+                    szh,
+                    title
+                FROM
+                    zt_ljbj
+                GROUP BY
+                    szh,
+                    title
+                HAVING
+                    COUNT(*) > 1
+            ) AS duplicate_pairs
+                           ON t.szh = duplicate_pairs.szh
+                               AND t.title = duplicate_pairs.title
+        ORDER BY
+            t.szh,
+            t.title
+    </select>
+
+
 </mapper>

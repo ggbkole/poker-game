@@ -8,6 +8,7 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.jeecg.common.exception.JeecgBootException;
 import org.jeecg.common.util.RestUtil;
+import org.jeecg.modules.ZtKhBj.util.MatUtil;
 import org.jeecg.modules.ZtKhBj.util.QRCodeReaderUtil;
 import org.jeecg.modules.ZtKhBj.util.SzhUtil;
 import org.jeecg.modules.ZtKhBj.util.TzQrCodeUtil;
@@ -48,6 +49,9 @@ public class ChatVoFactoryUtil {
 
     @Autowired
     private SzhUtil szhUtil;
+
+    @Autowired
+    private MatUtil matUtil;
     /**
      * 获取实体类的字段列表
      * @param clazz
@@ -213,11 +217,9 @@ public class ChatVoFactoryUtil {
         // 提取材料 表面处理 热处理 零件名称
         String base64 = ImageCropperUtil.imageCropperLowerRight(imgPath);
         ClBmcl clBmclItem = getTuData(url, base64, ClBmcl.class);
-        String finish = StrCommonUtil.stringSplitAdd(tuZhi.getFinish(), clBmclItem.getFinish());
-        tuZhi.setFinish(finish);
+        tuZhi.setFinish(clBmclItem.getFinish());
         tuZhi.setRcl(clBmclItem.getRcl());
-        String mat = StrCommonUtil.stringSplitAdd(tuZhi.getMat(), clBmclItem.getMat());
-        tuZhi.setMat(mat);
+        tuZhi.setMat( clBmclItem.getMat());
         tuZhi.setTitle(clBmclItem.getTitle());
         // 根据二维码 提取内容 第一步 如果没有 才需要进行接下来的识别
         QrPurchaseOrder qrPurchaseOrder = TzQrCodeUtil.getQrPurchaseByBase64(imgPath);
@@ -231,6 +233,9 @@ public class ChatVoFactoryUtil {
             // 试制号
             String purchaseNo = qrPurchaseOrder.getPurchaseNo();
             if (StringUtils.isNotBlank(purchaseNo)){
+                // 去掉 字符串存在的空格 和 纯数字会出现.0的情况
+                purchaseNo = purchaseNo.replaceAll("\\s+", "");
+                purchaseNo = purchaseNo.replaceAll(".0","");
                 tuZhi.setIdCode(purchaseNo);
             }
             // 零件名称
@@ -248,6 +253,13 @@ public class ChatVoFactoryUtil {
             if (totalNum!=null){
                 tuZhi.setPcs(totalNum);
             }
+        }
+        // 如果材料没有再定向识别一下
+        String mat1 = tuZhi.getMat();
+        if (StringUtils.isBlank(mat1) || mat1.equals("无") || mat1.contains("未标注")){
+            String mat2  = matUtil.getMat(imgPath);
+            String mat = StrCommonUtil.stringSplitAdd(mat1, mat2);
+            tuZhi.setMat(mat);
         }
 
         // 如果数量为空直接识别图纸上的数量
@@ -384,7 +396,7 @@ public class ChatVoFactoryUtil {
      */
     public static StpData getStpData(File file){
         String absolutePath = file.getAbsolutePath();
-        ProcessBuilder pb = new ProcessBuilder("D:\\Program Files\\Siemens\\NX 10.0\\UGII\\AutoQuoteEx.exe", absolutePath,"15");
+        ProcessBuilder pb = new ProcessBuilder("D:\\Program Files\\Siemens\\NX 10.0\\UGII\\AutoQuoteEx.exe", absolutePath,"40");
         String json =null;
         StpData stpData =null;
         try {

@@ -102,7 +102,7 @@ public class RestUtil {
         // 4. 创建HttpClient
         CloseableHttpClient httpClient = HttpClients.custom()
                 .setSSLSocketFactory(csf)
-                .setMaxConnTotal(60).setMaxConnPerRoute(40)
+                .setMaxConnTotal(100).setMaxConnPerRoute(100)
                 .build();
 
         // 5. 使用Apache的HTTP工厂（替换原有的SimpleClientHttpRequestFactory）

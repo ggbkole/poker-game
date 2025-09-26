@@ -18,7 +18,7 @@ public class TzQrCodeUtil {
     static {
         ALL_GROUPS = new ArrayList<>();
         // 上 右 下 左
-        ALL_GROUPS.add(Arrays.asList(0.06, 0.018, 0.75, 0.8));
+        ALL_GROUPS.add(Arrays.asList(0.06, 0.018, 0.7, 0.75));
         ALL_GROUPS.add(Arrays.asList(0.06, 0.23, 0.75, 0.25));
         ALL_GROUPS.add(Arrays.asList(0.26, 0.018, 0.25, 0.8));
         ALL_GROUPS.add(Arrays.asList(0.28, 0.745, 0.14, 0.07));

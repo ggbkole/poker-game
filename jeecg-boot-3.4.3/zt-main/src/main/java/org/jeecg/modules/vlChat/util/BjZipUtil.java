@@ -193,11 +193,12 @@ public class BjZipUtil {
         }
 
         try {
-            if ("dev".equals(active)) {
-                stpData = ChatVoFactoryUtil.getStpData(ugUrlTemp,new File(stpFilePath));
-            }else {
-                stpData = ChatVoFactoryUtil.get56StpData(ugUrlTemp,new File(stpFilePath));
-            }
+            stpData = ChatVoFactoryUtil.getStpData(ugUrlTemp,new File(stpFilePath));
+//            if ("dev".equals(active)) {
+//                stpData = ChatVoFactoryUtil.getStpData(ugUrlTemp,new File(stpFilePath));
+//            }else {
+//                stpData = ChatVoFactoryUtil.get56StpData(ugUrlTemp,new File(stpFilePath));
+//            }
         }catch (ResourceAccessException e){
             // 递归检查异常链，判断是否为连接被拒绝」
             if (hasConnectException(e)) {
@@ -205,7 +206,8 @@ public class BjZipUtil {
                 if (ugServer != null) {
                     log.error("配置服务设置为false");
                     ugServer.setOpen(false);
-                    return this.getStpData(stpFilePath);
+                    // 如果服务断了 使用命令行执行
+                    return ChatVoFactoryUtil.getStpData(new File(stpFilePath));
                 }
             } else {
                 // 其他异常（如超时），仅打日志，不特殊处理

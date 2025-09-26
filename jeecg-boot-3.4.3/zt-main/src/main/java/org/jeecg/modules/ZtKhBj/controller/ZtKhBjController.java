@@ -10,6 +10,7 @@ import java.net.URLDecoder;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import org.apache.commons.lang3.StringUtils;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
@@ -24,6 +25,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 
+import org.jeecg.modules.ZtKhBj.util.SzhUtil;
 import org.jeecg.modules.ZtKhBj.vo.LjbjExVo;
 import org.jeecg.modules.ZtKhBj.vo.ZtKhBjExVo;
 import org.jeecg.modules.bjConfig.util.OrderNumberGenerator;
@@ -61,6 +63,9 @@ public class ZtKhBjController extends JeecgController<ZtKhBj, IZtKhBjService> {
 	@Autowired
 	private IZtKhBjService ztKhBjService;
 
+	 @Autowired
+	 private SzhUtil szhUtil;
+
 	/**
 	 * 分页列表查询
 	 *
@@ -96,6 +101,41 @@ public class ZtKhBjController extends JeecgController<ZtKhBj, IZtKhBjService> {
 		return Result.OK(pageList);
 	}
 
+	// ztKhBjService
+	 /**
+	  * 分页列表查询
+	  *
+	  * @param ztKhBj
+	  * @param pageNo
+	  * @param pageSize
+	  * @param req
+	  * @return
+	  */
+	 //@AutoLog(value = "客户报价主表-分页列表查询")
+	 @ApiOperation(value="客户报价主表-分页列表查询错误的数据列表", notes="客户报价主表-分页列表查询错误的数据列表")
+	 @GetMapping(value = "/errorList")
+	 public Result<IPage<ZtKhBj>> queryErrorList(ZtKhBj ztKhBj,
+												@RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
+												@RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
+												HttpServletRequest req) {
+		 List<String> ids = Optional.ofNullable(ztKhBjService.getErrorList()).orElse(new ArrayList<>());
+		 if (ids.isEmpty()){
+			 ids.add("1");
+		 }
+		 QueryWrapper<ZtKhBj> queryWrapper = QueryGenerator.initQueryWrapper(ztKhBj, req.getParameterMap());
+		 queryWrapper.lambda().in(ZtKhBj::getId, ids);
+		 Page<ZtKhBj> page = new Page<ZtKhBj>(pageNo, pageSize);
+		 IPage<ZtKhBj> pageList = ztKhBjService.page(page, queryWrapper);
+		 List<ZtKhBj> records = Optional.ofNullable(pageList.getRecords()).orElse(new ArrayList<>());
+		 for (ZtKhBj record : records) {
+			 ztKhBjService.setInfo(record);
+		 }
+		 return Result.OK(pageList);
+	 }
+
+
+
+
 	/**
 	 *   添加
 	 *
@@ -110,6 +150,28 @@ public class ZtKhBjController extends JeecgController<ZtKhBj, IZtKhBjService> {
 		ztKhBjService.mySave(ztKhBj);
 		return Result.OK("添加成功！");
 	}
+
+
+	 /**
+	  *
+	  * @return
+	  */
+	 @AutoLog(value = "客户报价主表-检查试制号是否重复")
+	 @ApiOperation(value="客户报价主表-检查试制号是否重复", notes="客户报价主表-检查试制号是否重复")
+	 //@RequiresPermissions("org.jeecg.modules:zt_kh_bj:add")
+	 @PostMapping(value = "/checkSzh")
+	 public Result<?> checkSzh(@RequestParam(name="str", required = true) String str){
+		 Boolean b = szhUtil.checkSzhs(str);
+		 if (!b){
+			 return Result.OK("试制号错误！");
+		 }
+		 ZtKhBj ztKhBj = ztKhBjService.getSzh(str);
+		 if (ztKhBj!=null){
+			 return Result.error("错误试制号不能重复");
+		 }
+		 return Result.OK();
+	 }
+
 
 	/**
 	 *  编辑
