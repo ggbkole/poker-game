@@ -105,16 +105,28 @@
               {{ text === '1' ? '是' : '否' }}
             </span>
             <span slot="action" slot-scope="text, record">
-              <a @click="addWflToSelectedBmcl(record)">添加到选中分类</a>
-              <a-divider type="vertical" />
-              <a-popconfirm title="是否添加到不识别?" ok-text="是" cancel-text="否" @confirm="confirm(record)">
-                <a>不识别</a>
-              </a-popconfirm>
-              <a-divider type="vertical" />
+              <template v-if="activeTabKey === '1'">
+                <a @click="addWflToSelectedBmcl(record)">添加到选中分类</a>
+                <a-divider type="vertical" />
+                <a-popconfirm title="是否添加到不识别?" ok-text="是" cancel-text="否" @confirm="confirm(record)">
+                  <a>不识别</a>
+                </a-popconfirm>
+                <a-divider type="vertical" />
+                <a-popconfirm title="是否删除该数据?" ok-text="是" cancel-text="否" @confirm="deleteItem(record)">
+                  <a>删除</a>
+                </a-popconfirm>
+              </template>
+              <template v-else-if="activeTabKey === '0'">
+                <a-popconfirm title="是否删除该数据?" ok-text="是" cancel-text="否" @confirm="deleteItem(record)">
+                  <a>删除</a>
+                </a-popconfirm>
+              </template>
+            </span>
+            <!-- <span slot="action" slot-scope="text, record" v-if="activeTabKey === '0'">
               <a-popconfirm title="是否删除该数据?" ok-text="是" cancel-text="否" @confirm="deleteItem(record)">
                 <a>删除</a>
               </a-popconfirm>
-            </span>
+            </span> -->
           </a-table>
         </div>
       </div>
@@ -181,6 +193,14 @@ export default {
           { title: '名称', width: 170, align: 'center', dataIndex: 'name', scopedSlots: { customRender: 'name' } },
           { title: '图纸', width: 80, align: 'center', dataIndex: 'tp', scopedSlots: { customRender: 'tp' } },
           { title: '是否识别', width: 50, align: 'center', dataIndex: 'hasSb', scopedSlots: { customRender: 'hasSb' } },
+          {
+            title: '操作',
+            dataIndex: 'action',
+            align: 'center',
+            // fixed: 'right',
+            width: 140,
+            scopedSlots: { customRender: 'action' },
+          },
         ]
       } else {
         // 未分类数据tab - 使用原aliasColumns配置（有操作列）

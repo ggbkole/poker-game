@@ -45,7 +45,7 @@
                 </a-descriptions-item>
               </a-descriptions>
               <div
-               v-if="!disableUpdateUser"
+                v-if="!disableUpdateUser"
                 class="item"
                 style="
                   text-align: center;
@@ -91,7 +91,7 @@
                 <div><a-icon type="export" /></div>
                 导出全部报价单
               </div> -->
-              <div
+              <!-- <div
                 v-if="!disableUpdateUser"
                 class="btn"
                 :class="{ 'btn-disabled': !isExportEnabled }"
@@ -99,14 +99,11 @@
               >
                 <div><a-icon type="export" /></div>
                 导出全部报价单
-              </div>
-              <!-- <div
-                class="btn"
-                @click="handleClickExportXls()"
-              >
+              </div> -->
+              <div v-if="!disableUpdateUser" class="btn" @click="handleClickExportXls()">
                 <div><a-icon type="export" /></div>
                 导出全部报价单
-              </div> -->
+              </div>
             </div>
           </div>
         </div>
@@ -424,7 +421,7 @@ export default {
       this.$refs.ZtLjbjListRef.queryParam.szh = params.szh
       this.$refs.ZtLjbjListRef.search()
     })
-     // 零件列表通知eventbus跳转事件 end------------------
+    // 零件列表通知eventbus跳转事件 end------------------
   },
   destroyed: function () {
     // 在组件卸载前清除定时器
@@ -1006,8 +1003,8 @@ export default {
     },
     downAllFile() {},
     handleClickExportXls() {
-      const { dh, kh_dictText } = this.itemInfo
-      this.$refs.ZtLjbjListRef.handleExportXls(`${dh}-${kh_dictText}-零件报价单`)
+      const { id, kh_dictText } = this.itemInfo
+      this.$refs.ZtLjbjListRef.handleExportXls(`${id}-${kh_dictText}-零件报价单`)
     },
     getCompData(value) {
       // console.log('getCompData', value)
