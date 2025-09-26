@@ -95,7 +95,7 @@
       </div>
 
       <!-- PM账号批量删除 -->
-        <div
+      <div
         v-else
         class="ant-alert ant-alert-info"
         style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center"
@@ -173,7 +173,7 @@
       <a-table
         ref="table"
         size="middle"
-        :scroll="{ x: true,  y: tableHeight }"
+        :scroll="{ x: true, y: tableHeight }"
         rowKey="id"
         :columns="columns"
         :dataSource="dataSource"
@@ -418,8 +418,13 @@
               <div class="info-icon"></div>
               <!-- <span class="info-label">(元)</span> -->
               <span class="info-label">{{ item.name }}(元)</span>
-              <!-- <j-ellipsis :value="String(item.fy)" :length="10"></j-ellipsis> -->
-              <j-ellipsis :value="String(NumberToFixed(item.fy / record.num))" :length="10"></j-ellipsis>
+              <j-ellipsis :value="String(item.fy)" :length="10"></j-ellipsis>
+              <!-- <j-ellipsis :value="String(NumberToFixed(item.fy / record.num))" :length="10"></j-ellipsis> -->
+              <j-ellipsis
+                style="margin-left: 3px"
+                :value="'(' + NumberToFixed(item.fy / record.num) + ')'"
+                :length="10"
+              ></j-ellipsis>
             </div>
           </div>
         </template>
@@ -436,100 +441,100 @@
         <span slot="action" slot-scope="text, record" style="display: flex; flex-direction: column; gap: 12px">
           <!-- PM账号 -->
           <template v-if="!disableUpdateUser">
-               <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
-                  <a>删除</a>
-                </a-popconfirm>
+            <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
+              <a>删除</a>
+            </a-popconfirm>
           </template>
           <!-- 其他账号 -->
           <template v-else>
-                <!-- <a @click="handleEdit(record)">编辑</a> -->
-          <a @click="handleModelEdit(record)">完善报价</a>
-          <!--  trigger="click" -->
-          <a-popover
-            title="AI识别数据"
-            placement="left"
-            v-if="record.sbJson && username === whiteName"
-            @mouseenter="showTooltip($event, record)"
-          >
-            <template slot="content">
-              <div class="ai-descriptions">
-                <div class="ai-item">
-                  <span class="ai-label">零件名称:</span>
-                  <j-ellipsis class="ai-value" :value="currentAiData.title" :length="20"></j-ellipsis>
-                </div>
-                <div class="ai-item">
-                  <span class="ai-label">试制号:</span>
-                  <j-ellipsis class="ai-value" :value="currentAiData.idCode" :length="20"></j-ellipsis>
-                </div>
-                <div class="ai-item">
-                  <span class="ai-label">表面粗糙度:</span>
-                  <!-- <span class="ai-value">{{ currentAiData.bmccd || '-' }}</span> -->
-                  <j-ellipsis class="ai-value" :value="currentAiData.bmccd" :length="10"></j-ellipsis>
-                </div>
-                <div class="ai-item">
-                  <span class="ai-label">精度:</span>
-                  <!-- <span class="ai-value">{{ currentAiData.jd || '-' }}</span> -->
-                  <j-ellipsis class="ai-value" :value="currentAiData.jd" :length="10"></j-ellipsis>
-                </div>
-                <div class="ai-item">
-                  <span class="ai-label">表面处理:</span>
-                  <!-- <span class="ai-value">{{ currentAiData.finish || '-' }}</span> -->
-                  <div>
-                    <div v-for="(item, index) in currentAiData.finish" :key="index" style="text-align: right">
-                      <j-ellipsis class="ai-value" :value="item" :length="10"></j-ellipsis>
+            <!-- <a @click="handleEdit(record)">编辑</a> -->
+            <a @click="handleModelEdit(record)">完善报价</a>
+            <!--  trigger="click" -->
+            <a-popover
+              title="AI识别数据"
+              placement="left"
+              v-if="record.sbJson && username === whiteName"
+              @mouseenter="showTooltip($event, record)"
+            >
+              <template slot="content">
+                <div class="ai-descriptions">
+                  <div class="ai-item">
+                    <span class="ai-label">零件名称:</span>
+                    <j-ellipsis class="ai-value" :value="currentAiData.title" :length="20"></j-ellipsis>
+                  </div>
+                  <div class="ai-item">
+                    <span class="ai-label">试制号:</span>
+                    <j-ellipsis class="ai-value" :value="currentAiData.idCode" :length="20"></j-ellipsis>
+                  </div>
+                  <div class="ai-item">
+                    <span class="ai-label">表面粗糙度:</span>
+                    <!-- <span class="ai-value">{{ currentAiData.bmccd || '-' }}</span> -->
+                    <j-ellipsis class="ai-value" :value="currentAiData.bmccd" :length="10"></j-ellipsis>
+                  </div>
+                  <div class="ai-item">
+                    <span class="ai-label">精度:</span>
+                    <!-- <span class="ai-value">{{ currentAiData.jd || '-' }}</span> -->
+                    <j-ellipsis class="ai-value" :value="currentAiData.jd" :length="10"></j-ellipsis>
+                  </div>
+                  <div class="ai-item">
+                    <span class="ai-label">表面处理:</span>
+                    <!-- <span class="ai-value">{{ currentAiData.finish || '-' }}</span> -->
+                    <div>
+                      <div v-for="(item, index) in currentAiData.finish" :key="index" style="text-align: right">
+                        <j-ellipsis class="ai-value" :value="item" :length="10"></j-ellipsis>
+                      </div>
                     </div>
                   </div>
-                </div>
-                <div class="ai-item">
-                  <span class="ai-label">材料:</span>
-                  <!-- <span class="ai-value">{{ currentAiData.mat || '-' }}</span> -->
-                  <!-- <j-ellipsis class="ai-value" :value="currentAiData.mat" :length="10"></j-ellipsis> -->
-                  <div>
-                    <div v-for="(item, index) in currentAiData.mat" :key="index" style="text-align: right">
-                      <j-ellipsis class="ai-value" :value="item" :length="10"></j-ellipsis>
+                  <div class="ai-item">
+                    <span class="ai-label">材料:</span>
+                    <!-- <span class="ai-value">{{ currentAiData.mat || '-' }}</span> -->
+                    <!-- <j-ellipsis class="ai-value" :value="currentAiData.mat" :length="10"></j-ellipsis> -->
+                    <div>
+                      <div v-for="(item, index) in currentAiData.mat" :key="index" style="text-align: right">
+                        <j-ellipsis class="ai-value" :value="item" :length="10"></j-ellipsis>
+                      </div>
                     </div>
                   </div>
+                  <div class="ai-item">
+                    <span class="ai-label">数量:</span>
+                    <!-- <span class="ai-value">{{ currentAiData.pcs || '-' }}</span> -->
+                    <j-ellipsis class="ai-value" :value="currentAiData.pcs" :length="10"></j-ellipsis>
+                  </div>
+                  <div class="ai-item">
+                    <span class="ai-label">热处理:</span>
+                    <!-- <span class="ai-value">{{ currentAiData.rcl || '-' }}</span> -->
+                    <j-ellipsis class="ai-value" :value="currentAiData.rcl" :length="10"></j-ellipsis>
+                  </div>
                 </div>
-                <div class="ai-item">
-                  <span class="ai-label">数量:</span>
-                  <!-- <span class="ai-value">{{ currentAiData.pcs || '-' }}</span> -->
-                  <j-ellipsis class="ai-value" :value="currentAiData.pcs" :length="10"></j-ellipsis>
-                </div>
-                <div class="ai-item">
-                  <span class="ai-label">热处理:</span>
-                  <!-- <span class="ai-value">{{ currentAiData.rcl || '-' }}</span> -->
-                  <j-ellipsis class="ai-value" :value="currentAiData.rcl" :length="10"></j-ellipsis>
-                </div>
-              </div>
-            </template>
-            <a> Ai识别 </a>
-          </a-popover>
+              </template>
+              <a> Ai识别 </a>
+            </a-popover>
 
-          <!-- <a-divider type="vertical" /> -->
-          <a-dropdown>
-            <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
-            <a-menu slot="overlay">
-              <!-- <a-menu-item>
+            <!-- <a-divider type="vertical" /> -->
+            <a-dropdown>
+              <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
+              <a-menu slot="overlay">
+                <!-- <a-menu-item>
                 <a @click="handleEdit(record)">编辑</a>
               </a-menu-item> -->
-              <a-menu-item key="1">
-                <a @click="handleDetail(record)">详情</a>
-              </a-menu-item>
-
-              <template v-if="username === whiteName">
-                <a-menu-item key="2" :disabled="!!record.cxsbState" @click="ReIdentification(record)">
-                  重新识别
-                  <!-- <a>重新识别</a> -->
+                <a-menu-item key="1">
+                  <a @click="handleDetail(record)">详情</a>
                 </a-menu-item>
-                <a-menu-item key="3" @click="ReMatch(record)"> 重新匹配 </a-menu-item>
-              </template>
-              <a-menu-item v-if="!disableStatus" key="4">
-                <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
-                  <a>删除</a>
-                </a-popconfirm>
-              </a-menu-item>
-            </a-menu>
-          </a-dropdown>
+
+                <template v-if="username === whiteName">
+                  <a-menu-item key="2" :disabled="!!record.cxsbState" @click="ReIdentification(record)">
+                    重新识别
+                    <!-- <a>重新识别</a> -->
+                  </a-menu-item>
+                  <a-menu-item key="3" @click="ReMatch(record)"> 重新匹配 </a-menu-item>
+                </template>
+                <a-menu-item v-if="!disableStatus" key="4">
+                  <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
+                    <a>删除</a>
+                  </a-popconfirm>
+                </a-menu-item>
+              </a-menu>
+            </a-dropdown>
           </template>
         </span>
       </a-table>
@@ -629,7 +634,8 @@ export default {
           scopedSlots: { customRender: 'jgyq' },
         },
         {
-          title: '费用（元）',
+          // title: '费用（元）',
+          title: '总费用（单价）',
           align: 'center',
           dataIndex: 'fy',
           width: 197,

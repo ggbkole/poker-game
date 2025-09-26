@@ -386,44 +386,45 @@ export default {
       // }
     })
     // 零件列表通知eventbus跳转事件
-    // this.$bus.$on('cfhandle', (params) => {
-    //   console.log('cfhandle', params)
-    //   console.log('on--------', this.$router, this.$route)
-    //   const buttonAuth = window.sessionStorage.getItem('LOGIN_USER_BUTTON_AUTH')
-    //   if (buttonAuth) {
-    //     const list = JSON.parse(buttonAuth)
-    //     console.log('list', list)
-    //     if (list && list.length > 0) {
-    //       list.filter((item) => {
-    //         if (item.action === 'upload:file') {
-    //           this.disableUpdateUser = true
-    //         }
-    //       })
-    //     }
-    //   }
-    //   if (params && params.id) {
-    //     this.zttlBjdId = params.id
-    //     this.uploadData.id = this.zttlBjdId
-    //     window.localStorage.setItem('zttlBjdId', this.zttlBjdId)
-    //   } else {
-    //     const ztbjId = window.localStorage.getItem('zttlBjdId')
-    //     if (ztbjId) {
-    //       this.zttlBjdId = ztbjId
-    //       this.uploadData.id = this.zttlBjdId
-    //     }
-    //   }
-    //   const itemStr = window.localStorage.getItem('itemInfo')
-    //   if (itemStr) {
-    //     // 有值，解析 JSON
-    //     const item = JSON.parse(itemStr)
-    //     this.itemInfo = item
-    //     this.getAiZipUploadList(item.id)
-    //     this.setItemid(item.id)
-    //   }
-    //   this.$refs.ZtLjbjListRef.queryParam.title = params.title
-    //   this.$refs.ZtLjbjListRef.queryParam.szh = params.szh
-    //   this.$refs.ZtLjbjListRef.search()
-    // })
+    this.$bus.$on('cfhandle2', (params) => {
+      console.log('cfhandle2', params)
+      console.log('on--------', this.$router, this.$route)
+      const buttonAuth = window.sessionStorage.getItem('LOGIN_USER_BUTTON_AUTH')
+      if (buttonAuth) {
+        const list = JSON.parse(buttonAuth)
+        console.log('list', list)
+        if (list && list.length > 0) {
+          list.filter((item) => {
+            if (item.action === 'upload:file') {
+              this.disableUpdateUser = true
+            }
+          })
+        }
+      }
+      if (params && params.id) {
+        this.zttlBjdId = params.id
+        this.uploadData.id = this.zttlBjdId
+        window.localStorage.setItem('zttlBjdId', this.zttlBjdId)
+      } else {
+        const ztbjId = window.localStorage.getItem('zttlBjdId')
+        if (ztbjId) {
+          this.zttlBjdId = ztbjId
+          this.uploadData.id = this.zttlBjdId
+        }
+      }
+      const itemStr = window.localStorage.getItem('itemInfo')
+      if (itemStr) {
+        // 有值，解析 JSON
+        const item = JSON.parse(itemStr)
+        this.itemInfo = item
+        this.getAiZipUploadList(item.id)
+        this.setItemid(item.id)
+      }
+      this.$refs.ZtLjbjListRef.queryParam.title = params.title
+      this.$refs.ZtLjbjListRef.queryParam.szh = params.szh
+      this.$refs.ZtLjbjListRef.search()
+    })
+     // 零件列表通知eventbus跳转事件 end------------------
   },
   destroyed: function () {
     // 在组件卸载前清除定时器
@@ -437,7 +438,7 @@ export default {
     this.websocketOnclose()
     this.$bus.$off('event-upload')
     this.$bus.$off('getNewData')
-    this.$bus.$off('cfhandle')
+    this.$bus.$off('cfhandle2')
   },
   methods: {
     ...mapActions('uploadState', ['updateList', 'openModal', 'addErrorMessage', 'clearErrorMessages', 'setItemid']),

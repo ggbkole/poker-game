@@ -1,15 +1,169 @@
 <template>
   <div class="user-wrapper" :class="theme">
-    <span class="action" @click="getQueryCf">
-      <!-- <a class="logout_title" href="javascript:;" @click="jump">
+    <a-popover placement="bottomRight" trigger="click" :destroyInactivePanel="true">
+      <template slot="content">
+        <div
+          v-if="true"
+          style="overflow-y: scroll; width: 450px; height: 400px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15)"
+        >
+          <div
+            style="cursor: pointer"
+            class="pstyle"
+            v-for="(i, key) in dataList"
+            :key="i.key"
+            @click="copyText(i.szh + '-' + i.title)"
+          >
+            <div>
+              <div class="box">
+                <div @click.stop="copyText(i.key)" style="display: flex; align-items: center; gap: 5px">
+                  <a-icon type="number" style="font-size: 12px" />
+                  试制号：{{ i.key }}
+                </div>
+                <div class="item-children">
+                  <div v-for="item in i.values" :key="item.key" class="children-item">
+                    <div @click.stop="copyText(item.szh + '-' + item.title)">
+                      <span @click.stop="copyText(item.szh)">{{ item.szh }}</span> -
+                      <span @click.stop="copyText(item.title)">{{ item.title }}</span>
+                    </div>
+                    <span style="display: flex; align-items: center; gap: 8px">
+                      <a-badge :count="item.count" />
+                      <a
+                        href="javascript:;"
+                        style="margin-left: 2px"
+                        @click="
+                          judetails('', {
+                            szh: item.szh,
+                            title: item.title,
+                          })
+                        "
+                        >跳转零件</a
+                      >
+                    </span>
+                    <!--  -->
+                    <div
+                      class="orderlist"
+                      v-for="order in item.orderList"
+                      :key="key + order.main_id"
+                      @click="copyText(order.main_id)"
+                    >
+                      <span> {{ order.main_id }}({{ order.num }}) </span>
+                      <a
+                        href="javascript:;"
+                        style="margin-left: 2px"
+                        @click="
+                          judetails2(order.main_id, {
+                            szh: item.szh,
+                            title: item.title,
+                          })
+                        "
+                        >跳转订单</a
+                      >
+                      <!-- <a-badge :count="order.num" /> -->
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <a-collapse v-else>
+          <a-collapse-panel :header="item.label" v-for="(item, index) in dataList" :key="index">
+            <a-badge slot="extra" :count="item.value.length"> </a-badge>
+
+            <p
+              style="cursor: pointer"
+              class="pstyle"
+              v-for="(i, key) in item.value"
+              :key="i.szh + key"
+              @click="copyText(i.szh + '-' + i.title)"
+            >
+              <span>
+                <span @click.stop="copyText(i.szh)">{{ i.szh }}</span> -
+                <span @click.stop="copyText(i.title)">{{ i.title }}</span>
+              </span>
+              <span>
+                ({{ i.count }})
+                <a href="javascript:;" style="margin-left: 2px" @click="judetails(item.label, i)">跳转</a>
+              </span>
+            </p>
+          </a-collapse-panel>
+        </a-collapse>
+      </template>
+      <template slot="title">
+        <div style="display: flex; justify-content: space-between">
+          <span>重复的列表数据</span>
+          <a-icon @click="hide" type="close-circle" />
+          <!-- <span @click="hide">关闭</span> -->
+        </div>
+      </template>
+      <span class="action" style="padding: auto 0" @click="getQueryCf" v-if="true">
+        <!-- <a class="logout_title" href="javascript:;" @click="jump">
         <a-icon type="swap"/>
         <span v-if="isDesktop()">&nbsp;切换至地图</span>
       </a> -->
-      <div>
-        <a-popover v-model="visible" placement="bottomRight" trigger="click" v-if="true" :destroyInactivePanel="true">
-          <template slot="content">
-            <div v-if="true" style="overflow-y: scroll; width: 450px; height: 400px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15)">
-              <p
+        <a-badge :count="total" :overflow-count="999">
+          <a-icon :style="{ fontSize: '20px' }" type="exception" />
+        </a-badge>
+      </span>
+    </a-popover>
+    <div class="tips-usermenu action" v-if="false">
+      <a-popover placement="bottomRight" trigger="click" :destroyInactivePanel="true">
+        <template slot="content">
+          <div
+            v-if="true"
+            style="overflow-y: scroll; width: 450px; height: 400px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15)"
+          >
+            <div
+              style="cursor: pointer"
+              class="pstyle"
+              v-for="(i, key) in dataList"
+              :key="i.key"
+              @click="copyText(i.szh + '-' + i.title)"
+            >
+              <div>
+                <div class="box">
+                  <div @click.stop="copyText(i.key)">试制号：{{ i.key }}</div>
+                  <div class="item-children">
+                    <div v-for="item in i.values" :key="item.key" class="children-item">
+                      <div>
+                        <span @click.stop="copyText(item.szh)">{{ item.szh }}</span> -
+                        <span @click.stop="copyText(item.title)">{{ item.title }}</span>
+                      </div>
+                      <span style="display: flex; align-items: center; gap: 8px">
+                        <a-badge :count="item.count" />
+                        <a
+                          href="javascript:;"
+                          style="margin-left: 2px"
+                          @click="
+                            judetails('', {
+                              szh: item.szh,
+                              title: item.title,
+                            })
+                          "
+                          >跳转零件</a
+                        >
+                      </span>
+                      <!--  -->
+                      <div
+                        class="orderlist"
+                        v-for="order in item.orderList"
+                        :key="key + order.main_id"
+                        @click="
+                          judetails2(order.main_id, {
+                            szh: item.szh,
+                            title: item.title,
+                          })
+                        "
+                      >
+                        {{ order.main_id }}
+                        <a-badge :count="order.num" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- <p
                 style="cursor: pointer"
                 class="pstyle"
                 v-for="(i, key) in dataList"
@@ -21,52 +175,50 @@
                   <span @click.stop="copyText(i.title)">{{ i.title }}</span>
                 </span>
                 <span style="display: flex; align-items: center; gap: 8px">
-                  <!-- ({{ i.count }}) -->
                   <a-badge :count="i.count" />
-                  <!-- <a href="javascript:;" style="margin-left: 2px" @click="judetails(item.label, i)">跳转</a> -->
                   <a href="javascript:;" style="margin-left: 2px" @click="judetails('', i)">跳转</a>
                 </span>
-              </p>
-            </div>
-             <a-collapse v-else>
-                <a-collapse-panel :header="item.label" v-for="(item, index) in dataList" :key="index">
-                  <!-- + ` (${item.value.length})` -->
-                  <!-- <span slot="extra">{{ item.value.length }}</span> -->
-                  <a-badge slot="extra" :count="item.value.length"> </a-badge>
+              </p> -->
+          </div>
+          <a-collapse v-else>
+            <a-collapse-panel :header="item.label" v-for="(item, index) in dataList" :key="index">
+              <!-- + ` (${item.value.length})` -->
+              <!-- <span slot="extra">{{ item.value.length }}</span> -->
+              <a-badge slot="extra" :count="item.value.length"> </a-badge>
 
-                  <p
-                    style="cursor: pointer"
-                    class="pstyle"
-                    v-for="(i, key) in item.value"
-                    :key="i.szh + key"
-                    @click="copyText(i.szh + '-' + i.title)"
-                  >
-                    <span>
-                      <span @click.stop="copyText(i.szh)">{{ i.szh }}</span> -
-                      <span @click.stop="copyText(i.title)">{{ i.title }}</span>
-                    </span>
-                    <span>
-                      ({{ i.count }})
-                      <a href="javascript:;" style="margin-left: 2px" @click="judetails(item.label, i)">跳转</a>
-                    </span>
-                  </p>
-                </a-collapse-panel>
-              </a-collapse>
-          </template>
-          <template slot="title">
-            <div style="display: flex; justify-content: space-between">
-              <span>重复的列表数据</span>
-              <a-icon @click="hide" type="close-circle" />
-              <!-- <span @click="hide">关闭</span> -->
-            </div>
-          </template>
+              <p
+                style="cursor: pointer"
+                class="pstyle"
+                v-for="(i, key) in item.value"
+                :key="i.szh + key"
+                @click="copyText(i.szh + '-' + i.title)"
+              >
+                <span>
+                  <span @click.stop="copyText(i.szh)">{{ i.szh }}</span> -
+                  <span @click.stop="copyText(i.title)">{{ i.title }}</span>
+                </span>
+                <span>
+                  ({{ i.count }})
+                  <a href="javascript:;" style="margin-left: 2px" @click="judetails(item.label, i)">跳转</a>
+                </span>
+              </p>
+            </a-collapse-panel>
+          </a-collapse>
+        </template>
+        <template slot="title">
+          <div style="display: flex; justify-content: space-between">
+            <span>重复的列表数据</span>
+            <a-icon @click="hide" type="close-circle" />
+            <!-- <span @click="hide">关闭</span> -->
+          </div>
+        </template>
+        <span class="action" style="padding: auto 0" @click="getQueryCf">
           <a-badge :count="total" :overflow-count="999">
             <a-icon :style="{ fontSize: '20px' }" type="exception" />
           </a-badge>
-        </a-popover>
-      </div>
-    </span>
-
+        </span>
+      </a-popover>
+    </div>
     <!-- update_begin author:zhaoxin date:20191129 for: 做头部菜单栏导航 -->
     <!-- update-begin author:sunjianlei date:20191@20 for: 解决全局样式冲突的问题 -->
     <!-- <span class="action" @click="showClick">
@@ -236,6 +388,7 @@ export default {
       if (this.dataList.length > 0) {
         // const arr = this.dataList.map((item) => item.value).flat()
         return this.dataList.length
+        // return this.dataList.map()
       } else {
         return 0
       }
@@ -261,8 +414,8 @@ export default {
         title: i.title,
         disableRequest: true,
       }
-      this.$router.push({ path: `/costQuotation/searchQuotation/searchQuotationList`, params })
-      // this.$router.push({ name: `costQuotation-searchQuotation-searchQuotationList`, params })
+      // this.$router.push({ path: `/costQuotation/searchQuotation/searchQuotationList`, params: params })
+      this.$router.push({ name: `costQuotation-searchQuotation-searchQuotationList`, params })
       this.$nextTick(() => {
         setTimeout(() => {
           this.$bus.$emit('cfhandle', params)
@@ -294,87 +447,63 @@ export default {
       //   }
       // })
     },
+    judetails2(label, i) {
+      // const params = {
+      //   // id: itemInfo.id,
+      //   szh: i.szh,
+      //   title: i.title,
+      //   disableRequest: true,
+      // }
+      getAction('/ZtKhBj/ztKhBj/list', { id: label }).then((res) => {
+        if (res.code === 200) {
+          const { records } = res.result
+          if (records.length) {
+            const itemInfo = records[0]
+            window.localStorage.setItem('itemInfo', JSON.stringify(itemInfo))
+            // this.$router.push({ name: `QuotationDetails?szh=${i.szh}&title=${i.title}`, params: { id: itemInfo.id } })
+            const params = {
+              id: itemInfo.id,
+              szh: i.szh,
+              title: i.title,
+              disableRequest: true,
+            }
+            this.$router.push({ name: `QuotationDetails`, params })
+            this.$nextTick(() => {
+              setTimeout(() => {
+                this.$bus.$emit('cfhandle2', params)
+              }, 300)
+            })
+          }
+        }
+      })
+    },
     hide() {
-      console.log(111)
       this.visible = false
     },
     getQueryCf() {
-      postAction('/ZtKhBj/ztLjbj/queryCf', {}).then((res) => {
-        if (res.success) {
-          if (res.result) {
-            const list = Object.keys(res.result).map((key) => {
-              return {
-                label: key,
-                value: res.result[key],
+      setTimeout(() => {
+        postAction('/ZtKhBj/ztLjbj/queryCf', {}).then((res) => {
+          if (res.success) {
+            if (res.result) {
+              const list = Object.keys(res.result).map((key) => {
+                return {
+                  label: key,
+                  value: res.result[key],
+                }
+              })
+              if (list.length) {
+                const arr = this.processData(res.result)
+                // console.log('arr', JSON.stringify(arr, null, 2))
+                // console.log('arr', arr)
+                this.dataList = arr
+              } else {
+                this.dataList = []
               }
-            })
-            if (list.length) {
-              // const arr = this.countDuplicates([
-              //   {
-              //     label: '20250902171426352765',
-              //     value: [
-              //       {
-              //         szh: '1H00994728-1',
-              //         main_id: '20250902171426352765',
-              //         title: '56前挡固定块',
-              //       },
-              //       {
-              //         szh: '1H00994728-1',
-              //         main_id: '20250902171426352765',
-              //         title: '56前挡固定块',
-              //       },
-              //       {
-              //         szh: '297180858113-3',
-              //         main_id: '20250902171426352765',
-              //         title: '固定块A',
-              //       },
-              //       {
-              //         szh: '297180858113-3',
-              //         main_id: '20250902171426352765',
-              //         title: '固定块A',
-              //       },
-              //     ],
-              //   },
-              //   {
-              //     label: '20250917141153777000',
-              //     value: [
-              //       {
-              //         szh: '1H00994728-16',
-              //         main_id: '20250902171426352765',
-              //         title: '56前挡固定块',
-              //       },
-              //       {
-              //         szh: '1H00994728-16',
-              //         main_id: '20250902171426352765',
-              //         title: '56前挡固定块',
-              //       },
-              //       {
-              //         szh: '297180858113-32',
-              //         main_id: '20250902171426352765',
-              //         title: '固定块A',
-              //       },
-              //       {
-              //         szh: '297180858113-32',
-              //         main_id: '20250902171426352765',
-              //         title: '固定块A',
-              //       },
-              //     ],
-              //   },
-              // ])
-              const arr = this.countDuplicates2(list)
-              // const arr = this.countDuplicates(list)
-              // console.log('arr', arr)
-              this.dataList = arr
-              // console.log('this.dataList', this.dataList)
-              // if (this.datalist) console.log('dataList', this.dataList)
-              // console.log('dataList', JSON.stringify(this.dataList))
-            } else {
-              this.dataList = []
             }
+            // this.$store.commit('queryCf', res.result)
           }
-          // this.$store.commit('queryCf', res.result)
-        }
-      })
+        })
+      }, 300)
     },
     countDuplicates(data) {
       const result = {}
@@ -406,10 +535,98 @@ export default {
         return []
       }
     },
+    processData(input) {
+      console.log('input----------------', input)
+      // Flatten all items and preserve order
+      const allItems = []
+      const uniqueMainIds = Object.keys(input)
+
+      for (const mainId of uniqueMainIds) {
+        for (const item of input[mainId]) {
+          // Add key for identification
+          item.key = item.szh + '|' + item.title
+          allItems.push({ ...item })
+        }
+      }
+
+      // Get unique key in order of first appearance
+      const seen = new Set()
+      const uniqueKeys = []
+      for (const item of allItems) {
+        if (!seen.has(item.key)) {
+          seen.add(item.key)
+          uniqueKeys.push(item.key)
+        }
+      }
+
+      // Build result
+      const result = []
+      for (const key of uniqueKeys) {
+        // Get szh and title from first occurrence (they are the same for this key)
+        const firstItem = allItems.find((item) => item.key === key)
+        const szh = firstItem.szh
+        const title = firstItem.title
+
+        // Count total occurrences
+        const count = allItems.filter((item) => item.key === key).length
+
+        // orderList: for each mainId, count occurrences of this key in that mainId
+        const orderList = uniqueMainIds
+          .map((mainId) => {
+            const countInMain = input[mainId].filter((item) => item.szh + '|' + item.title === key).length
+            if (!!countInMain) {
+              // 有数量才添加进去
+              return {
+                num: countInMain,
+                main_id: mainId,
+              }
+            }
+            // return {
+            //   num: countInMain,
+            //   main_id: mainId,
+            // }
+          })
+          .filter((item) => Boolean(item)) //过滤数量0的数据 map return 为 null
+
+        result.push({
+          key, // 新增字段
+          szh,
+          title,
+          count,
+          orderList,
+        })
+      }
+      //  将szh相同归成一个大类
+      const obj = {}
+      result.forEach((item) => {
+        if (obj[item.szh]) {
+          obj[item.szh] = {
+            szh: item.szh,
+            children: [...obj[item.szh].children, item],
+          }
+        } else {
+          obj[item.szh] = {
+            szh: item.szh,
+            children: [item],
+          }
+        }
+      })
+      const list = []
+      Object.keys(obj).forEach((key) => {
+        list.push({
+          key,
+          values: obj[key].children,
+        })
+      })
+      return list
+      // return result
+      // return list
+    },
     countDuplicates2(data) {
       const counts = new Map()
       // 遍历外部数组
       for (const item of data) {
+        console.log('data', data)
         // 检查 item.value 是否存在且为数组
         if (Array.isArray(item.value)) {
           // 遍历内部 value 数组
@@ -425,6 +642,7 @@ export default {
           }
         }
       }
+      console.log('counts', counts)
       // 将 Map 转换为一个更易读的数组对象格式
       const result = []
       for (const [key, count] of counts.entries()) {
@@ -622,11 +840,64 @@ export default {
   border-radius: 5px;
   padding: 5px 20px;
   margin-bottom: 5px;
-  display: flex;
-  justify-content: space-between;
+  margin-top: 8px;
+  /* display: flex; */
+  /* justify-content: space-between; */
   border-bottom: 1px solid #00000030;
+  /* border-top: 1px solid #00000030; */
+  box-shadow: 2px -2px 4px rgb(0 0 0 / 8%);
+  transition: all 0.5s;
 }
 .pstyle:hover {
-  background: #00000030;
+  cursor: pointer;
+  background: #1890ff0f;
+  transform: translateY(-3px);
+  /* margin-top: 10px; */
+
+  /* background: #00000030; */
+}
+.box > div:nth-child(1) {
+  font-size: 16px;
+  font-weight: 500;
+  border-bottom: #00000030;
+}
+.item-children {
+  padding-left: 10px;
+}
+.children-item {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 10px 5px;
+  padding-left: 10px;
+  font-size: 14px;
+  /* color: rgb(103, 58, 183); */
+  font-weight: 400;
+  margin: 5px 0;
+  /* border-bottom: 1px solid #00000030; */
+  border-radius: 5px;
+  box-shadow: 0px 1px 2px #ccc;
+}
+.children-item:hover {
+  background: #00000012;
+  border-bottom: 1px solid #00000030;
+}
+.orderlist {
+  width: 100%;
+  margin-top: 10px;
+  padding-top: 10px;
+  /* padding-left: 5px; */
+
+  border-top: 1px solid #ccc;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.tips-usermenu {
+  width: 48px;
+  text-align: center;
+}
+/deep/ .ant-popover-inner-content {
+  padding: 0 !important;
 }
 </style>

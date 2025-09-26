@@ -10,9 +10,110 @@
     </a-tooltip>
     <!-- 新版布局 -->
     <both-sides-solt boxWidth="27%" v-if="pageType">
-      <template #left> </template>
+      <template #left>
+        <a-table
+          ref="table"
+          size="middle"
+          :scroll="{ x: true }"
+          bordered
+          rowKey="id"
+          :columns="leftColumns"
+          :dataSource="dataSource"
+          :pagination="ipagination"
+          :loading="loading"
+          :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange }"
+          class="j-table-force-nowrap"
+          :customRow="customRow"
+          @change="handleTableChange"
+        >
+          <template slot="htmlSlot" slot-scope="text">
+            <div v-html="text"></div>
+          </template>
+          <template slot="imgSlot" slot-scope="text, record">
+            <span v-if="!text" style="font-size: 12px; font-style: italic">无图片</span>
+            <img
+              v-else
+              :src="getImgView(text)"
+              :preview="record.id"
+              height="25px"
+              alt=""
+              style="max-width: 80px; font-size: 12px; font-style: italic"
+            />
+          </template>
+          <template slot="fileSlot" slot-scope="text">
+            <span v-if="!text" style="font-size: 12px; font-style: italic">无文件</span>
+            <a-button v-else :ghost="true" type="primary" icon="download" size="small" @click="downloadFile(text)">
+              下载
+            </a-button>
+          </template>
+          <template slot="sbProgress" slot-scope="text, record">
+            <a-progress type="circle" :percent="filterProgress(text)" :width="40" />
+            <!-- :format="customFormat" -->
+            <!-- <a-progress
+            style="width: 110px"
+            :percent="calculatePercentage(record.totalNum, record.zdbjNum)"
+            size="small"
+          /> -->
+          </template>
+          <template slot="progress" slot-scope="text, record">
+            <!-- 审核 {{ record.ybjNum }}
+          <br />
+          总 {{ record.totalNum }}
+          <br />
+          自动报价{{ record.zdbjNum }}
+          <br />
+          自动报价{{ record.zdbjNum * 0.5 }}
+          <br />
+          进度 {{ record.zdbjNum * 0.5 + record.ybjNum }} -->
+            <a-progress
+              style="width: 110px"
+              :percent="calculatePercentage(record.totalNum, record.zdbjNum * 0.5 + record.ybjNum)"
+              size="small"
+            />
+          </template>
+          <span slot="action" slot-scope="text, record">
+            <template v-if="!disableUpdateUser">
+              <a @click="handleEdit(record)">编辑</a>
+              <a-divider type="vertical" />
+              <a-dropdown>
+                <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
+                <a-menu slot="overlay">
+                  <a-menu-item>
+                    <a @click="fileUploadList(record)">文件上传记录</a>
+                  </a-menu-item>
+                  <a-menu-item>
+                    <a @click="handleDetail(record)">详情</a>
+                  </a-menu-item>
+                  <template v-if="record.state === '0'">
+                    <a-menu-item>
+                      <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
+                        <a>删除</a>
+                      </a-popconfirm>
+                    </a-menu-item>
+                  </template>
+                  <!-- kfadmin -->
+                  <template v-else-if="record.state === '1' && username === whiteName">
+                    <a-menu-item>
+                      <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
+                        <a>删除</a>
+                      </a-popconfirm>
+                    </a-menu-item>
+                  </template>
+                  <!-- <a-menu-item v-if="record.state === '1' && username === whiteName">
+                <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
+                  <a>删除</a>
+                </a-popconfirm>
+              </a-menu-item> -->
+                </a-menu>
+              </a-dropdown>
+            </template>
+          </span>
+        </a-table>
+      </template>
       <template #right>
+        <searchQuotation />
         <div>
+
           <!-- <div
           class="ant-alert ant-alert-info"
           style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center"
@@ -30,112 +131,6 @@
             </a-radio-group>
           </div>
         </div> -->
-          <a-table
-            ref="table"
-            size="middle"
-            :scroll="{ x: true }"
-            bordered
-            rowKey="id"
-            :columns="columns"
-            :dataSource="dataSource"
-            :pagination="ipagination"
-            :loading="loading"
-            :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange }"
-            class="j-table-force-nowrap"
-            :customRow="customRow"
-            @change="handleTableChange"
-          >
-            <template slot="htmlSlot" slot-scope="text">
-              <div v-html="text"></div>
-            </template>
-            <template slot="imgSlot" slot-scope="text, record">
-              <span v-if="!text" style="font-size: 12px; font-style: italic">无图片</span>
-              <img
-                v-else
-                :src="getImgView(text)"
-                :preview="record.id"
-                height="25px"
-                alt=""
-                style="max-width: 80px; font-size: 12px; font-style: italic"
-              />
-            </template>
-            <template slot="fileSlot" slot-scope="text">
-              <span v-if="!text" style="font-size: 12px; font-style: italic">无文件</span>
-              <a-button v-else :ghost="true" type="primary" icon="download" size="small" @click="downloadFile(text)">
-                下载
-              </a-button>
-            </template>
-            <template slot="sbProgress" slot-scope="text, record">
-              <a-progress type="circle" :percent="filterProgress(text)" :width="40" />
-              <!-- :format="customFormat" -->
-              <!-- <a-progress
-            style="width: 110px"
-            :percent="calculatePercentage(record.totalNum, record.zdbjNum)"
-            size="small"
-          /> -->
-            </template>
-            <template slot="progress" slot-scope="text, record">
-              <!-- 审核 {{ record.ybjNum }}
-          <br />
-          总 {{ record.totalNum }}
-          <br />
-          自动报价{{ record.zdbjNum }}
-          <br />
-          自动报价{{ record.zdbjNum * 0.5 }}
-          <br />
-          进度 {{ record.zdbjNum * 0.5 + record.ybjNum }} -->
-              <a-progress
-                style="width: 110px"
-                :percent="calculatePercentage(record.totalNum, record.zdbjNum * 0.5 + record.ybjNum)"
-                size="small"
-              />
-            </template>
-            <span slot="action" slot-scope="text, record">
-              <template v-if="!disableUpdateUser">
-                <a @click="handleEdit(record)">编辑</a>
-                <a-divider type="vertical" />
-                <a-dropdown>
-                  <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
-                  <a-menu slot="overlay">
-                    <a-menu-item>
-                      <a @click="fileUploadList(record)">文件上传记录</a>
-                    </a-menu-item>
-                    <a-menu-item>
-                      <a @click="handleDetail(record)">详情</a>
-                    </a-menu-item>
-                    <template v-if="record.state === '0'">
-                      <a-menu-item>
-                        <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
-                          <a>删除</a>
-                        </a-popconfirm>
-                      </a-menu-item>
-                    </template>
-                    <!-- kfadmin -->
-                    <template v-else-if="record.state === '1' && username === whiteName">
-                      <a-menu-item>
-                        <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
-                          <a>删除</a>
-                        </a-popconfirm>
-                      </a-menu-item>
-                    </template>
-                    <!-- <a-menu-item v-if="record.state === '1' && username === whiteName">
-                <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
-                  <a>删除</a>
-                </a-popconfirm>
-              </a-menu-item> -->
-                  </a-menu>
-                </a-dropdown>
-              </template>
-              <!-- PM账号开放权限 -->
-              <template v-else>
-                <template v-if="record.state === '0'">
-                  <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
-                    <a>删除</a>
-                  </a-popconfirm>
-                </template>
-              </template>
-            </span>
-          </a-table>
         </div>
       </template>
     </both-sides-solt>
@@ -429,10 +424,12 @@ import { mixinDevice } from '@/utils/mixin'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 import ZtKhBjModal from './modules/ZtKhBjModal'
 import bothSidesSolt from '@views/resultMenu/bothSidesSoltCopy'
+import searchQuotation from '@views/costQuotation/searchQuotation/searchQuotationList'
 // import bothSidesSolt from '@views/resultMenu/bothSidesSolt'
 import { getAction, postAction, putAction } from '@/api/manage'
 import { whiteName } from '@/utils/util'
 import { mapState, mapActions } from 'vuex'
+import { fileListColumns, columnsDefalut, leftColumns } from './setting'
 
 export default {
   name: 'ZtKhBjList',
@@ -440,11 +437,15 @@ export default {
   components: {
     ZtKhBjModal,
     bothSidesSolt,
+    searchQuotation
   },
   data() {
     return {
       whiteName,
-      pageType: false, // 切换新旧版本
+      fileListColumns,
+      columnsDefalut,
+      leftColumns,
+      pageType: false, // 切换新旧布局版本
       queryDate: '',
       queryParam: {
         isSb: '',
@@ -455,108 +456,6 @@ export default {
       // 文件列表模态框相关数据
       fileListModalVisible: false,
       fileListData: [],
-      // 文件列表表格列定义
-      fileListColumns: [
-        {
-          title: '序号',
-          dataIndex: 'index',
-          key: 'index',
-          width: 50,
-          customRender: (text, record, index) => `${index + 1}`,
-        },
-        {
-          title: '创建时间',
-          dataIndex: 'createTime',
-          align: 'center',
-          width: 180,
-        },
-        {
-          title: '文件名',
-          dataIndex: 'name',
-          align: 'center',
-        },
-      ],
-      // 表头
-      columnsDefalut: [
-        {
-          title: '#',
-          dataIndex: '',
-          key: 'rowIndex',
-          width: 60,
-          align: 'center',
-          customRender: function (t, r, index) {
-            return parseInt(index) + 1
-          },
-        },
-        {
-          title: '单号',
-          align: 'center',
-          dataIndex: 'id',
-        },
-        {
-          title: '强瑞编码',
-          align: 'center',
-          dataIndex: 'qrbm',
-        },
-        {
-          title: '状态',
-          align: 'center',
-          dataIndex: 'state_dictText',
-        },
-        {
-          title: '创建时间',
-          align: 'center',
-          dataIndex: 'createTime',
-        },
-        {
-          title: '客户信息',
-          align: 'center',
-          dataIndex: 'kh_dictText',
-        },
-        // {
-        //   title: '已审核报价数量',
-        //   align: 'center',
-        //   dataIndex: 'ybjNum',
-        // },
-        // {
-        //   title: '零件数量',
-        //   align: 'center',
-        //   dataIndex: 'ljNum',
-        // },
-        // {
-        //   title: '总费用',
-        //   align: 'center',
-        //   dataIndex: 'fyTotal',
-        // },
-        {
-          title: '总数量',
-          align: 'center',
-          dataIndex: 'totalNum',
-          width: 150,
-        },
-        {
-          title: '识别进度',
-          align: 'center',
-          dataIndex: 'sbProgress',
-          width: 150,
-          scopedSlots: { customRender: 'sbProgress' },
-        },
-        {
-          title: '报价进度',
-          align: 'center',
-          dataIndex: 'progress',
-          width: 150,
-          scopedSlots: { customRender: 'progress' },
-        },
-        {
-          title: '操作',
-          dataIndex: 'action',
-          align: 'center',
-          fixed: 'right',
-          width: 147,
-          scopedSlots: { customRender: 'action' },
-        },
-      ],
       url: {
         list: '/ZtKhBj/ztKhBj/list',
         delete: '/ZtKhBj/ztKhBj/delete',

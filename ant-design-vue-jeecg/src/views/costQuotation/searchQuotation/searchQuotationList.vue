@@ -287,6 +287,11 @@
               <div class="info-icon"></div>
               <span class="info-label">{{ item.name }}(元)</span>
               <j-ellipsis :value="String(item.fy)" :length="10"></j-ellipsis>
+              <j-ellipsis
+                style="margin-left: 3px"
+                :value="'(' + NumberToFixed(item.fy / record.num) + ')'"
+                :length="10"
+              ></j-ellipsis>
             </div>
           </div>
         </template>
@@ -609,7 +614,8 @@ export default {
         {
           // width: 172,
           width: this.vwToPx(5), // vw
-          title: '费用（元）',
+          // title: '费用（元）',
+          title: '总费用（单价）',
           align: 'center',
           dataIndex: 'fy',
           scopedSlots: { customRender: 'fy' },
@@ -648,11 +654,13 @@ export default {
   created() {
     this.getSuperFieldList()
     this.getDictList()
+    console.log('created----------------')
   },
-  mounted() {
+  activated() {
+    // console.log('activated-------------------')
     this.$bus.$on('cfhandle', (params) => {
-      console.log('cfhandle', params)
-      console.log('on--------', this.$router, this.$route)
+      // console.log('cfhandle', params)
+      // console.log('on--------', this.$router, this.$route)
       this.queryParam.szh = params.szh
       this.queryParam.title = params.title
       this.searchQuery(1)
@@ -663,7 +671,9 @@ export default {
       this.searchQuery(1)
     }
   },
+  mounted() {},
   destroyed() {
+    console.log('destroyed-cfhandle')
     this.$bus.$off('cfhandle')
   },
   computed: {
@@ -773,9 +783,11 @@ export default {
     },
     onChangeDate(date) {
       // console.log('date', date)
-      if (!this.queryParam.createTime_end) {
-        this.queryParam.createTime_end = JSON.parse(JSON.stringify(date))
-      }
+      // if (!this.queryParam.createTime_end) {
+      //   this.queryParam.createTime_end = JSON.parse(JSON.stringify(date))
+      // }
+      this.queryParam.createTime_end = JSON.parse(JSON.stringify(date))
+
       console.log(' this.queryParam.createTime_end', this.queryParam.createTime_end)
       // this.queryDate = dateString
     },

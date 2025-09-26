@@ -67,7 +67,8 @@
       </a-col>
     
     </a-row>
-    <div style="box-shadow: 2px -2px 4px rgba(0, 0, 0, 0.2)">
+    <!-- box-shadow: 2px -2px 4px rgba(0, 0, 0, 0.2) -->
+    <div style="">
       <div class="extra-wrapper" slot="tabBarExtraContent">
         <div class="extra-item">
           <a :class="{ active: activeTimeFilter === 'today' }" @click="handleTimeFilter('today')">今日</a>
