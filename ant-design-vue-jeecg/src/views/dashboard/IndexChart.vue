@@ -95,7 +95,7 @@
           </div>
           <div style="flex: 1">
             <!-- <h3 align="center">{{ currentChartText }} 汇总</h3> -->
-            <h3 align="center">
+            <h3 align="center" style="min-height: 24.5px">
               {{ chartText ? chartText + '汇总' : '' }}
             </h3>
             <div id="chartPie2" style="height: 300px"></div>
@@ -169,7 +169,7 @@ export default {
       if (this.currentChartText && this.currentChartText.includes('/')) {
         return this.currentChartText.split('/')[0] + '月' + this.currentChartText.split('/')[1] + '日'
       } else if (this.currentChartText) {
-        return this.currentChartText + '时'
+        return this.currentChartText + '时段'
       } else {
         return ''
       }
@@ -340,7 +340,10 @@ export default {
           formatter: '{b} : {c} ({d}%)',
         },
         legend: {
+          // left: 'right',
+          orient: 'horizontal',
           left: 'left',
+          // bottom: '0',
         },
         label: {
           formatter: '{b}: {c} ({d}%)', // 注意：这里的 formatter 需要调整

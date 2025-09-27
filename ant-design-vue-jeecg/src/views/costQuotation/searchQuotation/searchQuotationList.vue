@@ -1,812 +1,828 @@
 <template>
   <a-card :bordered="false" style="min-height: 100%">
-    <!-- 查询区域 -->
-    <div class="table-page-search-wrapper" style="margin-bottom: 24px">
-      <a-form layout="inline" @keyup.enter.native="searchQuery">
-        <a-row :gutter="24" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
-          <a-col :span="16" style="display: flex; gap: 1%; align-items: center">
-            <a-radio-group button-style="solid" v-model="currantType" @change="handleChange">
-              <a-radio-button :value="item.value" v-for="item in statusList" :key="item.value">
-                {{ item.title }}
-              </a-radio-button>
-            </a-radio-group>
-            <span> 试制号</span>
-            <a-input style="width: 150px" allow-clear v-model.trim="queryParam.szh" placeholder="试制号" />
-            <span> 零件名称</span>
-            <a-input
-              style="width: 150px; margin: 0 10px"
-              allow-clear
-              v-model.trim="queryParam.title"
-              placeholder="零件名称"
-            />
-            <span>文件名：</span>
-            <j-input
-              allow-clear
-              style="width: 150px; margin-right: 10px"
-              placeholder="文件名"
-              v-model.trim="queryParam.name"
-            ></j-input>
-            <!-- <a-input
+    <a-spin :spinning="spinning">
+      <!-- 查询区域 -->
+      <div class="table-page-search-wrapper" style="margin-bottom: 24px">
+        <a-form layout="inline" @keyup.enter.native="searchQuery">
+          <a-row :gutter="24" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
+            <a-col :span="16" style="display: flex; gap: 1%; align-items: center">
+              <a-radio-group button-style="solid" v-model="currantType" @change="handleChange">
+                <a-radio-button :value="item.value" v-for="item in statusList" :key="item.value">
+                  {{ item.title }}
+                </a-radio-button>
+              </a-radio-group>
+              <span> 试制号</span>
+              <a-input style="width: 150px" allow-clear v-model.trim="queryParam.szh" placeholder="试制号" />
+              <span> 零件名称</span>
+              <a-input
+                style="width: 150px; margin: 0 10px"
+                allow-clear
+                v-model.trim="queryParam.title"
+                placeholder="零件名称"
+              />
+              <span>文件名：</span>
+              <j-input
+                allow-clear
+                style="width: 150px; margin-right: 10px"
+                placeholder="文件名"
+                v-model.trim="queryParam.name"
+              ></j-input>
+              <!-- <a-input
             allow-clear
             style="width: 150px; margin-right: 10px"
             placeholder="加工时长"
             v-model="jgTime1"
           ></a-input> -->
 
-            <!-- <a-button type="primary" @click="searchQuery()" icon="search">查询</a-button> -->
-          </a-col>
-          <!-- <a-col :span="5"> -->
-          <a-button type="primary" @click="searchQuery(1)" icon="search">查询</a-button>
-          <a-button type="primary" @click="searchReset" icon="reload" style="margin: 0 8px">重置</a-button>
-          <a-dropdown v-if="selectedRowKeys.length > 0">
+              <!-- <a-button type="primary" @click="searchQuery()" icon="search">查询</a-button> -->
+            </a-col>
+            <!-- <a-col :span="5"> -->
+            <a-button type="primary" @click="searchQuery(1)" icon="search">查询</a-button>
+            <a-button type="primary" @click="searchReset" icon="reload" style="margin: 0 8px">重置</a-button>
+            <a-dropdown v-if="selectedRowKeys.length > 0">
+              <template>
+                <a-menu slot="overlay">
+                  <!-- <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />批量删除</a-menu-item> -->
+                  <a-menu-item key="1" v-if="username === whiteName" @click="batchRecognize(selectionRows)"
+                    ><a-icon type="redo" />批量识别</a-menu-item
+                  >
+                  <a-menu-item key="1-1" v-if="username === whiteName" @click="batchRecognize(selectionRows, 1)"
+                    ><a-icon type="redo" />批量识别stp</a-menu-item
+                  >
+                  <a-menu-item key="2" v-if="username === whiteName" @click="batchMatch(selectionRows)"
+                    ><a-icon type="retweet" />批量匹配</a-menu-item
+                  >
+                  <a-menu-item key="3" v-if="username === whiteName" @click="batchDownAllFiles(selectionRows)"
+                    ><a-icon type="cloud-download" />批量下载压缩包</a-menu-item
+                  >
+                </a-menu>
+              </template>
+              <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
+            </a-dropdown>
+            <a-button type="primary" @click="reviewList" icon="search">查看识别列表</a-button>
+            <!-- </a-col> -->
+            <div class="" style="padding-left: 10px">
+              <span>时间范围：</span>
+              <j-date
+                style="width: 200px"
+                :show-time="true"
+                date-format="YYYY-MM-DD"
+                placeholder="请选择创建时间"
+                class="query-group-cust"
+                v-model="queryParam.createTime_begin"
+                @change="onChangeDate"
+              ></j-date>
+              <span class="query-group-split-cust"></span>
+              <j-date
+                style="width: 200px"
+                :show-time="true"
+                date-format="YYYY-MM-DD"
+                placeholder="请选择结束时间"
+                class="query-group-cust"
+                v-model="queryParam.createTime_end"
+                @change="onChangeDate2"
+              ></j-date>
+            </div>
+
             <template>
-              <a-menu slot="overlay">
-                <!-- <a-menu-item key="1" @click="batchDel"><a-icon type="delete" />批量删除</a-menu-item> -->
-                <a-menu-item key="1" v-if="username === whiteName" @click="batchRecognize(selectionRows)"
-                  ><a-icon type="redo" />批量识别</a-menu-item
-                >
-                <a-menu-item key="1-1" v-if="username === whiteName" @click="batchRecognize(selectionRows, 1)"
-                  ><a-icon type="redo" />批量识别stp</a-menu-item
-                >
-                <a-menu-item key="2" v-if="username === whiteName" @click="batchMatch(selectionRows)"
-                  ><a-icon type="retweet" />批量匹配</a-menu-item
-                >
-              </a-menu>
+              <a-button type="primary" @click="openMoreFilter">
+                <a-icon v-if="isMore" type="loading-3-quarters" spin />
+                <a-icon v-else class="" type="menu" />
+                更多筛选</a-button
+              >
             </template>
-            <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
-          </a-dropdown>
-          <a-button type="primary" @click="reviewList" icon="search">查看识别列表</a-button>
-          <!-- </a-col> -->
-          <div class="" style="padding-left: 10px">
-            <span>时间范围：</span>
-            <j-date
-              style="width: 200px"
-              :show-time="true"
-              date-format="YYYY-MM-DD"
-              placeholder="请选择创建时间"
-              class="query-group-cust"
-              v-model="queryParam.createTime_begin"
-              @change="onChangeDate"
-            ></j-date>
-            <span class="query-group-split-cust"></span>
-            <j-date
-              style="width: 200px"
-              :show-time="true"
-              date-format="YYYY-MM-DD"
-              placeholder="请选择结束时间"
-              class="query-group-cust"
-              v-model="queryParam.createTime_end"
-              @change="onChangeDate2"
-            ></j-date>
-          </div>
+          </a-row>
+        </a-form>
+      </div>
+      <!-- 查询区域-END -->
 
-          <template>
-            <a-button type="primary" @click="openMoreFilter">
-              <a-icon v-if="isMore" type="loading-3-quarters" spin />
-              <a-icon v-else class="" type="menu" />
-              更多筛选</a-button
-            >
-          </template>
-        </a-row>
-      </a-form>
-    </div>
-    <!-- 查询区域-END -->
-
-    <!-- table区域-begin -->
-    <div>
-      <a-table
-        v-if="!isMore"
-        ref="table"
-        size="middle"
-        :scroll="{ x: true }"
-        bordered
-        rowKey="id"
-        :columns="columns"
-        :dataSource="dataSourceType"
-        :pagination="ipagination"
-        :loading="loading"
-        :rowSelection="rowSelection"
-        class="j-table-force-nowrap"
-        @change="handleTableChange"
-        :customRow="rowClick"
-      >
-        <template slot="htmlSlot" slot-scope="text">
-          <div v-html="text"></div>
-        </template>
-        <template slot="state" slot-scope="text, record">
-          <a-tag :color="bjztColor[record.state]" style="padding: 0 4px">
-            {{ record.state_dictText }}
-          </a-tag>
-        </template>
-        <template slot="file" slot-scope="text, record">
-          <div style="display: flex">
-            <div class="info" style="">
-              <div class="info-item">
-                <j-ellipsis :value="record.name" :length="7"></j-ellipsis>
-              </div>
-              <div class="info-item" v-if="false">
-                <span class="info-label">编号</span>
-                <j-ellipsis :value="record.bh" :length="10"></j-ellipsis>
-              </div>
-              <div class="info-item" v-if="false">
-                <span class="info-label"> 3D文件 </span>
-                <j-ellipsis :value="record.threeDFile" :length="10"></j-ellipsis>
-              </div>
-              <div class="info-item" v-if="false">
-                <span class="info-label">采购方</span>
-                <j-ellipsis :value="record.cgf" :length="10"></j-ellipsis>
-              </div>
-            </div>
-          </div>
-        </template>
-        <template slot="imgSlot" slot-scope="text, record">
-          <!-- 数据处理 更改字段 符合之前的列表显示 -->
-          <div style="display: flex; justify-content: space-between; width: 26vw">
-            <div style="display: flex; align-items: center">
-              <div class="file_img">
-                <span v-if="!record && !record" style="font-size: 12px; font-style: italic">无图片</span>
-                <img
-                  @click="preview(record, true, true)"
-                  class="img"
-                  v-else
-                  :src="getImgView(record.mc)"
-                  height="100%"
-                  alt=""
-                  style=""
-                />
-              </div>
-
-              <div style="margin-left: 12px" class="file_img">
-                <span v-if="!record && !record.threeDFileLst" style="font-size: 12px; font-style: italic">无图片</span>
-                <img
-                  class="img"
-                  v-else
-                  @click="preview(record, true, false)"
-                  :src="getImgView(record.threeDFileLst)"
-                  alt=""
-                />
-              </div>
-            </div>
-            <div class="info info_file" style="width: 140px">
-              <div class="info-item">
-                <span class="info-label">表面积(dm²)</span>
-                <j-ellipsis :value="record.bmj" :length="10"></j-ellipsis>
-              </div>
-              <div class="info-item">
-                <span class="info-label">毛坯尺寸(mm) </span>
-                <j-ellipsis :value="record.mpcc" :length="14"></j-ellipsis>
-              </div>
-              <div class="info-item">
-                <span class="info-label">毛重(kg)</span>
-                <j-ellipsis :value="record.mz" :length="10"></j-ellipsis>
-              </div>
-              <div class="info-item">
-                <span class="info-label">净重(kg)</span>
-                <j-ellipsis :value="record.jz" :length="10"></j-ellipsis>
-              </div>
-              <div class="info-item">
-                <span class="info-label">加工时长（分钟）</span>
-                <j-ellipsis :value="(record.jgTime / 60).toFixed(2)" :length="10"></j-ellipsis>
-              </div>
-            </div>
-          </div>
-        </template>
-        <template slot="jgyq" slot-scope="text, record">
-          <div class="info" style="width: 9vw">
-            <div class="info-item">
-              <div class="info-icon">
-                <a-icon type="trophy" theme="twoTone" />
-              </div>
-              <span class="info-label"> 表面处理</span>
-              <j-ellipsis style="color: #52c41a" :value="record.bmcl_dictText" :length="10"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon">
-                <a-icon type="trophy" theme="twoTone" />
-              </div>
-              <span class="info-label"> 材料</span>
-              <j-ellipsis style="color: #52c41a" :value="record.cl_dictText" :length="10"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon">
-                <a-icon type="trophy" theme="twoTone" />
-              </div>
-              <span class="info-label"> 热处理</span>
-              <j-ellipsis style="color: #52c41a" :value="record.rcl_dictText" :length="10"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon">
-                <a-icon type="trophy" theme="twoTone" />
-              </div>
-              <span class="info-label"> 机床</span>
-              <j-ellipsis :value="record.jc_dictText" :length="10"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 精度</span>
-              <j-ellipsis :value="record.jd_dictText" :length="10"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 表面粗糙度</span>
-              <j-ellipsis :value="record.bmccd_dictText" :length="10"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 备注要求</span>
-              <j-ellipsis :value="record.bz" :length="10"></j-ellipsis>
-            </div>
-          </div>
-        </template>
-
-        <template slot="bjxx" slot-scope="text, record">
-          <div class="info" style="width: 11vw">
-            <div class="info-item" style="display: flex; justify-content: center; margin-bottom: 10px">
-              <div style="width: 100px; margin-left: 43px">
-                <a-tag :color="bjztColor[record.state]" style="padding: 0 4px">
-                  {{ record.state_dictText }}
-                </a-tag>
-                <a-icon type="sync" spin v-if="record.cxsbState === 1" style="" />
-                <a-icon type="pause-circle" v-if="record.cxsbState === 2" style="" />
-                <a-icon type="check-circle" v-if="record.cxsbState === 5" style="" />
-              </div>
-            </div>
-
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label">单号</span>
-              <j-ellipsis :value="record.mainId" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 零件名称</span>
-              <j-ellipsis :value="record.title" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 试制号</span>
-              <j-ellipsis :value="record.szh" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 文件名</span>
-              <j-ellipsis :value="record.name" :length="20"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 数量(件)</span>
-              <j-ellipsis :value="record.num" :length="20"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 单价(元)</span>
-              <j-ellipsis class="price_font" :value="NumberToFixed(record.zfy / record.num)" :length="20"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 总价(元)</span>
-              <j-ellipsis class="price_font" :value="record.zfy" :length="20"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 最终成交单价(元)</span>
-              <j-ellipsis class="price_font" :value="record.zzJg" :length="20"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 时间 </span>
-              <j-ellipsis :value="record.createTime" :length="20"></j-ellipsis>
-            </div>
-
-            <div class="info-item"></div>
-            <div class="info-item"></div>
-          </div>
-        </template>
-        <template slot="fy" slot-scope="text, record">
-          <div class="info" style="width: 8vw">
-            <div class="info-item" v-for="item in record.fymxList" :key="item.id">
-              <div class="info-icon"></div>
-              <span class="info-label">{{ item.name }}(元)</span>
-              <j-ellipsis :value="String(item.fy)" :length="10"></j-ellipsis>
-              <j-ellipsis
-                style="margin-left: 3px"
-                :value="'(' + NumberToFixed(item.fy / record.num) + ')'"
-                :length="10"
-              ></j-ellipsis>
-            </div>
-          </div>
-        </template>
-        <!-- 占比 -->
-        <template slot="zb" slot-scope="text, record">
-          <div>
-            <div class="info-item" v-for="item in record.fymxList" :key="item.id">
-              <div class="info-icon"></div>
-              <span style="height: 22px"> {{ calculatePercentage(record.zfy, item.fy) || 0 }}% </span>
-            </div>
-          </div>
-        </template>
-
-        <span slot="action" slot-scope="text, record" style="display: flex; flex-direction: column; gap: 12px">
-          <a-button type="primary" size="small" @click="handleDetail(record)"> 详情 </a-button>
-          <a type="primary" size="small" @click="handleEdit(record)"> 报价信息 </a>
-          <a-popover
-            title="AI识别数据"
-            placement="left"
-            v-if="record.sbJson && username === whiteName"
-            @mouseenter="showTooltip($event, record)"
-          >
-            <template slot="content">
-              <div class="ai-descriptions">
-                <div class="ai-item">
-                  <span class="ai-label">零件名称:</span>
-                  <j-ellipsis class="ai-value" :value="currentAiData.title" :length="20"></j-ellipsis>
-                </div>
-                <div class="ai-item">
-                  <span class="ai-label">试制号:</span>
-                  <j-ellipsis class="ai-value" :value="currentAiData.idCode" :length="20"></j-ellipsis>
-                </div>
-                <div class="ai-item">
-                  <span class="ai-label">表面粗糙度:</span>
-                  <!-- <span class="ai-value">{{ currentAiData.bmccd || '-' }}</span> -->
-                  <j-ellipsis class="ai-value" :value="currentAiData.bmccd" :length="10"></j-ellipsis>
-                </div>
-                <div class="ai-item">
-                  <span class="ai-label">精度:</span>
-                  <!-- <span class="ai-value">{{ currentAiData.jd || '-' }}</span> -->
-                  <j-ellipsis class="ai-value" :value="currentAiData.jd" :length="10"></j-ellipsis>
-                </div>
-                <div class="ai-item">
-                  <span class="ai-label">表面处理:</span>
-                  <!-- <span class="ai-value">{{ currentAiData.finish || '-' }}</span> -->
-                  <div>
-                    <div v-for="(item, index) in currentAiData.finish" :key="index" style="text-align: right">
-                      <j-ellipsis class="ai-value" :value="item" :length="10"></j-ellipsis>
-                    </div>
-                  </div>
-                </div>
-                <div class="ai-item">
-                  <span class="ai-label">材料:</span>
-                  <!-- <span class="ai-value">{{ currentAiData.mat || '-' }}</span> -->
-                  <!-- <j-ellipsis class="ai-value" :value="currentAiData.mat" :length="10"></j-ellipsis> -->
-                  <div style="cursor: pointer" @click="copyText(currentAiData.mat)">
-                    <div v-for="(item, index) in currentAiData.mat" :key="index" style="text-align: right">
-                      <j-ellipsis class="ai-value" :value="item" :length="10"></j-ellipsis>
-                    </div>
-                  </div>
-                </div>
-                <div class="ai-item">
-                  <span class="ai-label">数量:</span>
-                  <!-- <span class="ai-value">{{ currentAiData.pcs || '-' }}</span> -->
-                  <j-ellipsis class="ai-value" :value="currentAiData.pcs" :length="10"></j-ellipsis>
-                </div>
-                <div class="ai-item">
-                  <span class="ai-label">热处理:</span>
-                  <!-- <span class="ai-value">{{ currentAiData.rcl || '-' }}</span> -->
-                  <j-ellipsis class="ai-value" :value="currentAiData.rcl" :length="10"></j-ellipsis>
-                </div>
-              </div>
-            </template>
-            <a> Ai识别 </a>
-          </a-popover>
-          <a-dropdown>
-            <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
-            <a-menu slot="overlay">
-              <!-- <a-menu-item @click="handleEdit(record)"> 报价信息 </a-menu-item> -->
-              <template v-if="username === whiteName">
-                <a-menu-item :disabled="!!record.cxsbState" @click="ReIdentification(record)"> 重新识别 </a-menu-item>
-                <a-menu-item :disabled="!!record.cxsbState" @click="ReIdentification(record, 1)">
-                  重新识别stp
-                </a-menu-item>
-                <a-menu-item :disabled="!!record.cxsbState" @click="ReMatch(record)"> 重新匹配 </a-menu-item>
-              </template>
-              <a-menu-item v-if="username === whiteName">
-                <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
-                  <a>删除</a>
-                </a-popconfirm>
-              </a-menu-item>
-            </a-menu>
-          </a-dropdown>
-        </span>
-      </a-table>
-      <!-- 更多筛选 使用另外的接口 -->
-      <a-table
-        v-if="isMore"
-        ref="table"
-        size="middle"
-        :scroll="{ x: true }"
-        bordered
-        rowKey="id"
-        :columns="columns"
-        :dataSource="moreDataSource"
-        :pagination="ipaginationMore"
-        :loading="loading"
-        :rowSelection="rowSelection"
-        class="j-table-force-nowrap"
-        @change="handleTableChangeMore"
-        :customRow="rowClick"
-      >
-        <template slot="htmlSlot" slot-scope="text">
-          <div v-html="text"></div>
-        </template>
-        <template slot="state" slot-scope="text, record">
-          <a-tag :color="bjztColor[record.state]" style="padding: 0 4px">
-            {{ record.state_dictText }}
-          </a-tag>
-        </template>
-        <template slot="file" slot-scope="text, record">
-          <div style="display: flex">
-            <div class="info" style="">
-              <div class="info-item">
-                <j-ellipsis :value="record.name" :length="7"></j-ellipsis>
-              </div>
-              <div class="info-item" v-if="false">
-                <span class="info-label">编号</span>
-                <j-ellipsis :value="record.bh" :length="10"></j-ellipsis>
-              </div>
-              <div class="info-item" v-if="false">
-                <span class="info-label"> 3D文件 </span>
-                <j-ellipsis :value="record.threeDFile" :length="10"></j-ellipsis>
-              </div>
-              <div class="info-item" v-if="false">
-                <span class="info-label">采购方</span>
-                <j-ellipsis :value="record.cgf" :length="10"></j-ellipsis>
-              </div>
-            </div>
-          </div>
-        </template>
-        <template slot="imgSlot" slot-scope="text, record">
-          <!-- 数据处理 更改字段 符合之前的列表显示 -->
-          <div style="display: flex; justify-content: space-between; width: 26vw">
-            <div style="display: flex; align-items: center">
-              <div class="file_img">
-                <span v-if="!record && !record" style="font-size: 12px; font-style: italic">无图片</span>
-                <img
-                  @click="preview(record, true, true)"
-                  class="img"
-                  v-else
-                  :src="getImgView(record.mc)"
-                  height="100%"
-                  alt=""
-                  style=""
-                />
-              </div>
-
-              <div style="margin-left: 12px" class="file_img">
-                <span v-if="!record && !record.threeDFileLst" style="font-size: 12px; font-style: italic">无图片</span>
-                <img
-                  class="img"
-                  v-else
-                  @click="preview(record, true, false)"
-                  :src="getImgView(record.threeDFileLst)"
-                  alt=""
-                />
-              </div>
-            </div>
-            <div class="info info_file" style="width: 140px">
-              <div class="info-item">
-                <span class="info-label">表面积(dm²)</span>
-                <j-ellipsis :value="record.bmj" :length="10"></j-ellipsis>
-              </div>
-              <div class="info-item">
-                <span class="info-label">毛坯尺寸(mm) </span>
-                <j-ellipsis :value="record.mpcc" :length="14"></j-ellipsis>
-              </div>
-              <div class="info-item">
-                <span class="info-label">毛重(kg)</span>
-                <j-ellipsis :value="record.mz" :length="10"></j-ellipsis>
-              </div>
-              <div class="info-item">
-                <span class="info-label">净重(kg)</span>
-                <j-ellipsis :value="record.jz" :length="10"></j-ellipsis>
-              </div>
-              <div class="info-item">
-                <span class="info-label">加工时长（分钟）</span>
-                <j-ellipsis :value="(record.jgTime / 60).toFixed(2)" :length="10"></j-ellipsis>
-              </div>
-            </div>
-          </div>
-        </template>
-        <template slot="jgyq" slot-scope="text, record">
-          <div class="info" style="width: 9vw">
-            <div class="info-item">
-              <div class="info-icon">
-                <a-icon type="trophy" theme="twoTone" />
-              </div>
-              <span class="info-label"> 表面处理</span>
-              <j-ellipsis style="color: #52c41a" :value="record.bmcl_dictText" :length="10"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon">
-                <a-icon type="trophy" theme="twoTone" />
-              </div>
-              <span class="info-label"> 材料</span>
-              <j-ellipsis style="color: #52c41a" :value="record.cl_dictText" :length="10"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon">
-                <a-icon type="trophy" theme="twoTone" />
-              </div>
-              <span class="info-label"> 热处理</span>
-              <j-ellipsis style="color: #52c41a" :value="record.rcl_dictText" :length="10"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon">
-                <a-icon type="trophy" theme="twoTone" />
-              </div>
-              <span class="info-label"> 机床</span>
-              <j-ellipsis :value="record.jc_dictText" :length="10"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 精度</span>
-              <j-ellipsis :value="record.jd_dictText" :length="10"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 表面粗糙度</span>
-              <j-ellipsis :value="record.bmccd_dictText" :length="10"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 备注要求</span>
-              <j-ellipsis :value="record.bz" :length="10"></j-ellipsis>
-            </div>
-          </div>
-        </template>
-
-        <template slot="bjxx" slot-scope="text, record">
-          <div class="info" style="width: 11vw">
-            <div
-              v-if="record.state_dictText"
-              class="info-item"
-              style="display: flex; justify-content: center; margin-bottom: 10px"
-            >
-              <div style="width: 100px; margin-left: 43px">
-                <a-tag :color="bjztColor[record.state]" style="padding: 0 4px">
-                  {{ record.state_dictText }}
-                </a-tag>
-                <a-icon type="sync" spin v-if="record.cxsbState === 1" style="" />
-                <a-icon type="pause-circle" v-if="record.cxsbState === 2" style="" />
-                <a-icon type="check-circle" v-if="record.cxsbState === 5" style="" />
-              </div>
-            </div>
-
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label">单号</span>
-              <j-ellipsis :value="record.mainId" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 零件名称</span>
-              <j-ellipsis :value="record.title" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 试制号</span>
-              <j-ellipsis :value="record.szh" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 文件名</span>
-              <j-ellipsis :value="record.name" :length="20"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 数量(件)</span>
-              <j-ellipsis :value="record.num" :length="20"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 单价(元)</span>
-              <j-ellipsis class="price_font" :value="NumberToFixed(record.zfy / record.num)" :length="20"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 总价(元)</span>
-              <j-ellipsis class="price_font" :value="record.zfy" :length="20"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 最终成交单价(元)</span>
-              <j-ellipsis class="price_font" :value="record.zzJg" :length="20"></j-ellipsis>
-            </div>
-            <div class="info-item">
-              <div class="info-icon"></div>
-              <span class="info-label"> 时间 </span>
-              <j-ellipsis :value="record.createTime" :length="20"></j-ellipsis>
-            </div>
-
-            <div class="info-item"></div>
-            <div class="info-item"></div>
-          </div>
-        </template>
-        <template slot="fy" slot-scope="text, record">
-          <div class="info" style="width: 8vw">
-            <div class="info-item" v-for="item in record.fymxList" :key="item.id">
-              <div class="info-icon"></div>
-              <span class="info-label">{{ item.name }}(元)</span>
-              <j-ellipsis :value="String(item.fy)" :length="10"></j-ellipsis>
-              <j-ellipsis
-                style="margin-left: 3px"
-                :value="'(' + NumberToFixed(item.fy / record.num) + ')'"
-                :length="10"
-              ></j-ellipsis>
-            </div>
-          </div>
-        </template>
-        <!-- 占比 -->
-        <template slot="zb" slot-scope="text, record">
-          <div>
-            <div class="info-item" v-for="item in record.fymxList" :key="item.id">
-              <div class="info-icon"></div>
-              <span style="height: 22px"> {{ calculatePercentage(record.zfy, item.fy) || 0 }}% </span>
-            </div>
-          </div>
-        </template>
-
-        <span slot="action" slot-scope="text, record" style="display: flex; flex-direction: column; gap: 12px">
-          <a-button type="primary" size="small" @click="handleDetail(record)"> 详情 </a-button>
-          <a type="primary" size="small" @click="handleEdit(record)"> 报价信息 </a>
-          <a-popover
-            title="AI识别数据"
-            placement="left"
-            v-if="record.sbJson && username === whiteName"
-            @mouseenter="showTooltip($event, record)"
-          >
-            <template slot="content">
-              <div class="ai-descriptions">
-                <div class="ai-item">
-                  <span class="ai-label">零件名称:</span>
-                  <j-ellipsis class="ai-value" :value="currentAiData.title" :length="20"></j-ellipsis>
-                </div>
-                <div class="ai-item">
-                  <span class="ai-label">试制号:</span>
-                  <j-ellipsis class="ai-value" :value="currentAiData.idCode" :length="20"></j-ellipsis>
-                </div>
-                <div class="ai-item">
-                  <span class="ai-label">表面粗糙度:</span>
-                  <!-- <span class="ai-value">{{ currentAiData.bmccd || '-' }}</span> -->
-                  <j-ellipsis class="ai-value" :value="currentAiData.bmccd" :length="10"></j-ellipsis>
-                </div>
-                <div class="ai-item">
-                  <span class="ai-label">精度:</span>
-                  <!-- <span class="ai-value">{{ currentAiData.jd || '-' }}</span> -->
-                  <j-ellipsis class="ai-value" :value="currentAiData.jd" :length="10"></j-ellipsis>
-                </div>
-                <div class="ai-item">
-                  <span class="ai-label">表面处理:</span>
-                  <!-- <span class="ai-value">{{ currentAiData.finish || '-' }}</span> -->
-                  <div>
-                    <div v-for="(item, index) in currentAiData.finish" :key="index" style="text-align: right">
-                      <j-ellipsis class="ai-value" :value="item" :length="10"></j-ellipsis>
-                    </div>
-                  </div>
-                </div>
-                <div class="ai-item">
-                  <span class="ai-label">材料:</span>
-                  <!-- <span class="ai-value">{{ currentAiData.mat || '-' }}</span> -->
-                  <!-- <j-ellipsis class="ai-value" :value="currentAiData.mat" :length="10"></j-ellipsis> -->
-                  <div style="cursor: pointer" @click="copyText(currentAiData.mat)">
-                    <div v-for="(item, index) in currentAiData.mat" :key="index" style="text-align: right">
-                      <j-ellipsis class="ai-value" :value="item" :length="10"></j-ellipsis>
-                    </div>
-                  </div>
-                </div>
-                <div class="ai-item">
-                  <span class="ai-label">数量:</span>
-                  <!-- <span class="ai-value">{{ currentAiData.pcs || '-' }}</span> -->
-                  <j-ellipsis class="ai-value" :value="currentAiData.pcs" :length="10"></j-ellipsis>
-                </div>
-                <div class="ai-item">
-                  <span class="ai-label">热处理:</span>
-                  <!-- <span class="ai-value">{{ currentAiData.rcl || '-' }}</span> -->
-                  <j-ellipsis class="ai-value" :value="currentAiData.rcl" :length="10"></j-ellipsis>
-                </div>
-              </div>
-            </template>
-            <a> Ai识别 </a>
-          </a-popover>
-          <a-dropdown>
-            <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
-            <a-menu slot="overlay">
-              <!-- <a-menu-item @click="handleEdit(record)"> 报价信息 </a-menu-item> -->
-              <template v-if="username === whiteName">
-                <a-menu-item :disabled="!!record.cxsbState" @click="ReIdentification(record)"> 重新识别 </a-menu-item>
-                <a-menu-item :disabled="!!record.cxsbState" @click="ReMatch(record)"> 重新匹配 </a-menu-item>
-              </template>
-              <a-menu-item v-if="username === whiteName">
-                <a-popconfirm title="确定删除吗?" @confirm="() => handleDeleteMore(record.id)">
-                  <a>删除</a>
-                </a-popconfirm>
-              </a-menu-item>
-            </a-menu>
-          </a-dropdown>
-        </span>
-      </a-table>
-    </div>
-    <!-- 详情 -->
-    <ZtLjbjDetails ref="ZtLjbjDetailsRef" @preview="preview"> </ZtLjbjDetails>
-
-    <!-- 3D文件编辑 / 文件预览 -->
-    <PreviewFileAndEdit
-      ref="previewFileAndEditRef"
-      :visible="visible"
-      :preview="previewType"
-      @close="closePreviewFile"
-      @confirmClose="confirmClose"
-    >
-      <OperatingArea
-        :ljDisable="true"
-        :disableStatus="true"
-        ref="operatingAreaRef"
-        @close="closePreviewFile"
-        @changeTu="changeTu"
-        @successClose="successClose"
-      >
-      </OperatingArea>
-    </PreviewFileAndEdit>
-    <!-- 识别列表弹窗（参考 uploadModal 展示） -->
-    <j-modal
-      title="文件识别列表"
-      width="50vw"
-      :dialog-style="{ top: '5vh' }"
-      :zIndex="999"
-      :visible="reviewVisible"
-      @cancel="reviewClose"
-      :footer="null"
-    >
-      <a-card>
-        <div style="display: flex; gap: 10px" v-if="username === whiteName && false">
-          <div style="flex: 1">
-            <p>未识别</p>
-            <a-textarea readonly placeholder="" maxRows="10" v-model="reviewListDataStrNot" />
-          </div>
-          <div style="flex: 1">
-            <p>正在识别</p>
-            <a-textarea readonly placeholder="" maxRows="10" v-model="reviewListDataStr" />
-          </div>
-        </div>
-        <div style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center">
-          <div>总数: {{ reviewListData.length }} 个</div>
-          <div>识别中: {{ reviewListData.filter((item) => item.cxsbState === 1).length }} 个</div>
-          <div>等待识别: {{ reviewListData.filter((item) => item.cxsbState === 2).length }} 个</div>
-          <div>完成数: {{ reviewListData.filter((item) => item.cxsbState === 5).length }} 个</div>
-          <!-- <div>
-            <a-button type="primary" @click="getList"> 获取数据 </a-button>
-          </div> -->
-        </div>
+      <!-- table区域-begin -->
+      <div>
         <a-table
-          ref="reviewTable"
+          v-if="!isMore"
+          ref="table"
           size="middle"
           :scroll="{ x: true }"
+          bordered
           rowKey="id"
-          :columns="reviewColumns"
-          :dataSource="reviewListData"
-          :customRow="rowClick2"
+          :columns="columns"
+          :dataSource="dataSourceType"
+          :pagination="ipagination"
+          :loading="loading"
+          :rowSelection="rowSelection"
+          class="j-table-force-nowrap"
+          @change="handleTableChange"
+          :customRow="rowClick"
         >
-          <template slot="img" slot-scope="text, record">
-            <div style="display: flex; gap: 8px; align-items: center; justify-content: center">
-              <a-icon type="sync" spin v-if="record.cxsbState === 1" style="" />
-              <a-icon type="pause-circle" v-if="record.cxsbState === 2" style="" />
-              <a-icon type="check-circle" v-if="record.cxsbState === 5" style="" />
+          <template slot="htmlSlot" slot-scope="text">
+            <div v-html="text"></div>
+          </template>
+          <template slot="state" slot-scope="text, record">
+            <a-tag :color="bjztColor[record.state]" style="padding: 0 4px">
+              {{ record.state_dictText }}
+            </a-tag>
+          </template>
+          <template slot="file" slot-scope="text, record">
+            <div style="display: flex">
+              <div class="info" style="">
+                <div class="info-item">
+                  <j-ellipsis :value="record.name" :length="7"></j-ellipsis>
+                </div>
+                <div class="info-item" v-if="false">
+                  <span class="info-label">编号</span>
+                  <j-ellipsis :value="record.bh" :length="10"></j-ellipsis>
+                </div>
+                <div class="info-item" v-if="false">
+                  <span class="info-label"> 3D文件 </span>
+                  <j-ellipsis :value="record.threeDFile" :length="10"></j-ellipsis>
+                </div>
+                <div class="info-item" v-if="false">
+                  <span class="info-label">采购方</span>
+                  <j-ellipsis :value="record.cgf" :length="10"></j-ellipsis>
+                </div>
+              </div>
             </div>
           </template>
-        </a-table>
-      </a-card>
-    </j-modal>
+          <template slot="imgSlot" slot-scope="text, record">
+            <!-- 数据处理 更改字段 符合之前的列表显示 -->
+            <div style="display: flex; justify-content: space-between; width: 26vw">
+              <div style="display: flex; align-items: center">
+                <div class="file_img">
+                  <span v-if="!record && !record" style="font-size: 12px; font-style: italic">无图片</span>
+                  <img
+                    @click="preview(record, true, true)"
+                    class="img"
+                    v-else
+                    :src="getImgView(record.mc)"
+                    height="100%"
+                    alt=""
+                    style=""
+                  />
+                </div>
 
-    <j-modal
-      title="更多筛选"
-      width="50vw"
-      :dialog-style="{ top: '5vh' }"
-      :zIndex="999"
-      :visible="moreVisible"
-      @cancel="closeMoreFilter"
-    >
-      <a-card>
-        <a-form-model :model="form" :label-col="{ span: 4 }" :wrapper-col="{ span: 14 }">
-          <!-- <a-form-model-item label="材料费范围（元）：">
+                <div style="margin-left: 12px" class="file_img">
+                  <span v-if="!record && !record.threeDFileLst" style="font-size: 12px; font-style: italic"
+                    >无图片</span
+                  >
+                  <img
+                    class="img"
+                    v-else
+                    @click="preview(record, true, false)"
+                    :src="getImgView(record.threeDFileLst)"
+                    alt=""
+                  />
+                </div>
+              </div>
+              <div class="info info_file" style="width: 140px">
+                <div class="info-item">
+                  <span class="info-label">表面积(dm²)</span>
+                  <j-ellipsis :value="record.bmj" :length="10"></j-ellipsis>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">毛坯尺寸(mm) </span>
+                  <j-ellipsis :value="record.mpcc" :length="14"></j-ellipsis>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">毛重(kg)</span>
+                  <j-ellipsis :value="record.mz" :length="10"></j-ellipsis>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">净重(kg)</span>
+                  <j-ellipsis :value="record.jz" :length="10"></j-ellipsis>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">加工时长（分钟）</span>
+                  <j-ellipsis :value="(record.jgTime / 60).toFixed(2)" :length="10"></j-ellipsis>
+                </div>
+              </div>
+            </div>
+          </template>
+          <template slot="jgyq" slot-scope="text, record">
+            <div class="info" style="width: 9vw">
+              <div class="info-item">
+                <div class="info-icon">
+                  <a-icon type="trophy" theme="twoTone" />
+                </div>
+                <span class="info-label"> 表面处理</span>
+                <j-ellipsis style="color: #52c41a" :value="record.bmcl_dictText" :length="10"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon">
+                  <a-icon type="trophy" theme="twoTone" />
+                </div>
+                <span class="info-label"> 材料</span>
+                <j-ellipsis style="color: #52c41a" :value="record.cl_dictText" :length="10"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon">
+                  <a-icon type="trophy" theme="twoTone" />
+                </div>
+                <span class="info-label"> 热处理</span>
+                <j-ellipsis style="color: #52c41a" :value="record.rcl_dictText" :length="10"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon">
+                  <a-icon type="trophy" theme="twoTone" />
+                </div>
+                <span class="info-label"> 机床</span>
+                <j-ellipsis :value="record.jc_dictText" :length="10"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 精度</span>
+                <j-ellipsis :value="record.jd_dictText" :length="10"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 表面粗糙度</span>
+                <j-ellipsis :value="record.bmccd_dictText" :length="10"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 备注要求</span>
+                <j-ellipsis :value="record.bz" :length="10"></j-ellipsis>
+              </div>
+            </div>
+          </template>
+
+          <template slot="bjxx" slot-scope="text, record">
+            <div class="info" style="width: 11vw">
+              <div class="info-item" style="display: flex; justify-content: center; margin-bottom: 10px">
+                <div style="width: 100px; margin-left: 43px">
+                  <a-tag :color="bjztColor[record.state]" style="padding: 0 4px">
+                    {{ record.state_dictText }}
+                  </a-tag>
+                  <a-icon type="sync" spin v-if="record.cxsbState === 1" style="" />
+                  <a-icon type="pause-circle" v-if="record.cxsbState === 2" style="" />
+                  <a-icon type="check-circle" v-if="record.cxsbState === 5" style="" />
+                </div>
+              </div>
+
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label">单号</span>
+                <j-ellipsis :value="record.mainId" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 零件名称</span>
+                <j-ellipsis :value="record.title" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 试制号</span>
+                <j-ellipsis :value="record.szh" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 文件名</span>
+                <j-ellipsis :value="record.name" :length="20"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 数量(件)</span>
+                <j-ellipsis :value="record.num" :length="20"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 单价(元)</span>
+                <j-ellipsis
+                  class="price_font"
+                  :value="NumberToFixed(record.zfy / record.num)"
+                  :length="20"
+                ></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 总价(元)</span>
+                <j-ellipsis class="price_font" :value="record.zfy" :length="20"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 最终成交单价(元)</span>
+                <j-ellipsis class="price_font" :value="record.zzJg" :length="20"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 时间 </span>
+                <j-ellipsis :value="record.createTime" :length="20"></j-ellipsis>
+              </div>
+
+              <div class="info-item"></div>
+              <div class="info-item"></div>
+            </div>
+          </template>
+          <template slot="fy" slot-scope="text, record">
+            <div class="info" style="width: 8vw">
+              <div class="info-item" v-for="item in record.fymxList" :key="item.id">
+                <div class="info-icon"></div>
+                <span class="info-label">{{ item.name }}(元)</span>
+                <!-- <j-ellipsis :value="String(item.fy)" :length="10"></j-ellipsis> -->
+                <j-ellipsis
+                  style="margin-left: 3px; color: #1890ff; font-weight: 500"
+                  :value="'(' + NumberToFixed(item.fy / record.num) + ')'"
+                  :length="10"
+                ></j-ellipsis>
+              </div>
+            </div>
+          </template>
+          <!-- 占比 -->
+          <template slot="zb" slot-scope="text, record">
+            <div>
+              <div class="info-item" v-for="item in record.fymxList" :key="item.id">
+                <div class="info-icon"></div>
+                <span style="height: 22px"> {{ calculatePercentage(record.zfy, item.fy) || 0 }}% </span>
+              </div>
+            </div>
+          </template>
+
+          <span slot="action" slot-scope="text, record" style="display: flex; flex-direction: column; gap: 12px">
+            <a-button type="primary" size="small" @click="handleDetail(record)"> 详情 </a-button>
+            <a type="primary" size="small" @click="handleEdit(record)"> 报价信息 </a>
+            <a-popover
+              title="AI识别数据"
+              placement="left"
+              v-if="record.sbJson && username === whiteName"
+              @mouseenter="showTooltip($event, record)"
+            >
+              <template slot="content">
+                <div class="ai-descriptions">
+                  <div class="ai-item">
+                    <span class="ai-label">零件名称:</span>
+                    <j-ellipsis class="ai-value" :value="currentAiData.title" :length="20"></j-ellipsis>
+                  </div>
+                  <div class="ai-item">
+                    <span class="ai-label">试制号:</span>
+                    <j-ellipsis class="ai-value" :value="currentAiData.idCode" :length="20"></j-ellipsis>
+                  </div>
+                  <div class="ai-item">
+                    <span class="ai-label">表面粗糙度:</span>
+                    <!-- <span class="ai-value">{{ currentAiData.bmccd || '-' }}</span> -->
+                    <j-ellipsis class="ai-value" :value="currentAiData.bmccd" :length="10"></j-ellipsis>
+                  </div>
+                  <div class="ai-item">
+                    <span class="ai-label">精度:</span>
+                    <!-- <span class="ai-value">{{ currentAiData.jd || '-' }}</span> -->
+                    <j-ellipsis class="ai-value" :value="currentAiData.jd" :length="10"></j-ellipsis>
+                  </div>
+                  <div class="ai-item">
+                    <span class="ai-label">表面处理:</span>
+                    <!-- <span class="ai-value">{{ currentAiData.finish || '-' }}</span> -->
+                    <div>
+                      <div v-for="(item, index) in currentAiData.finish" :key="index" style="text-align: right">
+                        <j-ellipsis class="ai-value" :value="item" :length="10"></j-ellipsis>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="ai-item">
+                    <span class="ai-label">材料:</span>
+                    <!-- <span class="ai-value">{{ currentAiData.mat || '-' }}</span> -->
+                    <!-- <j-ellipsis class="ai-value" :value="currentAiData.mat" :length="10"></j-ellipsis> -->
+                    <div style="cursor: pointer" @click="copyText(currentAiData.mat)">
+                      <div v-for="(item, index) in currentAiData.mat" :key="index" style="text-align: right">
+                        <j-ellipsis class="ai-value" :value="item" :length="10"></j-ellipsis>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="ai-item">
+                    <span class="ai-label">数量:</span>
+                    <!-- <span class="ai-value">{{ currentAiData.pcs || '-' }}</span> -->
+                    <j-ellipsis class="ai-value" :value="currentAiData.pcs" :length="10"></j-ellipsis>
+                  </div>
+                  <div class="ai-item">
+                    <span class="ai-label">热处理:</span>
+                    <!-- <span class="ai-value">{{ currentAiData.rcl || '-' }}</span> -->
+                    <j-ellipsis class="ai-value" :value="currentAiData.rcl" :length="10"></j-ellipsis>
+                  </div>
+                </div>
+              </template>
+              <a> Ai识别 </a>
+            </a-popover>
+            <a-dropdown>
+              <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
+              <a-menu slot="overlay">
+                <!-- <a-menu-item @click="handleEdit(record)"> 报价信息 </a-menu-item> -->
+                <template v-if="username === whiteName">
+                  <a-menu-item :disabled="!!record.cxsbState" @click="ReIdentification(record)"> 重新识别 </a-menu-item>
+                  <a-menu-item :disabled="!!record.cxsbState" @click="ReIdentification(record, 1)">
+                    重新识别stp
+                  </a-menu-item>
+                  <a-menu-item :disabled="!!record.cxsbState" @click="ReMatch(record)"> 重新匹配 </a-menu-item>
+                </template>
+                <a-menu-item v-if="username === whiteName">
+                  <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
+                    <a>删除</a>
+                  </a-popconfirm>
+                </a-menu-item>
+              </a-menu>
+            </a-dropdown>
+          </span>
+        </a-table>
+        <!-- 更多筛选 使用另外的接口 -->
+        <a-table
+          v-if="isMore"
+          ref="table"
+          size="middle"
+          :scroll="{ x: true }"
+          bordered
+          rowKey="id"
+          :columns="columns"
+          :dataSource="moreDataSource"
+          :pagination="ipaginationMore"
+          :loading="loading"
+          :rowSelection="rowSelection"
+          class="j-table-force-nowrap"
+          @change="handleTableChangeMore"
+          :customRow="rowClick"
+        >
+          <template slot="htmlSlot" slot-scope="text">
+            <div v-html="text"></div>
+          </template>
+          <template slot="state" slot-scope="text, record">
+            <a-tag :color="bjztColor[record.state]" style="padding: 0 4px">
+              {{ record.state_dictText }}
+            </a-tag>
+          </template>
+          <template slot="file" slot-scope="text, record">
+            <div style="display: flex">
+              <div class="info" style="">
+                <div class="info-item">
+                  <j-ellipsis :value="record.name" :length="7"></j-ellipsis>
+                </div>
+                <div class="info-item" v-if="false">
+                  <span class="info-label">编号</span>
+                  <j-ellipsis :value="record.bh" :length="10"></j-ellipsis>
+                </div>
+                <div class="info-item" v-if="false">
+                  <span class="info-label"> 3D文件 </span>
+                  <j-ellipsis :value="record.threeDFile" :length="10"></j-ellipsis>
+                </div>
+                <div class="info-item" v-if="false">
+                  <span class="info-label">采购方</span>
+                  <j-ellipsis :value="record.cgf" :length="10"></j-ellipsis>
+                </div>
+              </div>
+            </div>
+          </template>
+          <template slot="imgSlot" slot-scope="text, record">
+            <!-- 数据处理 更改字段 符合之前的列表显示 -->
+            <div style="display: flex; justify-content: space-between; width: 26vw">
+              <div style="display: flex; align-items: center">
+                <div class="file_img">
+                  <span v-if="!record && !record" style="font-size: 12px; font-style: italic">无图片</span>
+                  <img
+                    @click="preview(record, true, true)"
+                    class="img"
+                    v-else
+                    :src="getImgView(record.mc)"
+                    height="100%"
+                    alt=""
+                    style=""
+                  />
+                </div>
+
+                <div style="margin-left: 12px" class="file_img">
+                  <span v-if="!record && !record.threeDFileLst" style="font-size: 12px; font-style: italic"
+                    >无图片</span
+                  >
+                  <img
+                    class="img"
+                    v-else
+                    @click="preview(record, true, false)"
+                    :src="getImgView(record.threeDFileLst)"
+                    alt=""
+                  />
+                </div>
+              </div>
+              <div class="info info_file" style="width: 140px">
+                <div class="info-item">
+                  <span class="info-label">表面积(dm²)</span>
+                  <j-ellipsis :value="record.bmj" :length="10"></j-ellipsis>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">毛坯尺寸(mm) </span>
+                  <j-ellipsis :value="record.mpcc" :length="14"></j-ellipsis>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">毛重(kg)</span>
+                  <j-ellipsis :value="record.mz" :length="10"></j-ellipsis>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">净重(kg)</span>
+                  <j-ellipsis :value="record.jz" :length="10"></j-ellipsis>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">加工时长（分钟）</span>
+                  <j-ellipsis :value="(record.jgTime / 60).toFixed(2)" :length="10"></j-ellipsis>
+                </div>
+              </div>
+            </div>
+          </template>
+          <template slot="jgyq" slot-scope="text, record">
+            <div class="info" style="width: 9vw">
+              <div class="info-item">
+                <div class="info-icon">
+                  <a-icon type="trophy" theme="twoTone" />
+                </div>
+                <span class="info-label"> 表面处理</span>
+                <j-ellipsis style="color: #52c41a" :value="record.bmcl_dictText" :length="10"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon">
+                  <a-icon type="trophy" theme="twoTone" />
+                </div>
+                <span class="info-label"> 材料</span>
+                <j-ellipsis style="color: #52c41a" :value="record.cl_dictText" :length="10"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon">
+                  <a-icon type="trophy" theme="twoTone" />
+                </div>
+                <span class="info-label"> 热处理</span>
+                <j-ellipsis style="color: #52c41a" :value="record.rcl_dictText" :length="10"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon">
+                  <a-icon type="trophy" theme="twoTone" />
+                </div>
+                <span class="info-label"> 机床</span>
+                <j-ellipsis :value="record.jc_dictText" :length="10"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 精度</span>
+                <j-ellipsis :value="record.jd_dictText" :length="10"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 表面粗糙度</span>
+                <j-ellipsis :value="record.bmccd_dictText" :length="10"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 备注要求</span>
+                <j-ellipsis :value="record.bz" :length="10"></j-ellipsis>
+              </div>
+            </div>
+          </template>
+
+          <template slot="bjxx" slot-scope="text, record">
+            <div class="info" style="width: 11vw">
+              <div
+                v-if="record.state_dictText"
+                class="info-item"
+                style="display: flex; justify-content: center; margin-bottom: 10px"
+              >
+                <div style="width: 100px; margin-left: 43px">
+                  <a-tag :color="bjztColor[record.state]" style="padding: 0 4px">
+                    {{ record.state_dictText }}
+                  </a-tag>
+                  <a-icon type="sync" spin v-if="record.cxsbState === 1" style="" />
+                  <a-icon type="pause-circle" v-if="record.cxsbState === 2" style="" />
+                  <a-icon type="check-circle" v-if="record.cxsbState === 5" style="" />
+                </div>
+              </div>
+
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label">单号</span>
+                <j-ellipsis :value="record.mainId" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 零件名称</span>
+                <j-ellipsis :value="record.title" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 试制号</span>
+                <j-ellipsis :value="record.szh" style="color: #673ab7; font-weight: 500" :length="20"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 文件名</span>
+                <j-ellipsis :value="record.name" :length="20"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 数量(件)</span>
+                <j-ellipsis :value="record.num" :length="20"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 单价(元)</span>
+                <j-ellipsis
+                  class="price_font"
+                  :value="NumberToFixed(record.zfy / record.num)"
+                  :length="20"
+                ></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 总价(元)</span>
+                <j-ellipsis class="price_font" :value="record.zfy" :length="20"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 最终成交单价(元)</span>
+                <j-ellipsis class="price_font" :value="record.zzJg" :length="20"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 时间 </span>
+                <j-ellipsis :value="record.createTime" :length="20"></j-ellipsis>
+              </div>
+
+              <div class="info-item"></div>
+              <div class="info-item"></div>
+            </div>
+          </template>
+          <template slot="fy" slot-scope="text, record">
+            <div class="info" style="width: 8vw">
+              <div class="info-item" v-for="item in record.fymxList" :key="item.id">
+                <div class="info-icon"></div>
+                <span class="info-label">{{ item.name }}(元)</span>
+                <j-ellipsis :value="String(item.fy)" :length="10"></j-ellipsis>
+                <j-ellipsis
+                  style="margin-left: 3px"
+                  :value="'(' + NumberToFixed(item.fy / record.num) + ')'"
+                  :length="10"
+                ></j-ellipsis>
+              </div>
+            </div>
+          </template>
+          <!-- 占比 -->
+          <template slot="zb" slot-scope="text, record">
+            <div>
+              <div class="info-item" v-for="item in record.fymxList" :key="item.id">
+                <div class="info-icon"></div>
+                <span style="height: 22px"> {{ calculatePercentage(record.zfy, item.fy) || 0 }}% </span>
+              </div>
+            </div>
+          </template>
+
+          <span slot="action" slot-scope="text, record" style="display: flex; flex-direction: column; gap: 12px">
+            <a-button type="primary" size="small" @click="handleDetail(record)"> 详情 </a-button>
+            <a type="primary" size="small" @click="handleEdit(record)"> 报价信息 </a>
+            <a-popover
+              title="AI识别数据"
+              placement="left"
+              v-if="record.sbJson && username === whiteName"
+              @mouseenter="showTooltip($event, record)"
+            >
+              <template slot="content">
+                <div class="ai-descriptions">
+                  <div class="ai-item">
+                    <span class="ai-label">零件名称:</span>
+                    <j-ellipsis class="ai-value" :value="currentAiData.title" :length="20"></j-ellipsis>
+                  </div>
+                  <div class="ai-item">
+                    <span class="ai-label">试制号:</span>
+                    <j-ellipsis class="ai-value" :value="currentAiData.idCode" :length="20"></j-ellipsis>
+                  </div>
+                  <div class="ai-item">
+                    <span class="ai-label">表面粗糙度:</span>
+                    <!-- <span class="ai-value">{{ currentAiData.bmccd || '-' }}</span> -->
+                    <j-ellipsis class="ai-value" :value="currentAiData.bmccd" :length="10"></j-ellipsis>
+                  </div>
+                  <div class="ai-item">
+                    <span class="ai-label">精度:</span>
+                    <!-- <span class="ai-value">{{ currentAiData.jd || '-' }}</span> -->
+                    <j-ellipsis class="ai-value" :value="currentAiData.jd" :length="10"></j-ellipsis>
+                  </div>
+                  <div class="ai-item">
+                    <span class="ai-label">表面处理:</span>
+                    <!-- <span class="ai-value">{{ currentAiData.finish || '-' }}</span> -->
+                    <div>
+                      <div v-for="(item, index) in currentAiData.finish" :key="index" style="text-align: right">
+                        <j-ellipsis class="ai-value" :value="item" :length="10"></j-ellipsis>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="ai-item">
+                    <span class="ai-label">材料:</span>
+                    <!-- <span class="ai-value">{{ currentAiData.mat || '-' }}</span> -->
+                    <!-- <j-ellipsis class="ai-value" :value="currentAiData.mat" :length="10"></j-ellipsis> -->
+                    <div style="cursor: pointer" @click="copyText(currentAiData.mat)">
+                      <div v-for="(item, index) in currentAiData.mat" :key="index" style="text-align: right">
+                        <j-ellipsis class="ai-value" :value="item" :length="10"></j-ellipsis>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="ai-item">
+                    <span class="ai-label">数量:</span>
+                    <!-- <span class="ai-value">{{ currentAiData.pcs || '-' }}</span> -->
+                    <j-ellipsis class="ai-value" :value="currentAiData.pcs" :length="10"></j-ellipsis>
+                  </div>
+                  <div class="ai-item">
+                    <span class="ai-label">热处理:</span>
+                    <!-- <span class="ai-value">{{ currentAiData.rcl || '-' }}</span> -->
+                    <j-ellipsis class="ai-value" :value="currentAiData.rcl" :length="10"></j-ellipsis>
+                  </div>
+                </div>
+              </template>
+              <a> Ai识别 </a>
+            </a-popover>
+            <a-dropdown>
+              <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
+              <a-menu slot="overlay">
+                <!-- <a-menu-item @click="handleEdit(record)"> 报价信息 </a-menu-item> -->
+                <template v-if="username === whiteName">
+                  <a-menu-item :disabled="!!record.cxsbState" @click="ReIdentification(record)"> 重新识别 </a-menu-item>
+                  <a-menu-item :disabled="!!record.cxsbState" @click="ReMatch(record)"> 重新匹配 </a-menu-item>
+                </template>
+                <a-menu-item v-if="username === whiteName">
+                  <a-popconfirm title="确定删除吗?" @confirm="() => handleDeleteMore(record.id)">
+                    <a>删除</a>
+                  </a-popconfirm>
+                </a-menu-item>
+              </a-menu>
+            </a-dropdown>
+          </span>
+        </a-table>
+      </div>
+      <!-- 详情 -->
+      <ZtLjbjDetails ref="ZtLjbjDetailsRef" @preview="preview"> </ZtLjbjDetails>
+
+      <!-- 3D文件编辑 / 文件预览 -->
+      <PreviewFileAndEdit
+        ref="previewFileAndEditRef"
+        :visible="visible"
+        :preview="previewType"
+        @close="closePreviewFile"
+        @confirmClose="confirmClose"
+      >
+        <OperatingArea
+          :ljDisable="true"
+          :disableStatus="true"
+          ref="operatingAreaRef"
+          @close="closePreviewFile"
+          @changeTu="changeTu"
+          @successClose="successClose"
+        >
+        </OperatingArea>
+      </PreviewFileAndEdit>
+      <!-- 识别列表弹窗（参考 uploadModal 展示） -->
+      <j-modal
+        title="文件识别列表"
+        width="50vw"
+        :dialog-style="{ top: '5vh' }"
+        :zIndex="999"
+        :visible="reviewVisible"
+        @cancel="reviewClose"
+        :footer="null"
+      >
+        <a-card>
+          <div style="display: flex; gap: 10px" v-if="username === whiteName && false">
+            <div style="flex: 1">
+              <p>未识别</p>
+              <a-textarea readonly placeholder="" maxRows="10" v-model="reviewListDataStrNot" />
+            </div>
+            <div style="flex: 1">
+              <p>正在识别</p>
+              <a-textarea readonly placeholder="" maxRows="10" v-model="reviewListDataStr" />
+            </div>
+          </div>
+          <div style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center">
+            <div>总数: {{ reviewListData.length }} 个</div>
+            <div>识别中: {{ reviewListData.filter((item) => item.cxsbState === 1).length }} 个</div>
+            <div>等待识别: {{ reviewListData.filter((item) => item.cxsbState === 2).length }} 个</div>
+            <div>完成数: {{ reviewListData.filter((item) => item.cxsbState === 5).length }} 个</div>
+            <!-- <div>
+            <a-button type="primary" @click="getList"> 获取数据 </a-button>
+          </div> -->
+          </div>
+          <a-table
+            ref="reviewTable"
+            size="middle"
+            :scroll="{ x: true }"
+            rowKey="id"
+            :columns="reviewColumns"
+            :dataSource="reviewListData"
+            :customRow="rowClick2"
+          >
+            <template slot="img" slot-scope="text, record">
+              <div style="display: flex; gap: 8px; align-items: center; justify-content: center">
+                <a-icon type="sync" spin v-if="record.cxsbState === 1" style="" />
+                <a-icon type="pause-circle" v-if="record.cxsbState === 2" style="" />
+                <a-icon type="check-circle" v-if="record.cxsbState === 5" style="" />
+              </div>
+            </template>
+          </a-table>
+        </a-card>
+      </j-modal>
+
+      <j-modal
+        title="更多筛选"
+        width="50vw"
+        :dialog-style="{ top: '5vh' }"
+        :zIndex="999"
+        :visible="moreVisible"
+        @cancel="closeMoreFilter"
+      >
+        <a-card>
+          <a-form-model :model="form" :label-col="{ span: 4 }" :wrapper-col="{ span: 14 }">
+            <!-- <a-form-model-item label="材料费范围（元）：">
             <a-input-number :min="0" style="width: 130px" placeholder="材料费最小" v-model="queryParam.clfyMin" />
             <span style="line-height: 32px">~</span>
             <a-input-number
@@ -816,30 +832,31 @@
               v-model="queryParam.clfyMax"
             />
           </a-form-model-item> -->
-          <a-form-model-item label="材料是否为空">
-            <a-switch v-model="form.clBlank" />
-          </a-form-model-item>
-          <a-form-model-item label="加工时长范围（分）:">
-            <a-input-number :min="0" style="width: 130px" placeholder="加工时长最小" v-model="form.jgTimeFw.start" />
-            <span style="line-height: 32px">~</span>
-            <a-input-number
-              :min="0"
-              style="width: 130px; margin-right: 10px"
-              placeholder="加工时长最大"
-              v-model="form.jgTimeFw.end"
-            />
-          </a-form-model-item>
-          <a-form-model-item label="零件id">
-            <a-input v-model="form.ids" type="textarea" />
-          </a-form-model-item>
-        </a-form-model>
-      </a-card>
-      <template slot="footer">
-        <a-button @click="closeMoreFilter">取消</a-button>
-        <a-button style="margin-left: 8px" @click="searchResetMore">重置</a-button>
-        <a-button type="primary" style="margin-left: 8px" @click="applyMoreFilter">确定</a-button>
-      </template>
-    </j-modal>
+            <a-form-model-item label="材料是否为空">
+              <a-switch v-model="form.clBlank" />
+            </a-form-model-item>
+            <a-form-model-item label="加工时长范围（分）:">
+              <a-input-number :min="0" style="width: 130px" placeholder="加工时长最小" v-model="form.jgTimeFw.start" />
+              <span style="line-height: 32px">~</span>
+              <a-input-number
+                :min="0"
+                style="width: 130px; margin-right: 10px"
+                placeholder="加工时长最大"
+                v-model="form.jgTimeFw.end"
+              />
+            </a-form-model-item>
+            <a-form-model-item label="零件id">
+              <a-input v-model="form.ids" type="textarea" />
+            </a-form-model-item>
+          </a-form-model>
+        </a-card>
+        <template slot="footer">
+          <a-button @click="closeMoreFilter">取消</a-button>
+          <a-button style="margin-left: 8px" @click="searchResetMore">重置</a-button>
+          <a-button type="primary" style="margin-left: 8px" @click="applyMoreFilter">确定</a-button>
+        </template>
+      </j-modal>
+    </a-spin>
   </a-card>
 </template>
 
@@ -856,6 +873,7 @@ import { httpAction, getAction, postAction, downFile, deleteAction } from '@/api
 import { ajaxGetDictItems } from '@api/api'
 import { whiteName } from '@/utils/util'
 import { cloneDeep } from 'lodash'
+import { downAllFiles } from '@/utils/zipUtils'
 
 export default {
   name: 'searchQuotationList',
@@ -876,6 +894,7 @@ export default {
     return {
       whiteName,
       disableMixinCreated: true,
+      spinning: false,
       currentAiData: {},
       visible: false,
       previewType: false,
@@ -1003,7 +1022,8 @@ export default {
           // width: 172,
           width: this.vwToPx(5), // vw
           // title: '费用（元）',
-          title: '总费用（单价）',
+          // title: '总费用（单价）',
+          title: '费用（单价）',
           align: 'center',
           dataIndex: 'fy',
           scopedSlots: { customRender: 'fy' },
@@ -1361,6 +1381,23 @@ export default {
           this.init()
         }
       })
+    },
+    async batchDownAllFiles(rows) {
+      try {
+        this.spinning = true
+        const list = rows
+        // const list = rows.filter((item) => item.jgTime === 0)
+        // console.log('list', list.length)
+        await downAllFiles(list)
+        this.spinning = false
+      } catch (error) {
+        console.log('error', error)
+        this.$message.error('下载失败')
+        this.spinning = false
+      }
+      // downAllFiles('', 'zip', rows)
+      // downFile('', 'zip')
+      // downFile('', 'zip')
     },
     batchMatch(rows) {
       console.log('rows', rows)
