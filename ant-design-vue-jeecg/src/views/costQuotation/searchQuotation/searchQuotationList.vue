@@ -45,6 +45,9 @@
                 <a-menu-item key="1" v-if="username === whiteName" @click="batchRecognize(selectionRows)"
                   ><a-icon type="redo" />批量识别</a-menu-item
                 >
+                <a-menu-item key="1-1" v-if="username === whiteName" @click="batchRecognize(selectionRows, 1)"
+                  ><a-icon type="redo" />批量识别stp</a-menu-item
+                >
                 <a-menu-item key="2" v-if="username === whiteName" @click="batchMatch(selectionRows)"
                   ><a-icon type="retweet" />批量匹配</a-menu-item
                 >
@@ -391,6 +394,9 @@
               <!-- <a-menu-item @click="handleEdit(record)"> 报价信息 </a-menu-item> -->
               <template v-if="username === whiteName">
                 <a-menu-item :disabled="!!record.cxsbState" @click="ReIdentification(record)"> 重新识别 </a-menu-item>
+                <a-menu-item :disabled="!!record.cxsbState" @click="ReIdentification(record, 1)">
+                  重新识别stp
+                </a-menu-item>
                 <a-menu-item :disabled="!!record.cxsbState" @click="ReMatch(record)"> 重新匹配 </a-menu-item>
               </template>
               <a-menu-item v-if="username === whiteName">
@@ -822,6 +828,9 @@
               placeholder="加工时长最大"
               v-model="form.jgTimeFw.end"
             />
+          </a-form-model-item>
+          <a-form-model-item label="零件id">
+            <a-input v-model="form.ids" type="textarea" />
           </a-form-model-item>
         </a-form-model>
       </a-card>
@@ -1268,8 +1277,9 @@ export default {
       if (data.jgTimeFw.end) {
         data.jgTimeFw.end = Number(data.jgTimeFw.end) * 60
       }
-
-      postAction('/ZtKhBj/ztLjbj/moreQuery', data).then((res) => {
+      // data.ids = ids
+      // postAction(`/ZtKhBj/ztLjbj/moreQuery?ids=${ids}`, data).then((res) => {
+      postAction(`/ZtKhBj/ztLjbj/moreQuery`, data).then((res) => {
         if (res.success) {
           this.moreDataSource = res.result.records || res.result
           this.moreDataSource = this.moreDataSource.map((item) => {
@@ -1295,6 +1305,8 @@ export default {
         name: '',
       }
       this.queryParam = {}
+      this.isMore = false
+      this.moreVisible = false
       this.currantType = ''
       this.loadData(1)
     },
@@ -1340,8 +1352,9 @@ export default {
       this.queryParam.createTime_end = date
       this.$forceUpdate()
     },
-    ReIdentification(item) {
-      postAction('/ZtKhBj/ztLjbj/recognize?id=' + item.id).then((res) => {
+    ReIdentification(item, sbType = 0) {
+      // postAction('/ZtKhBj/ztLjbj/recognize?id=' + item.id).then((res) => {
+      postAction(`/ZtKhBj/ztLjbj/recognize?id=${item.id}&sbType=${sbType}`).then((res) => {
         if (res.success) {
           console.log('res', res)
           // this.loadData()
@@ -1384,7 +1397,7 @@ export default {
         }
       })
     },
-    batchRecognize(rows) {
+    batchRecognize(rows, sbType = 0) {
       console.log('rows', rows)
       const keys = rows
         .filter((item) => {
@@ -1396,8 +1409,9 @@ export default {
       if (keys.length == 0) {
         return
       }
-      console.log('keys', keys.join(','))
-      postAction('/ZtKhBj/ztLjbj/batchRecognize?ids=' + keys.join(',')).then((res) => {
+      // console.log('keys', keys.join(','))
+      // postAction('/ZtKhBj/ztLjbj/batchRecognize?ids=' + keys.join(',')).then((res) => {
+      postAction(`/ZtKhBj/ztLjbj/batchRecognize?ids=${keys.join(',')}&sbType=${sbType}`).then((res) => {
         if (res.success) {
           console.log('res', res)
           // this.loadData()
@@ -1423,7 +1437,12 @@ export default {
         this.extraQueryParam.QueryParam.push(
           SuperQuery.queryItem('state', '0,1,2', SuperQuery.FieldType.String, SuperQuery.FieldRule.在xx中)
         )
+        // this.extraQueryParam.QueryParam.push(
+        //   SuperQuery.queryItem('id', ids, SuperQuery.FieldType.String, SuperQuery.FieldRule.在xx中)
+        // )
         this.extraQueryParam.QueryParam.MatchType = SuperQuery.QueryType.and
+        this.extraQueryParam.QueryParam.MatchType = 'and'
+        console.log('this.extraQueryParam.QueryParam', this.extraQueryParam.QueryParam)
       } else {
         this.extraQueryParam.QueryParam = []
         this.extraQueryParam.MatchType = ''
@@ -1492,21 +1511,25 @@ export default {
     handleSuperQuery(params, matchType, num) {
       //高级查询方法
       if (!params) {
+        // console.log('高级111111')
         this.superQueryFlag = false
         if (this.extraQueryParam.QueryParam.length > 0) {
           let arr = [
             SuperQuery.getSuperQueryObj(
               this.extraQueryParam.MatchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
+              // this.extraQueryParam.QueryParam.MatchType,//  查询类型 下发所有都满足and  下发任何一条满足 OR
               ...this.extraQueryParam.QueryParam
             ),
           ]
           this.superQueryParams = JSON.stringify(arr)
         }
       } else {
+        // console.log('高级2222222222222')
         this.superQueryFlag = true
         let arr = [
           SuperQuery.getSuperQueryObj(
             this.extraQueryParam.MatchType, //  查询类型 下发所有都满足and  下发任何一条满足 OR
+            // this.extraQueryParam.QueryParam.MatchType,
             ...this.extraQueryParam.QueryParam
           ),
           SuperQuery.getSuperQueryObj(
@@ -1644,6 +1667,7 @@ export default {
         this.ipagination.current = 1
       }
       var params = this.getQueryParams() //查询条件
+      // console.log('params-----------', params)
       // delete params.field
       // params.superQueryMatchType = 'and'
       // params.superQueryParams =

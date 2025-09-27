@@ -76,6 +76,9 @@
                   <a-menu-item key="2" v-if="username === whiteName" @click="batchRecognize(selectionRows)"
                     ><a-icon type="redo" />批量识别</a-menu-item
                   >
+                  <a-menu-item key="2-1" v-if="username === whiteName" @click="batchRecognize(selectionRows, 1)"
+                    ><a-icon type="redo" />批量识别stp</a-menu-item
+                  >
                   <a-menu-item key="3" v-if="username === whiteName" @click="batchMatch(selectionRows)"
                     ><a-icon type="retweet" />批量匹配</a-menu-item
                   >
@@ -526,6 +529,9 @@
                     重新识别
                     <!-- <a>重新识别</a> -->
                   </a-menu-item>
+                  <a-menu-item key="2-1" :disabled="!!record.cxsbState" @click="ReIdentification(record, 1)">
+                    重新识别stp
+                  </a-menu-item>
                   <a-menu-item key="3" @click="ReMatch(record)"> 重新匹配 </a-menu-item>
                 </template>
                 <a-menu-item v-if="!disableStatus" key="4">
@@ -929,7 +935,7 @@ export default {
         }
       })
     },
-    batchRecognize(rows) {
+    batchRecognize(rows, sbType = 0) {
       console.log('rows', rows)
       const keys = rows
         .filter((item) => {
@@ -942,7 +948,8 @@ export default {
         return
       }
       console.log('keys', keys.join(','))
-      postAction('/ZtKhBj/ztLjbj/batchRecognize?ids=' + keys.join(',')).then((res) => {
+      // postAction('/ZtKhBj/ztLjbj/batchRecognize?ids=' + keys.join(',')).then((res) => {
+      postAction(`/ZtKhBj/ztLjbj/batchRecognize?ids=${keys.join(',')}&sbType=${sbType}`).then((res) => {
         if (res.success) {
           console.log('res', res)
           this.selectedRowKeys = []
@@ -951,8 +958,9 @@ export default {
         }
       })
     },
-    ReIdentification(item) {
-      postAction('/ZtKhBj/ztLjbj/recognize?id=' + item.id).then((res) => {
+    ReIdentification(item, sbType = 0) {
+      // postAction('/ZtKhBj/ztLjbj/recognize?id=' + item.id).then((res) => {
+      postAction(`/ZtKhBj/ztLjbj/recognize?id=${item.id}&sbType=${sbType}`).then((res) => {
         if (res.success) {
           console.log('res', res)
           this.loadData()

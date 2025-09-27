@@ -39,7 +39,38 @@
 
     <!-- table区域-begin -->
     <div>
-      <div class="ant-alert ant-alert-info" style="margin-bottom: 16px">
+      <div
+        class="ant-alert ant-alert-info"
+        style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center"
+      >
+        <div class="info-left" style="display: flex; flex: 1">
+          <a-radio-group
+            v-model="queryParam.yxcl"
+            :default-value="queryParam.yxcl"
+            button-style="solid"
+            @change="handleTypeChange"
+          >
+            <a-radio-button value="">全部</a-radio-button>
+            <a-radio-button v-for="item in materialTypeOptions" :key="item.value" :value="item.value">
+              {{ item.text }}
+            </a-radio-button>
+          </a-radio-group>
+          <!-- <j-input
+            style="width: 20%; margin-left: 10vw; margin-right: 10px"
+            placeholder="模糊查询"
+            v-model="queryParam.czmc"
+          ></j-input>
+          <a-button type="primary" @click="loadData(1)">查询</a-button>
+          <a-button style="margin-left: 8px" @click="searchReset">重置</a-button> -->
+        </div>
+        <div class="info-right">
+          <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
+          <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
+          >项
+          <a style="margin-left: 24px" @click="onClearSelected">清空</a>
+        </div>
+      </div>
+      <div class="ant-alert ant-alert-info" style="margin-bottom: 16px"  v-if="false">
         <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
         <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
         >项
@@ -88,8 +119,8 @@
               :style="{ borderBottom: '1px solid #e8e8e8' }"
               :class="{ border_bottom: index === record.jtList.length - 1 }"
             >
-             <!-- :class="{ border_bottom: index === record.jtList.length - 1 }" -->
-              {{item.num}}
+              <!-- :class="{ border_bottom: index === record.jtList.length - 1 }" -->
+              {{ item.num }}
               /
               {{ item.jg }}
             </div>
@@ -125,7 +156,7 @@ import '@/assets/less/TableExpand.less'
 import { mixinDevice } from '@/utils/mixin'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 import ZtJccbModal from './modules/ZtJccbModal'
-import { filterMultiDictText } from '@/components/dict/JDictSelectUtil'
+import { filterMultiDictText, initDictOptions } from '@/components/dict/JDictSelectUtil'
 import { whiteName } from '@/utils/util'
 export default {
   name: 'ZtJccbList',
@@ -208,10 +239,12 @@ export default {
       },
       dictOptions: {},
       superFieldList: [],
+      materialTypeOptions: [],
     }
   },
   created() {
     this.getSuperFieldList()
+    this.loadMaterialTypeOptions()
   },
   computed: {
     importExcelUrl: function () {
@@ -222,6 +255,24 @@ export default {
     },
   },
   methods: {
+    // 处理材质类型切换
+    handleTypeChange(value) {
+      console.log('材质类型切换:', value)
+      // if (value && value.target) {
+      //   this.menuText = value.target.value
+      // }
+      // delete this.queryParam.tagId
+      // 重新加载数据
+      this.loadData(1)
+    },
+    // 加载材质类型选项
+    loadMaterialTypeOptions() {
+      initDictOptions('clType').then((res) => {
+        if (res.success) {
+          this.materialTypeOptions = res.result
+        }
+      })
+    },
     initDictConfig() {},
     getSuperFieldList() {
       let fieldList = []
@@ -248,5 +299,5 @@ export default {
 } */
 .border_bottom {
   border-bottom: none !important;
-} 
+}
 </style>

@@ -17,8 +17,7 @@
           <a-tooltip :title="titleUnit ? titleUnit + '上传图纸' : '上传图纸'" slot="action">
             <a-icon type="info-circle-o" />
           </a-tooltip>
-          <div>
-          </div>
+          <div></div>
         </chart-card>
       </a-col>
       <a-col :sm="24" :md="12" :xl="4" :style="{ marginBottom: '24px' }">
@@ -30,7 +29,6 @@
           <a-tooltip title="AI报价+人工审核数量" slot="action">
             <a-icon type="info-circle-o" />
           </a-tooltip>
-        
         </chart-card>
       </a-col>
       <a-col :sm="24" :md="12" :xl="4" :style="{ marginBottom: '24px' }">
@@ -42,7 +40,6 @@
           <a-tooltip :title="titleUnit ? titleUnit + '未报价数量' : '未报价数量'" slot="action">
             <a-icon type="info-circle-o" />
           </a-tooltip>
-          
         </chart-card>
       </a-col>
       <a-col :sm="24" :md="12" :xl="6" :style="{ marginTop: '10px' }" v-if="false">
@@ -62,10 +59,8 @@
           <a-tooltip :title="titleUnit ? titleUnit + '人工审核完成数量' : '人工审核完成数量'" slot="action">
             <a-icon type="info-circle-o" />
           </a-tooltip>
-          
         </chart-card>
       </a-col>
-    
     </a-row>
     <!-- box-shadow: 2px -2px 4px rgba(0, 0, 0, 0.2) -->
     <div style="">
@@ -99,7 +94,10 @@
             <div id="chartPie1" style="height: 300px"></div>
           </div>
           <div style="flex: 1">
-            <h3 align="center">{{ currentChartText }}</h3>
+            <!-- <h3 align="center">{{ currentChartText }} 汇总</h3> -->
+            <h3 align="center">
+              {{ chartText ? chartText + '汇总' : '' }}
+            </h3>
             <div id="chartPie2" style="height: 300px"></div>
           </div>
         </div>
@@ -165,6 +163,15 @@ export default {
       }
       if (this.activeTimeFilter) {
         return this.TimeFilterMap[this.activeTimeFilter]
+      }
+    },
+    chartText() {
+      if (this.currentChartText && this.currentChartText.includes('/')) {
+        return this.currentChartText.split('/')[0] + '月' + this.currentChartText.split('/')[1] + '日'
+      } else if (this.currentChartText) {
+        return this.currentChartText + '时'
+      } else {
+        return ''
       }
     },
     // 报价数量
@@ -602,7 +609,7 @@ export default {
           return [today, today]
         case 'yesterday':
           const data = this.getTodayAndTomorrow()
-          console.log('data---',data)
+          console.log('data---', data)
           return [...data]
         case 'week':
           const dayOfWeek = today.getDay() // 0 = Sunday, 1 = Monday...
@@ -640,7 +647,7 @@ export default {
         return `${year}-${month}-${day}`
       }
       // return `${formatDate(today)} ${formatDate(tomorrow)}`
-      return [formatDate(tomorrow),formatDate(today)]
+      return [formatDate(tomorrow), formatDate(today)]
     },
 
     // 更新图表数据
@@ -674,6 +681,11 @@ export default {
         this.getTotalToday(todayDate, tomorrowDate) // 获取今日总数
         this.getTjListByCodeshour(todayDate, tomorrowDate)
         // this.getTjListByCodesTime(todayDate, tomorrowDate) //获取时间范围
+        return
+      } else if (type === 'yesterday') {
+        this.getTotalNum() // 获取总数
+        this.getTotalToday(startDate, endDate) // 获取昨日总数
+        this.getTjListByCodeshour(startDate, endDate)
         return
       }
 
@@ -808,7 +820,6 @@ export default {
           this.litjCode = litjCode
           console.log('litjCode-------', this.litjCode)
           this.num_state = this.litjCode.num_state
-          
         }
       })
     },
@@ -836,7 +847,6 @@ export default {
           this.source = obj.source
           console.log('obj.source--------', obj.source)
           this.renderBarChart2(obj.source, true)
-
         }
       })
     },

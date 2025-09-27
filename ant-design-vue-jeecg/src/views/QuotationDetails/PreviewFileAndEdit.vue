@@ -161,23 +161,32 @@ export default {
       // this.model.files =
       //   '1962840754215919618/sdj-debug-uhl-010_jig.stp,1962840754215919618/sdj-debug-uhl-010_jig.stl,1962840754215919618/sdj-debug-uhl-010_jig.jpg' // 3d
 
-      const { tuzFile, files, title } = this.model
+      const { tuzFile, files, title, szh } = this.model
       if (fileName === 'zip') {
-        const folderName = title || '文件'
+        const folderName = szh + ' - ' + title || '文件'
         const fileList = []
         if (tuzFile) {
           const arr = tuzFile.split(',')
           if (arr[0]) {
-            fileList.push({ url: this.getImgView(arr[0].trim()), name: `${folderName}/图纸_${this.getFileName(arr[0])}` })
+            fileList.push({
+              url: this.getImgView(arr[0].trim()),
+              name: `${folderName}/图纸_${this.getFileName(arr[0])}`,
+            })
           }
           if (arr[1]) {
-            fileList.push({ url: this.getImgView(arr[1].trim()), name: `${folderName}/图纸预览_${this.getFileName(arr[1])}` })
+            fileList.push({
+              url: this.getImgView(arr[1].trim()),
+              name: `${folderName}/图纸预览_${this.getFileName(arr[1])}`,
+            })
           }
         }
         if (files) {
           const threeD = files.split(',')
           if (threeD[0]) {
-            fileList.push({ url: this.getImgView(threeD[0].trim()), name: `${folderName}/三维_${this.getFileName(threeD[0])}` })
+            fileList.push({
+              url: this.getImgView(threeD[0].trim()),
+              name: `${folderName}/三维_${this.getFileName(threeD[0])}`,
+            })
           }
         }
         if (fileList.length === 0) {
@@ -191,16 +200,16 @@ export default {
       if (type === 'tuzFile') {
         const url = tuzFile.split(',')
         if (fileName === 'pdf') {
-          downloadFile(url[0], title + '.' + fileName, null)
+          downloadFile(url[0], szh + ' - ' + title + '.' + fileName, null)
         } else if (fileName === 'png' && url[1]) {
-          downloadFile(url[1], title + '.' + fileName, null)
+          downloadFile(url[1], szh + ' - ' + title + '.' + fileName, null)
         } else {
           this.$message.warning('未找到对应文件')
         }
       } else {
         const arr = (files || '').split(',')
         if (arr[0]) {
-          downloadFile(arr[0], title + '.' + fileName, null)
+          downloadFile(arr[0], szh + ' - ' + title + '.' + fileName, null)
         } else {
           this.$message.warning('未找到对应文件')
         }
