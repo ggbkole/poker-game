@@ -39,7 +39,8 @@ export const columnsDefalut = [
   {
     title: '强瑞编码',
     align: 'center',
-    dataIndex: 'qrbm'
+    dataIndex: 'qrbm',
+    scopedSlots: { customRender: 'qrbm' }
   },
   {
     title: '状态',

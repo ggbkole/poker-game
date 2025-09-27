@@ -113,7 +113,6 @@
       <template #right>
         <searchQuotation />
         <div>
-
           <!-- <div
           class="ant-alert ant-alert-info"
           style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center"
@@ -344,6 +343,25 @@
               size="small"
             />
           </template>
+
+          <template slot="qrbm" slot-scope="text, record">
+            <template v-if="queryParam.isSb === '3'">
+              <div>
+                {{ text }}
+                <!-- {{record.list.length}} -->
+                <a-badge :count="notCountTotal(record.list, text)" :overflow-count="999" />
+              </div>
+            </template>
+            <template v-else>
+              {{ text }}
+            </template>
+            <!-- {{ text }} -->
+            <!-- <a-progress
+              style="width: 110px"
+              :percent="calculatePercentage(record.totalNum, record.zdbjNum * 0.5 + record.ybjNum)"
+              size="small"
+            /> -->
+          </template>
           <span slot="action" slot-scope="text, record">
             <template v-if="!disableUpdateUser">
               <a @click="handleEdit(record)">编辑</a>
@@ -437,7 +455,7 @@ export default {
   components: {
     ZtKhBjModal,
     bothSidesSolt,
-    searchQuotation
+    searchQuotation,
   },
   data() {
     return {
@@ -531,6 +549,15 @@ export default {
   },
   methods: {
     ...mapActions('uploadState', ['updateList', 'openModal']),
+    notCountTotal(list, text) {
+      console.log('list', list)
+      if (list.length > 0) {
+        return list.filter((item) => item.szh !== text).length
+        // this.errTotalNum = list[0].total
+      } else {
+        return 0
+      }
+    },
     changeRadio() {
       console.log('queryParam.isSb', this.queryParam.isSb)
       if (this.queryParam.isSb === '3') {

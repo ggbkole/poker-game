@@ -550,7 +550,11 @@
 
         <template slot="bjxx" slot-scope="text, record">
           <div class="info" style="width: 11vw">
-            <div v-if="record.state_dictText" class="info-item" style="display: flex; justify-content: center; margin-bottom: 10px">
+            <div
+              v-if="record.state_dictText"
+              class="info-item"
+              style="display: flex; justify-content: center; margin-bottom: 10px"
+            >
               <div style="width: 100px; margin-left: 43px">
                 <a-tag :color="bjztColor[record.state]" style="padding: 0 4px">
                   {{ record.state_dictText }}
@@ -1048,7 +1052,7 @@ export default {
       ipaginationMore: {
         current: 1,
         pageSize: 10,
-        pageSizeOptions: ['2', '20', '30', '50'],
+        pageSizeOptions: ['10', '20', '30', '50'],
         showTotal: (total, range) => {
           return range[0] + '-' + range[1] + ' 共' + total + '条'
         },
@@ -1268,6 +1272,10 @@ export default {
       postAction('/ZtKhBj/ztLjbj/moreQuery', data).then((res) => {
         if (res.success) {
           this.moreDataSource = res.result.records || res.result
+          this.moreDataSource = this.moreDataSource.map((item) => {
+            this.filterData(item)
+            return item
+          })
           if (res.result.total) {
             this.ipaginationMore.total = res.result.total
           } else {
