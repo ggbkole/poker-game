@@ -235,7 +235,7 @@ public class ChatVoFactoryUtil {
             if (StringUtils.isNotBlank(purchaseNo)){
                 // 去掉 字符串存在的空格 和 纯数字会出现.0的情况
                 purchaseNo = purchaseNo.replaceAll("\\s+", "");
-                purchaseNo = purchaseNo.replaceAll(".0","");
+                purchaseNo = purchaseNo.replaceAll("\\.0$","");
                 tuZhi.setIdCode(purchaseNo);
             }
             // 零件名称

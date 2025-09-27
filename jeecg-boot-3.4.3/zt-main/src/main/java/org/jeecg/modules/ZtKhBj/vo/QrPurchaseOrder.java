@@ -19,6 +19,9 @@ public class QrPurchaseOrder {
         if (orderString == null || orderString.trim().isEmpty()) {
             return;
         }
+        if (!orderString.contains("申购单号")){
+            return;
+        }
 
         // 按分号分割字符串
         String[] parts = orderString.split(";");

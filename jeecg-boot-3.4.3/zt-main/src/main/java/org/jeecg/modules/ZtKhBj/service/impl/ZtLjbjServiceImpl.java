@@ -40,8 +40,6 @@ import org.jeecg.modules.config.TaskData;
 import org.jeecg.modules.config.TaskRecognize;
 import org.jeecg.modules.enums.SocketLinkTypeEnum;
 import org.jeecg.modules.message.websocket.WebSocketSendUtil;
-import org.jeecg.modules.order.mapper.ErpSzhInfoMapper;
-import org.jeecg.modules.order.vo.ErpSzhInfo;
 import org.jeecg.modules.util.StrCommonUtil;
 import org.jeecg.modules.util.TableBeanUtil;
 import org.jeecg.modules.vlChat.annotation.BjNotBlank;
@@ -144,11 +142,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     @Autowired
     private ZtLjbjMapper ztLjbjMapper;
 
-    /**
-     * 数据源是erp系统
-     */
-    @Autowired
-    private ErpSzhInfoMapper erpSzhInfoMapper;
+
 
     /**
      * 执行
@@ -198,7 +192,12 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     Consumer<TaskRecognize> recognizeTaskProcessor = taskData ->{
         taskData.setStatus(TaskEnum.SBZ.getValue());
         try {
-            this.recognize(taskData.getLjId());
+            // 1 只识别 stp 的数据
+            if (taskData.getSbType()==1){
+                this.recognizeStp(taskData.getLjId());
+            }else {
+                this.recognize(taskData.getLjId());
+            }
         }catch (Exception e){
             log.error("重新识别出现错误，{}",e.getMessage());
         }
@@ -806,14 +805,48 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     }
 
     /**
+     * 重新识别 stp数据
+     * @param id
+     * @return
+     */
+    @Override
+    public Boolean recognizeStp(String id) {
+        log.info("数据id为{}，重新识别三维Stp数据开始",id);
+        ZtLjbj item = this.getById(id);
+        if (item==null){
+            return false;
+        }
+        List<String> fileList = StrCommonUtil.split(item.getFiles());
+        Optional<String> stpFileOpt = fileList.stream().filter(path -> path.toLowerCase().endsWith(".stp") || path.toLowerCase().endsWith(".step") || path.toLowerCase().endsWith(".prt") ).findFirst() ;
+        String stpFilePath = stpFileOpt.orElse( null);
+        stpFilePath = bjZipUtil.getPath(stpFilePath);
+        StpData stpData = bjZipUtil.getStpData(stpFilePath);
+        TuzhiData tuzhiData = JSONObject.parseObject(item.getSbJson(),TuzhiData.class);
+        tuzhiData.setStpData(stpData);
+        setLjBjData(item, tuzhiData);
+        this.myUpdateById(item);
+        // 判断是否 可以进行自动报价
+        Boolean flag = hasWs(item);
+        if (flag){
+            updateBjById(item.getId(),BJStateEnum.WBJ);
+        }else {
+            // 开始报价
+            updateBjById(item.getId(),BJStateEnum.ZDBJWC);
+        }
+        log.info("数据id为{}，重新识别三维Stp数据结束",id);
+        return true;
+    }
+
+    /**
      * 添加重新识别的队列
      * @param id
      */
     @Override
-    public void addRecognizeTask(String id) {
+    public void addRecognizeTask(String id,Integer sbType) {
         TaskRecognize taskRecognize = new TaskRecognize();
         taskRecognize.setMsgId(IdWorker.getIdStr());
         taskRecognize.setLjId(id);
+        taskRecognize.setSbType(sbType);
         taskRecognize.setStatus(TaskEnum.DDSB.getValue());
         recognizeProcessUtil.add(taskRecognize);
     }

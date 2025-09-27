@@ -16,6 +16,11 @@ public class TaskRecognize extends Task{
     // TaskEnum 枚举值
     private Integer status;
 
+    /**
+     * 识别类型 0全部 1 stp
+     */
+    private  Integer sbType;
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

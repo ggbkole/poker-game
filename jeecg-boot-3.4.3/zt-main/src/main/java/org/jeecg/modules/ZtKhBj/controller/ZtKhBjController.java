@@ -28,6 +28,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.jeecg.modules.ZtKhBj.util.SzhUtil;
 import org.jeecg.modules.ZtKhBj.vo.LjbjExVo;
 import org.jeecg.modules.ZtKhBj.vo.ZtKhBjExVo;
+import org.jeecg.modules.aspect.annotation.ZtAutoDict;
 import org.jeecg.modules.bjConfig.util.OrderNumberGenerator;
 import org.jeecg.modules.excel.util.ZtExcelExportUtil;
 import org.jeecg.modules.validation.AddAction;
@@ -114,6 +115,7 @@ public class ZtKhBjController extends JeecgController<ZtKhBj, IZtKhBjService> {
 	 //@AutoLog(value = "客户报价主表-分页列表查询")
 	 @ApiOperation(value="客户报价主表-分页列表查询错误的数据列表", notes="客户报价主表-分页列表查询错误的数据列表")
 	 @GetMapping(value = "/errorList")
+	 @ZtAutoDict
 	 public Result<IPage<ZtKhBj>> queryErrorList(ZtKhBj ztKhBj,
 												@RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
 												@RequestParam(name="pageSize", defaultValue="10") Integer pageSize,

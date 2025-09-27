@@ -160,10 +160,17 @@ public interface IZtLjbjService extends IService<ZtLjbj> {
     Boolean recognize(String id);
 
     /**
-     * 添加重新识别的队列
+     * 重新识别stp的数据 并更新
+     * @param id
+     * @return
+     */
+    Boolean recognizeStp(String id);
+
+    /**
+     * 添加重新识别的队列 0全部 1是stp  识别
      * @param id
      */
-    void addRecognizeTask(String id);
+    void addRecognizeTask(String id,Integer sbType);
 
     /**
      * 设置重新识别的状态

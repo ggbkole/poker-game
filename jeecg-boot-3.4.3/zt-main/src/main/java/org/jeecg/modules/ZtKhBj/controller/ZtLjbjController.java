@@ -38,6 +38,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import org.jeecg.modules.ZtKhBj.util.FileProcessUtil;
 import org.jeecg.modules.ZtKhBj.vo.MsgJson;
+import org.jeecg.modules.ZtKhBj.vo.QueryZtLjbjVo;
 import org.jeecg.modules.aspect.annotation.ZtAutoDict;
 import org.jeecg.modules.aspect.annotation.ZtDict;
 import org.jeecg.modules.config.Enums.TaskEnum;
@@ -57,6 +58,7 @@ import org.jeecgframework.poi.excel.entity.ExportParams;
 import org.jeecgframework.poi.excel.entity.ImportParams;
 import org.jeecgframework.poi.excel.view.JeecgEntityExcelView;
 import org.jeecg.common.system.base.controller.JeecgController;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
@@ -127,6 +129,52 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 		ztLjbjService.setRecognizeState(pageList.getRecords());
 		return Result.OK(pageList);
 	}
+
+
+	 /**
+	  * 更多查询
+	  * @param queryZtLjbjVo
+	  * @param req
+	  * @return
+	  */
+	 //@AutoLog(value = "零件报价附表-更多查询")
+	 @ApiOperation(value="零件报价附表-更多查询", notes="零件报价附表-更多查询")
+	 @PostMapping(value = "/moreQuery")
+	 @ZtAutoDict
+	 public Result<IPage<ZtLjbj>> moreQuery(@RequestBody QueryZtLjbjVo queryZtLjbjVo,HttpServletRequest req) {
+
+		 QueryWrapper<ZtLjbj> queryWrapper = new QueryWrapper<>();
+		 // 加工时长范围查询
+		 QueryZtLjbjVo.FwInteger jgTimeFw = queryZtLjbjVo.getJgTimeFw();
+		 if (jgTimeFw!=null && jgTimeFw.getStart()!=null &&  jgTimeFw.getEnd()!=null){
+			 Integer start = jgTimeFw.getStart();
+			 Integer end = jgTimeFw.getEnd();
+			 queryWrapper.lambda().ge(ZtLjbj::getJgTime, start).le(ZtLjbj::getJgTime, end);
+		 }
+		 //
+		 Boolean clBlank = queryZtLjbjVo.getClBlank();
+		 if (clBlank!=null && clBlank){
+			 queryWrapper.lambda().and(query-> query.eq(ZtLjbj::getCl,"").or().isNull(ZtLjbj::getCl));
+		 }
+		 String ids = queryZtLjbjVo.getIds();
+		 if (StringUtils.isNotBlank(ids)){
+			 List<String> idList = StrCommonUtil.split(ids);
+			 queryWrapper.lambda().in(ZtLjbj::getId, idList);
+		 }
+
+		 Integer pageNo = queryZtLjbjVo.getPageNo()==null ? 1 : queryZtLjbjVo.getPageNo() ;
+		 Integer pageSize = queryZtLjbjVo.getPageSize()==null ? 10 : queryZtLjbjVo.getPageSize();
+		 Page<ZtLjbj> page = new Page<ZtLjbj>(pageNo, pageSize);
+		 IPage<ZtLjbj> pageList = ztLjbjService.page(page, queryWrapper);
+		 // 设置费用明细
+		 ztLjbjService.setFymxList(pageList.getRecords());
+		 // 设置重新识别的状态
+		 ztLjbjService.setRecognizeState(pageList.getRecords());
+		 return Result.OK(pageList);
+	 }
+
+
+
 
 
 	 /**
@@ -608,22 +656,19 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 	 }
 
 
-
-
-
 	 /**
-	  * 重新识别
 	  *
-	  * @param id
+	  * @param id 零件id
+	  * @param sbType 0 识别全部 1识别 stp
 	  * @return
 	  */
 	 @ApiOperation(value="零件报价附表-重新识别", notes="零件报价附表-重新识别")
 	 @PostMapping(value = "/recognize")
-	 public Result<?> recognize(@RequestParam(name="id",required=true) String id){
+	 public Result<?> recognize(@RequestParam(name="id",required=true) String id,@RequestParam(name="sbType",defaultValue = "1") Integer sbType){
 		 String type="recognize";
 		 // 重新识别
 //		 ztLjbjService.recognize(id);
-		 ztLjbjService.addRecognizeTask(id);
+		 ztLjbjService.addRecognizeTask(id,sbType);
 		 return Result.ok();
 	 }
 
@@ -637,13 +682,13 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 	  */
 	 @ApiOperation(value="零件报价附表-批量重新识别", notes="零件报价附表-批量重新识别")
 	 @PostMapping(value = "/batchRecognize")
-	 public Result<?> batchRecognize(@RequestParam(name="ids",required=true) String ids){
+	 public Result<?> batchRecognize(@RequestParam(name="ids",required=true) String ids,@RequestParam(name="type",defaultValue = "1") Integer sbType){
 		 List<String> idList = StrCommonUtil.split(ids);
 		 if (idList == null || idList.isEmpty()){
 			 return Result.error("错误没有数据");
 		 }
 		 for (String id : idList) {
-			 ztLjbjService.addRecognizeTask(id);
+			 ztLjbjService.addRecognizeTask(id,sbType);
 		 }
 		 return Result.ok();
 	 }
