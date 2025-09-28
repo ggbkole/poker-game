@@ -169,6 +169,9 @@ export default {
       whiteName,
       description: '机床成本表管理页面',
       // 表头
+      queryParam:{
+        yxcl: ''
+      },
       columns: [
         {
           title: '#',

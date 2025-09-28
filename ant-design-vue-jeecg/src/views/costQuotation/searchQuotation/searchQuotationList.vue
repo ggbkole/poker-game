@@ -723,16 +723,19 @@
               </template>
               <a> Ai识别 </a>
             </a-popover>
-            <a-dropdown>
+                <a-dropdown>
               <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
               <a-menu slot="overlay">
                 <!-- <a-menu-item @click="handleEdit(record)"> 报价信息 </a-menu-item> -->
                 <template v-if="username === whiteName">
                   <a-menu-item :disabled="!!record.cxsbState" @click="ReIdentification(record)"> 重新识别 </a-menu-item>
+                  <a-menu-item :disabled="!!record.cxsbState" @click="ReIdentification(record, 1)">
+                    重新识别stp
+                  </a-menu-item>
                   <a-menu-item :disabled="!!record.cxsbState" @click="ReMatch(record)"> 重新匹配 </a-menu-item>
                 </template>
                 <a-menu-item v-if="username === whiteName">
-                  <a-popconfirm title="确定删除吗?" @confirm="() => handleDeleteMore(record.id)">
+                  <a-popconfirm title="确定删除吗?" @confirm="() => handleDelete(record.id)">
                     <a>删除</a>
                   </a-popconfirm>
                 </a-menu-item>

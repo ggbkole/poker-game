@@ -27,41 +27,84 @@ function downloadBlob(blob, fileName) {
   window.URL.revokeObjectURL(objectUrl)
 }
 async function createAndDownloadZip(files, zipFileName) {
-  const zip = new JSZip()
   let successCount = 0
   let failCount = 0
 
-  for (const file of files) {
-    try {
-      const fileData = await downloadFileAsBlob(file.url)
-      zip.file(file.name, fileData)
-      successCount++
-    } catch (error) {
-      console.error('下载失败:', file.name, error)
-      failCount++
+  // 按 foldername 分组
+  const groups = files.reduce((acc, file) => {
+    if (!acc[file.folderName]) {
+      acc[file.folderName] = []
     }
+    acc[file.folderName].push({
+      ...file
+    })
+    return acc
+  }, {})
+  console.log('groups-------------------------', groups)
+  // 创建每个子 ZIP
+  const subZips = {}
+  for (const [foldername, files] of Object.entries(groups)) {
+    console.log('foldername', foldername)
+    console.log('files', files)
+    const zip = new JSZip()
+    // for (const item of files) {
+    //   try {
+    //     const fileData = await downloadFileAsBlob(item.url)
+    //     console.log('item.name',item.name)
+    //     zip.file(item.name, fileData)
+    //     successCount++
+    //   } catch (error) {
+    //     console.error('下载失败:', item.name, error)
+    //     failCount++
+    //   }
+    // }
+
+    const filePromises = files.map(item =>
+      downloadFileAsBlob(item.url)
+        .then(blob => ({ ...item, blob }))
+        .catch(() => null)
+    )
+    console.log('filePromises',filePromises)
+    // 并行下载
+    const results = await Promise.all(filePromises)
+    if (results && results.length > 0) {
+      results.forEach(item => {
+        if (item.blob) {
+          zip.file(item.name, item.blob)
+          successCount++
+        } else {
+          failCount++
+        }
+      })
+    }
+    console.log('results', results)
+    subZips[foldername] = await zip.generateAsync({ type: 'blob' })
   }
+  console.log('subZips', subZips)
 
   if (successCount === 0) {
-    // this.$message.error('所有文件下载失败')
     console.log('所有文件下载失败')
     return
   }
 
   if (failCount > 0) {
-    // this.$message.warning(`${failCount} 个文件下载失败，将打包其余 ${successCount} 个文件`)
     console.log(`${failCount} 个文件下载失败，将打包其余 ${successCount} 个文件`)
   }
-
-  const zipBlob = await zip.generateAsync({
-    type: 'blob',
-    compression: 'DEFLATE',
-    compressionOptions: { level: 6 }
-  })
-
-  downloadBlob(zipBlob, zipFileName)
+  // 创建总 ZIP
+  const totalZip = new JSZip()
+  for (const [foldername, blob] of Object.entries(subZips)) {
+    totalZip.file(`${foldername}.zip`, blob)
+  }
+  const totalBlob = await totalZip.generateAsync(
+    // { type: 'blob' }
+    {
+      type: 'blob',
+      compression: 'DEFLATE',
+      compressionOptions: { level: 6 }
+    }
+  )
+  downloadBlob(totalBlob, zipFileName)
   console.log(`成功打包 ${successCount} 个文件`)
-  //   this.$message.success(`成功打包 ${successCount} 个文件`)
 }
 
 export function getFileName(path) {
@@ -85,21 +128,26 @@ export function downAllFiles(list, fileName = 'zip') {
         console.log('list', list)
         list.forEach(item => {
           const { tuzFile, files, title, szh } = item
-          const folderName = szh + ' - ' + title || '文件'
+          const folderName = szh + '-' + title || '文件'
+
+          // `${folderName}/图纸预览_${getFileName(arr[1])}`  --- 加 / 的话会创建文件夹
+
           if (tuzFile) {
             const arr = tuzFile.split(',')
             if (arr[0]) {
               fileList.push({
                 url: getImgView(arr[0].trim()),
                 // name: `${folderName}/图纸_${getFileName(arr[0])}`
-                name: `${folderName}/${getFileName(arr[0])}`
+                name: `${getFileName(arr[0])}`,
+                folderName
               })
             }
             if (arr[1]) {
               fileList.push({
                 url: getImgView(arr[1].trim()),
                 // name: `${folderName}/图纸预览_${getFileName(arr[1])}`
-                name: `${folderName}/${getFileName(arr[1])}`
+                name: `${getFileName(arr[1])}`,
+                folderName
               })
             }
           }
@@ -109,7 +157,8 @@ export function downAllFiles(list, fileName = 'zip') {
               fileList.push({
                 url: getImgView(threeD[0].trim()),
                 // name: `${folderName}/三维_${getFileName(threeD[0])}`
-                name: `${folderName}/${getFileName(threeD[0])}`
+                name: `${getFileName(threeD[0])}`,
+                folderName
               })
             }
           }
@@ -119,6 +168,7 @@ export function downAllFiles(list, fileName = 'zip') {
           console.log('没有可打包的文件')
           return
         }
+        console.log('fileList', fileList)
         await createAndDownloadZip(fileList, `${`批量下载`}.zip`)
         resolve()
         return
