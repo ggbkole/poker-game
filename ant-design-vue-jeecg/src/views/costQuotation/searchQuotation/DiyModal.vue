@@ -23,8 +23,7 @@
     </div>
     <div class="ant-modal-body">
       <div data-v-2f4de5bd="" class="ant-card ant-card-bordered">
-        <div class="ant-card-body">
-          <!---->
+        <!-- <div class="ant-card-body">
           <div
             data-v-2f4de5bd=""
             style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center"
@@ -34,8 +33,7 @@
             <div data-v-2f4de5bd="">等待识别: 0 个</div>
             <div data-v-2f4de5bd="">完成数: 0 个</div>
           </div>
-          <!---->
-        </div>
+        </div> -->
         <slot></slot>
       </div>
     </div>

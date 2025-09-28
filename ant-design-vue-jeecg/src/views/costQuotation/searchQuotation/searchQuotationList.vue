@@ -797,24 +797,45 @@
       </PreviewFileAndEdit>
       <!-- 自定义识别列表弹窗 -->
       <DiyModal v-if="reviewVisible" @cancel="reviewClose">
-        <a-table
-          v-if="true"
-          ref="reviewTable"
-          size="middle"
-          :scroll="{ x: true }"
-          rowKey="id"
-          :columns="reviewColumns"
-          :dataSource="reviewListData"
-          :customRow="rowClick2"
-        >
-          <template slot="img" slot-scope="text, record">
-            <div style="display: flex; gap: 8px; align-items: center; justify-content: center">
-              <a-icon type="sync" spin v-if="record.cxsbState === 1" style="" />
-              <a-icon type="pause-circle" v-if="record.cxsbState === 2" style="" />
-              <a-icon type="check-circle" v-if="record.cxsbState === 5" style="" />
+        <template>
+          <div style="display: flex; gap: 10px;margin-top:10px;" v-if="username === whiteName && false">
+            <div style="flex: 1">
+              <p>未识别</p>
+              <a-textarea readonly placeholder="" maxRows="10" v-model="reviewListDataStrNot" />
             </div>
-          </template>
-        </a-table>
+            <div style="flex: 1">
+              <p>正在识别</p>
+              <a-textarea readonly placeholder="" maxRows="10" v-model="reviewListDataStr" />
+            </div>
+          </div>
+          <div style="margin: 10px; display: flex; justify-content: space-between; align-items: center">
+            <div>总数: {{ reviewListData.length }} 个</div>
+            <div>识别中: {{ reviewListData.filter((item) => item.cxsbState === 1).length }} 个</div>
+            <div>等待识别: {{ reviewListData.filter((item) => item.cxsbState === 2).length }} 个</div>
+            <div>完成数: {{ reviewListData.filter((item) => item.cxsbState === 5).length }} 个</div>
+            <!-- <div>
+            <a-button type="primary" @click="getList"> 获取数据 </a-button>
+          </div> -->
+          </div>
+          <a-table
+            v-if="true"
+            ref="reviewTable"
+            size="middle"
+            :scroll="{ x: true }"
+            rowKey="id"
+            :columns="reviewColumns"
+            :dataSource="reviewListData"
+            :customRow="rowClick2"
+          >
+            <template slot="img" slot-scope="text, record">
+              <div style="display: flex; gap: 8px; align-items: center; justify-content: center">
+                <a-icon type="sync" spin v-if="record.cxsbState === 1" style="" />
+                <a-icon type="pause-circle" v-if="record.cxsbState === 2" style="" />
+                <a-icon type="check-circle" v-if="record.cxsbState === 5" style="" />
+              </div>
+            </template>
+          </a-table>
+        </template>
       </DiyModal>
       <!-- 识别列表弹窗（参考 uploadModal 展示） -->
       <j-modal
@@ -1578,7 +1599,7 @@ export default {
             })
             this.reviewListData = list.sort((a, b) => a.cxsbState - b.cxsbState)
             this.reviewVisible = true
-            console.log('reviewVisible',this.reviewVisible)
+            console.log('reviewVisible', this.reviewVisible)
           } catch (e) {
             console.error(e)
           }
