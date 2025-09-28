@@ -795,14 +795,37 @@
         >
         </OperatingArea>
       </PreviewFileAndEdit>
+      <!-- 自定义识别列表弹窗 -->
+      <DiyModal v-if="reviewVisible" @cancel="reviewClose">
+        <a-table
+          v-if="true"
+          ref="reviewTable"
+          size="middle"
+          :scroll="{ x: true }"
+          rowKey="id"
+          :columns="reviewColumns"
+          :dataSource="reviewListData"
+          :customRow="rowClick2"
+        >
+          <template slot="img" slot-scope="text, record">
+            <div style="display: flex; gap: 8px; align-items: center; justify-content: center">
+              <a-icon type="sync" spin v-if="record.cxsbState === 1" style="" />
+              <a-icon type="pause-circle" v-if="record.cxsbState === 2" style="" />
+              <a-icon type="check-circle" v-if="record.cxsbState === 5" style="" />
+            </div>
+          </template>
+        </a-table>
+      </DiyModal>
       <!-- 识别列表弹窗（参考 uploadModal 展示） -->
       <j-modal
+        v-if="false"
         title="文件识别列表"
         width="50vw"
         :dialog-style="{ top: '5vh' }"
         :zIndex="999"
         :visible="reviewVisible"
         @cancel="reviewClose"
+        :mask="false"
         :footer="null"
       >
         <a-card>
@@ -907,6 +930,7 @@ import { ajaxGetDictItems } from '@api/api'
 import { whiteName } from '@/utils/util'
 import { cloneDeep } from 'lodash'
 import { downAllFiles } from '@/utils/zipUtils'
+import DiyModal from './DiyModal.vue'
 
 export default {
   name: 'searchQuotationList',
@@ -915,6 +939,7 @@ export default {
     PreviewFileAndEdit,
     OperatingArea,
     ZtLjbjDetails,
+    DiyModal,
   },
   props: {
     // 暂时没用到
@@ -949,9 +974,9 @@ export default {
           width: 50,
           customRender: (text, record, index) => `${index + 1}`,
         },
-        { title: '文件名', align: 'center', dataIndex: 'name' },
         { title: '零件名称', align: 'center', dataIndex: 'title' },
         { title: '试制号', align: 'center', dataIndex: 'szh' },
+        { title: '文件名', align: 'center', dataIndex: 'name' },
         { title: '状态', align: 'center', dataIndex: 'img', scopedSlots: { customRender: 'img' }, width: 140 },
       ],
       jgTime1: '',
@@ -1366,7 +1391,7 @@ export default {
     },
     reviewClose() {
       this.reviewVisible = false
-      this.searchQuery()
+      // this.searchQuery()
     },
     rowClick2(record, index) {
       let that = this
@@ -1553,6 +1578,7 @@ export default {
             })
             this.reviewListData = list.sort((a, b) => a.cxsbState - b.cxsbState)
             this.reviewVisible = true
+            console.log('reviewVisible',this.reviewVisible)
           } catch (e) {
             console.error(e)
           }
@@ -1821,6 +1847,14 @@ export default {
 </script>
 <style scoped lang="less">
 @import '~@assets/less/common.less';
+.table-page-search-wrapper {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  background: #fff;
+  padding: 10px 0;
+}
 .orderDetails {
   height: 100%;
 }
@@ -1956,6 +1990,6 @@ export default {
   margin-left: 12px;
 }
 ::v-deep .ant-modal-mask {
-  background: transparent !important;
+  // background: transparent !important;
 }
 </style>
