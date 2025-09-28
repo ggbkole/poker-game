@@ -90,6 +90,8 @@
                 <a-icon v-else class="" type="menu" />
                 更多筛选</a-button
               >
+              <span>显示上次加工时长：</span>
+              <a-switch v-model="jgTimeShow" />
             </template>
           </a-row>
         </a-form>
@@ -192,7 +194,16 @@
                 </div>
                 <div class="info-item">
                   <span class="info-label">加工时长（分钟）</span>
-                  <j-ellipsis :value="(record.jgTime / 60).toFixed(2)" :length="10"></j-ellipsis>
+                  <template v-if="!jgTimeShow">
+                    <j-ellipsis :value="(record.jgTime / 60).toFixed(2)" :length="10"></j-ellipsis>
+                  </template>
+                  <template v-else>
+                    <template v-if="record.lastJgTime">
+                      <j-ellipsis :value="(record.lastJgTime / 60).toFixed(2)" :length="10"></j-ellipsis>
+                      <a-icon style="margin: 0 4px; color: #1890ff" type="arrow-right" />
+                    </template>
+                    <j-ellipsis :value="(record.jgTime / 60).toFixed(2)" :length="10"></j-ellipsis>
+                  </template>
                 </div>
               </div>
             </div>
@@ -304,8 +315,13 @@
               </div>
               <div class="info-item">
                 <div class="info-icon"></div>
-                <span class="info-label"> 时间 </span>
+                <span class="info-label"> 创建时间 </span>
                 <j-ellipsis :value="record.createTime" :length="20"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 更新时间 </span>
+                <j-ellipsis :value="record.updateTime" :length="20"></j-ellipsis>
               </div>
 
               <div class="info-item"></div>
@@ -513,7 +529,16 @@
                 </div>
                 <div class="info-item">
                   <span class="info-label">加工时长（分钟）</span>
-                  <j-ellipsis :value="(record.jgTime / 60).toFixed(2)" :length="10"></j-ellipsis>
+                  <template v-if="!jgTimeShow">
+                    <j-ellipsis :value="(record.jgTime / 60).toFixed(2)" :length="10"></j-ellipsis>
+                  </template>
+                  <template v-else>
+                    <template v-if="record.lastJgTime">
+                      <j-ellipsis :value="(record.lastJgTime / 60).toFixed(2)" :length="10"></j-ellipsis>
+                      <a-icon style="margin: 0 4px; color: #1890ff" type="arrow-right" />
+                    </template>
+                    <j-ellipsis :value="(record.jgTime / 60).toFixed(2)" :length="10"></j-ellipsis>
+                  </template>
                 </div>
               </div>
             </div>
@@ -629,8 +654,13 @@
               </div>
               <div class="info-item">
                 <div class="info-icon"></div>
-                <span class="info-label"> 时间 </span>
+                <span class="info-label"> 创建时间 </span>
                 <j-ellipsis :value="record.createTime" :length="20"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 更新时间 </span>
+                <j-ellipsis :value="record.updateTime" :length="20"></j-ellipsis>
               </div>
 
               <div class="info-item"></div>
@@ -897,6 +927,7 @@ export default {
     return {
       whiteName,
       disableMixinCreated: true,
+      jgTimeShow: false,
       spinning: false,
       currentAiData: {},
       visible: false,

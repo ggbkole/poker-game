@@ -28,7 +28,7 @@
         >
           <!-- {{ disableStatus }} :disableStatus <br />
         {{ disableUpdateUser }} :disableUpdateUser -->
-          <div class="info-left" style="display: flex; flex: 1">
+          <div class="info-left" style="display: flex; flex: 1; align-items: center">
             <div class="flex">
               <div class="title">零件列表</div>
               <div class="select">
@@ -56,7 +56,7 @@
             <a-input
               allowClear
               allow-clear
-              style="width: 200px; margin-right: 10px"
+              style="width: 150px; margin-right: 10px"
               placeholder="加工时长"
               v-model="jgTime1"
             ></a-input>
@@ -69,6 +69,8 @@
                         style="width: 150px; margin-right: 10px"
                       /> -->
             <a-button @click="search" type="primary" icon="">查询</a-button>
+            <span style="margin-left: 4px">显示上次加工时长：</span>
+            <a-switch v-model="jgTimeShow" />
             <template v-if="!disableStatus">
               <a-dropdown v-if="selectedRowKeys.length > 0">
                 <template>
@@ -93,7 +95,7 @@
             </template>
             <div class="table-operator" style="display: flex"></div>
           </div>
-          <div class="info-right">
+          <div class="info-right" style="width: 68px">
             <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
             <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
             >项
@@ -149,7 +151,9 @@
                         :min="0"
                         style="width: 150px; margin-right: 10px"
                       /> -->
+
             <a-button @click="search" type="primary" icon="">查询</a-button>
+            PM账号
             <template v-if="!disableStatus">
               <a-dropdown v-if="selectedRowKeys.length > 0">
                 <template>
@@ -310,7 +314,16 @@
                 </div>
                 <div class="info-item">
                   <span class="info-label">加工时长（分钟）</span>
-                  <j-ellipsis :value="(record.jgTime / 60).toFixed(2)" :length="10"></j-ellipsis>
+                  <template v-if="!jgTimeShow">
+                    <j-ellipsis :value="(record.jgTime / 60).toFixed(2)" :length="10"></j-ellipsis>
+                  </template>
+                  <template v-else>
+                    <template v-if="record.lastJgTime">
+                      <j-ellipsis :value="(record.lastJgTime / 60).toFixed(2)" :length="10"></j-ellipsis>
+                      <a-icon style="margin: 0 4px; color: #1890ff" type="arrow-right" />
+                    </template>
+                    <j-ellipsis :value="(record.jgTime / 60).toFixed(2)" :length="10"></j-ellipsis>
+                  </template>
                 </div>
               </div>
             </div>
@@ -416,8 +429,13 @@
               </template>
               <div class="info-item">
                 <div class="info-icon"></div>
-                <span class="info-label"> 时间 </span>
+                <span class="info-label"> 创建时间 </span>
                 <j-ellipsis :value="record.createTime" :length="20"></j-ellipsis>
+              </div>
+              <div class="info-item">
+                <div class="info-icon"></div>
+                <span class="info-label"> 更新时间 </span>
+                <j-ellipsis :value="record.updateTime" :length="20"></j-ellipsis>
               </div>
               <div class="info-item"></div>
               <div class="info-item"></div>
@@ -600,6 +618,7 @@ export default {
       description: '零件报价附表管理页面',
       disableMixinCreated: true,
       jgTime1: '',
+      jgTimeShow: false,
       spinning: false,
       queryParam: {
         szh: '',
