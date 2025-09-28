@@ -723,7 +723,7 @@
               </template>
               <a> Ai识别 </a>
             </a-popover>
-                <a-dropdown>
+            <a-dropdown>
               <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
               <a-menu slot="overlay">
                 <!-- <a-menu-item @click="handleEdit(record)"> 报价信息 </a-menu-item> -->
@@ -1788,7 +1788,7 @@ export default {
   },
 }
 </script>
-<style scoped>
+<style scoped lang="less">
 @import '~@assets/less/common.less';
 .orderDetails {
   height: 100%;
@@ -1923,5 +1923,8 @@ export default {
   text-align: right;
   flex: 1;
   margin-left: 12px;
+}
+::v-deep .ant-modal-mask {
+  background: transparent !important;
 }
 </style>
