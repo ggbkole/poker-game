@@ -1,5 +1,5 @@
 <template>
-  <div class="ant-modal-content diyModal" ref="modalContent">
+  <div class="ant-modal-content diyModal" ref="modalContent" v-if="visible">
     <div
       class="ant-modal-header"
       ref="modalHeader"
@@ -43,6 +43,16 @@
 <script>
 export default {
   name: 'DiyModal',
+  props:{
+    visible: {
+      type: Boolean,
+      default: false,
+    },
+    title: {
+      type: String,
+      default: '文件识别列表',
+    },
+  },
   data() {
     return {
       isDragging: false,
@@ -133,7 +143,7 @@ export default {
         const screenHeight = window.innerHeight
 
         // 限制在屏幕范围内，但允许部分超出边界（更灵活的拖拽）
-        const margin = 999 // 允许模态框超出屏幕边界50px
+        const margin = 9999 // 允许模态框超出屏幕边界50px
         const constrainedX = Math.max(-margin, Math.min(newX, screenWidth - modalWidth + margin))
         const constrainedY = Math.max(-margin, Math.min(newY, screenHeight - modalHeight + margin))
 

@@ -83,6 +83,7 @@
           bordered
           rowKey="id"
           :rowSelection="rowSelection"
+          :rowClassName="rowClassName"
           :columns="columns"
           :dataSource="dataSource"
           :pagination="ipagination"
@@ -211,6 +212,7 @@
           bordered
           rowKey="id"
           :rowSelection="rowSelection"
+          :rowClassName="rowClassName"
           :columns="columns"
           :dataSource="dataSource"
           :pagination="ipagination"
@@ -407,12 +409,17 @@ export default {
           dataIndex: 'czlx',
         },
         {
+          title: '分类标签',
+          align: 'center',
+          dataIndex: 'tagId_dictText',
+        },
+        {
           title: '材质名称',
           align: 'center',
           dataIndex: 'czmc',
           scopedSlots: { customRender: 'czmc' },
         },
-         {
+        {
           title: '精准关键词',
           align: 'center',
           dataIndex: 'preciseKeyWord',
@@ -528,6 +535,7 @@ export default {
       tagId: '',
       userId: '',
       menuText: '',
+      tempId: '',
     }
   },
   created() {
@@ -564,11 +572,21 @@ export default {
     },
   },
   methods: {
+    rowClassName(record, index) {
+      // console.log('rowClassName', record)
+      // console.log('index', index)
+      let className = ''
+      if (this.tempId === record.id) {
+        className = 'selected-row'
+      }
+      return className
+    },
     tagChange(data) {
       console.log('tagChange', data)
       this.tagId = data
       this.queryParam.tagId = data
       console.log('queryParam', this.queryParam)
+      this.tempId = ''
       this.loadData(1)
     },
     getKey(userItem) {
@@ -585,6 +603,12 @@ export default {
               this.selectedRowKeys = [record.id]
               this.selectionRows = [record]
               that.$emit('selectMaterial', record)
+            } else {
+              if (this.tempId === record.id) {
+                this.tempId = ''
+              } else {
+                this.tempId = record.id
+              }
             }
           },
         },
@@ -840,18 +864,28 @@ export default {
   },
 }
 </script>
-<style scoped>
+<style scoped lang="less">
 @import '~@assets/less/common.less';
+
+/* 自定义选中行背景色 */
+.j-table-force-nowrap /deep/ .selected-row {
+  background-color: #bae7ff !important; // 浅蓝背景，或自定义色
+  // // 可添加 hover 效果
+  // &:hover {
+  //   background-color: #bae7ff !important;
+  // }
+}
+
 .operator {
   display: flex !important;
   justify-content: space-between !important;
   align-items: center;
   margin-bottom: 10px;
 }
-/deep/ .ant-table-row-level-0 > td:nth-child(7) {
+/deep/ .ant-table-row-level-0 > td:nth-child(8) {
   padding: 0 !important;
 }
-/deep/ .ant-table-row-level-0 > td:nth-child(8) {
+/deep/ .ant-table-row-level-0 > td:nth-child(9) {
   padding: 0 !important;
 }
 .border_bottom {

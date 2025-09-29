@@ -796,9 +796,9 @@
         </OperatingArea>
       </PreviewFileAndEdit>
       <!-- 自定义识别列表弹窗 -->
-      <DiyModal v-if="reviewVisible" @cancel="reviewClose">
+      <DiyModal :visible="reviewVisible" @cancel="reviewClose">
         <template>
-          <div style="display: flex; gap: 10px;margin-top:10px;" v-if="username === whiteName && false">
+          <div style="display: flex; gap: 10px; margin-top: 10px" v-if="username === whiteName && false">
             <div style="flex: 1">
               <p>未识别</p>
               <a-textarea readonly placeholder="" maxRows="10" v-model="reviewListDataStrNot" />
@@ -816,6 +816,9 @@
             <!-- <div>
             <a-button type="primary" @click="getList"> 获取数据 </a-button>
           </div> -->
+          </div>
+          <div style="text-align: right; margin: 10px">
+            <a-button @click="reviewList" type="primary">刷新</a-button>
           </div>
           <a-table
             v-if="true"
