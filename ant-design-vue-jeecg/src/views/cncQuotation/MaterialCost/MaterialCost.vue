@@ -115,27 +115,29 @@
               下载
             </a-button>
           </template>
-          <template slot="num" slot-scope="text, record">
-            <template v-if="text > 0">
-              <a-badge :count="text" :overflowCount="999" :number-style="{ backgroundColor: '#52c41a' }" />
-            </template>
-            <template v-else>
-              <a-badge
-                :count="String(text)"
-                :showZero="true"
-                :overflowCount="999"
-                :number-style="{ backgroundColor: '#ccc' }"
-              />
-            </template>
-          </template>
-          <template slot="czmc" slot-scope="text, record">
+             <template slot="czmc" slot-scope="text, record">
             <a-tooltip :destroyTooltipOnHide="true" :mouseEnterDelay="0.5">
               <template slot="title"
                 ><span v-if="aliasDataText">
                   {{ aliasDataText }}
                 </span>
               </template>
-              <div @mouseenter="tooltipReview(record)">{{ text }}</div>
+              <div @mouseenter="tooltipReview(record)">
+                {{ text }}
+                <template v-if="sortShow">
+                  <template v-if="record.num > 0">
+                    <a-badge :count="record.num" :overflowCount="999" :number-style="{ backgroundColor: '#52c41a' }" />
+                  </template>
+                  <template v-else>
+                    <a-badge
+                      :count="String(record.num)"
+                      :showZero="true"
+                      :overflowCount="999"
+                      :number-style="{ backgroundColor: '#ccc' }"
+                    />
+                  </template>
+                </template>
+              </div>
             </a-tooltip>
           </template>
           <template slot="price" slot-scope="text, record">
@@ -259,19 +261,6 @@
               下载
             </a-button>
           </template>
-          <template slot="num" slot-scope="text, record">
-            <template v-if="text > 0">
-              <a-badge :count="text" :overflowCount="999" :number-style="{ backgroundColor: '#52c41a' }" />
-            </template>
-            <template v-else>
-              <a-badge
-                :count="String(text)"
-                :showZero="true"
-                :overflowCount="999"
-                :number-style="{ backgroundColor: '#ccc' }"
-              />
-            </template>
-          </template>
           <template slot="czmc" slot-scope="text, record">
             <a-tooltip :destroyTooltipOnHide="true" :mouseEnterDelay="0.5">
               <template slot="title"
@@ -279,7 +268,22 @@
                   {{ aliasDataText }}
                 </span>
               </template>
-              <div @mouseenter="tooltipReview(record)">{{ text }}</div>
+              <div @mouseenter="tooltipReview(record)">
+                {{ text }}
+                <template v-if="sortShow">
+                  <template v-if="record.num > 0">
+                    <a-badge :count="record.num" :overflowCount="999" :number-style="{ backgroundColor: '#52c41a' }" />
+                  </template>
+                  <template v-else>
+                    <a-badge
+                      :count="String(record.num)"
+                      :showZero="true"
+                      :overflowCount="999"
+                      :number-style="{ backgroundColor: '#ccc' }"
+                    />
+                  </template>
+                </template>
+              </div>
             </a-tooltip>
           </template>
           <template slot="price" slot-scope="text, record">
@@ -443,12 +447,12 @@ export default {
           align: 'center',
           dataIndex: 'tagId_dictText',
         },
-        {
-          title: '匹配数量',
-          align: 'center',
-          dataIndex: 'num',
-          scopedSlots: { customRender: 'num' },
-        },
+        // {
+        //   title: '匹配数量',
+        //   align: 'center',
+        //   dataIndex: 'num',
+        //   scopedSlots: { customRender: 'num' },
+        // },
         {
           title: '材质名称',
           align: 'center',
@@ -933,10 +937,10 @@ export default {
   align-items: center;
   margin-bottom: 10px;
 }
-/deep/ .ant-table-row-level-0 > td:nth-child(10) {
+/deep/ .ant-table-row-level-0 > td:nth-child(9) {
   padding: 0 !important;
 }
-/deep/ .ant-table-row-level-0 > td:nth-child(11) {
+/deep/ .ant-table-row-level-0 > td:nth-child(10) {
   padding: 0 !important;
 }
 .border_bottom {

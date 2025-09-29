@@ -113,17 +113,20 @@
             下载
           </a-button>
         </template>
-        <template slot="num" slot-scope="text, record">
-          <template v-if="text > 0">
-            <a-badge :count="text" :overflowCount="999" :number-style="{ backgroundColor: '#52c41a' }" />
-          </template>
-          <template v-else>
-            <a-badge
-              :count="text"
-              :showZero="true"
-              :overflowCount="999"
-              :number-style="{ backgroundColor: '#ccc' }"
-            />
+        <template slot="xh" slot-scope="text, record">
+          {{ text }}
+          <template v-if="sortShow">
+            <template v-if="record.num > 0">
+              <a-badge :count="record.num" :overflowCount="999" :number-style="{ backgroundColor: '#52c41a' }" />
+            </template>
+            <template v-else>
+              <a-badge
+                :count="String(record.num)"
+                :showZero="true"
+                :overflowCount="999"
+                :number-style="{ backgroundColor: '#ccc' }"
+              />
+            </template>
           </template>
         </template>
         <template slot="price" slot-scope="text, record">
@@ -208,12 +211,7 @@ export default {
           title: '机床型号',
           align: 'center',
           dataIndex: 'xh',
-        },
-        {
-          title: '匹配数量',
-          align: 'center',
-          dataIndex: 'num',
-          scopedSlots: { customRender: 'num' },
+          scopedSlots: { customRender: 'xh' },
         },
         {
           title: '最大夹次',
@@ -328,7 +326,7 @@ export default {
 </script>
 <style scoped>
 @import '~@assets/less/common.less';
-/deep/ .ant-table-row-level-0 > td:nth-child(11) {
+/deep/ .ant-table-row-level-0 > td:nth-child(10) {
   padding: 0 !important;
   /* background: #000 */
 }
