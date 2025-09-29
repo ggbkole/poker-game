@@ -48,7 +48,7 @@
           class="ant-alert ant-alert-info"
           style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center"
         >
-          <div class="info-left" style="display: flex; flex: 1">
+          <div class="info-left" style="display: flex; flex: 1; align-items: center">
             <a-radio-group
               v-model="queryParam.czlx"
               :default-value="queryParam.czlx"
@@ -60,6 +60,8 @@
                 {{ item.text }}
               </a-radio-button>
             </a-radio-group>
+            <span style="margin: 0 10px"> 按匹配数量排序 </span>
+            <a-switch v-model="sortShow" @change="changeSort" />
             <j-input
               style="width: 20%; margin-left: 10vw; margin-right: 10px"
               placeholder="模糊查询"
@@ -112,6 +114,19 @@
             <a-button v-else :ghost="true" type="primary" icon="download" size="small" @click="downloadFile(text)">
               下载
             </a-button>
+          </template>
+          <template slot="num" slot-scope="text, record">
+            <template v-if="text > 0">
+              <a-badge :count="text" :overflowCount="999" :number-style="{ backgroundColor: '#52c41a' }" />
+            </template>
+            <template v-else>
+              <a-badge
+                :count="String(text)"
+                :showZero="true"
+                :overflowCount="999"
+                :number-style="{ backgroundColor: '#ccc' }"
+              />
+            </template>
           </template>
           <template slot="czmc" slot-scope="text, record">
             <a-tooltip :destroyTooltipOnHide="true" :mouseEnterDelay="0.5">
@@ -177,7 +192,7 @@
           class="ant-alert ant-alert-info"
           style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center"
         >
-          <div class="info-left" style="display: flex; flex: 1">
+          <div class="info-left" style="display: flex; flex: 1; align-items: center">
             <a-radio-group
               v-model="queryParam.czlx"
               :default-value="queryParam.czlx"
@@ -189,6 +204,8 @@
                 {{ item.text }}
               </a-radio-button>
             </a-radio-group>
+            <span style="margin: 0 10px"> 按匹配数量排序 </span>
+            <a-switch v-model="sortShow" @change="changeSort" />
             <j-input
               style="width: 20%; margin-left: 10vw; margin-right: 10px"
               placeholder="模糊查询"
@@ -241,6 +258,19 @@
             <a-button v-else :ghost="true" type="primary" icon="download" size="small" @click="downloadFile(text)">
               下载
             </a-button>
+          </template>
+          <template slot="num" slot-scope="text, record">
+            <template v-if="text > 0">
+              <a-badge :count="text" :overflowCount="999" :number-style="{ backgroundColor: '#52c41a' }" />
+            </template>
+            <template v-else>
+              <a-badge
+                :count="String(text)"
+                :showZero="true"
+                :overflowCount="999"
+                :number-style="{ backgroundColor: '#ccc' }"
+              />
+            </template>
           </template>
           <template slot="czmc" slot-scope="text, record">
             <a-tooltip :destroyTooltipOnHide="true" :mouseEnterDelay="0.5">
@@ -414,6 +444,12 @@ export default {
           dataIndex: 'tagId_dictText',
         },
         {
+          title: '匹配数量',
+          align: 'center',
+          dataIndex: 'num',
+          scopedSlots: { customRender: 'num' },
+        },
+        {
           title: '材质名称',
           align: 'center',
           dataIndex: 'czmc',
@@ -493,6 +529,7 @@ export default {
         showSizeChanger: true,
         total: 0,
       },
+      sortShow: false,
       dictOptions: {},
       superFieldList: [],
       // 材质类型选项
@@ -572,6 +609,19 @@ export default {
     },
   },
   methods: {
+    changeSort(val) {
+      this.$nextTick(() => {
+        setTimeout(() => {
+          if (val) {
+            this.isorter.column = 'num'
+            this.loadData(1)
+          } else {
+            this.isorter.column = 'createTime'
+            this.loadData(1)
+          }
+        }, 500)
+      })
+    },
     rowClassName(record, index) {
       // console.log('rowClassName', record)
       // console.log('index', index)
@@ -604,11 +654,12 @@ export default {
               this.selectionRows = [record]
               that.$emit('selectMaterial', record)
             } else {
-              if (this.tempId === record.id) {
-                this.tempId = ''
-              } else {
-                this.tempId = record.id
-              }
+              this.tempId = record.id
+              // if (this.tempId === record.id) {
+              //   this.tempId = ''
+              // } else {
+              //   this.tempId = record.id
+              // }
             }
           },
         },
@@ -882,10 +933,10 @@ export default {
   align-items: center;
   margin-bottom: 10px;
 }
-/deep/ .ant-table-row-level-0 > td:nth-child(8) {
+/deep/ .ant-table-row-level-0 > td:nth-child(10) {
   padding: 0 !important;
 }
-/deep/ .ant-table-row-level-0 > td:nth-child(9) {
+/deep/ .ant-table-row-level-0 > td:nth-child(11) {
   padding: 0 !important;
 }
 .border_bottom {

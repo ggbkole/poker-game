@@ -43,7 +43,7 @@
         class="ant-alert ant-alert-info"
         style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center"
       >
-        <div class="info-left" style="display: flex; flex: 1">
+        <div class="info-left" style="display: flex; flex: 1; align-items: center">
           <a-radio-group
             v-model="queryParam.yxcl"
             :default-value="queryParam.yxcl"
@@ -55,6 +55,8 @@
               {{ item.text }}
             </a-radio-button>
           </a-radio-group>
+          <span style="margin: 0 10px"> 按匹配数量排序 </span>
+          <a-switch v-model="sortShow" @change="changeSort" />
           <!-- <j-input
             style="width: 20%; margin-left: 10vw; margin-right: 10px"
             placeholder="模糊查询"
@@ -70,7 +72,7 @@
           <a style="margin-left: 24px" @click="onClearSelected">清空</a>
         </div>
       </div>
-      <div class="ant-alert ant-alert-info" style="margin-bottom: 16px"  v-if="false">
+      <div class="ant-alert ant-alert-info" style="margin-bottom: 16px" v-if="false">
         <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
         <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
         >项
@@ -110,6 +112,19 @@
           <a-button v-else :ghost="true" type="primary" icon="download" size="small" @click="downloadFile(text)">
             下载
           </a-button>
+        </template>
+        <template slot="num" slot-scope="text, record">
+          <template v-if="text > 0">
+            <a-badge :count="text" :overflowCount="999" :number-style="{ backgroundColor: '#52c41a' }" />
+          </template>
+          <template v-else>
+            <a-badge
+              :count="text"
+              :showZero="true"
+              :overflowCount="999"
+              :number-style="{ backgroundColor: '#ccc' }"
+            />
+          </template>
         </template>
         <template slot="price" slot-scope="text, record">
           <template v-if="record.jtList">
@@ -168,9 +183,10 @@ export default {
     return {
       whiteName,
       description: '机床成本表管理页面',
+      sortShow: false,
       // 表头
-      queryParam:{
-        yxcl: ''
+      queryParam: {
+        yxcl: '',
       },
       columns: [
         {
@@ -192,6 +208,12 @@ export default {
           title: '机床型号',
           align: 'center',
           dataIndex: 'xh',
+        },
+        {
+          title: '匹配数量',
+          align: 'center',
+          dataIndex: 'num',
+          scopedSlots: { customRender: 'num' },
         },
         {
           title: '最大夹次',
@@ -258,6 +280,19 @@ export default {
     },
   },
   methods: {
+    changeSort(val) {
+      this.$nextTick(() => {
+        setTimeout(() => {
+          if (val) {
+            this.isorter.column = 'num'
+            this.loadData(1)
+          } else {
+            this.isorter.column = 'createTime'
+            this.loadData(1)
+          }
+        }, 500)
+      })
+    },
     // 处理材质类型切换
     handleTypeChange(value) {
       console.log('材质类型切换:', value)
@@ -293,7 +328,7 @@ export default {
 </script>
 <style scoped>
 @import '~@assets/less/common.less';
-/deep/ .ant-table-row-level-0 > td:nth-child(10) {
+/deep/ .ant-table-row-level-0 > td:nth-child(11) {
   padding: 0 !important;
   /* background: #000 */
 }

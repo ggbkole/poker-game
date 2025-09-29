@@ -1380,6 +1380,9 @@ export default {
       if (data.jgTimeFw.end) {
         data.jgTimeFw.end = Number(data.jgTimeFw.end) * 60
       }
+      if (data.jgTimeFw.start === 0 && data.jgTimeFw.end === 0) {
+        delete data.jgTimeFw
+      }
       // data.ids = ids
       // postAction(`/ZtKhBj/ztLjbj/moreQuery?ids=${ids}`, data).then((res) => {
       postAction(`/ZtKhBj/ztLjbj/moreQuery`, data).then((res) => {
