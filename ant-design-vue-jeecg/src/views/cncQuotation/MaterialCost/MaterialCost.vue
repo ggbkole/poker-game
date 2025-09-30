@@ -115,7 +115,7 @@
               下载
             </a-button>
           </template>
-             <template slot="czmc" slot-scope="text, record">
+          <template slot="czmc" slot-scope="text, record">
             <a-tooltip :destroyTooltipOnHide="true" :mouseEnterDelay="0.5">
               <template slot="title"
                 ><span v-if="aliasDataText">
@@ -124,7 +124,7 @@
               </template>
               <div @mouseenter="tooltipReview(record)">
                 {{ text }}
-                <template v-if="sortShow">
+                <template v-if="sortValue === 'num'">
                   <template v-if="record.num > 0">
                     <a-badge :count="record.num" :overflowCount="999" :number-style="{ backgroundColor: '#52c41a' }" />
                   </template>
@@ -270,7 +270,7 @@
               </template>
               <div @mouseenter="tooltipReview(record)">
                 {{ text }}
-                <template v-if="sortShow">
+                <template v-if="sortValue === 'num'">
                   <template v-if="record.num > 0">
                     <a-badge :count="record.num" :overflowCount="999" :number-style="{ backgroundColor: '#52c41a' }" />
                   </template>
@@ -534,6 +534,7 @@ export default {
         total: 0,
       },
       sortShow: false,
+      sortValue: '',
       dictOptions: {},
       superFieldList: [],
       // 材质类型选项
@@ -624,6 +625,44 @@ export default {
             this.loadData(1)
           }
         }, 500)
+      })
+    },
+    loadData(arg) {
+      if (!this.url.list) {
+        this.$message.error('请设置url.list属性!')
+        return
+      }
+      //加载数据 若传入参数1则加载第一页的内容
+      if (arg === 1) {
+        this.ipagination.current = 1
+      }
+      var params = this.getQueryParams() //查询条件
+      // console.log('params', params)
+      this.loading = true
+      getAction(this.url.list, params).then((res) => {
+        console.log('params', params.column)
+
+        if (res.success) {
+          if (params && params.column) {
+            if (params.column === 'num') {
+              this.sortValue = params.column
+            } else {
+              this.sortValue = 'createTime'
+            }
+          }
+          //update-begin---author:zhangyafei    Date:20201118  for：适配不分页的数据列表------------
+          this.dataSource = res.result.records || res.result
+          if (res.result.total) {
+            this.ipagination.total = res.result.total
+          } else {
+            this.ipagination.total = 0
+          }
+          //update-end---author:zhangyafei    Date:20201118  for：适配不分页的数据列表------------
+        }
+        if (res.code === 510) {
+          this.$message.warning(res.message)
+        }
+        this.loading = false
       })
     },
     rowClassName(record, index) {

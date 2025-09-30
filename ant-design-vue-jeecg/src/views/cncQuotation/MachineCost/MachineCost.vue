@@ -115,7 +115,7 @@
         </template>
         <template slot="xh" slot-scope="text, record">
           {{ text }}
-          <template v-if="sortShow">
+          <template v-if="sortValue === 'num'">
             <template v-if="record.num > 0">
               <a-badge :count="record.num" :overflowCount="999" :number-style="{ backgroundColor: '#52c41a' }" />
             </template>
@@ -175,6 +175,7 @@ import { mixinDevice } from '@/utils/mixin'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 import ZtJccbModal from './modules/ZtJccbModal'
 import { filterMultiDictText, initDictOptions } from '@/components/dict/JDictSelectUtil'
+import { getAction, putAction, httpAction, deleteAction } from '@api/manage'
 import { whiteName } from '@/utils/util'
 export default {
   name: 'ZtJccbList',
@@ -187,6 +188,7 @@ export default {
       whiteName,
       description: '机床成本表管理页面',
       sortShow: false,
+      sortValue: '',
       // 表头
       queryParam: {
         yxcl: '',
@@ -278,6 +280,42 @@ export default {
     },
   },
   methods: {
+    loadData(arg) {
+      if (!this.url.list) {
+        this.$message.error('请设置url.list属性!')
+        return
+      }
+      //加载数据 若传入参数1则加载第一页的内容
+      if (arg === 1) {
+        this.ipagination.current = 1
+      }
+      var params = this.getQueryParams() //查询条件
+      // console.log('params', params)
+      this.loading = true
+      getAction(this.url.list, params).then((res) => {
+        if (res.success) {
+          if (params && params.column) {
+            if (params.column === 'num') {
+              this.sortValue = params.column
+            } else {
+              this.sortValue = 'createTime'
+            }
+          }
+          //update-begin---author:zhangyafei    Date:20201118  for：适配不分页的数据列表------------
+          this.dataSource = res.result.records || res.result
+          if (res.result.total) {
+            this.ipagination.total = res.result.total
+          } else {
+            this.ipagination.total = 0
+          }
+          //update-end---author:zhangyafei    Date:20201118  for：适配不分页的数据列表------------
+        }
+        if (res.code === 510) {
+          this.$message.warning(res.message)
+        }
+        this.loading = false
+      })
+    },
     changeSort(val) {
       this.$nextTick(() => {
         setTimeout(() => {
