@@ -49,14 +49,14 @@
             <!-- <a-input style="width: 200px; margin: 0 10px" allow-clear v-model="queryParam.name" placeholder="文件名" /> -->
             <j-input
               allowClear
-              style="width: 150px; margin-right: 10px"
+              style="width: 140px; margin-right: 5px"
               placeholder="文件名"
               v-model.trim="queryParam.name"
             ></j-input>
             <a-input
               allowClear
               allow-clear
-              style="width: 150px; margin-right: 10px"
+              style="width: 120px; margin-right: 5px"
               placeholder="加工时长"
               v-model="jgTime1"
             ></a-input>
@@ -95,7 +95,7 @@
             </template>
             <div class="table-operator" style="display: flex"></div>
           </div>
-          <div class="info-right" style="width: 68px">
+          <div class="info-right" style="">
             <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
             <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
             >项
@@ -658,7 +658,7 @@ export default {
           align: 'center',
           dataIndex: 'bmclmc',
           // width: 483,
-          width: this.vwToPx(26),
+          width: this.vwToPx(29),
           // width: '27vw',
           scopedSlots: { customRender: 'imgSlot' },
         },
