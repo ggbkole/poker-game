@@ -354,6 +354,9 @@ export default {
     }
     // this.getFileNameList()
     console.log('activated')
+    this.$bus.$on('getNewData', (query) => {
+      this.getZttlBjdId()
+    })
   },
   deactivated() {
     console.log('deactivated')
