@@ -11,7 +11,6 @@
             class="pstyle"
             v-for="(i, key) in dataList"
             :key="i.key"
-            @click="copyText(i.szh + '-' + i.title)"
           >
             <div>
               <div class="box">

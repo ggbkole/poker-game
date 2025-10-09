@@ -106,6 +106,7 @@ import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 import { deleteAction, getAction, downFile, getFileAccessHttpUrl } from '@/api/manage'
 import PurchaseOrderPrint from '@/views/orderCenter/OrderList/modules/PurchaseOrderPrint.vue'
 import * as dayjs from 'dayjs'
+import { SuperQuery } from '@/utils/superQueryUtil'
 
 export default {
   name: 'ErpOrderList',
@@ -122,13 +123,13 @@ export default {
   data() {
     return {
       description: 'erp订单表管理页面',
-      disableMixinCreated: false,
+      disableMixinCreated: true,
       printModalVisible: false,
       printOrderData: {},
       erpOrderInfo: {},
       currentDate: '7',
       queryParam: {
-        ddDate: this.getDaysAgo(7), // 默认七天
+        // ddDate: this.getDaysAgo(7), // 默认七天
       },
       // 表头
       columnsDefault: [
@@ -229,6 +230,8 @@ export default {
   },
   created() {
     this.getSuperFieldList()
+    console.log('created')
+    this.handleChange()
   },
   computed: {
     importExcelUrl: function () {
@@ -276,7 +279,7 @@ export default {
         }
       })
     },
-    loadData(arg) {
+    loadData(arg, str) {
       console.log('loadData')
       if (!this.url.list) {
         this.$message.error('请设置url.list属性!')
@@ -288,7 +291,8 @@ export default {
       }
       var params = this.getQueryParams() //查询条件
       this.loading = true
-      getAction(this.url.list, params)
+      getAction(str ? this.url.list + `?${str}` : this.url.list, params)
+      // getAction(this.url.list, params)
         .then((res) => {
           if (res.success) {
             //update-begin---author:zhangyafei    Date:20201118  for：适配不分页的数据列表------------
@@ -349,15 +353,26 @@ export default {
       this.loadData(1)
     },
     handleChange(e) {
-      console.log('日期筛选改变:', e.target.value)
+      // console.log('日期筛选改变:', e.target.value)
       if (this.currentDate === '全部') {
-        this.queryParam.ddDate = ''
+        // this.queryParam.ddDate = ''
         this.loadData(1)
         return
       }
-      this.queryParam.ddDate = this.getDaysAgo(this.currentDate)
+      // this.queryParam.ddDate = this.getDaysAgo(this.currentDate)
+
+      let str = SuperQuery.getSuperQuery(
+        SuperQuery.QueryType.and, //  查询类型 下发所有都满足and  下发任何一条满足 OR
+        SuperQuery.queryItem(
+          'ddDate',
+          this.getDaysAgo(this.currentDate),
+          SuperQuery.FieldType.Date,
+          SuperQuery.FieldRule.大于等于
+        ) // 
+      )
+
       // 自动触发查询
-      this.loadData(1)
+      this.loadData(1, str)
     },
     getDaysAgo(days, format = 'YYYY-MM-DD') {
       return dayjs().subtract(days, 'day').format(format)
