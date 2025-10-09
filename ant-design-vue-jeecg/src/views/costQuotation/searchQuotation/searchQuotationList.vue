@@ -198,7 +198,7 @@
                     <j-ellipsis :value="(record.jgTime / 60).toFixed(2)" :length="10"></j-ellipsis>
                   </template>
                   <template v-else>
-                    <template v-if="record.lastJgTime">
+                    <template v-if="record.lastJgTime !== null">
                       <j-ellipsis :value="(record.lastJgTime / 60).toFixed(2)" :length="10"></j-ellipsis>
                       <a-icon style="margin: 0 4px; color: #1890ff" type="arrow-right" />
                     </template>
@@ -533,7 +533,7 @@
                     <j-ellipsis :value="(record.jgTime / 60).toFixed(2)" :length="10"></j-ellipsis>
                   </template>
                   <template v-else>
-                    <template v-if="record.lastJgTime">
+                    <template v-if="record.lastJgTime !== null">
                       <j-ellipsis :value="(record.lastJgTime / 60).toFixed(2)" :length="10"></j-ellipsis>
                       <a-icon style="margin: 0 4px; color: #1890ff" type="arrow-right" />
                     </template>
@@ -1881,6 +1881,9 @@ export default {
   z-index: 1;
   background: #fff;
   padding: 10px 0;
+}
+/deep/ .ant-table-placeholder {
+  z-index: 0;
 }
 .orderDetails {
   height: 100%;

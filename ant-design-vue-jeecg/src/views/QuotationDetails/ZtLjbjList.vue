@@ -318,7 +318,7 @@
                     <j-ellipsis :value="(record.jgTime / 60).toFixed(2)" :length="10"></j-ellipsis>
                   </template>
                   <template v-else>
-                    <template v-if="record.lastJgTime">
+                    <template v-if="record.lastJgTime !== null">
                       <j-ellipsis :value="(record.lastJgTime / 60).toFixed(2)" :length="10"></j-ellipsis>
                       <a-icon style="margin: 0 4px; color: #1890ff" type="arrow-right" />
                     </template>
