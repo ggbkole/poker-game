@@ -107,7 +107,7 @@ public class FileProcessPipeline<T extends Task> {
                             int remaining = remainingTasks.decrementAndGet();
                             // 检查是否所有任务都已完成
                             if (remaining == 0 && taskQueue.isEmpty()) {
-                                success();
+                                successEnd();
                             }
                             continue;
                         }
@@ -125,7 +125,7 @@ public class FileProcessPipeline<T extends Task> {
                             int remaining = remainingTasks.decrementAndGet();
                             // 检查是否所有任务都已完成
                             if (remaining == 0 && taskQueue.isEmpty()) {
-                                success();
+                                successEnd();
                             }
                         }
                     }
@@ -173,7 +173,7 @@ public class FileProcessPipeline<T extends Task> {
     /**
      * 销毁管道
      */
-    public void success() {
+    public void successEnd() {
         logger.info("全部执行完毕销毁消费者线程开始: {}", id);
         if (success != null) {
             success.run();
@@ -222,7 +222,7 @@ public class FileProcessPipeline<T extends Task> {
             if (!allTasks.isEmpty()) {
                 remainingTasks.addAndGet(-allTasks.size());
                 // 触发完成逻辑
-                success();
+                successEnd();
             }
         }
         return allTasks;
@@ -252,7 +252,7 @@ public class FileProcessPipeline<T extends Task> {
                 remainingTasks.addAndGet(-removedTasks.size());
                 // 如果所有任务都被清除，触发完成逻辑
                 if (isAllTasksCompleted()) {
-                    success();
+                    successEnd();
                 }
             }
         }
