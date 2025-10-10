@@ -435,6 +435,11 @@ export default {
             trigger: 'axis',
             showContent: true,
           },
+          dataZoom: [
+            {
+              type: 'inside',
+            },
+          ],
           dataset: {
             source: [...source],
             // source: [

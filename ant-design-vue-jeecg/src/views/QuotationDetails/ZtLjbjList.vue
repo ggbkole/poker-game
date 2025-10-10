@@ -850,9 +850,8 @@ export default {
       }
       this.queryParam.mainId = this.zttlBjdId
       this.extraQueryParam.QueryParam = []
-      console.log('111111111111111', !['0', '1', '2'].includes(this.currantType))
+      // console.log('111111111111111', !['0', '1', '2'].includes(this.currantType))
       if (!['0', '1', '2'].includes(this.currantType)) {
-        console.log(1111)
         this.extraQueryParam.QueryParam.push(
           SuperQuery.queryItem('state', '0,1,2', SuperQuery.FieldType.String, SuperQuery.FieldRule.在xx中)
         )
@@ -862,7 +861,6 @@ export default {
 
         this.extraQueryParam.QueryParam.MatchType = SuperQuery.QueryType.and
       } else {
-        console.log(22222)
         this.extraQueryParam.QueryParam = []
         this.extraQueryParam.MatchType = ''
       }

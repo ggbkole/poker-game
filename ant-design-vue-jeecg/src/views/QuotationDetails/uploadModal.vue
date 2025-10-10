@@ -297,6 +297,7 @@ export default {
       this.openModal(false)
     },
     openModal2() {
+      console.log('openModal2---------')
       this.$bus.$emit('getNewData')
       this.openModal(true)
     },

@@ -344,6 +344,11 @@ export default {
     console.log('buttonAuth', buttonAuth)
     // console.log('created', this.$router)
     // console.log('route', this.$route)
+    console.log('created---------------------------------------------------')
+    // this.$bus.$on('getNewData', (query) => {
+    //   console.log('mounted-getNewData')
+    //   this.getZttlBjdId()
+    // })
   },
   activated() {
     this.getZttlBjdId()
@@ -355,17 +360,19 @@ export default {
     // this.getFileNameList()
     console.log('activated')
     this.$bus.$on('getNewData', (query) => {
+      console.log('activated-getNewData')
       this.getZttlBjdId()
     })
   },
   deactivated() {
     console.log('deactivated')
+    this.$bus.$off('getNewData')
     this.$refs.ZtLjbjListRef.onClearSelected() //清空选中状态
     // this.$refs.ZttlLjlbListRef.dataSource = []
   },
   mounted() {
     console.log('itemInfo', this.itemInfo)
-    console.log('mounted')
+    console.log('mounted--------------------------------')
     this.initWebSocket()
     this.heartCheckFun()
     // 监听事件
@@ -377,14 +384,7 @@ export default {
         this.openModal(false)
       }
     })
-    this.$bus.$on('getNewData', (query) => {
-      console.log('getNewData')
-      this.getZttlBjdId()
-      // if(query &&  this.$refs.ZtLjbjListRef){
-      // this.$refs.ZtLjbjListRef.queryParam.title = query.title
-      // this.$refs.ZtLjbjListRef.queryParam.szh = query.szh
-      // }
-    })
+
     // 零件列表通知eventbus跳转事件
     this.$bus.$on('cfhandle2', (params) => {
       console.log('cfhandle2', params)
