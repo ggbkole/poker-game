@@ -19,7 +19,7 @@ public class ChatVo {
 
     public ChatVo() {
 //        this.model="qwen2.5vl:7b";
-        this.model="mistral-small3.1:latest";
+//        this.model="mistral-small3.1:latest";
         this.model="qwen2.5vl:72b";
         this.stream=false;
         this.format = new Format();

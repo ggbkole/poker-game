@@ -145,19 +145,12 @@ public class AutoUploadController {
     @PostMapping(value = "/getMapProgressList")
     @ZtAutoDict
     public Result<?> getMapProgressList(){
-        Map<String, ProcessData<TaskData>> mapProgressList = ztLjbjService.getMapProgressList();
-        Map<String,List<TaskData>> mapList = new HashMap<>();
-        List<String> ids = new ArrayList<>(mapProgressList.keySet());
+        Map<String, List<TaskData>> mapList = ztLjbjService.getMapProgressList();
+        List<String> ids = new ArrayList<>(mapList.keySet());
         if (ids.isEmpty()){
             return Result.OK(new ArrayList<>());
         }
 
-        for (Map.Entry<String, ProcessData<TaskData>> entry : mapProgressList.entrySet()) {
-            String key = entry.getKey();
-            ProcessData<TaskData> processData = entry.getValue();
-            List<TaskData> taskData = processData.getTaskData();
-            mapList.put(key,taskData);
-        }
         // 获取自动上传的
         QueryWrapper<ZtKhBj> queryWrapper = new QueryWrapper<>();
         queryWrapper.lambda().in(ZtKhBj::getId, ids);

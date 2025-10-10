@@ -1,5 +1,5 @@
 server:
-  port: 28080
+  port: 8080
   tomcat:
     max-swallow-size: -1
   error:
@@ -130,9 +130,9 @@ spring:
         connectionProperties: druid.stat.mergeSql\=true;druid.stat.slowSqlMillis\=5000
       datasource:
         master:
-          url: jdbc:mysql://192.168.3.53:3307/zt-bjtlnew?characterEncoding=UTF-8&useUnicode=true&useSSL=false&tinyInt1isBit=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+          url: jdbc:mysql://127.0.0.1:3306/zt-bjtlnew?characterEncoding=UTF-8&useUnicode=true&useSSL=false&tinyInt1isBit=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
           username: root
-          password: Gd@Zt222802
+          password: GdZt222803
           driver-class-name: com.mysql.cj.jdbc.Driver
           # 多数据源配置
         multi-sqlserver-datasource:
@@ -312,7 +312,8 @@ zt:
   ollama:
     chat: http://192.168.19.1:11434/api/chat
   ug:
-    url: http://192.168.3.56:8000/api/getStpData
+    url: http://127.0.0.1:8000/api/getStpData
+    max: 60
   max_double: 0.55
   wapi:
     name: cpq
@@ -321,7 +322,7 @@ zt:
   server:
     url: prj.gdzt.net.cn
   nginx:
-    url: http://192.168.3.52:7010
+    url: http://192.168.3.60:7010
   kkFewView:
     url: http://112.74.124.199:8012/onlinePreview
   sms:

@@ -4,6 +4,7 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 /**
@@ -105,6 +106,24 @@ public class RecognizeProcessUtil {
         List<TaskRecognize> taskData = processData.getTaskData();
         for (TaskRecognize taskDatum : taskData) {
             remove(taskDatum.getMsgId());
+        }
+    }
+
+    /**
+     * 关闭所有管道，释放资源
+     */
+    public void shutdownAll() {
+        FileProcessPipeline<TaskRecognize> pipeline = processData.getProcessPipeline();
+        if (pipeline != null && !pipeline.isShutdown) {
+            try {
+                // 等待30秒关闭每个管道
+                pipeline.shutdown(10, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                // 记录中断日志
+                org.slf4j.LoggerFactory.getLogger(RecognizeProcessUtil.class)
+                        .warn("重新识别关闭管道时被中断", e);
+            }
         }
     }
 

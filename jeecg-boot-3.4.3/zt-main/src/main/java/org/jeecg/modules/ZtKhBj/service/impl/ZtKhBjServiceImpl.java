@@ -147,9 +147,13 @@ public class ZtKhBjServiceImpl extends ServiceImpl<ZtKhBjMapper, ZtKhBj> impleme
         record.setSbTaskData(recognizeList);
     }
 
+    /**
+     * TODO 需修改
+     * @return
+     */
     @Override
     public List<String> getSpIdList() {
-        Map<String, ProcessData<TaskData>> mapProgressList = ztLjbjService.getMapProgressList();
+        Map<String, List<TaskData>> mapProgressList = ztLjbjService.getMapProgressList();
         if (mapProgressList==null){
             return Collections.emptyList();
         }
