@@ -122,10 +122,40 @@ public class FileQueueUtil {
      * 获取识别的所有数据 并且根据父id 分组
      * @return
      */
-    private Map<String, List<TaskData>> getTaskDataMap() {
+    public Map<String, List<TaskData>> getTaskDataMap() {
         List<TaskData> taskData = Optional.ofNullable(taskDataProcessData.getTaskData()).orElse(new ArrayList<>());
         return taskData.stream().collect(Collectors.groupingBy(TaskData::getId));
     }
 
+    /**
+     * 停止一个分组的分析
+     * @param id
+     */
+    public void stopLine(String id) {
+        Map<String, List<TaskData>> taskDataMap = this.getTaskDataMap();
+        List<TaskData> taskData = taskDataMap.get(id);
+        if (taskData!=null){
+            for (TaskData taskDatum : taskData) {
+                taskDatum.setStop(true);
+            }
+        }
+    }
 
+    /**
+     * 停止一条的分析
+     * @param id
+     * @param msgId
+     */
+    public void stop(String id, String msgId) {
+        Map<String, List<TaskData>> taskDataMap = this.getTaskDataMap();
+        List<TaskData> taskData = taskDataMap.get(id);
+        if (taskData!=null){
+            for (TaskData taskDatum : taskData) {
+                if (taskDatum.getMsgId().equals(msgId)){
+                    taskDatum.setStop(true);
+                    break;
+                }
+            }
+        }
+    }
 }

@@ -22,6 +22,7 @@ import org.jeecg.modules.ZtKhBj.service.IZtKhBjService;
 import org.jeecg.modules.ZtKhBj.service.IZtLjJgccService;
 import org.jeecg.modules.ZtKhBj.service.IZtLjbjService;
 import org.jeecg.modules.ZtKhBj.util.FileProcessUtil;
+import org.jeecg.modules.ZtKhBj.util.FileQueueUtil;
 import org.jeecg.modules.ZtKhBj.util.ProcessData;
 import org.jeecg.modules.ZtKhBj.util.RecognizeProcessUtil;
 import org.jeecg.modules.ZtKhBj.vo.BjAllDataVo;
@@ -141,6 +142,8 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
      */
     @Autowired
     private ZtLjbjMapper ztLjbjMapper;
+    @Autowired
+    private FileQueueUtil fileQueueUtil;
 
 
 
@@ -205,7 +208,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     };
 
 
-    FileProcessUtil<TaskData> fileProcessUtil = null;
+    //FileProcessUtil<TaskData> fileProcessUtil = null;
     RecognizeProcessUtil recognizeProcessUtil =null;
 
     /**
@@ -213,7 +216,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
      */
     @PostConstruct
     public void init() {
-        fileProcessUtil = new FileProcessUtil<>(taskProcessor,max);
+        //fileProcessUtil = new FileProcessUtil<>(taskProcessor,max);
         log.info("最大识别数量：{}，重新识别数量：{}",max,max/2);
         recognizeProcessUtil = new RecognizeProcessUtil(recognizeTaskProcessor,max/2);
     }
@@ -225,15 +228,21 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
      */
     @Override
     public void contextDestroyed(ServletContextEvent sce) {
-        ServletContext servletContext = sce.getServletContext();
-        // 2. 调用shutdownAll()关闭所有管道
-        if (fileProcessUtil != null) {
-            log.info("开始关闭所有FileProcessPipeline管道...");
-            fileProcessUtil.shutdownAll();
+
+//        ServletContext servletContext = sce.getServletContext();
+//        // 2. 调用shutdownAll()关闭所有管道
+//        if (fileProcessUtil != null) {
+//            log.info("开始关闭所有FileProcessPipeline管道...");
+//            fileProcessUtil.shutdownAll();
+//            recognizeProcessUtil.shutdownAll();
+//            log.info("所有FileProcessPipeline管道已关闭");
+//        } else {
+//            log.warn("未找到FileProcessUtil实例，无需关闭管道");
+//        }
+
+        if (recognizeProcessUtil != null) {
+            log.info("开始关闭所有recognizeProcessUtil管道...");
             recognizeProcessUtil.shutdownAll();
-            log.info("所有FileProcessPipeline管道已关闭");
-        } else {
-            log.warn("未找到FileProcessUtil实例，无需关闭管道");
         }
     }
 
@@ -698,7 +707,8 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
 
     @Override
     public void addSbZipData(TaskData taskData) {
-        fileProcessUtil.add(taskData.getId(),taskData);
+//        fileProcessUtil.add(taskData.getId(),taskData);
+        fileQueueUtil.add(taskData);
     }
 
     /**
@@ -708,16 +718,17 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
      */
     @Override
     public List<TaskData> getAiZipUploadList(String id) {
-        ProcessData<TaskData> idleProcessDataId = fileProcessUtil.getProcessLineId(id);
-        if (idleProcessDataId==null){
-            return new ArrayList<>();
-        }
-        return idleProcessDataId.getTaskData();
+//        ProcessData<TaskData> idleProcessDataId = fileProcessUtil.getProcessLineId(id);
+//        if (idleProcessDataId==null){
+//            return new ArrayList<>();
+//        }
+//        return idleProcessDataId.getTaskData();
+        return fileQueueUtil.getTaskListLineId(id);
     }
 
     @Override
-    public Map<String, ProcessData<TaskData>> getMapProgressList() {
-        return fileProcessUtil.getMapList();
+    public Map<String, List<TaskData>> getMapProgressList() {
+        return fileQueueUtil.getTaskDataMap();
     }
 
     /**
@@ -729,10 +740,12 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     public void stopAiZipUpload(String id, String msgId) {
         // 停止一整个通道的任务
         if (StringUtils.isBlank(msgId)){
-            fileProcessUtil.stopLine(id);
+            //fileProcessUtil.stopLine(id);
+            fileQueueUtil.stopLine(id);
             return;
         }
-        fileProcessUtil.stop(id,msgId);
+       // fileProcessUtil.stop(id,msgId);
+        fileQueueUtil.stop(id,msgId);
     }
 
     /**

@@ -143,7 +143,7 @@ public interface IZtLjbjService extends IService<ZtLjbj> {
     /**
      * 获取识别的进度列表
      */
-    Map<String, ProcessData<TaskData>> getMapProgressList();
+    Map<String, List<TaskData>> getMapProgressList();
 
     /**
      * 停止识别的列表
