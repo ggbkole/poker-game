@@ -385,12 +385,15 @@ export default {
   height: calc(100vh - 55px);
   background: #f5f7fa;
   padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 .items {
   background: #fff;
   border-radius: 10px;
   padding: 10px;
-  margin: 1vh 0;
+  /* margin: 1vh 0; */
 }
 .items_content {
   display: flex;

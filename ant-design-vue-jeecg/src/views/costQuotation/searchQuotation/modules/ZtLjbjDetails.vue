@@ -523,13 +523,16 @@ export default {
   background: #f5f7fa;
   /* padding: 0 14px; */
   padding: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 .items {
   background: #fff;
   border-radius: 10px;
   padding: 3px 14px;
   padding: 10px;
-  margin: 2.5vh 0;
+  /* margin: 2.5vh 0; */
 }
 .items_content {
   display: flex;
