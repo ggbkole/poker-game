@@ -1054,7 +1054,8 @@ export default {
   gap: 10px;
   /* height: 38px; */
   /* height: 60px; */
-  height: 8vh;
+  /* height: 8vh; */
+  height: 6vh;
   /* background: #f8f9fa; */
 }
 .order:nth-child(2) {
@@ -1119,7 +1120,8 @@ export default {
   /* height: 56.5vh; */
   /* height: 54.5vh; */
   /* height: 51.5vh; */
-  height: 48.5vh;
+  /* height: 48.5vh; */
+  height: 45.5vh;
   overflow: auto;
 }
 

@@ -1,14 +1,14 @@
 <template>
   <div class="page-header-index-wide">
     <a-row class="header_box">
-      <a-col :sm="24" :md="12" :xl="6" :style="{ marginBottom: '24px' }">
+      <a-col :sm="24" :md="12" :xl="6" :style="{ marginBottom: '0' }">
         <chart-card :loading="loading" title="总上传图纸" :total="total_num | NumberFormat">
           <a-tooltip title="总上传图纸" slot="action">
             <a-icon type="info-circle-o" />
           </a-tooltip>
         </chart-card>
       </a-col>
-      <a-col :sm="24" :md="12" :xl="4" :style="{ marginBottom: '24px' }">
+      <a-col :sm="24" :md="12" :xl="4" :style="{ marginBottom: '0' }">
         <chart-card
           :loading="loading"
           :title="titleUnit ? titleUnit + '上传图纸' : '上传图纸'"
@@ -20,7 +20,7 @@
           <div></div>
         </chart-card>
       </a-col>
-      <a-col :sm="24" :md="12" :xl="4" :style="{ marginBottom: '24px' }">
+      <a-col :sm="24" :md="12" :xl="4" :style="{ marginBottom: '0' }">
         <chart-card
           :loading="loading"
           :title="titleUnit ? titleUnit + '报价数量' : '报价数量'"
@@ -31,7 +31,7 @@
           </a-tooltip>
         </chart-card>
       </a-col>
-      <a-col :sm="24" :md="12" :xl="4" :style="{ marginBottom: '24px' }">
+      <a-col :sm="24" :md="12" :xl="4" :style="{ marginBottom: '0' }">
         <chart-card
           :loading="loading"
           :title="titleUnit ? titleUnit + '未报价数量' : '未报价数量'"
@@ -42,15 +42,10 @@
           </a-tooltip>
         </chart-card>
       </a-col>
-      <a-col :sm="24" :md="12" :xl="6" :style="{ marginTop: '10px' }" v-if="false">
-        <!-- <chart-card :loading="loading" title="当天未报价数量" :total="total4 | NumberFormat">
-          <a-tooltip title="指标说明" slot="action">
-            <a-icon type="info-circle-o" />
-          </a-tooltip>
-        </chart-card> -->
+      <!-- <a-col :sm="24" :md="12" :xl="6" :style="{ marginTop: '10px' }" v-if="false">
         <div id="chartP" ref="chartP" style="width: 90%; height: 188px"></div>
       </a-col>
-      <a-col :sm="24" :md="12" :xl="4" :style="{ marginBottom: '24px' }">
+      <a-col :sm="24" :md="12" :xl="4" :style="{ marginBottom: '0' }">
         <chart-card
           :loading="loading"
           :title="titleUnit ? titleUnit + '人工审核完成数量' : '人工审核完成数量'"
@@ -60,7 +55,7 @@
             <a-icon type="info-circle-o" />
           </a-tooltip>
         </chart-card>
-      </a-col>
+      </a-col> -->
     </a-row>
     <!-- box-shadow: 2px -2px 4px rgba(0, 0, 0, 0.2) -->
     <div style="">
