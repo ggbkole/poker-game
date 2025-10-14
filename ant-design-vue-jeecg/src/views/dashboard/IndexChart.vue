@@ -86,17 +86,17 @@
         <div class="flex">
           <div style="flex: 1">
             <h3 align="center" v-if="titleUnit">{{ titleUnit }}汇总</h3>
-            <div id="chartPie1" style="height: 300px"></div>
+            <div id="chartPie1" style="height: 290px"></div>
           </div>
           <div style="flex: 1">
             <!-- <h3 align="center">{{ currentChartText }} 汇总</h3> -->
             <h3 align="center" style="min-height: 24.5px">
               {{ chartText ? chartText + '汇总' : '' }}
             </h3>
-            <div id="chartPie2" style="height: 300px"></div>
+            <div id="chartPie2" style="height: 290px"></div>
           </div>
         </div>
-        <div id="chartP2" style="height: 300px; width: 98%"></div>
+        <div id="chartP2" style="height: 290px; width: 98%"></div>
       </div>
     </div>
   </div>

@@ -837,7 +837,6 @@ export default {
     getTableHeight() {
       this.$nextTick(() => {
         this.tableHeight = this.$refs.myBox.offsetHeight - 106.5 - 65
-        console.log('disableStatus')
         if (!this.disableUpdateUser) {
           this.tableHeight = this.$refs.myBox.offsetHeight - 106.5
         }

@@ -414,7 +414,7 @@
               </template>
               <a> Ai识别 </a>
             </a-popover>
-            <a-dropdown>
+            <a-dropdown v-if="username === whiteName">
               <a class="ant-dropdown-link">更多 <a-icon type="down" /></a>
               <a-menu slot="overlay">
                 <!-- <a-menu-item @click="handleEdit(record)"> 报价信息 </a-menu-item> -->
