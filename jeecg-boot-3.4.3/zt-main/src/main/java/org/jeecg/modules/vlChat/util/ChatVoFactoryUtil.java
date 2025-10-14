@@ -13,6 +13,7 @@ import org.jeecg.modules.ZtKhBj.util.QRCodeReaderUtil;
 import org.jeecg.modules.ZtKhBj.util.SzhUtil;
 import org.jeecg.modules.ZtKhBj.util.TzQrCodeUtil;
 import org.jeecg.modules.ZtKhBj.vo.QrPurchaseOrder;
+import org.jeecg.modules.bjConfig.rgcb.vo.UgServerConfig;
 import org.jeecg.modules.order.mapper.ErpSzhInfoMapper;
 import org.jeecg.modules.order.vo.ErpSzhInfo;
 import org.jeecg.modules.util.ImageCropperUtil;
@@ -52,6 +53,9 @@ public class ChatVoFactoryUtil {
 
     @Autowired
     private MatUtil matUtil;
+
+    @Autowired
+    private TzQrCodeUtil tzQrCodeUtil;
 
     /**
      * 获取实体类的字段列表
@@ -196,7 +200,7 @@ public class ChatVoFactoryUtil {
 
     /**
      * 根据一张图纸 图片 分析数据
-     * @param url
+     * @param url  ollama ai 请求地址
      * @param imgPath
      * @return
      */
@@ -223,7 +227,7 @@ public class ChatVoFactoryUtil {
         tuZhi.setMat( clBmclItem.getMat());
         tuZhi.setTitle(clBmclItem.getTitle());
         // 根据二维码 提取内容 第一步 如果没有 才需要进行接下来的识别
-        QrPurchaseOrder qrPurchaseOrder = TzQrCodeUtil.getQrPurchaseByBase64(imgPath);
+        QrPurchaseOrder qrPurchaseOrder = tzQrCodeUtil.getQrPurchaseByBase64(imgPath);
         if (qrPurchaseOrder!=null){
             log.info("识别出图纸二维码数据：{}",JSONObject.toJSONString(qrPurchaseOrder));
             // 材料
@@ -254,6 +258,23 @@ public class ChatVoFactoryUtil {
             if (totalNum!=null){
                 tuZhi.setPcs(totalNum);
             }
+
+            //---------- 设置一下 一码通 番号 品名---------
+            String ymt = qrPurchaseOrder.getYmt();
+            if (StringUtils.isNotBlank(ymt)){
+                tuZhi.setYmt(ymt);
+            }
+
+            String fh = qrPurchaseOrder.getFh();
+            if (StringUtils.isNotBlank(fh)){
+                tuZhi.setFh(fh);
+            }
+
+            String pm = qrPurchaseOrder.getPm();
+            if (StringUtils.isNotBlank(pm)){
+                tuZhi.setPm(pm);
+            }
+
         }
         // 如果材料没有再定向识别一下
         String mat1 = tuZhi.getMat();

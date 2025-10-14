@@ -49,4 +49,15 @@ public class TuZhi {
     //@ApiChat(value = "表面粗糙度",type = "string",description = "[重要]提取图纸右上角：【其余】对应隔壁的数字，对应的 Ra 值（如 Ra 3.2），[注意]识别是否有小数点")
     private String bmccd;
 
+
+    // 二维码上的数据
+    // 一码通
+    private String ymt;
+    // 番号
+    private String fh;
+    // 品名
+    private String pm;
+
+
+
 }

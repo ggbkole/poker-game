@@ -83,18 +83,18 @@ public class FileQueueUtil {
     /**
      * 初始化执行
      */
-    @PostConstruct
-    public void init() {
-        taskDataProcessData = new ProcessData<>();
-        FileProcessPipeline<TaskData> tFileProcessPipeline = new FileProcessPipeline<>("main",max,taskProcessor);
-        // 线程结束时销毁
-        tFileProcessPipeline.setOnDestroy(()->{
-            taskDataProcessData.setTaskData(new ArrayList<>());
-        });
-        List<TaskData>  list = new ArrayList<>();
-        taskDataProcessData.setProcessPipeline(tFileProcessPipeline);
-        taskDataProcessData.setTaskData(list);
-    }
+//    @PostConstruct
+//    public void init() {
+//        taskDataProcessData = new ProcessData<>();
+//        FileProcessPipeline<TaskData> tFileProcessPipeline = new FileProcessPipeline<>("main",max,taskProcessor);
+//        // 线程结束时销毁
+////        tFileProcessPipeline.setOnDestroy(()->{
+////            //taskDataProcessData.setTaskData(new ArrayList<>());
+////        });
+//        List<TaskData>  list = new ArrayList<>();
+//        taskDataProcessData.setProcessPipeline(tFileProcessPipeline);
+//        taskDataProcessData.setTaskData(list);
+//    }
 
 
     /**
@@ -102,6 +102,14 @@ public class FileQueueUtil {
      * @param item
      */
     public void add(TaskData item){
+        if (taskDataProcessData==null || taskDataProcessData.getProcessPipeline().isShutdown){
+            taskDataProcessData = new ProcessData<>();
+            FileProcessPipeline<TaskData> tFileProcessPipeline = new FileProcessPipeline<>("main",max,taskProcessor);
+            List<TaskData>  list = new ArrayList<>();
+            taskDataProcessData.setProcessPipeline(tFileProcessPipeline);
+            taskDataProcessData.setTaskData(list);
+        }
+
         FileProcessPipeline<TaskData> pipeLine = taskDataProcessData.getProcessPipeline();
         List<TaskData> taskData = taskDataProcessData.getTaskData();
         pipeLine.submitTask(item);
@@ -123,7 +131,11 @@ public class FileQueueUtil {
      * @return
      */
     public Map<String, List<TaskData>> getTaskDataMap() {
-        List<TaskData> taskData = Optional.ofNullable(taskDataProcessData.getTaskData()).orElse(new ArrayList<>());
+        List<TaskData> taskData = new ArrayList<>();
+        if (taskDataProcessData!=null){
+            taskData = Optional.ofNullable(taskDataProcessData.getTaskData()).orElse(new ArrayList<>());
+        }
+
         return taskData.stream().collect(Collectors.groupingBy(TaskData::getId));
     }
 

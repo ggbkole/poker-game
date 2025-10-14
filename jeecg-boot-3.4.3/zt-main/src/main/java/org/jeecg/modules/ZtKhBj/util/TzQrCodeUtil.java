@@ -1,7 +1,13 @@
 package org.jeecg.modules.ZtKhBj.util;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import org.apache.commons.lang3.StringUtils;
 import org.jeecg.modules.ZtKhBj.vo.QrPurchaseOrder;
+import org.jeecg.modules.order.mapper.ErpQrCodeViewMapper;
+import org.jeecg.modules.order.vo.QrCodeView;
 import org.jeecg.modules.util.ImageCropperUtil;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -10,7 +16,14 @@ import java.util.List;
 /**
  * 图纸的二维码识别 工具类
  */
+@Component
 public class TzQrCodeUtil {
+
+    /**
+     * 一码通存储的视图数据
+     */
+    @Autowired
+    private ErpQrCodeViewMapper erpQrCodeViewMapper;
 
     public static final List<List<Double>> ALL_GROUPS;
 
@@ -32,13 +45,38 @@ public class TzQrCodeUtil {
      * @param imgPath
      * @return
      */
-    public static QrPurchaseOrder getQrPurchaseByBase64(String imgPath){
+    public QrPurchaseOrder getQrPurchaseByBase64(String imgPath){
         for (List<Double> allGroup : ALL_GROUPS) {
             String qrCodeBase64 = ImageCropperUtil.cropImageByRatios(imgPath,allGroup.get(0),allGroup.get(1),allGroup.get(2),allGroup.get(3));
-            QrPurchaseOrder qrPurchaseOrder = QRCodeReaderUtil.qrCodeByBase64(qrCodeBase64);
-            if (qrPurchaseOrder!=null){
+            String qrCodeText = QRCodeReaderUtil.readQRCodeByBase64(qrCodeBase64);
+            if (StringUtils.isBlank(qrCodeText)) {
+                continue;
+            }
+            // 第一种明文存储的数据
+            if (qrCodeText.contains("申购单号")){
+                return new QrPurchaseOrder(qrCodeText);
+            }
+            // 第二种 是存储一个一码通的数据
+//            erpQrCodeViewMapper
+            QrCodeView qrCodeView = null;
+            QrPurchaseOrder qrPurchaseOrder = new QrPurchaseOrder(qrCodeText);
+            try {
+                QueryWrapper<QrCodeView> queryWrapper = new QueryWrapper<>();
+                queryWrapper.lambda().eq(QrCodeView::getYmt, qrCodeText);
+                qrCodeView = erpQrCodeViewMapper.selectOne(queryWrapper);
+            }catch (Exception e){
+
+            }
+            if (qrCodeView==null){
+                // 设置是一码通查询出来的数据
                 return qrPurchaseOrder;
             }
+            qrPurchaseOrder.setPm(qrCodeView.getMc());
+            qrPurchaseOrder.setPartDrawingNo(qrCodeView.getLjth());
+            qrPurchaseOrder.setMaterial(qrCodeView.getCl());
+            qrPurchaseOrder.setTotalNum(qrCodeView.getNum());
+            qrPurchaseOrder.setFh(qrCodeView.getFh());
+            return qrPurchaseOrder;
         }
         return null;
     }

@@ -175,13 +175,13 @@ public class FileProcessPipeline<T extends Task> {
      */
     public void successEnd() {
         logger.info("全部执行完毕销毁消费者线程开始: {}", id);
-        if (success != null) {
-            success.run();
-        }
         try {
             shutdown(5, TimeUnit.SECONDS);
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
+        }
+        if (success != null) {
+            success.run();
         }
         logger.info("全部执行完毕销毁消费者线程结束: {}", id);
     }

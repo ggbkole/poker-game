@@ -8,11 +8,22 @@ import org.apache.commons.lang.StringUtils;
  */
 @Data
 public class QrPurchaseOrder {
+    // 是否一码通数据
+    private Boolean isYmt;
+
     private String purchaseNo;    // 申购单号   试制号
     private String partDrawingNo; // 零件图号
     private String name;          // 名称
     private String material;      // 材料
     private Integer totalNum;      // 总数量
+
+    // 一码通
+    private String ymt;
+    // 番号
+    private String fh;
+    // 品名
+    private String pm;
+
 
     // 通过字符串构造实体对象
     public QrPurchaseOrder(String orderString) {
@@ -20,9 +31,12 @@ public class QrPurchaseOrder {
             return;
         }
         if (!orderString.contains("申购单号")){
+            this.isYmt = true;
+            this.setYmt(orderString);
             return;
         }
-
+        // 不是一码通数据
+        this.isYmt = false;
         // 按分号分割字符串
         String[] parts = orderString.split(";");
         for (String part : parts) {
@@ -69,4 +83,13 @@ public class QrPurchaseOrder {
             }
         }
     }
+
+    /**
+     * 默认构造函数
+     */
+    public QrPurchaseOrder(){
+    }
+
+
+
 }
