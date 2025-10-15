@@ -52,7 +52,7 @@
                   <a-menu-item key="2" v-if="username === whiteName" @click="batchMatch(selectionRows)"
                     ><a-icon type="retweet" />批量匹配</a-menu-item
                   >
-                  <a-menu-item key="3" v-if="username === whiteName" @click="batchDownAllFiles(selectionRows)"
+                  <a-menu-item key="3" @click="batchDownAllFiles(selectionRows)"
                     ><a-icon type="cloud-download" />批量下载压缩包</a-menu-item
                   >
                 </a-menu>
