@@ -185,6 +185,19 @@ public class ZtLjbj implements Serializable {
 	private Double zzJg;
 
 
+	@Excel(name = "一码通", width = 15)
+	@ApiModelProperty(value = "一码通")
+	private String ymt;
+
+	@Excel(name = "番号", width = 15)
+	@ApiModelProperty(value = "番号")
+	private String fh;
+
+	@Excel(name = "品名", width = 15)
+	@ApiModelProperty(value = "品名")
+	private String pm;
+
+
 
 	/**
 	 * 识别的Json数据
@@ -308,6 +321,7 @@ public class ZtLjbj implements Serializable {
 			return 0.0;
 		}
 	}
+
 
 
 }

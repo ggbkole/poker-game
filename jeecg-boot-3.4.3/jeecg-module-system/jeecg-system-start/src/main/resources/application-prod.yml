@@ -136,9 +136,9 @@ spring:
           driver-class-name: com.mysql.cj.jdbc.Driver
           # 多数据源配置
         multi-sqlserver-datasource:
-          url: jdbc:sqlserver://192.168.1.246:1433;databaseName=QRDZ;
-          username: cpq
-          password: Qiangrui@88
+          url: jdbc:sqlserver://192.168.1.72:1433;databaseName=U9CDB;
+          username: bsgz
+          password: QiangRu@300128--
           driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
           #multi-datasource1:
           #url: jdbc:mysql://localhost:3306/jeecg-boot2?useUnicode=true&characterEncoding=utf8&autoReconnect=true&zeroDateTimeBehavior=convertToNull&transformedBitIsBoolean=true&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai

@@ -61,8 +61,8 @@ public class ZtJdcbServiceImpl extends ServiceImpl<ZtJdcbMapper, ZtJdcb> impleme
 //        }
 //        // list 找到最小的
 //        double min = Collections.min(list);
-        double min = tuzhiData.getTuZhi().getJd();
-        if (min<=0){
+        Double min = tuzhiData.getTuZhi().getJd();
+        if (min == null || min<=0){
             min = 0.1;
         }
         // 查询最小的精度匹配

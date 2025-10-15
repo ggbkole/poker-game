@@ -20,10 +20,22 @@ public class UgServerConfig {
      */
     private List<UgServer> ugList;
 
+    /***
+     * ai服务列表
+     */
+    private List<AiServer> aiList;
+
 
     @Data
     public static class UgServer{
         private String url;
+        private Boolean open;
+    }
+
+    @Data
+    public static class AiServer{
+        private String url;
+        private String model;
         private Boolean open;
     }
 }

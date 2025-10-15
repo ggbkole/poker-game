@@ -217,8 +217,8 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     @PostConstruct
     public void init() {
         //fileProcessUtil = new FileProcessUtil<>(taskProcessor,max);
-        log.info("最大识别数量：{}，重新识别数量：{}",max,max/2);
-        recognizeProcessUtil = new RecognizeProcessUtil(recognizeTaskProcessor,max/2);
+        //log.info("最大识别数量：{}，重新识别数量：{}",max,max/2);
+        recognizeProcessUtil = new RecognizeProcessUtil(recognizeTaskProcessor,20);
     }
 
 
@@ -428,6 +428,12 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     private void setLjBjData(ZtLjbj ljbj, TuzhiData tuzhiData) {
         StpData stpData = tuzhiData.getStpData();
         TuZhi tuZhi = tuzhiData.getTuZhi();
+        // 新增 设置一码通 番号 和 品名
+        log.info("HHHHHH:一码通{}，番号{},品名{}",tuZhi.getYmt(),tuZhi.getFh(),tuZhi.getPm());
+        ljbj.setYmt(tuZhi.getYmt());
+        ljbj.setFh(tuZhi.getFh());
+        ljbj.setPm(tuZhi.getPm());
+
         // 实际的体积
         ljbj.setSjtj(stpData.getSjTj());
         // 表面积单位转换：cm² 转 dm²
@@ -969,6 +975,24 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         List<Map<String, String>> mapList = Optional.ofNullable(ztLjbjMapper.queryCf()).orElse(new ArrayList<>()) ;
         List<String> mainIds = mapList.stream().map(item -> item.get("main_id")).distinct().collect(Collectors.toList());
         return mainIds;
+    }
+
+    /**
+     * 根据一码通获取详细的信息
+     * @param ymt
+     * @return
+     */
+    @Override
+    public ZtLjbj getInfoByYmt(String ymt) {
+        QueryWrapper<ZtLjbj> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().eq(ZtLjbj::getYmt,ymt);
+        List<ZtLjbj> list = this.list(queryWrapper);
+        if (list==null || list.isEmpty()){
+            return null;
+        }
+        ZtLjbj item = list.get(0);
+        this.setInfo(item);
+        return item;
     }
 
 

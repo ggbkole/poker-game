@@ -56,6 +56,7 @@ public class BjZipUtil {
     private UgServerConfig ugServerConfig;
 
     private Integer ugServerIndex = 0;
+    private Integer aiServerIndex = 0;
 
 
 
@@ -80,6 +81,20 @@ public class BjZipUtil {
                 new IllegalArgumentException("解压结果中未找到STP文件")
         );
 
+        // ai服务列表  先注释
+//        List<UgServerConfig.AiServer> aiList =  Optional.ofNullable(ugServerConfig.getAiList()).orElse(new ArrayList<>()) ;
+//        aiList = aiList.stream().filter(UgServerConfig.AiServer::getOpen).collect(Collectors.toList());
+//        String aiChatUrl = chatUrl;
+//        String model = "qwen2.5vl:72b";
+//        if (!aiList.isEmpty()){
+//            aiServerIndex= aiServerIndex % aiList.size();
+//            UgServerConfig.AiServer aiServer = aiList.get(aiServerIndex);
+//            aiServerIndex++;
+//            if (StringUtils.isNotBlank(aiServer.getUrl())){
+//                aiChatUrl = aiServer.getUrl();
+//                model = aiServer.getModel();
+//            }
+//        }
         // 异步执行第一个个任务
         CompletableFuture<TuzhiData> tuzhiDataFuture = CompletableFuture.supplyAsync(() ->
                 chatVoFactoryUtil.getImgData(chatUrl, pdfFilePath, dirPath)

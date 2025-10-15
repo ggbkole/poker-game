@@ -216,4 +216,11 @@ public interface IZtLjbjService extends IService<ZtLjbj> {
      * @return
      */
     List<String> getMainIdErrorList();
+
+    /**
+     * 根据一码通 获取详细的信息
+     * @param ymt
+     * @return
+     */
+    ZtLjbj getInfoByYmt(String ymt);
 }
