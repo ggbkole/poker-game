@@ -55,6 +55,13 @@
                   <a-menu-item key="3" @click="batchDownAllFiles(selectionRows)"
                     ><a-icon type="cloud-download" />批量下载压缩包</a-menu-item
                   >
+                   <a-menu-item key="4" @click="batchDownAllFiles(selectionRows,'pdf')"
+                    ><a-icon type="cloud-download" />批量下载pdf</a-menu-item
+                  >
+                   <a-menu-item key="5" @click="batchDownAllFiles(selectionRows,'stp')"
+                    ><a-icon type="cloud-download" />批量下载stp</a-menu-item
+                  >
+                 
                 </a-menu>
               </template>
               <a-button style="margin-left: 8px"> 批量操作 <a-icon type="down" /></a-button>
@@ -1468,13 +1475,13 @@ export default {
         }
       })
     },
-    async batchDownAllFiles(rows) {
+    async batchDownAllFiles(rows,type) {
       try {
         this.spinning = true
         const list = rows
         // const list = rows.filter((item) => item.jgTime === 0)
         // console.log('list', list.length)
-        await downAllFiles(list)
+        await downAllFiles(list,type)
         this.spinning = false
       } catch (error) {
         console.log('error', error)
