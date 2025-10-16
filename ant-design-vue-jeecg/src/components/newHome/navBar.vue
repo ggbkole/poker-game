@@ -34,10 +34,34 @@ export default {
       current: 0,
       list: [
         { title: '官网主页', url: '/newHomes' },
-        { title: '供应商合作', url: '/newHomes/myOrder' },
-        { title: '我的订单', url: '/newHomes/myOrder/bj' },
-        { title: '用户中心', url: '' }
+        { title: '供应商合作', url: '' },
+        { title: '我的订单', url: '/newHomes/myOrder/submitList' },
+        { title: '用户中心', url: '/newHomes/PersonalCenter/index' }
       ]
+    }
+  },
+  watch: {
+    $route: {
+      handler: function(to, from) {
+        this.list.forEach((item, index) => {
+          if (item.url === to.path) {
+            this.current = index
+          }
+        })
+      },
+      immediate: true // 立即执行一次，这样在组件挂载时也能获取当前路由信息
+    }
+  },
+  watch: {
+    $route: {
+      handler: function(to, from) {
+        this.list.forEach((item, index) => {
+          if (item.url === to.path) {
+            this.current = index
+          }
+        })
+      },
+      immediate: true // 立即执行一次，这样在组件挂载时也能获取当前路由信息
     }
   },
   methods: {

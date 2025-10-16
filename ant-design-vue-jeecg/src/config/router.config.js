@@ -1,7 +1,7 @@
 import { UserLayout, TabLayout, RouteView, BlankLayout, PageView } from '@/components/layouts'
 import newHomes from '@/views/newHome/newHomes'
-// import orderLayout from '@/views/newHome/myOrder/orderLayout'
-// import bj from '@/views/newHome/myOrder/bj'
+import menuBox from '@/components/newHome/menuBox'
+
 /**
  * 走菜单，走权限控制
  * @type {[null,null]}
@@ -338,21 +338,66 @@ export const constantRouterMap = [
       {// 我的订单
         path: 'myOrder',
         name: 'myOrder',
-        component: () => import('@/views/newHome/myOrder/orderLayout'),
-        redirect: '/newHomes/myOrder/bj',
+        component: menuBox,
+        redirect: '/newHomes/myOrder/submitList',
         children: [
           {
             path: 'bj',
             name: 'bj',
-            component: () => import('@/views/newHome/myOrder/bj') //报价,
+            component: () => import('@/views/newHome/myOrder/bj') //报价
           },
+
+          {
+            path: 'bjList',
+            name: 'bjList',
+            component: () => import('@/views/newHome/myOrder/bjList') //报价
+          },
+
           {
             path: 'submit',
             name: 'submit',
-            component: () => import('@/views/newHome/myOrder/submit') //直接订购
+            component: () => import('@/views/newHome/myOrder/submit') //报价记录
+          },
+          {
+            path: 'submitList',
+            name: 'submitList',
+            component: () => import('@/views/newHome/myOrder/submitList') //订购记录
+          },
+
+        ]
+      },
+      {// 个人中心
+        path: 'PersonalCenter',
+        name: 'PersonalCenter',
+        component: menuBox,
+        redirect: '/newHomes/PersonalCenter/index',
+        children: [
+          {
+            path: 'index',
+            name: 'index',
+            component: () => import('@/views/newHome/PersonalCenter/index') //报价
           },
         ]
       },
+
+      // { // 用户中心
+      //   path: 'userCenter',
+      //   name: 'userCenter',
+      //   component: () => import('@/views/newHome/userCenter'),
+      //   redirect: '/userCenter/userinfo',
+      //   children: [
+      //     {
+      //       path: 'userinfo',
+      //       name: 'userinfo',
+      //       component: () => import('@/views/newHome/userCenter/userinfo') //个人资料
+      //     },
+      //     {
+      //       path: 'password',
+      //       name: 'password',
+      //       component: () => import('@/views/newHome/userCenter/password') //修改密码
+      //     },
+      //   ]
+      // }
     ]
   },
   // {

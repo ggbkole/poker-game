@@ -10,11 +10,6 @@ import { generateIndexRouter } from "@/utils/util"
 NProgress.configure({ showSpinner: false }) // NProgress Configuration
 
 const whiteList = ['/user/login', '/newHomes',
-  '/newHomes/index',
-  '/newHomes/myOrder',
-  '/newHomes/myOrder/bj',
-  '/newHomes/myOrder/submit',
-  '/newHomes/index',
   '/user/register', '/user/register-result', '/user/alteration'] // no redirect whitelist
 
 router.beforeEach((to, from, next) => {
@@ -77,7 +72,7 @@ router.beforeEach((to, from, next) => {
       }
     }
   } else {
-    if (whiteList.indexOf(to.path) !== -1) {
+    if (whiteList.indexOf(to.path) !== -1 || to.path.indexOf('/newHomes') !== -1) {
       // 在免登录白名单，直接进入
       next()
     } else {
