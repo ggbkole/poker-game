@@ -1,7 +1,38 @@
-.xfCard .ant-tooltip-inner{
+.xfCard .ant-tooltip-inner {
   background-color: #fff;
   color: #000c17;
 }
-.xfCard .ant-tooltip-arrow::before{
+.xfCard .ant-tooltip-arrow::before {
   background-color: #fff;
+}
+:root {
+  --blue: #3b6bf0;
+  --light: #f6f8ff;
+  --muted: #6b7280;
+  --card: #f3f6ff;
+  /* --container: 1200px; */
+}
+.flex {
+  display: flex;
+}
+.flex-col {
+  flex-direction: column;
+}
+.items-center {
+  align-items: center;
+}
+.justify-between {
+  justify-content: space-between;
+}
+.justify-center {
+  justify-content: center;
+}
+.gap-10 {
+  gap: 10px;
+}
+.absolute {
+  position: absolute;
+}
+.relative {
+  position: relative;
 }

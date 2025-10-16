@@ -1,5 +1,5 @@
 import { UserLayout, TabLayout, RouteView, BlankLayout, PageView } from '@/components/layouts'
-
+import newHomes from '@/views/newHome/newHomes'
 /**
  * 走菜单，走权限控制
  * @type {[null,null]}
@@ -322,7 +322,19 @@ export const constantRouterMap = [
       },
     ]
   },
-
+  {//登录子菜单
+    path: '/newHomes',
+    component: newHomes,
+    // component: BlankLayout,
+    redirect: '/newHomes/index',
+    children: [
+      {
+        path: 'index',
+        name: 'index',
+        component: () => import('@/views/newHome/home')
+      }
+    ]
+  },
   // {
   //   path: '/',
   //   name: 'index',
