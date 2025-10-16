@@ -9,7 +9,13 @@ import { generateIndexRouter } from "@/utils/util"
 
 NProgress.configure({ showSpinner: false }) // NProgress Configuration
 
-const whiteList = ['/user/login', '/newHomes', '/newHomes/index', '/user/register', '/user/register-result', '/user/alteration'] // no redirect whitelist
+const whiteList = ['/user/login', '/newHomes',
+  '/newHomes/index',
+  '/newHomes/myOrder',
+  '/newHomes/myOrder/bj',
+  '/newHomes/myOrder/submit',
+  '/newHomes/index',
+  '/user/register', '/user/register-result', '/user/alteration'] // no redirect whitelist
 
 router.beforeEach((to, from, next) => {
   //update-begin---author:scott ---date:2022-10-13  for：[jeecg-boot/issues/4091]多级路由缓存问题 #4091-----------

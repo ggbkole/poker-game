@@ -35,7 +35,7 @@ export default {
       list: [
         { title: '官网主页', url: '' },
         { title: '供应商合作', url: '' },
-        { title: '我的订单', url: '' },
+        { title: '我的订单', url: '/newHomes/myOrder/bj' },
         { title: '用户中心', url: '' }
       ]
     }
@@ -43,6 +43,7 @@ export default {
   methods: {
     changeTab(index) {
       this.current = index
+      this.$router.push({ path: this.list[index].url })
     }
   }
 }

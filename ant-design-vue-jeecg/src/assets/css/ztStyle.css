@@ -27,6 +27,9 @@
 .justify-center {
   justify-content: center;
 }
+.flex-items-end {
+  align-items: flex-end;
+}
 .gap-10 {
   gap: 10px;
 }

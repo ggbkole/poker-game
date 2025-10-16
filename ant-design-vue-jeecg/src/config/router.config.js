@@ -328,11 +328,47 @@ export const constantRouterMap = [
     // component: BlankLayout,
     redirect: '/newHomes/index',
     children: [
-      {
+      { //首页
         path: 'index',
         name: 'index',
         component: () => import('@/views/newHome/home')
-      }
+      },
+      {// 我的订单
+        path: 'myOrder',
+        name: 'myOrder',
+        component: () => import('@/views/newHome/myOrder/orderLayout'),
+        redirect: '/myOrder/bj',
+        children: [
+          {
+            path: 'bj',
+            name: 'bj',
+            component: () => import('@/views/newHome/myOrder/bj') //报价
+          },
+          {
+            path: 'submit',
+            name: 'submit',
+            component: () => import('@/views/newHome/myOrder/submit') //直接订购
+          },
+        ]
+      },
+      // { // 用户中心
+      //   path: 'userCenter',
+      //   name: 'userCenter',
+      //   component: () => import('@/views/newHome/userCenter'),
+      //   redirect: '/userCenter/userinfo',
+      //   children: [
+      //     {
+      //       path: 'userinfo',
+      //       name: 'userinfo',
+      //       component: () => import('@/views/newHome/userCenter/userinfo') //个人资料
+      //     },
+      //     {
+      //       path: 'password',
+      //       name: 'password',
+      //       component: () => import('@/views/newHome/userCenter/password') //修改密码
+      //     },
+      //   ]
+      // }
     ]
   },
   // {

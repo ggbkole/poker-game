@@ -69,18 +69,18 @@
               内容文字内容文字内容文字内容文字内容文字。内容文字内容文字内容文字内容文字。
             </p>
           </div>
-          <div class="about-art">
-            <div class="flex">
+          <div class="about-art flex flex-col" style="justify-content: space-around;height: 400px;">
+            <div class="flex" v-for="item in 3" :key="item">
               <div class="flex justify-center items-center">
-                <div class="about-icon">
-                  <img src="../../assets/newHome/img2.png" style="width: 100%;height: 100%;" alt="" />
+                <div class="about-icon flex justify-center items-center">
+                  <img src="../../assets/newHome/img2.png" style="" alt="" />
                 </div>
               </div>
-              <div>
+              <div class="details_item">
                 <div class="details_title">
                   内容标题
                 </div>
-                <div class="details_text">
+                <div class="details_text flex flex-items-end">
                   内容内容内容内容内容内容内容内容内容内容内容
                 </div>
               </div>
@@ -111,6 +111,43 @@
           </div>
         </div>
       </section>
+      <!-- 轮播 -->
+      <div class="home_loop">
+        <!-- <VueSlickCarousel style="width: 100%;" v-bind="settings">
+          <div style="height: 100%; background: #000; display: flex; justify-content: center; align-items: center;">
+            <div style="background-color: rgba(224,229,251,1);">
+              1
+            </div>
+          </div>
+          <div style="height: 100%; background: #444; display: flex; justify-content: center; align-items: center;">
+            2
+          </div>
+          <div style="height: 100%; background: #888; display: flex; justify-content: center; align-items: center;">
+            3
+          </div>
+          <div style="height: 100%; background: #888; display: flex; justify-content: center; align-items: center;">
+            4
+          </div>
+          <div style="height: 100%; background: #888; display: flex; justify-content: center; align-items: center;">
+            5
+          </div>
+        </VueSlickCarousel> -->
+      </div>
+      <!-- 公司介绍4 -->
+      <h2 class="section-title">公司介绍/平台介绍4</h2>
+      <div class="flex justify-center about_list">
+        <div class="about_item flex flex-col items-center justify-between" v-for="item in 3" :key="item">
+          <div class="about_item_content">
+            内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字
+          </div>
+          <!--  -->
+          <div>
+            <div class="about_item_icon"></div>
+            <div class="about_item_text">////////</div>
+            <div class="about_item_text">///</div>
+          </div>
+        </div>
+      </div>
     </div>
     <!-- <Footer></Footer> -->
   </div>
@@ -121,16 +158,43 @@
 // import NavTitle from '../../components/newHome/NavTitle.vue'
 // import navBar from '../../components/newHome/navBar.vue'
 // import Footer from '../../components/newHome/Footer.vue'
+// import VueSlickCarousel from 'vue-slick-carousel'
+// optional style for arrows & dots
+// import 'vue-slick-carousel/dist/vue-slick-carousel.css'
+// import 'vue-slick-carousel/dist/vue-slick-carousel-theme.css'
 export default {
   components: {
+    // VueSlickCarousel
     // navBar,
     // NavTitle,
     // Footer
+  },
+  data() {
+    return {
+      settings: {
+        arrows: false,
+        dots: false,
+        infinite: true,
+        slidesToShow: 3,
+        slidesToScroll: 1,
+        autoplay: true,
+        speed: 2000,
+        autoplaySpeed: 2000,
+        cssEase: 'linear'
+      }
+    }
   }
 }
 </script>
 
 <style scoped>
+.slick-slider div {
+  /* line-height: 296px; */
+  margin: 10px;
+  /* font-size: 2em; */
+  width: 450px;
+  height: 219px;
+}
 .newHome {
   height: 100%;
   width: 100%;
@@ -287,7 +351,7 @@ export default {
   display: flex;
   align-items: center;
   gap: 40px;
-  padding: 40px 19%;
+  padding: 40px 17%;
 }
 .about-text {
   flex: 1;
@@ -310,6 +374,13 @@ export default {
 .about-icon {
   width: 72px;
   height: 72px;
+  background: #f0f2fe;
+  border-radius: 50%;
+  margin-right: 40px;
+}
+.about-icon > img {
+  width: 42px;
+  height: 42px;
 }
 .details_title {
   height: 29px;
@@ -319,7 +390,7 @@ export default {
 }
 .details_text {
   height: 48px;
-  line-height: 25px;
+  /* line-height: 25px; */
   color: rgba(29, 33, 48, 0.5);
   font-size: 18px;
 }
@@ -335,5 +406,36 @@ export default {
   font-size: 18px;
   text-align: center;
   font-family: PingFangSC-bold;
+}
+.about_list {
+  gap: 24px;
+}
+.about_item {
+  padding: 54px;
+  box-sizing: border-box;
+  width: 411px;
+  height: 451px;
+  border-radius: 24px;
+  /* background-color: rgba(224, 229, 251, 1); */
+  background: #fff;
+  box-shadow: 0px 28px 24px 0px rgba(0, 0, 0, 0.07);
+}
+.about_item_content {
+  min-height: 150px;
+  line-height: 25px;
+  color: rgba(29, 33, 48, 0.5);
+  font-size: 18px;
+}
+.about_item_icon {
+  width: 56px;
+  height: 56px;
+  background-color: rgba(108, 126, 246, 1);
+  border-radius: 50%;
+}
+.about_item_text {
+  line-height: 28px;
+  color: rgba(29, 33, 48, 1);
+  font-size: 20px;
+  text-align: center;
 }
 </style>
