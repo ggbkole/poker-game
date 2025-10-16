@@ -19,7 +19,7 @@
           <div v-if="current === index" class="nav_line absolute"></div>
         </div>
       </div>
-      <div class="getInfo">
+      <div class="getInfo cursor">
         获取实时报价
       </div>
     </div>
@@ -33,8 +33,8 @@ export default {
     return {
       current: 0,
       list: [
-        { title: '官网主页', url: '' },
-        { title: '供应商合作', url: '' },
+        { title: '官网主页', url: '/newHomes' },
+        { title: '供应商合作', url: '/newHomes/myOrder' },
         { title: '我的订单', url: '/newHomes/myOrder/bj' },
         { title: '用户中心', url: '' }
       ]

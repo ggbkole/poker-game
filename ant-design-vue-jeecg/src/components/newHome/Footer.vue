@@ -1,15 +1,41 @@
 <template>
   <footer class="site-footer">
-    <div class="container footer-inner">
+    <div class="container footer-inner flex justify-between">
       <div class="footer-left">
-        <img src="images/qr.png" alt="qr" class="qr" />
-        <div class="company">正图科技</div>
+        <div class="footer-text">
+          诚信铸造品质，创新引领未来 <br />
+          成为行业中的领军企业
+        </div>
+        <div class="flex gap-10 footer-link">
+          <div class="cursor">官网主页</div>
+          <div class="cursor">供应商合作</div>
+          <div class="cursor">我的订单</div>
+          <div class="cursor">用户中心</div>
+        </div>
+        <div class="footer-link-tips">
+          法律声明 · 网站地图 · 流量统计 · 友情链接
+        </div>
       </div>
-      <div class="footer-links">
-        <div>产品</div>
-        <div>服务范围</div>
-        <div>解决方案</div>
-        <div>关于</div>
+      <div class="footer-right">
+        <div class="footer-phone flex flex-justify-end">
+          <div class="footer_phone_text">
+            <div style="margin-bottom: 3px;">联系电话</div>
+            <div>0755-85263900</div>
+          </div>
+          <div class="phone_icon">
+            <img style="width: 77px;height: 77px;" src="../../assets/newHome/phone.png" alt="" />
+          </div>
+        </div>
+        <div class="qr-box flex">
+          <div class="qr_item flex flex-col justify-center items-center" style="margin-right: 46px;">
+            <img width="140" height="140" src="../../assets/newHome/qr_wx.png" alt="" />
+            <div class="qr_text">手机版网站</div>
+          </div>
+          <div class="qr_item flex flex-col justify-center items-center">
+            <img width="140" height="140" src="../../assets/newHome/qr-site.png" alt="" />
+            <div class="qr_text">官方微信公众号</div>
+          </div>
+        </div>
       </div>
     </div>
     <div class="copyright">Copyright © 2025 正图科技 版权所有</div>
@@ -18,16 +44,59 @@
 
 <script>
 export default {
-  name: 'footer'
+  name: 'ztFooter'
 }
 </script>
 
 <style scoped>
 /* Footer */
+.footer-text {
+  width: 465px;
+  height: 109px;
+  line-height: 47px;
+  color: rgba(255, 255, 255, 1);
+  font-size: 32px;
+}
+.footer-link {
+  height: 32px;
+  line-height: 33px;
+  color: rgba(255, 255, 255, 1);
+  font-size: 18px;
+  gap: 54px;
+  margin: 55px 0;
+}
 .site-footer {
   background: #17263b;
   color: #cbd8ee;
-  padding: 32px 0 16px;
+  /* padding: 32px 0 16px; */
+  /* padding: 0 0 16px; */
+}
+.footer_phone_text {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  line-height: 39px;
+  color: rgba(255, 255, 255, 1);
+  font-size: 28px;
+  text-align: right;
+  /* padding: 10px 0; */
+}
+.footer-link-tips {
+  line-height: 33px;
+  color: rgba(190, 190, 190, 1);
+  font-size: 14px;
+}
+
+.phone_icon {
+  margin-left: 20px;
+}
+.qr-box {
+  margin-top: 50px;
+}
+.qr_text {
+  line-height: 33px;
+  color: rgba(255, 255, 255, 1);
+  font-size: 18px;
 }
 .footer-inner {
   display: flex;
@@ -36,28 +105,16 @@ export default {
   justify-content: space-between;
   /* max-width: var(--container); */
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 55px;
 }
-.qr {
-  width: 120px;
-  height: 120px;
-  object-fit: cover;
-  border-radius: 6px;
-}
-.footer-links {
-  display: flex;
-  gap: 24px;
-  color: #9fb0d7;
-}
-.company {
-  font-weight: 700;
-  margin-top: 8px;
-}
+
 .copyright {
+  border-top: 1px solid rgba(201, 201, 201, 1);
   display: block;
   text-align: center;
-  margin-top: 12px;
-  color: #8fa2cc;
-  padding-bottom: 10px;
+  padding-top: 10px;
+  padding: 7px;
+  line-height: 20px;
+  color: rgba(201, 201, 201, 1);
 }
 </style>

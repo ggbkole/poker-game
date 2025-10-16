@@ -100,11 +100,9 @@
               内容文字内容文字内容文字内容文字内容文字。内容文字内容文字内容文字内容文字。
               内容文字内容文字内容文字内容文字内容文字。内容文字内容文字内容文字内容文字。
             </p>
-            <a class="btn hollow" href="#">
-              <div class="getInfo">
-                获取实时报价
-              </div>
-            </a>
+            <div class="getInfo cursor">
+              获取实时报价
+            </div>
           </div>
           <div class="about-art">
             <img src="../../assets/newHome/img1.png" alt="decoration" />
@@ -113,6 +111,7 @@
       </section>
       <!-- 轮播 -->
       <div class="home_loop">
+        <!-- <loopImg></loopImg> -->
         <!-- <VueSlickCarousel style="width: 100%;" v-bind="settings">
           <div style="height: 100%; background: #000; display: flex; justify-content: center; align-items: center;">
             <div style="background-color: rgba(224,229,251,1);">
@@ -134,18 +133,28 @@
         </VueSlickCarousel> -->
       </div>
       <!-- 公司介绍4 -->
-      <h2 class="section-title">公司介绍/平台介绍4</h2>
-      <div class="flex justify-center about_list">
-        <div class="about_item flex flex-col items-center justify-between" v-for="item in 3" :key="item">
-          <div class="about_item_content">
-            内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字
+      <div>
+        <h2 class="section-title">公司介绍/平台介绍4</h2>
+        <div class="flex justify-center about_list">
+          <div class="about_item flex flex-col items-center justify-between" v-for="item in 3" :key="item">
+            <div class="about_item_content">
+              内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字
+            </div>
+            <!--  -->
+            <div>
+              <div class="about_item_icon"></div>
+              <div class="about_item_text" style="margin: 9px 0;">////////</div>
+              <div class="about_item_text">///</div>
+            </div>
           </div>
-          <!--  -->
-          <div>
-            <div class="about_item_icon"></div>
-            <div class="about_item_text">////////</div>
-            <div class="about_item_text">///</div>
-          </div>
+        </div>
+      </div>
+      <!-- 模块标题文字展示 -->
+      <div class="temp_text flex flex-col justify-center items-center">
+        <div class="temp_text_title">模块标题文字展示</div>
+        <div style="" class="temp_text_content">内容文字描述内容文字描述内容文字描述内容文字描述内容文字</div>
+        <div class="getInfo cursor" style="margin: 0;">
+          获取实时报价
         </div>
       </div>
     </div>
@@ -155,7 +164,7 @@
 
 <script>
 // import { navBar, NavTitle, Footer } from '@/components/newHome'
-// import NavTitle from '../../components/newHome/NavTitle.vue'
+// import loopImg from '../../components/newHome/loopImg.vue'
 // import navBar from '../../components/newHome/navBar.vue'
 // import Footer from '../../components/newHome/Footer.vue'
 // import VueSlickCarousel from 'vue-slick-carousel'
@@ -164,6 +173,7 @@
 // import 'vue-slick-carousel/dist/vue-slick-carousel-theme.css'
 export default {
   components: {
+    // loopImg
     // VueSlickCarousel
     // navBar,
     // NavTitle,
@@ -437,5 +447,26 @@ export default {
   color: rgba(29, 33, 48, 1);
   font-size: 20px;
   text-align: center;
+}
+.temp_text {
+  height: 700px;
+  background-image: url(../../assets/newHome/img4.png);
+  background-position: 100px 50px;
+  background-size: 100% 100%; /* 强制背景图拉伸到容器大小 */
+}
+.temp_text_title {
+  line-height: 66px;
+  color: rgba(29, 33, 48, 1);
+  font-size: 56px;
+  text-align: center;
+}
+.temp_text_content {
+  width: 560px;
+  line-height: 28px;
+  color: rgba(29, 33, 48, 0.8);
+  font-size: 20px;
+  text-align: center;
+  margin-top: 35px;
+  margin-bottom: 45px;
 }
 </style>

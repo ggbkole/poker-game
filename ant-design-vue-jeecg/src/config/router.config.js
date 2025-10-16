@@ -1,5 +1,7 @@
 import { UserLayout, TabLayout, RouteView, BlankLayout, PageView } from '@/components/layouts'
 import newHomes from '@/views/newHome/newHomes'
+// import orderLayout from '@/views/newHome/myOrder/orderLayout'
+// import bj from '@/views/newHome/myOrder/bj'
 /**
  * 走菜单，走权限控制
  * @type {[null,null]}
@@ -337,12 +339,12 @@ export const constantRouterMap = [
         path: 'myOrder',
         name: 'myOrder',
         component: () => import('@/views/newHome/myOrder/orderLayout'),
-        redirect: '/myOrder/bj',
+        redirect: '/newHomes/myOrder/bj',
         children: [
           {
             path: 'bj',
             name: 'bj',
-            component: () => import('@/views/newHome/myOrder/bj') //报价
+            component: () => import('@/views/newHome/myOrder/bj') //报价,
           },
           {
             path: 'submit',
@@ -351,24 +353,6 @@ export const constantRouterMap = [
           },
         ]
       },
-      // { // 用户中心
-      //   path: 'userCenter',
-      //   name: 'userCenter',
-      //   component: () => import('@/views/newHome/userCenter'),
-      //   redirect: '/userCenter/userinfo',
-      //   children: [
-      //     {
-      //       path: 'userinfo',
-      //       name: 'userinfo',
-      //       component: () => import('@/views/newHome/userCenter/userinfo') //个人资料
-      //     },
-      //     {
-      //       path: 'password',
-      //       name: 'password',
-      //       component: () => import('@/views/newHome/userCenter/password') //修改密码
-      //     },
-      //   ]
-      // }
     ]
   },
   // {

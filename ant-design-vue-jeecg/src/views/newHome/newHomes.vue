@@ -5,7 +5,7 @@
     <div>
       <router-view></router-view>
     </div>
-    <Footer></Footer>
+    <ztFooter></ztFooter>
   </div>
 </template>
 
@@ -13,12 +13,12 @@
 // import { navBar, NavTitle, Footer } from '@/components/newHome'
 import NavTitle from '../../components/newHome/NavTitle.vue'
 import navBar from '../../components/newHome/navBar.vue'
-import Footer from '../../components/newHome/Footer.vue'
+import ztFooter from '../../components/newHome/Footer.vue'
 export default {
   components: {
     navBar,
     NavTitle,
-    Footer
+    ztFooter
   }
 }
 </script>
