@@ -156,7 +156,7 @@ h3 {
 }
 
 .menuList {
-    width: 300px;
+    width: 250px;
     border-radius: 20px;
     background: #fff;
     margin-right: 10px;
@@ -170,7 +170,7 @@ h3 {
     background: #4280ff;
     color: #fff;
     text-align: center;
-    font-size: 24px;
+    font-size: 22px;
 }
 
 .menuAll {
@@ -179,7 +179,7 @@ h3 {
 }
 
 .contBox {
-    width: calc(100% - 300px - 10px);
+    width: calc(100% - 250px - 10px);
     border-radius: 20px;
 }
 </style>
