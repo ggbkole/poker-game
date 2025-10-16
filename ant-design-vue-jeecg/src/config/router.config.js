@@ -1,5 +1,7 @@
 import { UserLayout, TabLayout, RouteView, BlankLayout, PageView } from '@/components/layouts'
 import newHomes from '@/views/newHome/newHomes'
+import menuBox from '@/components/newHome/menuBox'
+
 /**
  * 走菜单，走权限控制
  * @type {[null,null]}
@@ -336,8 +338,8 @@ export const constantRouterMap = [
       {// 我的订单
         path: 'myOrder',
         name: 'myOrder',
-        component: () => import('@/views/newHome/myOrder/orderLayout'),
-        redirect: '/myOrder/bj',
+        component: menuBox,
+        redirect: '/newHomes/myOrder/bj',
         children: [
           {
             path: 'bj',
@@ -351,6 +353,20 @@ export const constantRouterMap = [
           },
         ]
       },
+      {// 个人中心
+        path: 'PersonalCenter',
+        name: 'PersonalCenter',
+        component: menuBox,
+        redirect: '/newHomes/PersonalCenter/index',
+        children: [
+          {
+            path: 'index',
+            name: 'index',
+            component: () => import('@/views/newHome/PersonalCenter/index') //报价
+          },
+        ]
+      },
+
       // { // 用户中心
       //   path: 'userCenter',
       //   name: 'userCenter',
