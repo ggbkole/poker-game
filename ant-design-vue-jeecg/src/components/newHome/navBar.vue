@@ -33,9 +33,9 @@ export default {
     return {
       current: 0,
       list: [
-        { title: '官网主页', url: '' },
+        { title: '官网主页', url: '/newHomes' },
         { title: '供应商合作', url: '' },
-        { title: '我的订单', url: '/newHomes/myOrder/bj' },
+        { title: '我的订单', url: '/newHomes/myOrder/submitList' },
         { title: '用户中心', url: '/newHomes/PersonalCenter/index' }
       ]
     }

@@ -339,18 +339,31 @@ export const constantRouterMap = [
         path: 'myOrder',
         name: 'myOrder',
         component: menuBox,
-        redirect: '/newHomes/myOrder/bj',
+        redirect: '/newHomes/myOrder/submitList',
         children: [
           {
             path: 'bj',
             name: 'bj',
             component: () => import('@/views/newHome/myOrder/bj') //报价
           },
+          
+          {
+            path: 'bjList',
+            name: 'bjList',
+            component: () => import('@/views/newHome/myOrder/bjList') //报价
+          },
+
           {
             path: 'submit',
             name: 'submit',
-            component: () => import('@/views/newHome/myOrder/submit') //直接订购
+            component: () => import('@/views/newHome/myOrder/submit') //报价记录
           },
+          {
+            path: 'submitList',
+            name: 'submitList',
+            component: () => import('@/views/newHome/myOrder/submitList') //订购记录
+          },
+
         ]
       },
       {// 个人中心
