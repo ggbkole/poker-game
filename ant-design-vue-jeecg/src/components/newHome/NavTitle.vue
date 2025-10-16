@@ -8,7 +8,7 @@
         登录
       </span>
       <span>|</span>
-      <span>注册</span>
+      <span> 注册</span>
     </div>
   </div>
 </template>

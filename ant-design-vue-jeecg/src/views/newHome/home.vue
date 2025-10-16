@@ -111,6 +111,41 @@
       </section>
       <!-- 轮播 -->
       <div class="home_loop">
+        <section class="brand-logos">
+          <div class="logos">
+            <div class="logo">BRAND LOGO1</div>
+            <div class="logo">BRAND LOGO2</div>
+            <div class="logo">BRAND LOGO3</div>
+            <div class="logo">BRAND LOGO4</div>
+            <div class="logo">BRAND LOGO5</div>
+            <div class="logo">BRAND LOGO6</div>
+            <!-- Duplicate the logos for seamless scrolling -->
+            <div class="logo">BRAND LOGO1</div>
+            <div class="logo">BRAND LOGO2</div>
+            <div class="logo">BRAND LOGO3</div>
+            <div class="logo">BRAND LOGO4</div>
+            <div class="logo">BRAND LOGO5</div>
+            <div class="logo">BRAND LOGO6</div>
+          </div>
+        </section>
+        <section class="brand-logos" style="margin-top: 71px;">
+          <div class="logos animation-delay">
+            <div class="logo">BRAND LOGO1</div>
+            <div class="logo">BRAND LOGO2</div>
+            <div class="logo">BRAND LOGO3</div>
+            <div class="logo">BRAND LOGO4</div>
+            <div class="logo">BRAND LOGO5</div>
+            <div class="logo">BRAND LOGO6</div>
+            <!-- Duplicate the logos for seamless scrolling -->
+            <div class="logo">BRAND LOGO1</div>
+            <div class="logo">BRAND LOGO2</div>
+            <div class="logo">BRAND LOGO3</div>
+            <div class="logo">BRAND LOGO4</div>
+            <div class="logo">BRAND LOGO5</div>
+            <div class="logo">BRAND LOGO6</div>
+          </div>
+        </section>
+
         <!-- <loopImg></loopImg> -->
         <!-- <VueSlickCarousel style="width: 100%;" v-bind="settings">
           <div style="height: 100%; background: #000; display: flex; justify-content: center; align-items: center;">
@@ -468,5 +503,43 @@ export default {
   text-align: center;
   margin-top: 35px;
   margin-bottom: 45px;
+}
+/* 轮播图 */
+.home_loop {
+  margin: 133px 0;
+}
+.brand-logos {
+  width: 100%;
+  overflow: hidden;
+}
+
+.logos {
+  display: flex;
+  animation: scroll 15s linear infinite;
+}
+.animation-delay {
+  animation-delay: 5s; /* 延迟 2 秒开始动画 */
+}
+
+.logo {
+  background-color: #f3f6ff;
+  height: 80px;
+  width: 150px;
+  margin: 0 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: #aaa;
+  border-radius: 6px;
+}
+
+@keyframes scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
 </style>

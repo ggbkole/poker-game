@@ -1,7 +1,7 @@
 <template>
   <div class="navbar">
-    <div class="img_box">
-      <img src="../../assets/newHome/logo.png" height="64" alt="" />
+    <div class="img_box flex flex-center">
+      <img src="../../assets/newHome/logo.png" style="height: 51.2px;" alt="" />
     </div>
     <div class="right_box">
       <div class="nav_href">
@@ -80,6 +80,7 @@ export default {
   align-items: center;
   padding: 0 30px;
   box-shadow: 10px 10px 15px rgb(0 0 0 / 9%);
+  height: 64px;
 }
 .img_box {
   flex: 1;
