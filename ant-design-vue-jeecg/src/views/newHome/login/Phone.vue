@@ -1,51 +1,85 @@
 <template>
-  <a-form :model="formState" :rules="rules" ref="ruleFormRef" class="login_form">
-    <a-form-item label="" name="phone">
-      <a-input v-model="formState.phone" placeholder="请输入手机号" allowClear>
-        <template #prefix>
-          <a-icon type="mobile" class="user_icon" />
-        </template>
-      </a-input>
-    </a-form-item>
+  <div>
+    <a-form-model ref="ruleFormRef" :model="form" :rules="rules">
+      <a-form-model-item prop="phone">
+        <a-input size="large" v-model="form.phone" placeholder="请输入手机号" allowClear>
+          <template #prefix>
+            <a-icon type="mobile" class="user_icon" />
+          </template>
+        </a-input>
+      </a-form-model-item>
 
-    <a-form-item label="" name="code">
-      <a-input v-model="formState.code" placeholder="请输入验证码" allowClear>
-        <template #prefix>
-          <a-icon type="lock" class="user_icon" />
-        </template>
-        <template #suffix>
-          <a-button type="link" :disabled="countdown > 0" @click="sendCode" class="send_code_btn">
-            {{ countdown > 0 ? `${countdown}秒后重发` : '获取验证码' }}
-          </a-button>
-        </template>
-      </a-input>
-    </a-form-item>
-    <div class="login_options">
-      <a-checkbox v-model="rememberPhone">记住手机号</a-checkbox>
-      <div class="login_links">
-        <a href="#" class="quick_register">快速注册</a>
-        <a href="#" class="forgot_password">忘记密码?</a>
+      <a-form-model-item prop="code">
+        <a-input size="large" v-model="form.code" placeholder="请输入验证码" allowClear>
+          <template #prefix>
+            <a-icon type="lock" class="user_icon" />
+          </template>
+          <template #suffix>
+            <a-button type="link" :disabled="countdown > 0" @click="sendCode" class="send_code_btn">
+              {{ countdown > 0 ? `${countdown}秒后重发` : '获取验证码' }}
+            </a-button>
+          </template>
+        </a-input>
+      </a-form-model-item>
+      <div class="login_options">
+        <a-checkbox v-model="rememberPhone">记住手机号</a-checkbox>
+        <div class="login_links">
+          <a href="#" class="quick_register">快速注册</a>
+          <a href="#" class="forgot_password">忘记密码?</a>
+        </div>
       </div>
-    </div>
 
-    <a-form-item>
-      <a-button type="primary" html-type="submit" class="login_button" @click="handleSubmit">
-        登录
-      </a-button>
-    </a-form-item>
-  </a-form>
+      <a-form-item v-if="true">
+        <a-button type="primary" @click="handleSubmit" html-type="submit" class="login_button">
+          登录
+        </a-button>
+      </a-form-item>
+    </a-form-model>
+
+    <a-form :model="form" :rules="rules" ref="ruleFormRef" class="login_form" v-if="false">
+      <a-form-item label="" name="phone">
+        <a-input size="large" v-model="form.phone" placeholder="请输入手机号" allowClear>
+          <template #prefix>
+            <a-icon type="mobile" class="user_icon" />
+          </template>
+        </a-input>
+      </a-form-item>
+
+      <a-form-item label="" name="code">
+        <a-input size="large" v-model="form.code" placeholder="请输入验证码" allowClear>
+          <template #prefix>
+            <a-icon type="lock" class="user_icon" />
+          </template>
+          <template #suffix>
+            <a-button type="link" :disabled="countdown > 0" @click="sendCode" class="send_code_btn">
+              {{ countdown > 0 ? `${countdown}秒后重发` : '获取验证码' }}
+            </a-button>
+          </template>
+        </a-input>
+      </a-form-item>
+      <div class="login_options">
+        <a-checkbox v-model="rememberPhone">记住手机号</a-checkbox>
+        <div class="login_links">
+          <a href="#" class="quick_register">快速注册</a>
+          <a href="#" class="forgot_password">忘记密码?</a>
+        </div>
+      </div>
+
+      <a-form-item>
+        <a-button type="primary" html-type="submit" class="login_button" @click="handleSubmit">
+          登录
+        </a-button>
+      </a-form-item>
+    </a-form>
+  </div>
 </template>
 
 <script>
-import dragVerify from 'vue-drag-verify2'
-
 export default {
-  components: {
-    dragVerify
-  },
+  components: {},
   data() {
     return {
-      formState: {
+      form: {
         phone: '',
         code: ''
       },
@@ -67,12 +101,12 @@ export default {
             required: true,
             message: '请输入验证码',
             trigger: 'blur'
-          },
-          {
-            pattern: /^\d{4,6}$/,
-            message: '请输入4-6位验证码',
-            trigger: 'blur'
           }
+          // {
+          //   pattern: /^\d{4,6}$/,
+          //   message: '请输入4-6位验证码',
+          //   trigger: 'blur'
+          // }
         ]
       },
       rememberPhone: false,
@@ -84,8 +118,22 @@ export default {
     handleSubmit() {
       this.$refs.ruleFormRef.validate(valid => {
         if (valid) {
+          // 保存或清除记住的手机号
+          if (this.rememberPhone) {
+            localStorage.setItem(
+              'rememberPhone',
+              JSON.stringify({
+                phone: this.form.phone
+              })
+            )
+          } else {
+            localStorage.removeItem('rememberPhone')
+          }
           // 执行登录逻辑
-          console.log('短信登录表单验证通过', this.formState)
+          console.log('短信登录表单验证通过', this.form)
+          this.$router.push({
+            path: '/newHomes/PersonalCenter/index'
+          })
           // 这里可以调用登录API
         }
       })
@@ -98,7 +146,7 @@ export default {
           this.countdown = 60
           this.startCountdown()
           // 发送验证码
-          console.log('发送验证码到手机号:', this.formState.phone)
+          console.log('发送验证码到手机号:', this.form.phone)
           // 这里可以调用发送验证码API
         }
       })
@@ -122,7 +170,7 @@ export default {
     if (rememberPhone) {
       try {
         const phoneInfo = JSON.parse(rememberPhone)
-        this.formState.phone = phoneInfo.phone || ''
+        this.form.phone = phoneInfo.phone || ''
         this.rememberPhone = true
       } catch (e) {
         console.error('解析记住的手机号信息失败', e)
@@ -139,7 +187,7 @@ export default {
 
 <style scoped>
 .login_form {
-  padding: 20px 0;
+  /* padding: 20px 0; */
 }
 
 .login_form :deep(.ant-form-item) {

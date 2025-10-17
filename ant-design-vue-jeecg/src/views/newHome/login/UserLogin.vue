@@ -2,18 +2,20 @@
   <div>
     <a-form-model ref="ruleForm" :model="form" :rules="rules">
       <a-form-model-item prop="username">
-        <a-input v-model="form.username" placeholder="请输入用户名称">
+        <a-input size="large" v-model="form.username" placeholder="请输入用户名称">
           <a-icon slot="prefix" type="user" style="color:rgba(0,0,0,.25)" />
         </a-input>
       </a-form-model-item>
       <a-form-model-item prop="password">
-        <a-input v-model="form.password" type="password" placeholder="请输入密码">
+        <a-input size="large" v-model="form.password" type="password" placeholder="请输入密码">
           <a-icon slot="prefix" type="lock" style="color:rgba(0,0,0,.25)" />
         </a-input>
       </a-form-model-item>
 
       <div class="flex justify-center">
         <drag-verify
+          :width="445"
+          :height="45"
           ref="dragVerify"
           :isPassing.sync="isPassing"
           text="按住滑块滑动，拖到最右边"
@@ -21,6 +23,7 @@
           handlerIcon="el-icon-arrow-right"
           successIcon="el-icon-circle-check"
           class="drag_verify"
+          style="border: 1px solid #d9d9d9;"
         >
         </drag-verify>
       </div>
@@ -34,12 +37,15 @@
       </div>
 
       <a-form-item v-if="true">
-        <a-button type="primary" html-type="submit" class="login_button" @click="handleSubmit">
+        <a-button type="primary" @click="handleSubmit" html-type="submit" class="login_button">
           登录
         </a-button>
+        <!-- <a-button type="primary" html-type="submit" class="login_button" @click="handleSubmit">
+          登录
+        </a-button> -->
       </a-form-item>
       <!-- <a-form-model-item :wrapper-col="{ span: 14, offset: 4 }">
-        <a-button type="primary" @click="onSubmit">
+        <a-button type="primary" @click="handleSubmit" html-type="submit" class="login_button" >
           登录
         </a-button>
       </a-form-model-item> -->
@@ -48,7 +54,9 @@
 </template>
 
 <script>
-import dragVerify from 'vue-drag-verify2'
+import dragVerify from './DragVerify2.vue'
+// import dragVerify from 'vue-drag-verify2'
+import { setStore, getStore, clearStore } from '@/utils/storage'
 
 export default {
   components: {
@@ -56,7 +64,7 @@ export default {
   },
   data() {
     return {
-      formState: {
+      form: {
         username: '',
         password: ''
       },
@@ -77,37 +85,7 @@ export default {
         ]
       },
       isPassing: false,
-      rememberPassword: false,
-      labelCol: { span: 4 },
-      wrapperCol: { span: 14 },
-      other: '',
-      form: {
-        name: '',
-        region: undefined,
-        date1: undefined,
-        delivery: false,
-        type: [],
-        resource: '',
-        desc: ''
-      }
-      //   rules: {
-      //     name: [
-      //       { required: true, message: 'Please input Activity name', trigger: 'blur' },
-      //       { min: 3, max: 5, message: 'Length should be 3 to 5', trigger: 'blur' }
-      //     ],
-      //     region: [{ required: true, message: 'Please select Activity zone', trigger: 'change' }],
-      //     date1: [{ required: true, message: 'Please pick a date', trigger: 'change' }],
-      //     type: [
-      //       {
-      //         type: 'array',
-      //         required: true,
-      //         message: 'Please select at least one activity type',
-      //         trigger: 'change'
-      //       }
-      //     ],
-      //     resource: [{ required: true, message: 'Please select activity resource', trigger: 'change' }],
-      //     desc: [{ required: true, message: 'Please input activity form', trigger: 'blur' }]
-      //   }
+      rememberPassword: false
     }
   },
   methods: {
@@ -125,30 +103,43 @@ export default {
       this.$refs.ruleForm.resetFields()
     },
     handleSubmit() {
-      console.log('this.$refs.ruleFormRef2', this.$refs.ruleFormRef2)
-      this.$refs.ruleFormRef2.validate(valid => {
+      console.log('this.$refs.ruleFormRef', this.$refs.ruleForm)
+      this.$refs.ruleForm.validate(valid => {
         if (valid && this.isPassing) {
-          // 执行登录逻辑
-          console.log('登录表单验证通过', this.formState)
-          // 这里可以调用登录API
+          console.log('登录表单验证通过', this.form)
+          // 处理记住密码
+          if (this.rememberPassword) {
+            // 存储用户名和密码到本地，设置7天过期时间
+            setStore('rememberUser', {
+              username: this.form.username,
+              password: this.form.password
+            })
+          } else {
+            // 清除记住的密码
+            clearStore('rememberUser')
+          }
+          // 这里应该有实际的登录逻辑
+          this.$router.push({
+            path: '/newHomes/PersonalCenter/index'
+          })
         } else if (!this.isPassing) {
           this.$message.warning('请完成滑块验证')
         }
       })
+    },
+    // 加载缓存的用户信息
+    loadRememberUser() {
+      const rememberUser = getStore('rememberUser')
+      if (rememberUser) {
+        this.form.username = rememberUser.username || ''
+        this.form.password = rememberUser.password || ''
+        this.rememberPassword = true
+      }
     }
   },
   mounted() {
-    // 检查是否有记住的密码
-    const rememberUser = localStorage.getItem('rememberUser')
-    if (rememberUser) {
-      try {
-        const userInfo = JSON.parse(rememberUser)
-        this.formState.username = userInfo.username || ''
-        this.rememberPassword = true
-      } catch (e) {
-        console.error('解析记住的用户信息失败', e)
-      }
-    }
+    // 页面加载时检查是否有缓存的用户信息
+    this.loadRememberUser()
   }
 }
 </script>
@@ -209,9 +200,9 @@ export default {
   background-color: #1890ff;
   border-color: #1890ff;
 
-  background: #fff;
+  /* background: #fff;
   border-color: #cccccc2e;
-  color: #1890ff;
+  color: #1890ff; */
 }
 
 .login_button:hover {

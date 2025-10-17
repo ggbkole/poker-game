@@ -1,10 +1,10 @@
 <template>
   <div class="navtitle">
-    <span>我的订单</span>
-    <span>用户中心</span>
+    <span @click="goUrl('/newHomes/myOrder/submitList')">我的订单</span>
+    <span @click="goUrl('/newHomes/PersonalCenter/index')">用户中心</span>
     <span>帮助中心</span>
     <div>
-      <span>
+      <span @click="goUrl('/newHomes/login')">
         登录
       </span>
       <span>|</span>
@@ -15,7 +15,14 @@
 
 <script>
 export default {
-  name: 'NavTitle'
+  name: 'NavTitle',
+  methods: {
+    goUrl(url) {
+      this.$router.push({
+        path: url
+      })
+    }
+  }
 }
 </script>
 

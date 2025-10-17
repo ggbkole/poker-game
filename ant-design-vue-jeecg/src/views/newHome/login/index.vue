@@ -4,9 +4,11 @@
     <div class="login_content flex">
       <div class="login_left flex flex-col items-center justify-center">
         <div>
-          <div class="login_img">
-            <img src="@/assets/newHome/logo.png" style="height: 51.2px;" alt="" />
-          </div>
+          <router-link to="/newHomes">
+            <div class="login_img">
+              <img src="@/assets/newHome/logo.png" style="height: 51.2px;" alt="" />
+            </div>
+          </router-link>
           <div class="login_title ">
             强瑞AI智能报价
           </div>
@@ -31,17 +33,6 @@
             </a-tabs>
             <UserLogin v-if="activeName === '1'"></UserLogin>
             <Phone v-if="activeName === '2'"></Phone>
-
-            <!-- {{ isPassing2 }}
-            <drag-verify
-              ref="dragVerify"
-              :isPassing.sync="isPassing2"
-              text="请按住滑块拖动"
-              successText="验证通过"
-              handlerIcon="arrow-right"
-              successIcon="el-icon-circle-check"
-            >
-            </drag-verify> -->
           </div>
         </div>
       </div>
@@ -53,14 +44,10 @@
 </template>
 
 <script>
-// 基本滑块验证组件
-// import dragVerify from '@/components/dragVerify'
-// import dragVerify from 'vue-drag-verify2'
 import Phone from './Phone.vue'
 import UserLogin from './UserLogin.vue'
 export default {
   components: {
-    // dragVerify,
     Phone,
     UserLogin
   },
@@ -124,7 +111,8 @@ export default {
 /* 表单 */
 .login_main {
   width: 505px;
-  height: 571px;
+  /* height: 571px; */
+  height: 552px;
   border-radius: 24px;
   background-color: rgba(255, 255, 255, 1);
 }
@@ -139,5 +127,6 @@ export default {
 }
 .login_form_box {
   padding: 0 30px;
+  padding-bottom: 85px;
 }
 </style>

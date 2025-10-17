@@ -340,7 +340,11 @@ export const constantRouterMap = [
         name: 'index',
         component: () => import('@/views/newHome/home')
       },
-
+      { //供应商合作
+        path: 'supplier',
+        name: 'supplier',
+        component: () => import('@/views/newHome/supplier/index')
+      },
       {// 我的订单
         path: 'myOrder',
         name: 'myOrder',
