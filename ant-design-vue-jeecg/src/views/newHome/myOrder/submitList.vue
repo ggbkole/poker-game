@@ -52,16 +52,35 @@
         <div class="totalNum">
           <p>
             共找到
-            <b>{{ total }}</b>
+            <b>{{ dataSource.length }}</b>
             条订购记录
           </p>
         </div>
-        <a-select v-model="tableTj" style="width: 200px" >
-          <a-select-option v-for="item in options.tableTj" :key="item.value" >
+        <a-select v-model="tableTj" style="width: 200px">
+          <a-select-option v-for="item in options.tableTj" :key="item.value">
             {{ item.label }}
           </a-select-option>
         </a-select>
       </div>
+      <a-table :columns="columns" :data-source="dataSource" bordered>
+        <template slot="name" slot-scope="text,row">
+          <div style="display: flex;align-items: center;">
+            <img style="width: 60px;height: 60px;margin-right: 10px;" :src="require('@/assets/newHome/img2.png')" />
+            <div>
+              <span>1</span><br />
+              <span>LMKLUU-20</span><br />
+              <span>直线轴承 加长法兰型 圆法兰·方法兰</span>
+            </div>
+          </div>
+        </template>
+
+
+        <template slot="action" slot-scope="text">
+          <a-button type="primary">
+            付款
+          </a-button>
+        </template>
+      </a-table>
 
     </div>
 
@@ -73,6 +92,131 @@ export default {
   name: 'submitList',
   data() {
     return {
+      dataSource: [
+        {
+          name: '',
+          num: '1',
+          time: '2025/10/17',
+          money: '206.65',
+          state: '',
+          rowSpan: true,
+        },
+        {
+          name: '',
+          num: '1',
+          time: '2025/10/17',
+          state: '',
+        },
+        {
+          name: '',
+          num: '1',
+          time: '2025/10/17',
+          state: '',
+        },
+      ],
+      columns: [
+        {
+          title: (<div>
+            <span>客户零件号/模号/料号</span><br />
+            <span>产品型号</span><br />
+            <span>产品名称</span>
+          </div>),
+          dataIndex: 'name',
+          scopedSlots: {
+            customRender: 'name'
+          }
+        },
+        {
+          title: '数量',
+          align: "center",
+
+          dataIndex: 'num',
+        },
+        {
+          title: '发货日期',
+          align: "center",
+
+          dataIndex: 'time',
+        },
+        {
+          title: '含税总金额(元)',
+          align: "center",
+          dataIndex: 'money',
+          customRender: (value, row, index) => {
+            // 创建包含样式的 HTML 结构
+            const moneyContent = (
+              <div>
+                <p style="color: red; font-size: 30px; margin: 0;">{value}</p>
+                <p style="margin: 0;">现金</p>
+              </div>);
+            const obj = {
+              children: '',
+              attrs: {
+              },
+            }
+            if (row.rowSpan) {
+              obj.children = moneyContent
+              obj.attrs.rowSpan = 3
+            } else {
+              obj.children = value
+              obj.attrs.rowSpan = 0
+            }
+            return obj;
+          }
+        },
+        {
+          title: '状态',
+          align: "center",
+          dataIndex: 'state',
+          customRender: (value, row, index) => {
+            // 创建包含样式的 HTML 结构
+            const moneyContent = (
+              <div>
+                <p style="margin:10px 0;color: orange;">待付款</p>
+                <p style="margin: 0;color: blue;">订单详情</p>
+              </div>
+            );
+            const obj = {
+              children: '',
+              attrs: {
+              },
+            }
+            if (row.rowSpan) {
+              obj.children = moneyContent
+              obj.attrs.rowSpan = 3
+            } else {
+              obj.children = value
+              obj.attrs.rowSpan = 0
+            }
+            return obj;
+          }
+        },
+        {
+          title: '操作',
+          align: "center",
+          dataIndex: 'action',
+          customRender: (value, row, index) => {
+            const moneyContent = (
+              <a-button type="primary">
+                付款
+              </a-button>
+            );
+            const obj = {
+              children: '',
+              attrs: {
+              },
+            }
+            if (row.rowSpan) {
+              obj.children = moneyContent
+              obj.attrs.rowSpan = 3
+            } else {
+              obj.children = value
+              obj.attrs.rowSpan = 0
+            }
+            return obj;
+          },
+        },
+      ],
       total: 0,
       tableTj: '1',
       queryParam: {
@@ -82,7 +226,7 @@ export default {
         FHjgsj: null,
       },
       options: {
-        tableTj:[
+        tableTj: [
           { label: '按最新日期', value: '1' },
           { label: '按金额大小', value: '2' },
           { label: '按数量', value: '3' },
@@ -126,26 +270,32 @@ export default {
 </script>
 
 <style scoped>
-p,h3{
+p,
+h3 {
   margin: 0;
 }
+
 .DivBox {
   min-height: 100vh;
 }
-.condition,.tableBox{
+
+.condition,
+.tableBox {
   background: #fff;
-  padding:30px 40px 10px 40px;
+  padding: 30px 40px 10px 40px;
   border-radius: 20px;
   width: 100%;
 }
 
-.condition{
+.condition {
   margin-bottom: 20px;
 }
-.condition h3{
+
+.condition h3 {
   margin-bottom: 10px;
 }
-.condition h3 span{
+
+.condition h3 span {
   display: inline-block;
   line-height: 50px;
   font-size: 23px;
@@ -153,18 +303,19 @@ p,h3{
   border-bottom: 3px solid #4280ff;
 }
 
-.tableBox{
+.tableBox {}
 
-}
-.tableBox .totalAll{
+.tableBox .totalAll {
   display: flex;
   justify-content: space-between;
 }
-.totalNum{
+
+.totalNum {
   font-size: 20px;
   color: black;
 }
-.totalNum b{
+
+.totalNum b {
   font-size: 28px;
   color: orange;
 }
