@@ -158,7 +158,7 @@ h3 {
 .menuList {
     width: 250px;
     border-radius: 20px;
-    background: #fff;
+    background: #ffffff;
     margin-right: 10px;
     height: 80%;
     padding-bottom: 50px;

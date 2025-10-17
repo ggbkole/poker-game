@@ -12,9 +12,9 @@
               <a-input v-model="queryParam.cpxh" placeholder="请输入产品型号" />
             </a-form-item>
             <a-form-item label="报价日期">
-              <a-date-picker style="width: 35%" v-model="queryParam.DGkgsj" @panelChange="panelChangeOns" />
+              <a-date-picker style="width: 35%" v-model="queryParam.DGkgsj"  />
               <span class="query-group-split-cust"></span>
-              <a-date-picker style="width: 35%" v-model="queryParam.DGjgsj" @panelChange="panelChangeOne" />
+              <a-date-picker style="width: 35%" v-model="queryParam.DGjgsj"  />
             </a-form-item>
            
           </a-col>
