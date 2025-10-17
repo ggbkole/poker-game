@@ -93,9 +93,11 @@ export default {
   padding-left: 41px;
   padding-right: 59px;
   padding-top: 40px;
-  margin-right: 184px;
+  /* margin-right: 184px; */
+  margin-right: 9vw;
   margin-bottom: 32px;
-  width: 963px;
+  flex: 1;
+  /* width: 963px; */
   /* height: 571px; */
   border-radius: 24px;
   background-color: rgba(255, 255, 255, 1);

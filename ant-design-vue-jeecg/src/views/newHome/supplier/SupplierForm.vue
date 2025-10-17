@@ -10,7 +10,7 @@
       <a-form-model-item label="合作意向：" prop="type3">
         <a-checkbox-group v-model="form.type3">
           <a-checkbox
-            style="width: 20%;"
+            style="min-width: 160px;"
             :class="{
               'ml-8': index === 0
             }"
@@ -65,7 +65,7 @@
             <a-checkbox value="3" name="type">
               朋友介绍
             </a-checkbox>
-            <a-checkbox value="3" name="type">
+            <a-checkbox value="4" name="type">
               其他
             </a-checkbox>
           </a-checkbox-group>
@@ -77,7 +77,7 @@
         <a-input v-model="form.desc11" type="textarea" placeholder="请输入" />
       </a-form-model-item>
 
-      <div class="flex flex-col">
+      <div class="flex flex-col gap-10">
         <div>
           <a-checkbox @change="onChange"> 阅读并同意 <a href="javascript:;">个人信息使用条款</a> </a-checkbox>
         </div>
@@ -160,6 +160,7 @@ export default {
 </script>
 <style scoped>
 .supplier_btn {
+  margin-top: 30px;
   width: 191px;
   height: 44px;
   line-height: 44px;

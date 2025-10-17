@@ -64,7 +64,7 @@
           <div class="about-text">
             <div class="section-titlep" style="text-align: left;">引导标题文字展示</div>
             <h2 class="about-title">公司介绍/平台介绍</h2>
-            <p style="width: 576px;">
+            <p style="width: 80%;min-width: 450px;">
               内容文字内容文字内容文字内容文字内容文字。内容文字内容文字内容文字内容文字。
               内容文字内容文字内容文字内容文字内容文字。内容文字内容文字内容文字内容文字。
               内容文字内容文字内容文字内容文字内容文字。内容文字内容文字内容文字内容文字。
@@ -96,7 +96,7 @@
         <div class="container about-inner">
           <div class="about-text">
             <h2 class="about-title">公司介绍/平台介绍</h2>
-            <p style="width: 576px;">
+            <p style="width: 80%;min-width: 450px;">
               内容文字内容文字内容文字内容文字内容文字。内容文字内容文字内容文字内容文字。
               内容文字内容文字内容文字内容文字内容文字。内容文字内容文字内容文字内容文字。
               内容文字内容文字内容文字内容文字内容文字。内容文字内容文字内容文字内容文字。
@@ -115,36 +115,36 @@
       <div class="home_loop">
         <section class="brand-logos">
           <div class="logos">
-            <div class="logo">BRAND LOGO1</div>
-            <div class="logo">BRAND LOGO2</div>
-            <div class="logo">BRAND LOGO3</div>
-            <div class="logo">BRAND LOGO4</div>
-            <div class="logo">BRAND LOGO5</div>
-            <div class="logo">BRAND LOGO6</div>
+            <div class="logo">BRAND</div>
+            <div class="logo">BRAND</div>
+            <div class="logo">BRAND</div>
+            <div class="logo">BRAND</div>
+            <div class="logo">BRAND</div>
+            <div class="logo">BRAND</div>
             <!-- Duplicate the logos for seamless scrolling -->
-            <div class="logo">BRAND LOGO1</div>
-            <div class="logo">BRAND LOGO2</div>
-            <div class="logo">BRAND LOGO3</div>
-            <div class="logo">BRAND LOGO4</div>
-            <div class="logo">BRAND LOGO5</div>
-            <div class="logo">BRAND LOGO6</div>
+            <div class="logo">BRAND</div>
+            <div class="logo">BRAND</div>
+            <div class="logo">BRAND</div>
+            <div class="logo">BRAND</div>
+            <div class="logo">BRAND</div>
+            <div class="logo">BRAND</div>
           </div>
         </section>
         <section class="brand-logos" style="margin-top: 71px;">
           <div class="logos animation-delay">
-            <div class="logo">BRAND LOGO1</div>
-            <div class="logo">BRAND LOGO2</div>
-            <div class="logo">BRAND LOGO3</div>
-            <div class="logo">BRAND LOGO4</div>
-            <div class="logo">BRAND LOGO5</div>
-            <div class="logo">BRAND LOGO6</div>
+            <div class="logo">LOGO1</div>
+            <div class="logo">LOGO2</div>
+            <div class="logo">LOGO3</div>
+            <div class="logo">LOGO4</div>
+            <div class="logo">LOGO5</div>
+            <div class="logo">LOGO6</div>
             <!-- Duplicate the logos for seamless scrolling -->
-            <div class="logo">BRAND LOGO1</div>
-            <div class="logo">BRAND LOGO2</div>
-            <div class="logo">BRAND LOGO3</div>
-            <div class="logo">BRAND LOGO4</div>
-            <div class="logo">BRAND LOGO5</div>
-            <div class="logo">BRAND LOGO6</div>
+            <div class="logo">LOGO1</div>
+            <div class="logo">LOGO2</div>
+            <div class="logo">LOGO3</div>
+            <div class="logo">LOGO4</div>
+            <div class="logo">LOGO5</div>
+            <div class="logo">LOGO6</div>
           </div>
         </section>
 
@@ -397,7 +397,7 @@ export default {
   display: flex;
   align-items: center;
   gap: 40px;
-  padding: 40px 17%;
+  padding: 40px 13%;
 }
 .about-text {
   flex: 1;
@@ -435,7 +435,7 @@ export default {
   font-size: 24px;
 }
 .details_text {
-  height: 48px;
+  /* height: 48px; */
   /* line-height: 25px; */
   color: rgba(29, 33, 48, 0.5);
   font-size: 18px;
