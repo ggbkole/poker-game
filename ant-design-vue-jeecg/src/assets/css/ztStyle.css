@@ -15,6 +15,12 @@
 .flex {
   display: flex;
 }
+.flex-1 {
+  flex: 1;
+}
+.flex-none {
+  flex: none;
+}
 .flex-col {
   flex-direction: column;
 }

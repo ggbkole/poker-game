@@ -1,89 +1,86 @@
 <template>
-  <div>
-    <VueSlickCarousel v-bind="settings">
-      <div>1</div>
-      <div>2</div>
-      <div>3</div>
-      <div>4</div>
-    </VueSlickCarousel>
+  <div class="swiper-wrapper">
+    <div class="swiper-container" ref="swiperContainer" :style="swiperStyle">
+      <div class="swiper-slide" v-for="(item, index) in items" :key="index">
+        {{ item }}
+      </div>
+    </div>
   </div>
 </template>
 
 <script>
-// import VueSlickCarousel from 'vue-slick-carousel'
-// optional style for arrows & dots
-// import 'vue-slick-carousel/dist/vue-slick-carousel-theme.css'
+import { nextTick } from 'vuedraggable'
 
 export default {
-  //   components: { VueSlickCarousel },
   data() {
     return {
-      settings: {
-        arrows: false,
-        dots: false,
-        infinite: true,
-        slidesToShow: 3,
-        slidesToScroll: 1,
-        autoplay: true,
-        speed: 2000,
-        autoplaySpeed: 2000,
-        cssEase: 'linear'
-      },
-      logos: ['BRAND LOGO', 'BRAND LOGO', 'BRAND LOGO', 'BRAND LOGO', 'BRAND LOGO', 'BRAND LOGO'],
-      speed: 2 // Controls scrolling speed
+      // items: ['Item 1', 'Item 2', 'Item 3', 'Item 4', 'Item 5'],
+      items: ['Item 1', 'Item 2'],
+      currentIndex: 0,
+      swiperWidth: 0,
+      translateX: 0
+    }
+  },
+  computed: {
+    swiperStyle() {
+      this.translateX = -(this.currentIndex * this.swiperWidth)
+      if (this.translateX === 0) {
+        return {
+          transform: `translateX(${this.translateX}px)`
+        }
+      }
+      return {
+        transform: `translateX(${this.translateX}px)`,
+        transition: 'transform 15s ease-in-out'
+      }
+    }
+  },
+  watch: {
+    translateX(newVal, oldVal) {
+      console.log(`translateX changed from ${oldVal} to ${newVal}`)
+      if (newVal === 0) {
+        this.$nextTick(() => {
+          this.currentIndex = (this.currentIndex + 1) % this.items.length
+        })
+      }
+
+      // You can add more logic to react to the change
     }
   },
   mounted() {
-    this.startScrolling()
+    this.$nextTick(() => {
+      this.swiperWidth = this.$refs.swiperContainer.offsetWidth
+      this.currentIndex = (this.currentIndex + 1) % this.items.length
+      console.log('mounted-scurrentIndex', this.currentIndex)
+      this.startAutoScroll()
+    })
   },
   methods: {
-    startScrolling() {
-      const logosContainer = this.$refs.logos
-      let scrollDistance = 0
-
-      const scrollLogos = () => {
-        scrollDistance += this.speed
-        if (scrollDistance >= logosContainer.scrollWidth / 2) {
-          scrollDistance = 0
-        }
-        logosContainer.style.transform = `translateX(-${scrollDistance}px)`
-      }
-
-      setInterval(scrollLogos, 20)
+    startAutoScroll() {
+      setInterval(() => {
+        console.log('1111')
+        this.currentIndex = (this.currentIndex + 1) % this.items.length
+      }, 15000)
     }
   }
 }
 </script>
 
 <style scoped>
-.slick-slider div {
-  /* line-height: 296px; */
-  margin: 10px;
-  /* font-size: 2em; */
-  height: 100;
-  background: #000;
-}
-.brand-logos {
+.swiper-wrapper {
   width: 100%;
   overflow: hidden;
 }
 
-.logos {
+.swiper-container {
   display: flex;
-  width: max-content; /* Ensure container width is dynamic based on content */
-  transition: transform 0.2s ease;
 }
 
-.logo {
-  background-color: #f3f6ff;
-  height: 80px;
-  width: 150px;
-  margin: 0 15px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  color: #aaa;
-  border-radius: 6px;
+.swiper-slide {
+  min-width: 100%;
+  text-align: center;
+  padding: 20px;
+  background-color: #f1f1f1;
+  border: 1px solid #ccc;
 }
 </style>

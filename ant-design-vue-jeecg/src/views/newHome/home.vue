@@ -2,6 +2,8 @@
   <div class="newHome">
     <!-- <NavTitle></NavTitle> -->
     <!-- <navBar></navBar> -->
+    <!-- <loopImg></loopImg> -->
+
     <div class="container_box">
       <div class="ai_box relative">
         <div class="absolute bgindex">
@@ -146,7 +148,6 @@
           </div>
         </section>
 
-        <!-- <loopImg></loopImg> -->
         <!-- <VueSlickCarousel style="width: 100%;" v-bind="settings">
           <div style="height: 100%; background: #000; display: flex; justify-content: center; align-items: center;">
             <div style="background-color: rgba(224,229,251,1);">
@@ -199,7 +200,7 @@
 
 <script>
 // import { navBar, NavTitle, Footer } from '@/components/newHome'
-// import loopImg from '../../components/newHome/loopImg.vue'
+import loopImg from '../../components/newHome/loopImg.vue'
 // import navBar from '../../components/newHome/navBar.vue'
 // import Footer from '../../components/newHome/Footer.vue'
 // import VueSlickCarousel from 'vue-slick-carousel'
@@ -208,7 +209,7 @@
 // import 'vue-slick-carousel/dist/vue-slick-carousel-theme.css'
 export default {
   components: {
-    // loopImg
+    loopImg
     // VueSlickCarousel
     // navBar,
     // NavTitle,
@@ -296,7 +297,7 @@ export default {
 }
 .framesicon {
   opacity: 0; /* 初始透明度为 0 */
-  animation: slideUpIcon 1.5s forwards; /* 使用动画 */
+  animation: slideUpIcon 2s forwards; /* 使用动画 */
 }
 .framesBanner {
   transform: translateY(54vh); /* 初始位置偏移 54% 的视窗高度 */
@@ -518,7 +519,7 @@ export default {
   animation: scroll 15s linear infinite;
 }
 .animation-delay {
-  animation-delay: 5s; /* 延迟 2 秒开始动画 */
+  animation-delay: 3.5s; /* 延迟 2 秒开始动画 */
 }
 
 .logo {

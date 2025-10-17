@@ -38,7 +38,9 @@
         </div>
       </div>
     </div>
-    <div class="copyright">Copyright © 2025 正图科技 版权所有</div>
+    <div class="copyright">
+      Copyright © 2025深圳市强瑞精密技术股份有限公司
+    </div>
   </footer>
 </template>
 

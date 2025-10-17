@@ -324,7 +324,12 @@ export const constantRouterMap = [
       },
     ]
   },
-  {//登录子菜单
+  { //新页面登录
+    path: '/newHomes/login',
+    name: 'login',
+    component: () => import('@/views/newHome/login/index')
+  },
+  {//新页面
     path: '/newHomes',
     component: newHomes,
     // component: BlankLayout,
@@ -335,6 +340,7 @@ export const constantRouterMap = [
         name: 'index',
         component: () => import('@/views/newHome/home')
       },
+
       {// 我的订单
         path: 'myOrder',
         name: 'myOrder',
@@ -398,7 +404,8 @@ export const constantRouterMap = [
       //     },
       //   ]
       // }
-    ]
+    ],
+
   },
   // {
   //   path: '/',
