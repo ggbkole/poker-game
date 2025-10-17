@@ -78,7 +78,7 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 30px;
+  padding: 0 7%;
   box-shadow: 10px 10px 15px rgb(0 0 0 / 9%);
   height: 64px;
 }

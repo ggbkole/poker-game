@@ -4,7 +4,7 @@
       <div class="supplier_left flex flex-col items-center justify-center">
         <div>
           <div class="supplier_img">
-            <img src="@/assets/newHome/logo.png" style="height: 51.2px;" alt="" />
+            <!-- <img src="@/assets/newHome/logo.png" style="height: 51.2px;" alt="" /> -->
           </div>
           <div class="supplier_title ">
             强瑞AI智能报价
