@@ -385,8 +385,24 @@ export const constantRouterMap = [
           {
             path: 'index',
             name: 'index',
-            component: () => import('@/views/newHome/PersonalCenter/index') //报价
+            component: () => import('@/views/newHome/PersonalCenter/index') //个人信息
           },
+          {
+            path: 'EditPwd',
+            name: 'EditPwd',
+            component: () => import('@/views/newHome/PersonalCenter/EditPwd') //修改密码
+          },
+          {
+            path: 'addree',
+            name: 'addree',
+            component: () => import('@/views/newHome/PersonalCenter/addree') //收货地址
+          },
+          {
+            path: 'InvoiceInfo',
+            name: 'InvoiceInfo',
+            component: () => import('@/views/newHome/PersonalCenter/InvoiceInfo') //发票信息
+          },
+
         ]
       },
 
