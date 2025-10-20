@@ -166,7 +166,7 @@ h3 {
   display: flex;
   padding: 20px 5% 20px 20%;
   background: radial-gradient(circle at 80% 20%, rgba(120, 160, 255, 0.12), transparent 30%),
-    linear-gradient(321deg, #fff, #f3f9ff);
+    linear-gradient(321deg, #dbe9fd, #fff);
   min-height: 50vh;
 }
 

@@ -215,7 +215,7 @@ export default {
     // NavTitle,
     // Footer
   },
-  data() {
+  data () {
     return {
       settings: {
         arrows: false,
@@ -241,10 +241,12 @@ export default {
   width: 450px;
   height: 219px;
 }
+
 .newHome {
   height: 100%;
   width: 100%;
 }
+
 .container {
   max-width: var(--container);
   margin: 0 auto;
@@ -261,6 +263,7 @@ export default {
   text-align: center;
   font-family: HarmonyOS_Sans_TC-bold;
 }
+
 .ai_box {
   overflow: hidden;
   /* height: 1300px; */
@@ -273,6 +276,7 @@ export default {
   /* height: 1300px; */
   /* background: url(../../assets/newHome/img5.png) center center; */
 }
+
 .bgindex {
   top: 0;
   left: 26%;
@@ -280,9 +284,11 @@ export default {
   height: 1300px;
   z-index: -1;
 }
+
 .titleAI {
   color: rgba(108, 126, 246, 1);
 }
+
 .home-tips {
   height: 25px;
   line-height: 25px;
@@ -293,34 +299,51 @@ export default {
   /* margin-bottom: 191px; */
   margin-bottom: 45px;
 }
-.index_img {
-}
+
+.index_img {}
+
 .framesicon {
-  opacity: 0; /* 初始透明度为 0 */
-  animation: slideUpIcon 2s forwards; /* 使用动画 */
+  opacity: 0;
+  /* 初始透明度为 0 */
+  animation: slideUpIcon 2s forwards;
+  /* 使用动画 */
 }
+
 .framesBanner {
-  transform: translateY(54vh); /* 初始位置偏移 54% 的视窗高度 */
-  opacity: 0; /* 初始透明度为 0 */
-  animation: slideUp 1s forwards; /* 使用动画 */
+  transform: translateY(54vh);
+  /* 初始位置偏移 54% 的视窗高度 */
+  opacity: 0;
+  /* 初始透明度为 0 */
+  animation: slideUp 1s forwards;
+  /* 使用动画 */
 }
+
 /* 动画效果 */
 @keyframes slideUpIcon {
   0% {
-    opacity: 0; /* 透明度为 0 */
+    opacity: 0;
+    /* 透明度为 0 */
   }
+
   100% {
-    opacity: 1; /* 最终透明度为 1 */
+    opacity: 1;
+    /* 最终透明度为 1 */
   }
 }
+
 @keyframes slideUp {
   0% {
-    transform: translateY(54vh); /* 从 54vh 开始 */
-    opacity: 0; /* 透明度为 0 */
+    transform: translateY(54vh);
+    /* 从 54vh 开始 */
+    opacity: 0;
+    /* 透明度为 0 */
   }
+
   100% {
-    transform: translateY(0); /* 最终位置为 0 */
-    opacity: 1; /* 最终透明度为 1 */
+    transform: translateY(0);
+    /* 最终位置为 0 */
+    opacity: 1;
+    /* 最终透明度为 1 */
   }
 }
 
@@ -330,11 +353,13 @@ export default {
 .features {
   padding: 0 5%;
 }
+
 .features_bg {
   padding-top: 50px;
   background: #f4f5ff;
   border-radius: 10px;
 }
+
 .section-titlep {
   margin-top: 100px;
   margin-bottom: 12px;
@@ -342,6 +367,7 @@ export default {
   font-size: 18px;
   text-align: center;
 }
+
 .section-title {
   height: 68px;
   line-height: 68px;
@@ -349,11 +375,13 @@ export default {
   font-size: 48px;
   text-align: center;
 }
+
 .cards {
   display: flex;
   gap: 20px;
   justify-content: center;
 }
+
 .card {
   /* background: linear-gradient(180deg, #fbfdff, #f5f8ff); */
   padding: 110px 0;
@@ -362,12 +390,14 @@ export default {
   /* box-shadow: 0 6px 18px rgba(15, 25, 60, 0.04); */
   text-align: center;
 }
+
 .card .icon {
   font-size: 28px;
   margin-bottom: 10px;
   width: 72px;
   height: 72px;
 }
+
 .card .card_h3 {
   margin-top: 60px;
   margin-bottom: 17px;
@@ -376,32 +406,35 @@ export default {
   color: rgba(29, 33, 48, 1);
   font-size: 32px;
 }
+
 .card .card_content {
   height: 28px;
   line-height: 28px;
   color: rgba(29, 33, 48, 0.8);
   font-size: 20px;
 }
+
 /* About */
 .about {
   padding: 48px 0;
-  background: linear-gradient(
-    90.06deg,
-    rgba(230, 248, 241, 1) -0.15%,
-    rgba(220, 233, 247, 1) 59.67%,
-    rgba(238, 242, 251, 1) 99.55%
-  );
+  background: linear-gradient(90.06deg,
+      rgba(230, 248, 241, 1) -0.15%,
+      rgba(220, 233, 247, 1) 59.67%,
+      rgba(238, 242, 251, 1) 99.55%);
   /* background: linear-gradient(90deg, rgba(230, 250, 245, 0.6), rgba(240, 245, 255, 0.6)); */
 }
+
 .about-inner {
   display: flex;
   align-items: center;
   gap: 40px;
   padding: 40px 13%;
 }
+
 .about-text {
   flex: 1;
 }
+
 .about-title {
   height: 68px;
   line-height: 68px;
@@ -409,14 +442,17 @@ export default {
   font-size: 48px;
   margin-bottom: 76px;
 }
+
 .about-art {
   width: 600px;
 }
+
 .about-art img {
   width: 600px;
   border-radius: 12px;
   opacity: 0.95;
 }
+
 .about-icon {
   width: 72px;
   height: 72px;
@@ -424,22 +460,26 @@ export default {
   border-radius: 50%;
   margin-right: 40px;
 }
-.about-icon > img {
+
+.about-icon>img {
   width: 42px;
   height: 42px;
 }
+
 .details_title {
   height: 29px;
   line-height: 29px;
   color: rgba(29, 33, 48, 1);
   font-size: 24px;
 }
+
 .details_text {
   /* height: 48px; */
   /* line-height: 25px; */
   color: rgba(29, 33, 48, 0.5);
   font-size: 18px;
 }
+
 .getInfo {
   margin-top: 44px;
   margin-left: 100px;
@@ -453,9 +493,11 @@ export default {
   text-align: center;
   font-family: PingFangSC-bold;
 }
+
 .about_list {
   gap: 24px;
 }
+
 .about_item {
   padding: 54px;
   box-sizing: border-box;
@@ -466,36 +508,43 @@ export default {
   background: #fff;
   box-shadow: 0px 28px 24px 0px rgba(0, 0, 0, 0.07);
 }
+
 .about_item_content {
   min-height: 150px;
   line-height: 25px;
   color: rgba(29, 33, 48, 0.5);
   font-size: 18px;
 }
+
 .about_item_icon {
   width: 56px;
   height: 56px;
   background-color: rgba(108, 126, 246, 1);
   border-radius: 50%;
 }
+
 .about_item_text {
   line-height: 28px;
   color: rgba(29, 33, 48, 1);
   font-size: 20px;
   text-align: center;
 }
+
 .temp_text {
   height: 700px;
   background-image: url(../../assets/newHome/img4.png);
   background-position: 100px 50px;
-  background-size: 100% 100%; /* 强制背景图拉伸到容器大小 */
+  background-size: 100% 100%;
+  /* 强制背景图拉伸到容器大小 */
 }
+
 .temp_text_title {
   line-height: 66px;
   color: rgba(29, 33, 48, 1);
   font-size: 56px;
   text-align: center;
 }
+
 .temp_text_content {
   width: 560px;
   line-height: 28px;
@@ -505,10 +554,12 @@ export default {
   margin-top: 35px;
   margin-bottom: 45px;
 }
+
 /* 轮播图 */
 .home_loop {
   margin: 133px 0;
 }
+
 .brand-logos {
   width: 100%;
   overflow: hidden;
@@ -518,14 +569,19 @@ export default {
   display: flex;
   animation: scroll 15s linear infinite;
 }
+
 .animation-delay {
-  animation-delay: 3.5s; /* 延迟 2 秒开始动画 */
+  animation-delay: 3.5s;
+  /* 延迟 2 秒开始动画 */
 }
 
 .logo {
+  flex: none;
   background-color: #f3f6ff;
-  height: 80px;
-  width: 150px;
+  width: 450px;
+  height: 219px;
+  /* height: 80px; */
+  /* width: 150px; */
   margin: 0 15px;
   display: flex;
   align-items: center;
@@ -539,6 +595,7 @@ export default {
   0% {
     transform: translateX(0);
   }
+
   100% {
     transform: translateX(-50%);
   }
