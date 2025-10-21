@@ -26,11 +26,14 @@
 
         <a-form-model-item label="职称" prop="" :wrapper-col="{ span: 12 }">
           <a-select v-model="form.region" placeholder="请选择">
-            <a-select-option value="shanghai">
-              Zone one
+            <a-select-option value="初级">
+              初级
             </a-select-option>
-            <a-select-option value="beijing">
-              Zone two
+            <a-select-option value="中级">
+              中级
+            </a-select-option>
+            <a-select-option value="高级">
+              高级
             </a-select-option>
           </a-select>
         </a-form-model-item>
@@ -71,7 +74,7 @@
           </div>
         </a-form-model-item>
         <a-form-model-item label="邮箱" prop="" :wrapper-col="{ span: 12 }">
-          0:00
+          123456@qq.com
         </a-form-model-item>
 
         <a-form-model-item :wrapper-col="{ span: 14, offset: 4 }">
@@ -90,6 +93,7 @@
 
 <script>
 import { provinces } from './regionData'
+// import pcaData from './pca-code.json'
 
 export default {
   name: 'PersonalCenter',
@@ -98,7 +102,8 @@ export default {
       labelCol: { span: 2 },
       wrapperCol: { span: 14 },
       form: {
-        phone: '13800138000'
+        phone: '13800138000',
+        district: ''
       },
       rules: {
         name: [
@@ -114,6 +119,7 @@ export default {
     }
   },
   mounted () {
+    console.log('pcaData------', pcaData)
     this.provinces = this.allProvinces
   },
   methods: {
