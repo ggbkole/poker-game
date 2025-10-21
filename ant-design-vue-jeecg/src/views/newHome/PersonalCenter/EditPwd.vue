@@ -7,17 +7,14 @@
           13172728925
         </a-form-model-item>
 
-        <a-form-model-item label="当前密码" prop="name" :wrapper-col="{ span: 6 }">
+        <a-form-model-item label="当前密码" prop="oldPassword" :wrapper-col="{ span: 6 }">
           <a-input v-model="form.oldPassword" />
         </a-form-model-item>
-        <a-form-model-item label="新密码" prop="name" :wrapper-col="{ span: 16 }">
-          <div>
-            <a-input v-model="form.newPassword" style="width: 50%;" />
-            <div>新密码必须包含数字、小写字母、大写字母,长度不低于6位,且不能与账号相同
-            </div>
-          </div>
+        <a-form-model-item label="新密码" prop="newPassword" :wrapper-col="{ span: 16 }">
+          <a-input v-model="form.newPassword" style="width: 50%;" />
+          <div>新密码必须包含数字、小写字母、大写字母,长度不低于6位,且不能与账号相同</div>
         </a-form-model-item>
-        <a-form-model-item label="确认密码" prop="name" :wrapper-col="{ span: 6 }">
+        <a-form-model-item label="确认密码" prop="password" :wrapper-col="{ span: 6 }">
           <a-input v-model="form.password" />
         </a-form-model-item>
 
@@ -39,13 +36,50 @@
 export default {
   name: 'EditPwd',
   data () {
+    const validatePassword = (rule, value, callback) => {
+      console.log('value', value)
+      if (!value) {
+        callback(new Error('新密码不能为空'));
+      } else if (!/^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z]).{6,}$/.test(value)) {
+        callback(new Error('新密码必须包含数字、小写字母、大写字母，长度不低于6位'));
+      } else if (value === this.form.username) {
+        callback(new Error('新密码不能与账号相同'));
+      } else {
+        callback();
+      }
+    };
+
+    const validateConfirmPassword = (rule, value, callback) => {
+      if (!value) {
+        callback(new Error('确认密码不能为空'));
+      } else if (value !== this.form.newPassword) {
+        callback(new Error('两次输入的密码不一致'));
+      } else {
+        callback();
+      }
+    };
+
     return {
       labelCol: { span: 2 },
       wrapperCol: { span: 14 },
-      form: {},
+      form: {
+        oldPassword: '',
+        newPassword: '',
+        password: '',
+        username: '13172728925'
+      },
       rules: {
-        name: [
-          { required: true, message: '该项为必填', trigger: 'blur' },
+        oldPassword: [
+          { required: true, message: '当前密码不能为空', trigger: 'blur' },
+          { min: 1, message: '请输入当前密码', trigger: 'blur' }
+        ],
+        newPassword: [
+          { required: true, message: '新密码不能为空', trigger: 'blur' },
+          // { validator: validatePassword, trigger: 'blur' }
+        ],
+        password: [
+          { required: true, message: '确认密码不能为空', trigger: 'blur' },
+          { validator: validateConfirmPassword, trigger: 'blur' }
         ]
       },
     }

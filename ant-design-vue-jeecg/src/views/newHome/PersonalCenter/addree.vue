@@ -30,7 +30,7 @@
         <a-form-model-item label="收货人" prop="name" :wrapper-col="{ span: 6 }">
           <a-input v-model="form.name" />
         </a-form-model-item>
-        <a-form-model-item label="手机号" prop="name" :wrapper-col="{ span: 6 }">
+        <a-form-model-item label="手机号" prop="phone" :wrapper-col="{ span: 6 }">
           <a-input v-model="form.phone" />
         </a-form-model-item>
         <a-form-model-item label="公司名称" prop="" :wrapper-col="{ span: 12 }">
@@ -40,34 +40,24 @@
           <a-input v-model="form.bumen" />
         </a-form-model-item>
 
-        <a-form-model-item label="所在区域" prop="name" :wrapper-col="{ span: 12 }">
+        <a-form-model-item label="所在地址" prop="region" :wrapper-col="{ span: 12 }">
           <div class="flex gap-10" style="margin-top: 4px;">
-            <a-select v-model="form.region1" placeholder="请选择">
-              <a-select-option value="shanghai">
-                Zone one
-              </a-select-option>
-              <a-select-option value="beijing">
-                Zone two
+            <a-select v-model="form.province" placeholder="请选择省份" @change="onProvinceChange">
+              <a-select-option v-for="item in provinces" :key="item.code" :value="item.code">
+                {{ item.name }}
               </a-select-option>
             </a-select>
-            <a-select v-model="form.region2" placeholder="请选择">
-              <a-select-option value="shanghai">
-                Zone one
-              </a-select-option>
-              <a-select-option value="beijing">
-                Zone two
+            <a-select v-model="form.city" placeholder="请选择城市" @change="onCityChange" :disabled="!form.province">
+              <a-select-option v-for="item in cities" :key="item.code" :value="item.code">
+                {{ item.name }}
               </a-select-option>
             </a-select>
-            <a-select v-model="form.region3" placeholder="请选择">
-              <a-select-option value="shanghai">
-                Zone one
-              </a-select-option>
-              <a-select-option value="beijing">
-                Zone two
+            <a-select v-model="form.district" placeholder="请选择区县" :disabled="!form.city">
+              <a-select-option v-for="item in districts" :key="item.code" :value="item.code">
+                {{ item.name }}
               </a-select-option>
             </a-select>
           </div>
-
         </a-form-model-item>
 
 
@@ -77,7 +67,7 @@
         <a-form-model-item label="邮政编码" prop="" :wrapper-col="{ span: 6 }">
           <a-input v-model="form.bm" type="textr" />
         </a-form-model-item>
-        <a-form-model-item label="地址别名" prop="" :wrapper-col="{ span: 20 }">
+        <a-form-model-item label="地址别名" prop="dzbm" :wrapper-col="{ span: 20 }">
           <div>
             <a-input v-model="form.dzbm" style="width: 50%;" /> <span style="margin-left:10px;">必填，建议填写常用名称 如：深圳公司、南京公司
             </span>
@@ -106,26 +96,87 @@
 </template>
 
 <script>
+import { provinces } from './regionData'
+
 export default {
   name: 'PersonalCenter',
   data () {
     return {
       labelCol: { span: 2 },
       wrapperCol: { span: 14 },
-      form: {},
+      form: {
+        name: '',
+        phone: '',
+        name1: '',
+        bumen: '',
+        province: '',
+        city: '',
+        district: '',
+        dz: '',
+        bm: '',
+        dzbm: ''
+      },
+      provinces: [],
+      cities: [],
+      districts: [],
+      allProvinces: provinces,
       rules: {
         name: [
-          { required: true, message: '该项为必填', trigger: 'blur' },
+          { required: true, message: '收货人为必填项', trigger: 'blur' },
+          { min: 2, max: 20, message: '收货人长度在 2 到 20 个字符', trigger: 'blur' }
         ],
-        dz: [{ required: true, message: '该项为必填', trigger: 'blur' },],
-        dzbm: [{ required: true, message: '该项为必填', trigger: 'blur' },]
+        phone: [
+          { required: true, message: '手机号为必填项', trigger: 'blur' },
+          { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号', trigger: 'blur' }
+        ],
+        name1: [
+          { required: true, message: '公司名称为必填项', trigger: 'blur' },
+          { min: 2, max: 50, message: '公司名称长度在 2 到 50 个字符', trigger: 'blur' }
+        ],
+        bumen: [
+          { required: true, message: '部门为必填项', trigger: 'blur' },
+          { min: 2, max: 30, message: '部门长度在 2 到 30 个字符', trigger: 'blur' }
+        ],
+        region: [
+          { required: true, message: '所在区域为必填项', trigger: 'change' }
+        ],
+        dz: [
+          { required: true, message: '详细地址为必填项', trigger: 'blur' },
+          { min: 5, max: 100, message: '详细地址长度在 5 到 100 个字符', trigger: 'blur' }
+        ],
+        bm: [
+          { required: true, message: '邮政编码为必填项', trigger: 'blur' },
+          { pattern: /^\d{6}$/, message: '邮政编码必须为 6 位数字', trigger: 'blur' }
+        ],
+        dzbm: [
+          { required: true, message: '地址别名为必填项', trigger: 'blur' },
+          { min: 2, max: 30, message: '地址别名长度在 2 到 30 个字符', trigger: 'blur' }
+        ]
       },
       isAddView: false
     }
   },
+  mounted () {
+    this.provinces = this.allProvinces
+  },
   methods: {
     addAddree () {
       this.isAddView = true
+    },
+    onProvinceChange () {
+      this.form.city = ''
+      this.form.district = ''
+      this.districts = []
+      const province = this.allProvinces.find(p => p.code === this.form.province)
+      this.cities = province ? province.children : []
+    },
+    onCityChange () {
+      this.form.district = ''
+      const province = this.allProvinces.find(p => p.code === this.form.province)
+      if (province) {
+        const city = province.children.find(c => c.code === this.form.city)
+        this.districts = city ? city.children : []
+      }
     },
     onSubmit () {
       this.$refs.ruleForm.validate(valid => {
@@ -159,7 +210,7 @@ h3 {
 }
 
 .DivBox {
-  /* min-height: 100vh; */
+  min-height: auto;
 }
 
 .add_btn {
@@ -199,7 +250,7 @@ h3 {
   border-bottom: 3px solid #4280ff;
 }
 
-/deep/ .ant-form-item-with-help {
+::v-deep .ant-form-item-with-help {
   margin-bottom: 0px;
 }
 

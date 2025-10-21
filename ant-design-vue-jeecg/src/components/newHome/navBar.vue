@@ -5,16 +5,11 @@
     </div>
     <div class="right_box">
       <div class="nav_href">
-        <div
-          :class="{
-            nav_btn: true,
-            active: current === index,
-            relative: true
-          }"
-          v-for="(item, index) in list"
-          :key="index"
-          @click="changeTab(index)"
-        >
+        <div :class="{
+          nav_btn: true,
+          active: current === index,
+          relative: true
+        }" v-for="(item, index) in list" :key="index" @click="changeTab(index)">
           <div class="nav_title">{{ item.title }}</div>
           <div v-if="current === index" class="nav_line absolute"></div>
         </div>
@@ -29,7 +24,7 @@
 <script>
 export default {
   name: 'navBar',
-  data() {
+  data () {
     return {
       current: 0,
       list: [
@@ -42,7 +37,7 @@ export default {
   },
   watch: {
     $route: {
-      handler: function(to, from) {
+      handler: function (to, from) {
         this.list.forEach((item, index) => {
           if (item.url === to.path) {
             this.current = index
@@ -54,7 +49,7 @@ export default {
   },
   watch: {
     $route: {
-      handler: function(to, from) {
+      handler: function (to, from) {
         this.list.forEach((item, index) => {
           if (item.url === to.path) {
             this.current = index
@@ -65,7 +60,7 @@ export default {
     }
   },
   methods: {
-    changeTab(index) {
+    changeTab (index) {
       this.current = index
       this.$router.push({ path: this.list[index].url })
     }
@@ -75,6 +70,8 @@ export default {
 
 <style scoped>
 .navbar {
+  position: relative;
+  z-index: 2;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -82,14 +79,17 @@ export default {
   box-shadow: 10px 10px 15px rgb(0 0 0 / 9%);
   height: 64px;
 }
+
 .img_box {
   flex: 1;
 }
+
 .right_box {
   /* flex: 1; */
   flex: none;
   display: flex;
 }
+
 .nav_href {
   display: flex;
   align-items: center;
@@ -106,6 +106,7 @@ export default {
   cursor: pointer;
   text-align: center;
 }
+
 .nav_line {
   width: 52px;
   height: 5px;
@@ -114,6 +115,7 @@ export default {
   transform: translateX(-50%);
   background-color: rgba(108, 126, 246, 1);
 }
+
 .active {
   color: rgba(108, 126, 246, 1);
 }

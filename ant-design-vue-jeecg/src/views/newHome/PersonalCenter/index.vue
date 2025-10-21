@@ -37,43 +37,37 @@
 
         <a-form-model-item label="区域" prop="" :wrapper-col="{ span: 12 }">
           <div class="flex gap-10" style="margin-top: 4px;">
-            <a-select v-model="form.region1" placeholder="请选择">
-              <a-select-option value="shanghai">
-                Zone one
-              </a-select-option>
-              <a-select-option value="beijing">
-                Zone two
+            <a-select v-model="form.province" placeholder="请选择省份" @change="onProvinceChange">
+              <a-select-option v-for="item in provinces" :key="item.code" :value="item.code">
+                {{ item.name }}
               </a-select-option>
             </a-select>
-            <a-select v-model="form.region2" placeholder="请选择">
-              <a-select-option value="shanghai">
-                Zone one
-              </a-select-option>
-              <a-select-option value="beijing">
-                Zone two
+            <a-select v-model="form.city" placeholder="请选择城市" @change="onCityChange" :disabled="!form.province">
+              <a-select-option v-for="item in cities" :key="item.code" :value="item.code">
+                {{ item.name }}
               </a-select-option>
             </a-select>
-            <a-select v-model="form.region3" placeholder="请选择">
-              <a-select-option value="shanghai">
-                Zone one
-              </a-select-option>
-              <a-select-option value="beijing">
-                Zone two
+            <a-select v-model="form.district" placeholder="请选择区县" :disabled="!form.city">
+              <a-select-option v-for="item in districts" :key="item.code" :value="item.code">
+                {{ item.name }}
               </a-select-option>
             </a-select>
           </div>
-
         </a-form-model-item>
-
 
         <a-form-model-item label="地址" prop="" :wrapper-col="{ span: 16 }">
           <a-input v-model="form.name1" type="textr" />
         </a-form-model-item>
         <a-form-model-item label="手机号" prop="" :wrapper-col="{ span: 12 }">
-          <div>
-            <span>13800138000</span>
-            <a-input v-model="form.phone" style="width: 120px;"></a-input>
-            <a href="javascript:;" style="margin-left: 10px;">更换</a>
+          <div class="phone-container">
+            <span v-if="!isPhoneEditing" class="phone-display">{{ form.phone || '13800138000' }}</span>
+            <a-input v-else v-model="phoneInput" style="width: 120px;" placeholder="请输入新手机号"></a-input>
+            <a v-if="!isPhoneEditing" href="javascript:;" style="margin-left: 10px; color: #4280ff;"
+              @click="startPhoneEdit">更换</a>
+            <div v-else style="margin-left: 10px;">
+              <a-button type="primary" size="small" @click="confirmPhoneChange" style="margin-right: 8px;">确认</a-button>
+              <a-button size="small" @click="cancelPhoneEdit">取消</a-button>
+            </div>
           </div>
         </a-form-model-item>
         <a-form-model-item label="邮箱" prop="" :wrapper-col="{ span: 12 }">
@@ -95,21 +89,84 @@
 </template>
 
 <script>
+import { provinces } from './regionData'
+
 export default {
   name: 'PersonalCenter',
   data () {
     return {
       labelCol: { span: 2 },
       wrapperCol: { span: 14 },
-      form: {},
+      form: {
+        phone: '13800138000'
+      },
       rules: {
         name: [
           { required: true, message: '该项为必填', trigger: 'blur' },
         ]
       },
+      provinces: [],
+      cities: [],
+      districts: [],
+      allProvinces: provinces,
+      isPhoneEditing: false,
+      phoneInput: ''
     }
   },
+  mounted () {
+    this.provinces = this.allProvinces
+  },
   methods: {
+    onProvinceChange () {
+      this.form.city = ''
+      this.form.district = ''
+      this.districts = []
+      const province = this.allProvinces.find(p => p.code === this.form.province)
+      this.cities = province ? province.children : []
+    },
+    onCityChange () {
+      this.form.district = ''
+      const province = this.allProvinces.find(p => p.code === this.form.province)
+      if (province) {
+        const city = province.children.find(c => c.code === this.form.city)
+        this.districts = city ? city.children : []
+      }
+    },
+    startPhoneEdit () {
+      this.isPhoneEditing = true
+      this.phoneInput = this.form.phone || '13800138000'
+    },
+    cancelPhoneEdit () {
+      this.isPhoneEditing = false
+      this.phoneInput = ''
+    },
+    confirmPhoneChange () {
+      // 验证手机号格式
+      const phoneRegex = /^1[3-9]\d{9}$/
+      if (!phoneRegex.test(this.phoneInput)) {
+        this.$message.error('请输入正确的手机号')
+        return
+      }
+
+      // 发送请求更新手机号
+      this.updatePhone(this.phoneInput)
+    },
+    updatePhone (phone) {
+      // 这里调用 API 更新手机号
+      // 示例：
+      // this.$api.updatePhone({ phone }).then(res => {
+      //   this.form.phone = phone
+      //   this.isPhoneEditing = false
+      //   this.$message.success('手机号更新成功')
+      // }).catch(err => {
+      //   this.$message.error('手机号更新失败')
+      // })
+
+      // 临时处理：直接更新
+      this.form.phone = phone
+      this.isPhoneEditing = false
+      this.$message.success('手机号更新成功')
+    },
     onSubmit () {
       this.$refs.ruleForm.validate(valid => {
         if (valid) {
@@ -142,7 +199,7 @@ h3 {
 }
 
 .DivBox {
-  /* min-height: 100vh; */
+  min-height: auto;
 }
 
 .condition,
@@ -183,7 +240,16 @@ h3 {
 }
 
 
-/deep/ .ant-form-item-with-help {
+::v-deep .ant-form-item-with-help {
   margin-bottom: 0px;
+}
+
+.phone-container {
+  display: flex;
+  align-items: center;
+}
+
+.phone-display {
+  min-width: 120px;
 }
 </style>
