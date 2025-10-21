@@ -93,7 +93,6 @@
 
 <script>
 import { provinces } from './regionData'
-// import pcaData from './pca-code.json'
 
 export default {
   name: 'PersonalCenter',
@@ -119,7 +118,6 @@ export default {
     }
   },
   mounted () {
-    console.log('pcaData------', pcaData)
     this.provinces = this.allProvinces
   },
   methods: {
