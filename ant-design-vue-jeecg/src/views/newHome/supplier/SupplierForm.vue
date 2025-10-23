@@ -131,6 +131,7 @@ export default {
         date1: undefined,
         delivery: false,
         type: [],
+        type9: [],
         resource: '',
         desc: ''
       },
