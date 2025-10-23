@@ -4,7 +4,7 @@
       <h3><span>修改密码</span></h3>
       <a-form-model ref="ruleForm" :model="form" :rules="rules" :label-col="labelCol" :wrapper-col="wrapperCol">
         <a-form-model-item label="当前用户" prop="" :wrapper-col="{ span: 12 }">
-          13172728925
+          XXXXXXXXX
         </a-form-model-item>
 
         <a-form-model-item label="当前密码" prop="oldPassword" :wrapper-col="{ span: 6 }">
@@ -40,10 +40,11 @@ export default {
       console.log('value', value)
       if (!value) {
         callback(new Error('新密码不能为空'));
-      } else if (!/^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z]).{6,}$/.test(value)) {
-        callback(new Error('新密码必须包含数字、小写字母、大写字母，长度不低于6位'));
       } else if (value === this.form.username) {
         callback(new Error('新密码不能与账号相同'));
+      }
+      else if (!/^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z]).{6,}$/.test(value)) {
+        callback(new Error('新密码必须包含数字、小写字母、大写字母，长度不低于6位'));
       } else {
         callback();
       }
@@ -75,7 +76,7 @@ export default {
         ],
         newPassword: [
           { required: true, message: '新密码不能为空', trigger: 'blur' },
-          // { validator: validatePassword, trigger: 'blur' }
+          { validator: validatePassword, trigger: 'blur' }
         ],
         password: [
           { required: true, message: '确认密码不能为空', trigger: 'blur' },

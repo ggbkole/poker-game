@@ -14,7 +14,7 @@
           <div v-if="current === index" class="nav_line absolute"></div>
         </div>
       </div>
-      <div class="getInfo cursor">
+      <div class="getInfo cursor" @click="$router.push({ path: '/newHomes/liveQuotation' })">
         获取实时报价
       </div>
     </div>
@@ -28,33 +28,44 @@ export default {
     return {
       current: 0,
       list: [
-        { title: '官网主页', url: '/newHomes' },
-        { title: '供应商合作', url: '/newHomes/supplier' },
-        { title: '我的订单', url: '/newHomes/myOrder/submitList' },
-        { title: '用户中心', url: '/newHomes/PersonalCenter/index' }
+        { title: '官网主页', indexUrl: '/newHomes', urls: ['/newHomes/index'] },
+        { title: '供应商合作', indexUrl: '/newHomes/supplier', urls: ['/newHomes/supplier'] },
+        {
+          title: '我的订单',
+          indexUrl: '/newHomes/myOrder/submitList',
+          urls: [
+            '/newHomes/myOrder/submitList',
+            '/newHomes/myOrder/bjList',
+            '/newHomes/myOrder/bj',
+            '/newHomes/myOrder/submit']
+        },
+        {
+          title: '用户中心',
+          indexUrl: '/newHomes/PersonalCenter/index',
+          urls: [
+            '/newHomes/PersonalCenter/index',
+            '/newHomes/PersonalCenter/EditPwd',
+            '/newHomes/PersonalCenter/addree',
+            '/newHomes/PersonalCenter/InvoiceInfo'
+          ]
+        }
       ]
     }
   },
   watch: {
     $route: {
       handler: function (to, from) {
+        let flag = false
         this.list.forEach((item, index) => {
-          if (item.url === to.path) {
+          console.log('item.urls', item.urls)
+          if (item.urls.includes(to.path)) {
+            flag = true
             this.current = index
           }
         })
-      },
-      immediate: true // 立即执行一次，这样在组件挂载时也能获取当前路由信息
-    }
-  },
-  watch: {
-    $route: {
-      handler: function (to, from) {
-        this.list.forEach((item, index) => {
-          if (item.url === to.path) {
-            this.current = index
-          }
-        })
+        if (!flag) {
+          this.current = ''
+        }
       },
       immediate: true // 立即执行一次，这样在组件挂载时也能获取当前路由信息
     }
@@ -62,7 +73,7 @@ export default {
   methods: {
     changeTab (index) {
       this.current = index
-      this.$router.push({ path: this.list[index].url })
+      this.$router.push({ path: this.list[index].indexUrl })
     }
   }
 }

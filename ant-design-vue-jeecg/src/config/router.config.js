@@ -405,6 +405,20 @@ export const constantRouterMap = [
 
         ]
       },
+      {// 获取实时报价
+        path: 'liveQuotation',
+        name: 'liveQuotation',
+        component: menuBox,
+        redirect: '/newHomes/liveQuotation/index',
+        children: [
+          {
+            path: 'index',
+            name: 'index',
+            component: () => import('@/views/newHome/liveQuotation/index') //个人信息
+          },
+        ]
+      },
+
 
       // { // 用户中心
       //   path: 'userCenter',

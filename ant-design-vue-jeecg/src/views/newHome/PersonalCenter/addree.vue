@@ -9,15 +9,15 @@
       <div class="list" v-if="!isAddView">
         <div v-for="(item, index) in 2" :key="item" class="flex justify-between items-center addree-list-item">
           <div class="">
-            正图科技
+            XXXX
           </div>
           <div class="flex-1" style="margin-left: 7%;">
             <div class=" flex gap-10">
-              <span class="addree-name">王</span>
-              <span>13556229917 项目部
+              <span class="addree-name">XXX</span>
+              <span>XXXX 项目部
               </span>
             </div>
-            <div class="">广东省 荣鸿大厦</div>
+            <div class="">广东省 XXXXXXXXXX</div>
           </div>
           <div class="operation flex gap-10">
             <a href="javascript:;" style="color: rgba(59,130,246,1);">编辑</a>

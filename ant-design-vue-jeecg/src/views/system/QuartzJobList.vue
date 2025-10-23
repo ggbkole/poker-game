@@ -33,26 +33,17 @@
     <div class="table-operator">
       <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
       <a-button type="primary" icon="download" @click="handleExportXls('定时任务信息')">导出</a-button>
-      <a-upload
-        name="file"
-        :showUploadList="false"
-        :multiple="false"
-        :headers="tokenHeader"
-        :action="importExcelUrl"
-        @change="handleImportExcel"
-      >
+      <a-upload name="file" :showUploadList="false" :multiple="false" :headers="tokenHeader" :action="importExcelUrl"
+        @change="handleImportExcel">
         <a-button type="primary" icon="import">导入</a-button>
       </a-upload>
-      <a-upload
-        name="file"
-        accept=".zip"
-        :showUploadList="false"
-        :multiple="false"
-        :headers="tokenHeader"
-        :action="importZipUrl"
-        @change="handleImportZip"
-      >
+      <a-upload name="file" accept=".zip" :showUploadList="false" :multiple="false" :headers="tokenHeader"
+        :action="importZipUrl" @change="handleImportZip">
         <a-button type="primary" icon="import">解密</a-button>
+      </a-upload>
+      <a-upload v-if="false" name="file" :showUploadList="false" :multiple="false" :headers="tokenHeader"
+        :action="getUploadAction()">
+        <a-button type="primary" icon="import">上传</a-button>
       </a-upload>
       <a-dropdown v-if="selectedRowKeys.length > 0">
         <a-menu slot="overlay">
@@ -66,23 +57,13 @@
     <div>
       <div class="ant-alert ant-alert-info" style="margin-bottom: 16px">
         <i class="anticon anticon-info-circle ant-alert-icon"></i> 已选择
-        <a style="font-weight: 600">{{ selectedRowKeys.length }}</a
-        >项
+        <a style="font-weight: 600">{{ selectedRowKeys.length }}</a>项
         <a style="margin-left: 24px" @click="onClearSelected">清空</a>
       </div>
 
-      <a-table
-        ref="table"
-        size="middle"
-        bordered
-        rowKey="id"
-        :columns="columns"
-        :dataSource="dataSource"
-        :pagination="ipagination"
-        :loading="loading"
-        :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange }"
-        @change="handleTableChange"
-      >
+      <a-table ref="table" size="middle" bordered rowKey="id" :columns="columns" :dataSource="dataSource"
+        :pagination="ipagination" :loading="loading"
+        :rowSelection="{ selectedRowKeys: selectedRowKeys, onChange: onSelectChange }" @change="handleTableChange">
         <!-- 字符串超长截取省略号显示-->
         <span slot="description" slot-scope="text">
           <j-ellipsis :value="text" :length="20" />
@@ -138,7 +119,7 @@ export default {
     QuartzJobModal,
     JEllipsis,
   },
-  data() {
+  data () {
     return {
       description: '定时任务在线管理',
       // 查询条件
@@ -224,7 +205,14 @@ export default {
   },
 
   methods: {
-    handleImportZip(info) {
+    getUploadAction (value) {
+      if (!value) {
+        return window._CONFIG['domianURL'] + '/sys/common/upload'
+      } else {
+        return value
+      }
+    },
+    handleImportZip (info) {
       console.log('info', info)
       if (info.file.status === 'done') {
         if (info.file.response) {
@@ -236,7 +224,7 @@ export default {
       }
     },
     //筛选需要重写handleTableChange
-    handleTableChange(pagination, filters, sorter) {
+    handleTableChange (pagination, filters, sorter) {
       //分页、排序、筛选变化时触发
       //TODO 筛选
       if (Object.keys(sorter).length > 0) {
@@ -286,7 +274,7 @@ export default {
         },
       })
     },
-    executeImmediately(record) {
+    executeImmediately (record) {
       var that = this
       //立即执行定时任务
       this.$confirm({

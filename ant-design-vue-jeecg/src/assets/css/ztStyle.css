@@ -50,4 +50,5 @@
 }
 .cursor {
   cursor: pointer;
+  user-select: none;
 }

@@ -1,5 +1,8 @@
 <template>
-  <div class="menuBox">
+  <div :class="{
+    'menuBox': true,
+    'menuBox2': routerPath === '/newHomes/liveQuotation/index',
+  }">
     <div class="menuList">
       <h3>{{ title }}</h3>
       <div class="menuAll">
@@ -41,7 +44,7 @@ export default {
       selectedKeys: [],
       openKeys: [],
       title: '',
-
+      routerPath: '',
       menuObj: {
         myOrder: {
           title: '我的订单',
@@ -81,6 +84,19 @@ export default {
               ]
             },
           ],
+        },
+        liveQuotation: {
+          title: '实时报价',
+          menu: [
+            {
+              title: '报价信息',
+              icon: 'menu',
+              id: '4',
+              children: [
+                { title: 'CNC全部报价', url: '/newHomes/liveQuotation/index', id: '4-1' },
+              ]
+            },
+          ],
         }
       },
     }
@@ -95,6 +111,7 @@ export default {
         console.log('menuBox路由路径:', to.path);
         console.log('menuBox路由参数:', to.params);
         console.log('menuBox查询参数:', to.query);
+        this.routerPath = to.path
         this.title = ''
         this.menuArr = []
         for (let key in this.menuObj) {
@@ -168,6 +185,11 @@ h3 {
   background: radial-gradient(circle at 80% 20%, rgba(120, 160, 255, 0.12), transparent 30%),
     linear-gradient(321deg, #dbe9fd, #fff);
   min-height: 50vh;
+}
+
+.menuBox2 {
+  padding: 20px 5% 20px 5%;
+
 }
 
 .menuList {

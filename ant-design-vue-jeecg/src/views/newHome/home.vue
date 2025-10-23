@@ -102,7 +102,7 @@
               内容文字内容文字内容文字内容文字内容文字。内容文字内容文字内容文字内容文字。
               内容文字内容文字内容文字内容文字内容文字。内容文字内容文字内容文字内容文字。
             </p>
-            <div class="getInfo cursor">
+            <div class="getInfo cursor" @click="$router.push({ path: '/newHomes/liveQuotation' })">
               获取实时报价
             </div>
           </div>
@@ -189,7 +189,7 @@
       <div class="temp_text flex flex-col justify-center items-center">
         <div class="temp_text_title">模块标题文字展示</div>
         <div style="" class="temp_text_content">内容文字描述内容文字描述内容文字描述内容文字描述内容文字</div>
-        <div class="getInfo cursor" style="margin: 0;">
+        <div class="getInfo cursor" style="margin: 0;" @click="$router.push({ path: '/newHomes/liveQuotation' })">
           获取实时报价
         </div>
       </div>

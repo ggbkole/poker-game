@@ -1,6 +1,6 @@
 <template>
   <div>
-    <a-form-model :layout="layout" :rules="rules" :model="form" ref="ruleForm">
+    <a-form-model :layout="layout" :rules="rules" :model="form" ref="ruleFormRef">
       <a-form-model-item label="公司名称(全称)：" prop="name1">
         <a-input v-model="form.name1" placeholder="请输入公司名称" />
       </a-form-model-item>
@@ -9,16 +9,9 @@
       </a-form-model-item>
       <a-form-model-item label="合作意向：" prop="type3">
         <a-checkbox-group v-model="form.type3">
-          <a-checkbox
-            style="min-width: 160px;"
-            :class="{
-              'ml-8': index === 0
-            }"
-            :value="item.value"
-            name="type"
-            v-for="(item, index) in checklist"
-            :key="index"
-          >
+          <a-checkbox style="min-width: 160px;" :class="{
+            'ml-8': index === 0
+          }" :value="item.value" name="type" v-for="(item, index) in checklist" :key="index">
             {{ item.label }}
           </a-checkbox>
         </a-checkbox-group>
@@ -42,7 +35,7 @@
       </a-row>
       <a-row :gutter="{ xs: 8, sm: 16, md: 24 }">
         <a-col :span="8">
-          <a-form-model-item label="固定电话：" prop="">
+          <a-form-model-item label="固定电话：" prop="name7">
             <a-input v-model="form.name7" placeholder="请输入" />
           </a-form-model-item>
         </a-col>
@@ -54,26 +47,27 @@
       </a-row>
 
       <a-form-model-item label="获悉强瑞报价的渠道" prop="type9">
-        <div class="flex items-center gap-10">
-          <a-checkbox-group v-model="form.type9">
-            <a-checkbox value="1" name="type">
-              微信
-            </a-checkbox>
-            <a-checkbox value="2" name="type">
-              官网
-            </a-checkbox>
-            <a-checkbox value="3" name="type">
-              朋友介绍
-            </a-checkbox>
-            <a-checkbox value="4" name="type">
-              其他
-            </a-checkbox>
-          </a-checkbox-group>
-          <a-input class="flex-1" v-model="form.name10" placeholder="" />
-        </div>
+        <!-- <div class="flex items-center gap-10"> -->
+        <a-checkbox-group v-model="form.type9" style="width: 50%;" @change="handleChange">
+          <a-checkbox value="1" name="type">
+            微信
+          </a-checkbox>
+          <a-checkbox value="2" name="type">
+            官网
+          </a-checkbox>
+          <a-checkbox value="3" name="type">
+            朋友介绍
+          </a-checkbox>
+          <a-checkbox value="4" name="type">
+            其他
+          </a-checkbox>
+        </a-checkbox-group>
+        <a-input style="width: 50%;" v-if="form.type9.includes('4')" class="flex-1" v-model="form.name10"
+          placeholder="" />
+        <!-- </div> -->
       </a-form-model-item>
 
-      <a-form-model-item label="我想进一步了解" prop="">
+      <a-form-model-item label="我想进一步了解" prop="desc11">
         <a-input v-model="form.desc11" type="textarea" placeholder="请输入" />
       </a-form-model-item>
 
@@ -86,7 +80,7 @@
         </div>
       </div>
       <div class="flex justify-center">
-        <div class="supplier_btn">
+        <div class="supplier_btn" @click="handleSubmit">
           提交
         </div>
       </div>
@@ -95,7 +89,40 @@
 </template>
 <script>
 export default {
-  data() {
+  data () {
+    // 手机号校验
+    const validatePhone = (rule, value, callback) => {
+      if (!value) {
+        callback(new Error('手机号不能为空'));
+      } else if (!/^1[3-9]\d{9}$/.test(value)) {
+        callback(new Error('请输入正确的手机号'));
+      } else {
+        callback();
+      }
+    };
+
+    // 固定电话校验
+    const validateTelephone = (rule, value, callback) => {
+      if (!value) {
+        callback(new Error('固定电话不能为空'));
+      } else if (!/^(\d{3,4}-)?\d{7,8}$/.test(value)) {
+        callback(new Error('请输入正确的固定电话（如：010-12345678）'));
+      } else {
+        callback();
+      }
+    };
+
+    // 电子邮箱校验
+    const validateEmail = (rule, value, callback) => {
+      if (!value) {
+        callback(new Error('电子邮箱不能为空'));
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+        callback(new Error('请输入正确的电子邮箱'));
+      } else {
+        callback();
+      }
+    };
+
     return {
       layout: 'vertical',
       form: {
@@ -113,11 +140,11 @@ export default {
         type3: [{ required: true, message: '该项为必填！', trigger: 'blur' }],
         name4: [{ required: true, message: '该项为必填！', trigger: 'blur' }],
         name5: [{ required: true, message: '该项为必填！', trigger: 'blur' }],
-        name6: [{ required: true, message: '该项为必填！', trigger: 'blur' }],
-        name6: [{ required: true, message: '该项为必填！', trigger: 'blur' }],
-        name7: [{ required: true, message: '该项为必填！', trigger: 'blur' }],
-        name8: [{ required: true, message: '该项为必填！', trigger: 'blur' }],
+        name6: [{ required: true, validator: validatePhone, trigger: 'blur' }],
+        name7: [{ required: true, validator: validateTelephone, trigger: 'blur' }],
+        name8: [{ required: true, validator: validateEmail, trigger: 'blur' }],
         type9: [{ required: true, message: '该项为必填！', trigger: 'blur' }],
+        desc11: [{ required: true, message: '该项为必填！', trigger: 'blur' }],
         name: [
           { required: true, message: '该项为必填！', trigger: 'blur' }
           //   { min: 3, max: 5, message: '该项为必填！', trigger: 'blur' }
@@ -152,9 +179,39 @@ export default {
   },
   computed: {},
   methods: {
-    onChange() {},
+    handleChange (val) {
+      console.log('val', val)
+      // 限制只保留最后一个选中的值
+      if (val.length > 1) {
+        this.form.type9 = [val[val.length - 1]]
+      }
+    },
+    handleSubmit () {
+      this.$refs.ruleFormRef.validate(valid => {
+        if (valid) {
+          // 保存或清除记住的手机号
+          // if (this.rememberPhone) {
+          //   localStorage.setItem(
+          //     'rememberPhone',
+          //     JSON.stringify({
+          //       phone: this.form.phone
+          //     })
+          //   )
+          // } else {
+          //   localStorage.removeItem('rememberPhone')
+          // }
+          // // 执行登录逻辑
+          // console.log('短信登录表单验证通过', this.form)
+          // this.$router.push({
+          //   path: '/newHomes/PersonalCenter/index'
+          // })
+          // 这里可以调用登录API
+        }
+      })
+    },
+    onChange () { },
 
-    onChange2() {}
+    onChange2 () { }
   }
 }
 </script>
@@ -170,7 +227,10 @@ export default {
   font-size: 18px;
   text-align: center;
   margin-bottom: 41px;
+  cursor: pointer;
+  user-select: none;
 }
+
 .ml-8 {
   margin-left: 8px;
 }
