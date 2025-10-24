@@ -138,13 +138,13 @@ export default {
       rules: {
         name1: [{ required: true, message: '该项为必填！', trigger: 'blur' }],
         name2: [{ required: true, message: '该项为必填！', trigger: 'blur' }],
-        type3: [{ required: true, message: '该项为必填！', trigger: 'blur' }],
+        type3: [{ required: true, message: '该项为必填！', trigger: 'change' }],
         name4: [{ required: true, message: '该项为必填！', trigger: 'blur' }],
         name5: [{ required: true, message: '该项为必填！', trigger: 'blur' }],
         name6: [{ required: true, validator: validatePhone, trigger: 'blur' }],
         name7: [{ required: true, validator: validateTelephone, trigger: 'blur' }],
         name8: [{ required: true, validator: validateEmail, trigger: 'blur' }],
-        type9: [{ required: true, message: '该项为必填！', trigger: 'blur' }],
+        type9: [{ required: true, message: '该项为必填！', trigger: 'change' }],
         desc11: [{ required: true, message: '该项为必填！', trigger: 'blur' }],
         name: [
           { required: true, message: '该项为必填！', trigger: 'blur' }

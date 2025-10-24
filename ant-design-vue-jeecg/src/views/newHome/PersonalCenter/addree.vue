@@ -40,7 +40,7 @@
           <a-input v-model="form.bumen" />
         </a-form-model-item>
 
-        <a-form-model-item label="所在地址" prop="region" :wrapper-col="{ span: 12 }">
+        <a-form-model-item label="所在地址" prop="district" :wrapper-col="{ span: 12 }">
           <div class="flex gap-10" style="margin-top: 4px;">
             <a-select v-model="form.province" placeholder="请选择省份" @change="onProvinceChange">
               <a-select-option v-for="item in provinces" :key="item.code" :value="item.code">
@@ -97,10 +97,22 @@
 
 <script>
 import { provinces } from './regionData'
-
 export default {
   name: 'PersonalCenter',
   data () {
+    //  const validateRegion = (rule, value, callback) => {
+    //   console.log('value', value)
+    //   if (!value) {
+    //     callback(new Error('新密码不能为空'));
+    //   } else if (value === this.form.username) {
+    //     callback(new Error('新密码不能与账号相同'));
+    //   }
+    //   else if (!/^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z]).{6,}$/.test(value)) {
+    //     callback(new Error('新密码必须包含数字、小写字母、大写字母，长度不低于6位'));
+    //   } else {
+    //     callback();
+    //   }
+    // };
     return {
       labelCol: { span: 2 },
       wrapperCol: { span: 14 },
@@ -137,8 +149,9 @@ export default {
           { required: true, message: '部门为必填项', trigger: 'blur' },
           { min: 2, max: 30, message: '部门长度在 2 到 30 个字符', trigger: 'blur' }
         ],
-        region: [
-          { required: true, message: '所在区域为必填项', trigger: 'change' }
+        district: [
+          { required: true, message: '所在区域为必填项', trigger: 'change' },
+          // { validator: validateRegion, trigger: 'change' }
         ],
         dz: [
           { required: true, message: '详细地址为必填项', trigger: 'blur' },

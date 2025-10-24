@@ -210,42 +210,34 @@ export default {
     const xn = -(totalWidth / 1.5) - 120 - 90
     console.log('xn', xn)
     gsap.to('.logos-not', {
-      // x: -totalWidth / 1.5 - 90,
       x: -2574,
       opacity: 1,
       duration: 40,
       repeat: -1,
       delay: 1,
-      // stagger: 1
-      // yoyo: true
-      // ease: "bounce.out",
-      // ease: "bounce.in",
     })
     gsap.from('.logos-not2', {
-      // x: -totalWidth / 1.5 - 90,
       x: -2578,
       opacity: 1,
       duration: 40,
       repeat: -1,
       delay: 1,
       stagger: 1
-      // yoyo: true
-      // ease: "bounce.out",
-      // ease: "bounce.in",
     })
     // 首页
     const tl = gsap.timeline()
     gsap.from('.con_title', {
       y: -100,
       opacity: 0,
-      duration: .8,
+      scale: 0.9,
+      duration: 1,
       ease: "bounce.out",
       // ease: "bounce.in",
     })
     gsap.from('.home-tips', {
       y: 50,
       opacity: 0,
-      duration: .8,
+      duration: 1,
       delay: 0.3,
     })
     // 公司介绍

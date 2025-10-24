@@ -7,10 +7,10 @@
           成为行业中的领军企业
         </div>
         <div class="flex gap-10 footer-link">
-          <div class="cursor">官网主页</div>
-          <div class="cursor">供应商合作</div>
-          <div class="cursor">我的订单</div>
-          <div class="cursor">用户中心</div>
+          <div class="cursor" @click="$router.push({path:'/newHomes/index'})">官网主页</div>
+          <div class="cursor" @click="$router.push({path:'/newHomes/supplier'})">供应商合作</div>
+          <div class="cursor" @click="$router.push({path:'/newHomes/myOrder/submitList'})">我的订单</div>
+          <div class="cursor" @click="$router.push({path:'/newHomes/PersonalCenter/index'})">用户中心</div>
         </div>
         <div class="footer-link-tips">
           法律声明 · 网站地图 · 流量统计 · 友情链接
