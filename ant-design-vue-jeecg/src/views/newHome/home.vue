@@ -1,9 +1,6 @@
 <template>
   <div class="newHome">
-    <!-- <NavTitle></NavTitle> -->
-    <!-- <navBar></navBar> -->
-    <!-- <loopImg></loopImg> -->
-
+    <!-- gsap版本 -->
     <div class="container_box">
       <div class="ai_box relative">
         <div class="absolute bgindex">
@@ -60,8 +57,8 @@
       </section>
       <!-- 公司介绍2 -->
       <section class="about" style="background: #fff;">
-        <div class="container about-inner">
-          <div class="about-text">
+        <div class="container about-inner" id="#about-inner1">
+          <div ref="test" class="about-text" id="about-text1">
             <div class="section-titlep" style="text-align: left;">引导标题文字展示</div>
             <h2 class="about-title">公司介绍/平台介绍</h2>
             <p style="width: 80%;min-width: 450px;">
@@ -71,7 +68,7 @@
               内容文字内容文字内容文字内容文字内容文字。内容文字内容文字内容文字内容文字。
             </p>
           </div>
-          <div class="about-art flex flex-col" style="justify-content: space-around;height: 400px;">
+          <div ref="test2" class="about-art flex flex-col" style="justify-content: space-around;height: 400px;">
             <div class="flex" v-for="item in 3" :key="item">
               <div class="flex justify-center items-center">
                 <div class="about-icon flex justify-center items-center">
@@ -94,7 +91,7 @@
       <!-- 公司介绍3 -->
       <section class="about" style="margin-top:144px;margin-top: 122px;">
         <div class="container about-inner">
-          <div class="about-text">
+          <div class="about-text" ref="aboutLeft">
             <h2 class="about-title">公司介绍/平台介绍</h2>
             <p style="width: 80%;min-width: 450px;">
               内容文字内容文字内容文字内容文字内容文字。内容文字内容文字内容文字内容文字。
@@ -106,45 +103,34 @@
               获取实时报价
             </div>
           </div>
-          <div class="about-art">
+          <div class="about-art" ref="aboutRight">
             <img src="../../assets/newHome/img1.png" alt="decoration" />
           </div>
         </div>
       </section>
       <!-- 轮播 -->
       <div class="home_loop">
+
         <section class="brand-logos">
-          <div class="logos">
-            <div class="logo">BRAND</div>
-            <div class="logo">BRAND</div>
-            <div class="logo">BRAND</div>
-            <div class="logo">BRAND</div>
-            <div class="logo">BRAND</div>
-            <div class="logo">BRAND</div>
-            <!-- Duplicate the logos for seamless scrolling -->
-            <div class="logo">BRAND</div>
-            <div class="logo">BRAND</div>
-            <div class="logo">BRAND</div>
-            <div class="logo">BRAND</div>
-            <div class="logo">BRAND</div>
-            <div class="logo">BRAND</div>
+          <div class="logos-not" ref="logosNot" style="gap: 30px;">
+            <div class="logo">BRAND1</div>
+            <div class="logo">BRAND2</div>
+            <div class="logo">BRAND3</div>
+            <div class="logo">BRAND4</div>
+            <div class="logo">BRAND5</div>
+            <div class="logo">BRAND6</div>
+            <div class="logo">BRAND1</div>
+            <div class="logo">BRAND2</div>
           </div>
-        </section>
-        <section class="brand-logos" style="margin-top: 71px;">
-          <div class="logos animation-delay">
-            <div class="logo">LOGO1</div>
-            <div class="logo">LOGO2</div>
-            <div class="logo">LOGO3</div>
-            <div class="logo">LOGO4</div>
-            <div class="logo">LOGO5</div>
-            <div class="logo">LOGO6</div>
-            <!-- Duplicate the logos for seamless scrolling -->
-            <div class="logo">LOGO1</div>
-            <div class="logo">LOGO2</div>
-            <div class="logo">LOGO3</div>
-            <div class="logo">LOGO4</div>
-            <div class="logo">LOGO5</div>
-            <div class="logo">LOGO6</div>
+          <div class="logos-not2" ref="logosNot" style="margin-top:71px; gap: 30px;display: flex;">
+            <div class="logo">BRAND1</div>
+            <div class="logo">BRAND2</div>
+            <div class="logo">BRAND3</div>
+            <div class="logo">BRAND4</div>
+            <div class="logo">BRAND5</div>
+            <div class="logo">BRAND6</div>
+            <div class="logo">BRAND1</div>
+            <div class="logo">BRAND2</div>
           </div>
         </section>
 
@@ -207,6 +193,9 @@ import loopImg from '../../components/newHome/loopImg.vue'
 // optional style for arrows & dots
 // import 'vue-slick-carousel/dist/vue-slick-carousel.css'
 // import 'vue-slick-carousel/dist/vue-slick-carousel-theme.css'
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+gsap.registerPlugin(ScrollTrigger); // 注册插件 ✅
 export default {
   components: {
     loopImg
@@ -214,6 +203,166 @@ export default {
     // navBar,
     // NavTitle,
     // Footer
+  },
+  mounted () {
+    const totalWidth = document.querySelector('.logos-not').scrollWidth
+    console.log('this.$refs.logosNot', this.$refs.logosNot)
+    const xn = -(totalWidth / 1.5) - 120 - 90
+    console.log('xn', xn)
+    gsap.to('.logos-not', {
+      // x: -totalWidth / 1.5 - 90,
+      x: -2574,
+      opacity: 1,
+      duration: 40,
+      repeat: -1,
+      delay: 1,
+      // stagger: 1
+      // yoyo: true
+      // ease: "bounce.out",
+      // ease: "bounce.in",
+    })
+    gsap.from('.logos-not2', {
+      // x: -totalWidth / 1.5 - 90,
+      x: -2578,
+      opacity: 1,
+      duration: 40,
+      repeat: -1,
+      delay: 1,
+      stagger: 1
+      // yoyo: true
+      // ease: "bounce.out",
+      // ease: "bounce.in",
+    })
+    // 首页
+    const tl = gsap.timeline()
+    gsap.from('.con_title', {
+      y: -100,
+      opacity: 0,
+      duration: .8,
+      ease: "bounce.out",
+      // ease: "bounce.in",
+    })
+    gsap.from('.home-tips', {
+      y: 50,
+      opacity: 0,
+      duration: .8,
+      delay: 0.3,
+    })
+    // 公司介绍
+    gsap.from(this.$refs.test, {
+      scrollTrigger: {
+        trigger: this.$refs.test,
+        start: 'top 90%',
+        end: '+=500',
+        // markers: true,
+        scrub: true,             // 滚动控制动画进度
+      },
+      x: -150,
+      scale: 0.9,
+      opacity: 0.5,
+      ease: "power2.inOut",
+    })
+    gsap.from(this.$refs.test2, {
+      scrollTrigger: {
+        trigger: this.$refs.test2,
+        start: 'top 90%',
+        end: '+=500',
+        // markers: true,
+        scrub: true,             // 滚动控制动画进度
+        // pin: true,               // 固定该区域
+      },
+      x: 150,
+      scale: 0.9,
+      opacity: 0.5,
+      ease: "power2.inOut",
+    })
+    // 公司介绍3
+    gsap.from(this.$refs.aboutLeft, {
+      scrollTrigger: {
+        trigger: this.$refs.aboutLeft,
+        start: 'top 90%',
+        end: '+=500',
+        // markers: true,
+        scrub: true,             // 滚动控制动画进度
+      },
+      ease: "power2.inOut",
+      x: -50,
+      opacity: 0.5,
+    })
+    gsap.from(this.$refs.aboutRight, {
+      scrollTrigger: {
+        trigger: this.$refs.aboutRight,
+        start: 'top 90%',
+        end: '+=500',
+        // markers: true,
+        scrub: true,             // 滚动控制动画进度
+      },
+      x: 50,
+      opacity: 0.5,
+      rotation: -90,
+      ease: "power2.inOut",
+    }, '<')
+
+    // 卡片进入动画
+    gsap.from('.card', {
+      scrollTrigger: {
+        trigger: '.features',
+        start: 'top 80%',
+        end: 'top 20%',
+        toggleActions: "play none none reverse",
+      },
+      y: 100,
+      opacity: 0,
+      duration: 0.8,
+      stagger: 0.2
+    })
+
+    // 底部内容动画
+    gsap.from('.about_item', {
+      scrollTrigger: {
+        trigger: '.about_list',
+        start: 'top 80%',
+        end: 'top 20%',
+        toggleActions: "play none none reverse",
+        markers: false,
+      },
+      y: 80,
+      opacity: 0,
+      duration: 0.8,
+      stagger: 0.2
+    })
+
+    // 最后部分标题动画
+    gsap.from('.temp_text_title', {
+      scrollTrigger: {
+        trigger: '.temp_text',
+        start: 'top 80%',
+        end: 'top 80%',
+        toggleActions: "play none none reverse",
+        // markers: true,
+      },
+      y: 50,
+      opacity: 0,
+      duration: 0.8
+    })
+
+    gsap.from('.temp_text_content', {
+      scrollTrigger: {
+        trigger: '.temp_text',
+        start: 'top 75%',
+        end: 'top 75%',
+        toggleActions: "play none none reverse",
+        // markers: true,
+      },
+      y: 50,
+      opacity: 0,
+      duration: 0.8,
+      delay: 0.2
+    })
+  },
+  beforeDestroy () {
+    // 清理当前页面的 ScrollTrigger
+    ScrollTrigger.getAll().forEach(trigger => trigger.kill());
   },
   data () {
     return {
@@ -245,6 +394,8 @@ export default {
 .newHome {
   height: 100%;
   width: 100%;
+  position: relative;
+  overflow-x: hidden;
 }
 
 .container {
@@ -300,7 +451,7 @@ export default {
   margin-bottom: 45px;
 }
 
-.index_img {}
+
 
 .framesicon {
   opacity: 0;
@@ -569,6 +720,15 @@ export default {
   display: flex;
   animation: scroll 15s linear infinite;
 }
+
+.logos-not {
+  display: flex;
+}
+
+.logos-not2 {
+  display: flex;
+}
+
 
 .animation-delay {
   animation-delay: 3.5s;
