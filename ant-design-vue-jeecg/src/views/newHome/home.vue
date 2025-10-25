@@ -4,7 +4,7 @@
     <div class="container_box">
       <div class="ai_box relative">
         <div class="absolute bgindex">
-          <img src="../../assets/newHome/img5.png" style="width: 100%;height: 100%;" alt="" />
+          <img src="../../assets/newHome/img5.png" style="width: 100%; height: 100%" alt="" />
         </div>
         <div>
           <div class="gap-10 flex justify-center con_title">
@@ -15,12 +15,12 @@
         <div class="home-tips">内容文字内容文字内容文字内容文字内容文字内容文字内容文字内容文字</div>
         <!-- banner -->
         <div class="index_img">
-          <div class="relative flex justify-center" style="gap: 44%;">
-            <img class=" framesicon" src="../../assets/newHome/img8.png" width="282" alt="" />
+          <div class="relative index_img_icon flex justify-center" style="gap: 44%">
+            <img class="framesicon" src="../../assets/newHome/img8.png" width="282" alt="" />
             <img class="framesicon" src="../../assets/newHome/img6.png" width="174" alt="" />
           </div>
           <div class="flex justify-center">
-            <img class="framesBanner" src="../../assets/newHome/img7.png" style="width: 1024px;height: 667px;" alt="" />
+            <img class="framesBanner" src="../../assets/newHome/img7.png" style="" alt="" />
           </div>
         </div>
         <!-- 公司介绍 -->
@@ -33,21 +33,21 @@
           <div class="cards">
             <div class="card flex flex-col justify-center items-center">
               <div class="icon">
-                <img src="../../assets/newHome/img2.png" style="width: 100%;height: 100%;" alt="" />
+                <img src="../../assets/newHome/img2.png" style="width: 100%; height: 100%" alt="" />
               </div>
               <div class="card_h3">标题标题标题</div>
               <div class="card_content">内容文字内容文字</div>
             </div>
             <div class="card flex flex-col justify-center items-center">
               <div class="icon">
-                <img src="../../assets/newHome/img2.png" style="width: 100%;height: 100%;" alt="" />
+                <img src="../../assets/newHome/img2.png" style="width: 100%; height: 100%" alt="" />
               </div>
               <div class="card_h3">标题标题标题</div>
               <div class="card_content">内容文字内容文字</div>
             </div>
             <div class="card flex flex-col justify-center items-center">
               <div class="icon">
-                <img src="../../assets/newHome/img2.png" style="width: 100%;height: 100%;" alt="" />
+                <img src="../../assets/newHome/img2.png" style="width: 100%; height: 100%" alt="" />
               </div>
               <div class="card_h3">标题标题标题</div>
               <div class="card_content">内容文字内容文字</div>
@@ -56,19 +56,19 @@
         </div>
       </section>
       <!-- 公司介绍2 -->
-      <section class="about" style="background: #fff;">
+      <section class="about" style="background: #fff">
         <div class="container about-inner" id="#about-inner1">
           <div ref="test" class="about-text" id="about-text1">
-            <div class="section-titlep" style="text-align: left;">引导标题文字展示</div>
+            <div class="section-titlep" style="text-align: left">引导标题文字展示</div>
             <h2 class="about-title">公司介绍/平台介绍</h2>
-            <p style="width: 80%;min-width: 450px;">
+            <p style="pstyle">
               内容文字内容文字内容文字内容文字内容文字。内容文字内容文字内容文字内容文字。
               内容文字内容文字内容文字内容文字内容文字。内容文字内容文字内容文字内容文字。
               内容文字内容文字内容文字内容文字内容文字。内容文字内容文字内容文字内容文字。
               内容文字内容文字内容文字内容文字内容文字。内容文字内容文字内容文字内容文字。
             </p>
           </div>
-          <div ref="test2" class="about-art flex flex-col" style="justify-content: space-around;height: 400px;">
+          <div ref="test2" class="about-art flex flex-col" style="justify-content: space-around; height: 400px">
             <div class="flex" v-for="item in 3" :key="item">
               <div class="flex justify-center items-center">
                 <div class="about-icon flex justify-center items-center">
@@ -76,12 +76,8 @@
                 </div>
               </div>
               <div class="details_item">
-                <div class="details_title">
-                  内容标题
-                </div>
-                <div class="details_text flex flex-items-end">
-                  内容内容内容内容内容内容内容内容内容内容内容
-                </div>
+                <div class="details_title">内容标题</div>
+                <div class="details_text flex flex-items-end">内容内容内容内容内容内容内容内容内容内容内容</div>
               </div>
             </div>
             <!-- <img src="../../assets/newHome/img1.png" alt="decoration" /> -->
@@ -89,30 +85,27 @@
         </div>
       </section>
       <!-- 公司介绍3 -->
-      <section class="about" style="margin-top:144px;margin-top: 122px;">
+      <section class="about" style="margin-top: 144px; margin-top: 122px">
         <div class="container about-inner">
           <div class="about-text" ref="aboutLeft">
             <h2 class="about-title">公司介绍/平台介绍</h2>
-            <p style="width: 80%;min-width: 450px;">
+            <p style="pstyle">
               内容文字内容文字内容文字内容文字内容文字。内容文字内容文字内容文字内容文字。
               内容文字内容文字内容文字内容文字内容文字。内容文字内容文字内容文字内容文字。
               内容文字内容文字内容文字内容文字内容文字。内容文字内容文字内容文字内容文字。
               内容文字内容文字内容文字内容文字内容文字。内容文字内容文字内容文字内容文字。
             </p>
-            <div class="getInfo cursor" @click="$router.push({ path: '/newHomes/liveQuotation' })">
-              获取实时报价
-            </div>
+            <div class="getInfo cursor" @click="$router.push({ path: '/newHomes/liveQuotation' })">获取实时报价</div>
           </div>
           <div class="about-art" ref="aboutRight">
-            <img src="../../assets/newHome/img1.png" alt="decoration" />
+            <img class="about-art2" src="../../assets/newHome/img1.png" alt="decoration" />
           </div>
         </div>
       </section>
       <!-- 轮播 -->
       <div class="home_loop">
-
         <section class="brand-logos">
-          <div class="logos-not" ref="logosNot" style="gap: 30px;">
+          <div class="logos-not" ref="logosNot" style="gap: 30px">
             <div class="logo">BRAND1</div>
             <div class="logo">BRAND2</div>
             <div class="logo">BRAND3</div>
@@ -122,7 +115,7 @@
             <div class="logo">BRAND1</div>
             <div class="logo">BRAND2</div>
           </div>
-          <div class="logos-not2" ref="logosNot" style="margin-top:71px; gap: 30px;display: flex;">
+          <div class="logos-not2" ref="logosNot" style="margin-top: 71px; gap: 30px; display: flex">
             <div class="logo">BRAND1</div>
             <div class="logo">BRAND2</div>
             <div class="logo">BRAND3</div>
@@ -165,7 +158,7 @@
             <!--  -->
             <div>
               <div class="about_item_icon"></div>
-              <div class="about_item_text" style="margin: 9px 0;">////////</div>
+              <div class="about_item_text" style="margin: 9px 0">////////</div>
               <div class="about_item_text">///</div>
             </div>
           </div>
@@ -175,7 +168,7 @@
       <div class="temp_text flex flex-col justify-center items-center">
         <div class="temp_text_title">模块标题文字展示</div>
         <div style="" class="temp_text_content">内容文字描述内容文字描述内容文字描述内容文字描述内容文字</div>
-        <div class="getInfo cursor" style="margin: 0;" @click="$router.push({ path: '/newHomes/liveQuotation' })">
+        <div class="getInfo cursor" style="margin: 0" @click="$router.push({ path: '/newHomes/liveQuotation' })">
           获取实时报价
         </div>
       </div>
@@ -193,18 +186,18 @@ import loopImg from '../../components/newHome/loopImg.vue'
 // optional style for arrows & dots
 // import 'vue-slick-carousel/dist/vue-slick-carousel.css'
 // import 'vue-slick-carousel/dist/vue-slick-carousel-theme.css'
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-gsap.registerPlugin(ScrollTrigger); // 注册插件 ✅
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+gsap.registerPlugin(ScrollTrigger) // 注册插件 ✅
 export default {
   components: {
-    loopImg
+    loopImg,
     // VueSlickCarousel
     // navBar,
     // NavTitle,
     // Footer
   },
-  mounted () {
+  mounted() {
     const totalWidth = document.querySelector('.logos-not').scrollWidth
     console.log('this.$refs.logosNot', this.$refs.logosNot)
     const xn = -(totalWidth / 1.5) - 120 - 90
@@ -222,7 +215,7 @@ export default {
       duration: 40,
       repeat: -1,
       delay: 1,
-      stagger: 1
+      stagger: 1,
     })
     // 首页
     const tl = gsap.timeline()
@@ -231,7 +224,7 @@ export default {
       opacity: 0,
       scale: 0.9,
       duration: 1,
-      ease: "bounce.out",
+      ease: 'bounce.out',
       // ease: "bounce.in",
     })
     gsap.from('.home-tips', {
@@ -247,12 +240,12 @@ export default {
         start: 'top 90%',
         end: '+=500',
         // markers: true,
-        scrub: true,             // 滚动控制动画进度
+        scrub: true, // 滚动控制动画进度
       },
       x: -150,
       scale: 0.9,
       opacity: 0.5,
-      ease: "power2.inOut",
+      ease: 'power2.inOut',
     })
     gsap.from(this.$refs.test2, {
       scrollTrigger: {
@@ -260,13 +253,13 @@ export default {
         start: 'top 90%',
         end: '+=500',
         // markers: true,
-        scrub: true,             // 滚动控制动画进度
+        scrub: true, // 滚动控制动画进度
         // pin: true,               // 固定该区域
       },
       x: 150,
       scale: 0.9,
       opacity: 0.5,
-      ease: "power2.inOut",
+      ease: 'power2.inOut',
     })
     // 公司介绍3
     gsap.from(this.$refs.aboutLeft, {
@@ -275,25 +268,29 @@ export default {
         start: 'top 90%',
         end: '+=500',
         // markers: true,
-        scrub: true,             // 滚动控制动画进度
+        scrub: true, // 滚动控制动画进度
       },
-      ease: "power2.inOut",
+      ease: 'power2.inOut',
       x: -50,
       opacity: 0.5,
     })
-    gsap.from(this.$refs.aboutRight, {
-      scrollTrigger: {
-        trigger: this.$refs.aboutRight,
-        start: 'top 90%',
-        end: '+=500',
-        // markers: true,
-        scrub: true,             // 滚动控制动画进度
+    gsap.from(
+      this.$refs.aboutRight,
+      {
+        scrollTrigger: {
+          trigger: this.$refs.aboutRight,
+          start: 'top 90%',
+          end: '+=500',
+          // markers: true,
+          scrub: true, // 滚动控制动画进度
+        },
+        x: 50,
+        opacity: 0.5,
+        rotation: -90,
+        ease: 'power2.inOut',
       },
-      x: 50,
-      opacity: 0.5,
-      rotation: -90,
-      ease: "power2.inOut",
-    }, '<')
+      '<'
+    )
 
     // 卡片进入动画
     gsap.from('.card', {
@@ -301,12 +298,12 @@ export default {
         trigger: '.features',
         start: 'top 80%',
         end: 'top 20%',
-        toggleActions: "play none none reverse",
+        toggleActions: 'play none none reverse',
       },
       y: 100,
       opacity: 0,
       duration: 0.8,
-      stagger: 0.2
+      stagger: 0.2,
     })
 
     // 底部内容动画
@@ -315,13 +312,13 @@ export default {
         trigger: '.about_list',
         start: 'top 80%',
         end: 'top 20%',
-        toggleActions: "play none none reverse",
+        toggleActions: 'play none none reverse',
         markers: false,
       },
       y: 80,
       opacity: 0,
       duration: 0.8,
-      stagger: 0.2
+      stagger: 0.2,
     })
 
     // 最后部分标题动画
@@ -330,12 +327,12 @@ export default {
         trigger: '.temp_text',
         start: 'top 80%',
         end: 'top 80%',
-        toggleActions: "play none none reverse",
+        toggleActions: 'play none none reverse',
         // markers: true,
       },
       y: 50,
       opacity: 0,
-      duration: 0.8
+      duration: 0.8,
     })
 
     gsap.from('.temp_text_content', {
@@ -343,20 +340,20 @@ export default {
         trigger: '.temp_text',
         start: 'top 75%',
         end: 'top 75%',
-        toggleActions: "play none none reverse",
+        toggleActions: 'play none none reverse',
         // markers: true,
       },
       y: 50,
       opacity: 0,
       duration: 0.8,
-      delay: 0.2
+      delay: 0.2,
     })
   },
-  beforeDestroy () {
+  beforeDestroy() {
     // 清理当前页面的 ScrollTrigger
-    ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+    ScrollTrigger.getAll().forEach((trigger) => trigger.kill())
   },
-  data () {
+  data() {
     return {
       settings: {
         arrows: false,
@@ -367,10 +364,10 @@ export default {
         autoplay: true,
         speed: 2000,
         autoplaySpeed: 2000,
-        cssEase: 'linear'
-      }
+        cssEase: 'linear',
+      },
     }
-  }
+  },
 }
 </script>
 
@@ -443,8 +440,6 @@ export default {
   margin-bottom: 45px;
 }
 
-
-
 .framesicon {
   opacity: 0;
   /* 初始透明度为 0 */
@@ -453,6 +448,8 @@ export default {
 }
 
 .framesBanner {
+  width: 1024px;
+  height: 667px;
   transform: translateY(54vh);
   /* 初始位置偏移 54% 的视窗高度 */
   opacity: 0;
@@ -560,10 +557,12 @@ export default {
 /* About */
 .about {
   padding: 48px 0;
-  background: linear-gradient(90.06deg,
-      rgba(230, 248, 241, 1) -0.15%,
-      rgba(220, 233, 247, 1) 59.67%,
-      rgba(238, 242, 251, 1) 99.55%);
+  background: linear-gradient(
+    90.06deg,
+    rgba(230, 248, 241, 1) -0.15%,
+    rgba(220, 233, 247, 1) 59.67%,
+    rgba(238, 242, 251, 1) 99.55%
+  );
   /* background: linear-gradient(90deg, rgba(230, 250, 245, 0.6), rgba(240, 245, 255, 0.6)); */
 }
 
@@ -587,7 +586,8 @@ export default {
 }
 
 .about-art {
-  width: 600px;
+  /* width: 600px; */
+
 }
 
 .about-art img {
@@ -604,7 +604,7 @@ export default {
   margin-right: 40px;
 }
 
-.about-icon>img {
+.about-icon > img {
   width: 42px;
   height: 42px;
 }
@@ -721,7 +721,6 @@ export default {
   display: flex;
 }
 
-
 .animation-delay {
   animation-delay: 3.5s;
   /* 延迟 2 秒开始动画 */
@@ -742,7 +741,10 @@ export default {
   color: #aaa;
   border-radius: 6px;
 }
-
+.pstyle {
+  width: 80%;
+  min-width: 450px;
+}
 @keyframes scroll {
   0% {
     transform: translateX(0);
@@ -750,6 +752,64 @@ export default {
 
   100% {
     transform: translateX(-50%);
+  }
+}
+@media screen and (max-width: 1080px) {
+  .con_title{
+    font-size: 10vw;
+  }
+  .home-tips {
+    font-size: 3vw;
+  }
+  .framesBanner {
+    width: 80vw;
+    height: auto;
+  }
+  .index_img_icon {
+    gap: 5% !important;
+  }
+  .section-title {
+    font-size: 5vw;
+  }
+  .cards {
+    flex-direction: column;
+  }
+  .card {
+    width: 100%;
+  }
+  .about-title{
+    text-align: center;
+    font-size: 8vw;
+
+  }
+  .about-inner {
+    flex-direction: column;
+  }
+  .about-art > div {
+    justify-content: flex-end;
+  }
+  .about-art{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+  }
+  .about-art2{
+    width: 80%!important;
+  }
+  .pstyle {
+    width: 80%;
+    min-width: auto;
+  }
+  .about_list{
+    flex-direction: column;
+    align-items: center;
+  }
+  .temp_text_title{
+    font-size: 10vw;
+  }
+  .temp_text_content{
+    width: auto;
   }
 }
 </style>

@@ -7,27 +7,25 @@
           成为行业中的领军企业
         </div>
         <div class="flex gap-10 footer-link">
-          <div class="cursor" @click="$router.push({path:'/newHomes/index'})">官网主页</div>
-          <div class="cursor" @click="$router.push({path:'/newHomes/supplier'})">供应商合作</div>
-          <div class="cursor" @click="$router.push({path:'/newHomes/myOrder/submitList'})">我的订单</div>
-          <div class="cursor" @click="$router.push({path:'/newHomes/PersonalCenter/index'})">用户中心</div>
+          <div class="cursor" @click="$router.push({ path: '/newHomes/index' })">官网主页</div>
+          <div class="cursor" @click="$router.push({ path: '/newHomes/supplier' })">供应商合作</div>
+          <div class="cursor" @click="$router.push({ path: '/newHomes/myOrder/submitList' })">我的订单</div>
+          <div class="cursor" @click="$router.push({ path: '/newHomes/PersonalCenter/index' })">用户中心</div>
         </div>
-        <div class="footer-link-tips">
-          法律声明 · 网站地图 · 流量统计 · 友情链接
-        </div>
+        <div class="footer-link-tips">法律声明 · 网站地图 · 流量统计 · 友情链接</div>
       </div>
       <div class="footer-right">
         <div class="footer-phone flex flex-justify-end">
           <div class="footer_phone_text">
-            <div style="margin-bottom: 3px;">联系电话</div>
+            <div style="margin-bottom: 3px">联系电话</div>
             <div>0755-85263900</div>
           </div>
           <div class="phone_icon">
-            <img style="width: 77px;height: 77px;" src="../../assets/newHome/phone.png" alt="" />
+            <img style="width: 77px; height: 77px" src="../../assets/newHome/phone.png" alt="" />
           </div>
         </div>
         <div class="qr-box flex">
-          <div class="qr_item flex flex-col justify-center items-center" style="margin-right: 46px;">
+          <div class="qr_item flex flex-col justify-center items-center" style="margin-right: 46px">
             <img width="140" height="140" src="../../assets/newHome/qr_wx.png" alt="" />
             <div class="qr_text">手机版网站</div>
           </div>
@@ -38,15 +36,13 @@
         </div>
       </div>
     </div>
-    <div class="copyright">
-      Copyright © 2025深圳市强瑞精密技术股份有限公司
-    </div>
+    <div class="copyright">Copyright © 2025深圳市强瑞精密技术股份有限公司</div>
   </footer>
 </template>
 
 <script>
 export default {
-  name: 'ztFooter'
+  name: 'ztFooter',
 }
 </script>
 
@@ -103,7 +99,7 @@ export default {
 .footer-inner {
   display: flex;
   gap: 20px;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   /* max-width: var(--container); */
   margin: 0 auto;
@@ -118,5 +114,37 @@ export default {
   padding: 7px;
   line-height: 20px;
   color: rgba(201, 201, 201, 1);
+}
+@media screen and (max-width: 1080px) {
+ 
+  .footer-inner {
+    display: flex;
+    flex-direction: column;
+  }
+  .footer-link-tips{
+    text-align: center;
+  }
+  .footer-link {
+    height: 32px;
+    line-height: 33px;
+    color: rgba(255, 255, 255, 1);
+    font-size: 18px;
+    gap: 1vw;
+    margin: 55px 0;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .footer-link > div {
+    width: 41%;
+    text-align: center;
+  }
+  .footer-text {
+    width: 100%;
+    height: 109px;
+    line-height: 47px;
+    color: rgba(255, 255, 255, 1);
+    font-size: 24px;
+    font-size: 5vw;
+  }
 }
 </style>

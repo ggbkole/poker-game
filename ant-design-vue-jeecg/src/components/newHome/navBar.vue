@@ -1,22 +1,47 @@
 <template>
-  <div class="navbar">
-    <div class="img_box flex flex-center">
-      <img src="../../assets/newHome/logo.png" style="height: 51.2px;" alt="" />
+  <div class="navbar relative">
+    <div class="img_box flex flex-center" @click="$router.push({path:'/newHomes/index'})">
+      <img src="../../assets/newHome/logo.png" style="height: 51.2px" alt="" />
     </div>
     <div class="right_box">
       <div class="nav_href">
-        <div :class="{
-          nav_btn: true,
-          active: current === index,
-          relative: true
-        }" v-for="(item, index) in list" :key="index" @click="changeTab(index)">
+        <div
+          :class="{
+            nav_btn: true,
+            active: current === index,
+            relative: true,
+          }"
+          v-for="(item, index) in list"
+          :key="index"
+          @click="changeTab(index)"
+        >
           <div class="nav_title">{{ item.title }}</div>
           <div v-if="current === index" class="nav_line absolute"></div>
         </div>
       </div>
-      <div class="getInfo cursor" @click="$router.push({ path: '/newHomes/liveQuotation' })">
-        获取实时报价
+      <div class="getInfo cursor" @click="$router.push({ path: '/newHomes/liveQuotation' })">获取实时报价</div>
+    </div>
+    <div class="cursor right_menu relative" @click="showMenu = !showMenu">
+      <a-icon style="font-size: 25px" type="menu-unfold" />
+    </div>
+    <div class="absolute right_menu_children" v-if="showMenu">
+      <div
+        :class="{
+          nav_btn: true,
+          active: current === index,
+          relative: true,
+        }"
+        v-for="(item, index) in list"
+        :key="index"
+        @click="changeTab(index)"
+      >
+        <div class="nav_title">{{ item.title }}</div>
+        <div v-if="current === index" class="nav_line absolute"></div>
       </div>
+      <div class="nav_btn nav_btn" @click="$router.push({ path: '/newHomes/liveQuotation' })">
+        <div class="nav_title">获取实时报价</div>
+      </div>
+      <!-- <div class="getInfo cursor" @click="$router.push({ path: '/newHomes/liveQuotation' })">获取实时报价</div> -->
     </div>
   </div>
 </template>
@@ -24,9 +49,10 @@
 <script>
 export default {
   name: 'navBar',
-  data () {
+  data() {
     return {
       current: 0,
+      showMenu:false,
       list: [
         { title: '官网主页', indexUrl: '/newHomes', urls: ['/newHomes/index'] },
         { title: '供应商合作', indexUrl: '/newHomes/supplier', urls: ['/newHomes/supplier'] },
@@ -37,7 +63,8 @@ export default {
             '/newHomes/myOrder/submitList',
             '/newHomes/myOrder/bjList',
             '/newHomes/myOrder/bj',
-            '/newHomes/myOrder/submit']
+            '/newHomes/myOrder/submit',
+          ],
         },
         {
           title: '用户中心',
@@ -46,15 +73,16 @@ export default {
             '/newHomes/PersonalCenter/index',
             '/newHomes/PersonalCenter/EditPwd',
             '/newHomes/PersonalCenter/addree',
-            '/newHomes/PersonalCenter/InvoiceInfo'
-          ]
-        }
-      ]
+            '/newHomes/PersonalCenter/InvoiceInfo',
+          ],
+        },
+      ],
     }
   },
   watch: {
     $route: {
       handler: function (to, from) {
+        this.showMenu = false
         let flag = false
         this.list.forEach((item, index) => {
           console.log('item.urls', item.urls)
@@ -67,19 +95,22 @@ export default {
           this.current = ''
         }
       },
-      immediate: true // 立即执行一次，这样在组件挂载时也能获取当前路由信息
-    }
+      immediate: true, // 立即执行一次，这样在组件挂载时也能获取当前路由信息
+    },
   },
   methods: {
-    changeTab (index) {
+    changeTab(index) {
       this.current = index
       this.$router.push({ path: this.list[index].indexUrl })
-    }
-  }
+    },
+  },
 }
 </script>
 
 <style scoped>
+.right_menu {
+  display: none;
+}
 .navbar {
   position: relative;
   z-index: 2;
@@ -89,6 +120,9 @@ export default {
   padding: 0 7%;
   box-shadow: 10px 10px 15px rgb(0 0 0 / 9%);
   height: 64px;
+}
+.nav_title{
+  user-select: none;
 }
 
 .img_box {
@@ -143,4 +177,33 @@ export default {
   text-align: center;
   font-family: PingFangSC-bold;
 }
+
+@media screen and (max-width: 1200px) {
+  .right_menu {
+    display: block;
+  }
+  .right_box {
+    display: none;
+  }
+  .right_menu_children {
+    top: 66px;
+    left: 0;
+    width: 100vw;
+    height: 182px;
+    background: #fff;
+    box-shadow: 4px 4px 4px rgba(0, 0, 0, 0.1);
+  }
+  .nav_btn {
+    margin-bottom: 5px;
+    font-size: 15px;
+  }
+  .nav_line {
+    bottom: -4px;
+  }
+}
+/* @media screen and (max-width: 1200px) {
+  .right_box{
+    display: none;
+  }
+} */
 </style>

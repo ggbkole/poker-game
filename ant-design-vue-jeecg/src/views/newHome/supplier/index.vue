@@ -6,9 +6,7 @@
           <div class="supplier_img">
             <!-- <img src="@/assets/newHome/logo.png" style="height: 51.2px;" alt="" /> -->
           </div>
-          <div class="supplier_title ">
-            强瑞AI智能报价
-          </div>
+          <div class="supplier_title">强瑞AI智能报价</div>
         </div>
         <!-- 图片 -->
         <div class="supplier_img_box relative">
@@ -37,21 +35,21 @@
 import SupplierForm from './SupplierForm.vue'
 export default {
   components: {
-    SupplierForm
+    SupplierForm,
   },
   data() {
     return {
       activeName: '1',
       isPassing2: false,
-      model: {}
+      model: {},
     }
   },
   methods: {
     callback() {},
     handleClick() {
       console.log(121212)
-    }
-  }
+    },
+  },
 }
 </script>
 
@@ -121,5 +119,17 @@ export default {
   width: 65px;
   height: 4px;
   background-color: rgba(0, 54, 255, 1);
+}
+
+@media screen and (max-width: 1200px) {
+  .supplier_title {
+    font-size: 10vw;
+  }
+  .supplier_content {
+    flex-direction: column;
+  }
+  .supplier_main {
+    margin-right: auto;
+  }
 }
 </style>
