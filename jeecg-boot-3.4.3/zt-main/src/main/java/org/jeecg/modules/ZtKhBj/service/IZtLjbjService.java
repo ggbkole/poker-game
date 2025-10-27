@@ -223,4 +223,11 @@ public interface IZtLjbjService extends IService<ZtLjbj> {
      * @return
      */
     ZtLjbj getInfoByYmt(String ymt);
+
+    /**
+     * 检查是否存在
+     * @param ymt
+     * @return
+     */
+    Boolean checkCzByYmt(String ymt);
 }

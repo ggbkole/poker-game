@@ -21,7 +21,6 @@ import org.jeecg.modules.order.entity.ZtGysLjbj;
 import org.jeecg.modules.order.entity.ZtOrder;
 import org.jeecg.modules.order.service.IZtGysLjbjService;
 import org.jeecg.modules.order.service.IZtOrderService;
-import org.jeecg.modules.order.vo.ZtOrderNum;
 import org.jeecg.modules.supplier.entity.ZtSupplier;
 import org.jeecg.modules.supplier.service.IZtSupplierService;
 import org.jeecg.modules.validation.AddAction;
@@ -31,7 +30,6 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 @Api(tags="订单表")

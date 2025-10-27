@@ -48,6 +48,7 @@ import org.jeecg.modules.config.TaskRecognize;
 import org.jeecg.modules.enums.SocketLinkTypeEnum;
 import org.jeecg.modules.excel.util.ZtExcelExportUtil;
 import org.jeecg.modules.message.websocket.WebSocketSendUtil;
+import org.jeecg.modules.thirdparty.util.QrXtHttp;
 import org.jeecg.modules.util.StrCommonUtil;
 import org.jeecg.modules.vlChat.util.BjZipUtil;
 import org.jeecg.modules.vlChat.vo.TuzhiData;
@@ -96,7 +97,7 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 	/**
 	 * 分页列表查询
 	 *
-	 * @param ztLjbj
+	 * @param queryZtLjbjVo
 	 * @param pageNo
 	 * @param pageSize
 	 * @param req
@@ -105,22 +106,30 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 	//@AutoLog(value = "零件报价附表-分页列表查询")
 	@ApiOperation(value="零件报价附表-分页列表查询", notes="零件报价附表-分页列表查询")
 	@GetMapping(value = "/list")
-	public Result<IPage<ZtLjbj>> queryPageList(ZtLjbj ztLjbj,
+	public Result<IPage<ZtLjbj>> queryPageList(QueryZtLjbjVo queryZtLjbjVo,
 								   @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
-
-		Integer jgTime = ztLjbj.getJgTime();
-		ztLjbj.setJgTime(null);
-		QueryWrapper<ZtLjbj> queryWrapper = QueryGenerator.initQueryWrapper(ztLjbj, req.getParameterMap());
-		if (jgTime!=null) {
-			if (jgTime!=0){
-				queryWrapper.lambda().ge(ZtLjbj::getJgTime, jgTime);
-			}else {
-				queryWrapper.lambda().eq(ZtLjbj::getJgTime, jgTime);
-			}
+		ZtLjbj  ljbj = new ZtLjbj();
+		BeanUtils.copyProperties(queryZtLjbjVo,ljbj);
+		QueryWrapper<ZtLjbj> queryWrapper = QueryGenerator.initQueryWrapper(ljbj, req.getParameterMap());
+		if (queryZtLjbjVo.getJgTimeMin()!=null){
+			Integer start = queryZtLjbjVo.getJgTimeMin();
+			queryWrapper.lambda().ge(ZtLjbj::getJgTime, start);
 		}
-
+		if ( queryZtLjbjVo.getJgTimeMax()!=null){
+			Integer end = queryZtLjbjVo.getJgTimeMax();
+			queryWrapper.lambda().le(ZtLjbj::getJgTime, end);
+		}
+		Boolean clBlank = queryZtLjbjVo.getClBlank();
+		if (clBlank!=null && clBlank){
+			queryWrapper.lambda().and(query-> query.eq(ZtLjbj::getCl,"").or().isNull(ZtLjbj::getCl).or().notInSql(ZtLjbj::getCl, "SELECT id FROM zt_clcb"));
+		}
+		String ids = queryZtLjbjVo.getIds();
+		if (StringUtils.isNotBlank(ids)){
+			List<String> idList = StrCommonUtil.split(ids);
+			queryWrapper.lambda().in(ZtLjbj::getId, idList);
+		}
 		Page<ZtLjbj> page = new Page<ZtLjbj>(pageNo, pageSize);
 		IPage<ZtLjbj> pageList = ztLjbjService.page(page, queryWrapper);
 		// 设置费用明细
@@ -131,47 +140,47 @@ public class ZtLjbjController extends JeecgController<ZtLjbj, IZtLjbjService> {
 	}
 
 
-	 /**
-	  * 更多查询
-	  * @param queryZtLjbjVo
-	  * @param req
-	  * @return
-	  */
-	 //@AutoLog(value = "零件报价附表-更多查询")
-	 @ApiOperation(value="零件报价附表-更多查询", notes="零件报价附表-更多查询")
-	 @PostMapping(value = "/moreQuery")
-	 @ZtAutoDict
-	 public Result<IPage<ZtLjbj>> moreQuery(@RequestBody QueryZtLjbjVo queryZtLjbjVo,HttpServletRequest req) {
-
-		 QueryWrapper<ZtLjbj> queryWrapper = new QueryWrapper<>();
-		 // 加工时长范围查询
-		 QueryZtLjbjVo.FwInteger jgTimeFw = queryZtLjbjVo.getJgTimeFw();
-		 if (jgTimeFw!=null && jgTimeFw.getStart()!=null &&  jgTimeFw.getEnd()!=null){
-			 Integer start = jgTimeFw.getStart();
-			 Integer end = jgTimeFw.getEnd();
-			 queryWrapper.lambda().ge(ZtLjbj::getJgTime, start).le(ZtLjbj::getJgTime, end);
-		 }
-		 //
-		 Boolean clBlank = queryZtLjbjVo.getClBlank();
-		 if (clBlank!=null && clBlank){
-			 queryWrapper.lambda().and(query-> query.eq(ZtLjbj::getCl,"").or().isNull(ZtLjbj::getCl).or().notInSql(ZtLjbj::getCl, "SELECT id FROM zt_clcb"));
-		 }
-		 String ids = queryZtLjbjVo.getIds();
-		 if (StringUtils.isNotBlank(ids)){
-			 List<String> idList = StrCommonUtil.split(ids);
-			 queryWrapper.lambda().in(ZtLjbj::getId, idList);
-		 }
-
-		 Integer pageNo = queryZtLjbjVo.getPageNo()==null ? 1 : queryZtLjbjVo.getPageNo() ;
-		 Integer pageSize = queryZtLjbjVo.getPageSize()==null ? 10 : queryZtLjbjVo.getPageSize();
-		 Page<ZtLjbj> page = new Page<ZtLjbj>(pageNo, pageSize);
-		 IPage<ZtLjbj> pageList = ztLjbjService.page(page, queryWrapper);
-		 // 设置费用明细
-		 ztLjbjService.setFymxList(pageList.getRecords());
-		 // 设置重新识别的状态
-		 ztLjbjService.setRecognizeState(pageList.getRecords());
-		 return Result.OK(pageList);
-	 }
+//	 /**
+//	  * 更多查询
+//	  * @param queryZtLjbjVo
+//	  * @param req
+//	  * @return
+//	  */
+//	 //@AutoLog(value = "零件报价附表-更多查询")
+//	 @ApiOperation(value="零件报价附表-更多查询", notes="零件报价附表-更多查询")
+//	 @GetMapping(value = "/moreQuery")
+//	 @ZtAutoDict
+//	 public Result<IPage<ZtLjbj>> moreQuery(@RequestBody QueryZtLjbjVo queryZtLjbjVo,HttpServletRequest req) {
+//
+//		 QueryWrapper<ZtLjbj> queryWrapper = new QueryWrapper<>();
+//		 // 加工时长范围查询
+//		 QueryZtLjbjVo.FwInteger jgTimeFw = queryZtLjbjVo.getJgTimeFw();
+//		 if (jgTimeFw!=null && jgTimeFw.getStart()!=null &&  jgTimeFw.getEnd()!=null){
+//			 Integer start = jgTimeFw.getStart();
+//			 Integer end = jgTimeFw.getEnd();
+//			 queryWrapper.lambda().ge(ZtLjbj::getJgTime, start).le(ZtLjbj::getJgTime, end);
+//		 }
+//		 //
+//		 Boolean clBlank = queryZtLjbjVo.getClBlank();
+//		 if (clBlank!=null && clBlank){
+//			 queryWrapper.lambda().and(query-> query.eq(ZtLjbj::getCl,"").or().isNull(ZtLjbj::getCl).or().notInSql(ZtLjbj::getCl, "SELECT id FROM zt_clcb"));
+//		 }
+//		 String ids = queryZtLjbjVo.getIds();
+//		 if (StringUtils.isNotBlank(ids)){
+//			 List<String> idList = StrCommonUtil.split(ids);
+//			 queryWrapper.lambda().in(ZtLjbj::getId, idList);
+//		 }
+//
+//		 Integer pageNo = queryZtLjbjVo.getPageNo()==null ? 1 : queryZtLjbjVo.getPageNo() ;
+//		 Integer pageSize = queryZtLjbjVo.getPageSize()==null ? 10 : queryZtLjbjVo.getPageSize();
+//		 Page<ZtLjbj> page = new Page<ZtLjbj>(pageNo, pageSize);
+//		 IPage<ZtLjbj> pageList = ztLjbjService.page(page, queryWrapper);
+//		 // 设置费用明细
+//		 ztLjbjService.setFymxList(pageList.getRecords());
+//		 // 设置重新识别的状态
+//		 ztLjbjService.setRecognizeState(pageList.getRecords());
+//		 return Result.OK(pageList);
+//	 }
 
 
 

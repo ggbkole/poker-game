@@ -1,4 +1,4 @@
-package org.jeecg.modules.order.vo;
+package org.jeecg.modules.thirdparty.entity;
 
 
 import com.baomidou.mybatisplus.annotation.TableField;

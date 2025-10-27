@@ -8,14 +8,12 @@ import org.jeecg.modules.order.entity.ZtOrderGoods;
 import org.jeecg.modules.order.entity.ZtOrder;
 import com.baomidou.mybatisplus.extension.service.IService;
 import org.jeecg.modules.order.vo.OrderSh;
-import org.jeecg.modules.order.vo.ZtOrderNum;
+import org.jeecg.modules.thirdparty.entity.ZtOrderNum;
 import org.jeecg.modules.order.vo.ZtOrderPage;
 
-import javax.validation.constraints.NotBlank;
 import java.io.Serializable;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 
 /**
  * @Description: 订单表

@@ -1,9 +1,8 @@
-package org.jeecg.modules.order.mapper;
+package org.jeecg.modules.thirdparty.mapper;
 
 import com.baomidou.dynamic.datasource.annotation.DS;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import lombok.Data;
-import org.jeecg.modules.order.vo.QrCodeView;
+import org.jeecg.modules.thirdparty.entity.QrCodeView;
 
 /**
  * 一码通 二维码对应的视图信息

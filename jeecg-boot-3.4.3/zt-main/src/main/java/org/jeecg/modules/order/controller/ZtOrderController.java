@@ -1,8 +1,6 @@
 package org.jeecg.modules.order.controller;
 
-import java.io.UnsupportedEncodingException;
 import java.io.IOException;
-import java.net.URLDecoder;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -15,7 +13,7 @@ import org.jeecg.common.aspect.annotation.ZtPermissionData;
 import org.jeecg.modules.enums.YnEnum;
 import org.jeecg.modules.order.Enums.OrderStateEnums;
 import org.jeecg.modules.order.vo.OrderSh;
-import org.jeecg.modules.order.vo.ZtOrderNum;
+import org.jeecg.modules.thirdparty.entity.ZtOrderNum;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
 import org.jeecgframework.poi.excel.entity.ExportParams;
@@ -41,7 +39,6 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
-import com.alibaba.fastjson.JSON;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.jeecg.common.aspect.annotation.AutoLog;

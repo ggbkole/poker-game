@@ -211,6 +211,60 @@ public class ShpFileUtil {
         return savefile;
     }
 
+    /**
+     * 将一系列文件 压缩到对应的directoryPath文件夹 并命名为 fileName
+     * @param list
+     * @param fileName
+     * @param directoryPath
+     * @return
+     * @throws IOException
+     */
+    public static File zipFiles(List<File> list,String fileName,String directoryPath) throws IOException {
+        // 1. 确定保存目录并创建目录
+        if (StringUtils.isBlank(directoryPath)) {
+            directoryPath = staticUploadPath;
+        } else {
+            directoryPath = staticUploadPath + File.separator + directoryPath;
+        }
+        File directory = new File(directoryPath);
+        if (!directory.exists()) {
+            if (!directory.mkdirs()) {
+                throw new IOException("目录创建失败: " + directoryPath);
+            }
+        }
+
+        // 2. 创建ZIP文件（使用时间戳作为文件名，避免重复）
+        String zipFileName = fileName + ".zip";
+        File zipFile = new File(directory, zipFileName);
+
+        // 3. 写入文件到ZIP
+        try (ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(zipFile))) {
+            for (File file : list) {
+                // 跳过目录和不存在的文件
+                if (!file.exists() || !file.isFile()) {
+                    continue;
+                }
+                // 创建ZIP条目（使用文件名作为条目名）
+                ZipEntry zipEntry = new ZipEntry(file.getName());
+                zos.putNextEntry(zipEntry);
+                // 写入文件内容
+                try (InputStream fis = new FileInputStream(file)) {
+                    byte[] buffer = new byte[1024 * 8];
+                    int len;
+                    while ((len = fis.read(buffer)) != -1) {
+                        zos.write(buffer, 0, len);
+                    }
+                }
+                zos.closeEntry(); // 关闭当前条目
+            }
+        }
+
+        // 4. 返回生成的ZIP文件
+        return zipFile;
+    }
+
+
+
 
     /**
      * 将GeoJSON转换为Shapefile

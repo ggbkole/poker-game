@@ -3,7 +3,6 @@ package org.jeecg.modules.external.service.Impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
-import org.jeecg.common.api.vo.Result;
 import org.jeecg.modules.ZtKhBj.Enums.FyTypeEnum;
 import org.jeecg.modules.ZtKhBj.entity.ZtFymx;
 import org.jeecg.modules.ZtKhBj.entity.ZtLjJgcc;
@@ -13,8 +12,8 @@ import org.jeecg.modules.external.service.ExternalService;
 import org.jeecg.modules.external.vo.LibjYmt;
 import org.jeecg.modules.external.vo.LibjYmtInfoVo;
 import org.jeecg.modules.external.vo.LjbjInfoVo;
-import org.jeecg.modules.order.mapper.ErpQrCodeViewMapper;
-import org.jeecg.modules.order.vo.QrCodeView;
+import org.jeecg.modules.thirdparty.mapper.ErpQrCodeViewMapper;
+import org.jeecg.modules.thirdparty.entity.QrCodeView;
 import org.jeecg.modules.util.StrCommonUtil;
 import org.jeecg.modules.vlChat.util.ChatVoFactoryUtil;
 import org.springframework.beans.BeanUtils;
@@ -103,10 +102,6 @@ public class ExternalServiceImpl implements ExternalService {
             item.setNum(qrCodeView.getNum());
             item.setTh(qrCodeView.getLjth());
         }else {
-            // 品名
-            item.setPm(ljbj.getPm());
-            // 番号
-            item.setFh(ljbj.getFh());
             // 数量
             item.setNum(ljbj.getNum());
         }

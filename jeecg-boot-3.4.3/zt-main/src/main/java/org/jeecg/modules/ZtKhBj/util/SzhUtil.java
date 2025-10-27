@@ -2,13 +2,10 @@ package org.jeecg.modules.ZtKhBj.util;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.apache.commons.lang.StringUtils;
-import org.jeecg.modules.order.mapper.ErpSzhInfoMapper;
-import org.jeecg.modules.order.vo.ErpSzhInfo;
+import org.jeecg.modules.thirdparty.mapper.ErpSzhInfoMapper;
+import org.jeecg.modules.thirdparty.entity.ErpSzhInfo;
 import org.jeecg.modules.util.ImageCropperUtil;
-import org.jeecg.modules.util.StrCommonUtil;
-import org.jeecg.modules.vlChat.util.ChatVoFactoryUtil;
 import org.jeecg.modules.vlChat.util.CodeExtractor;
-import org.jeecg.modules.vlChat.vo.IdCode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;

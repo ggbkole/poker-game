@@ -1,21 +1,17 @@
 package org.jeecg.modules.vlChat.util;
 
 import com.alibaba.fastjson.JSONObject;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
+import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.jeecg.common.exception.JeecgBootException;
 import org.jeecg.common.util.RestUtil;
 import org.jeecg.modules.ZtKhBj.util.MatUtil;
-import org.jeecg.modules.ZtKhBj.util.QRCodeReaderUtil;
 import org.jeecg.modules.ZtKhBj.util.SzhUtil;
 import org.jeecg.modules.ZtKhBj.util.TzQrCodeUtil;
 import org.jeecg.modules.ZtKhBj.vo.QrPurchaseOrder;
-import org.jeecg.modules.bjConfig.rgcb.vo.UgServerConfig;
-import org.jeecg.modules.order.mapper.ErpSzhInfoMapper;
-import org.jeecg.modules.order.vo.ErpSzhInfo;
 import org.jeecg.modules.util.ImageCropperUtil;
 import org.jeecg.modules.util.StrCommonUtil;
 import org.jeecg.modules.vlChat.annotation.ApiChat;
@@ -30,8 +26,6 @@ import java.io.*;
 import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.net.ConnectException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -236,15 +230,15 @@ public class ChatVoFactoryUtil {
                 tuZhi.setMat(material);
             }
             // 试制号
-            String purchaseNo = qrPurchaseOrder.getPurchaseNo();
+            String purchaseNo = qrPurchaseOrder.getFh();
             if (StringUtils.isNotBlank(purchaseNo)){
                 // 去掉 字符串存在的空格 和 纯数字会出现.0的情况
-                purchaseNo = purchaseNo.replaceAll("\\s+", "");
-                purchaseNo = purchaseNo.replaceAll("\\.0$","");
+//                purchaseNo = purchaseNo.replaceAll("\\s+", "");
+//                purchaseNo = purchaseNo.replaceAll("\\.0$","");
                 tuZhi.setIdCode(purchaseNo);
             }
             // 零件名称
-            String name = qrPurchaseOrder.getName();
+            String name = qrPurchaseOrder.getPm();
             if (StringUtils.isNotBlank(name)){
                 tuZhi.setTitle(name);
             }
@@ -263,16 +257,6 @@ public class ChatVoFactoryUtil {
             String ymt = qrPurchaseOrder.getYmt();
             if (StringUtils.isNotBlank(ymt)){
                 tuZhi.setYmt(ymt);
-            }
-
-            String fh = qrPurchaseOrder.getFh();
-            if (StringUtils.isNotBlank(fh)){
-                tuZhi.setFh(fh);
-            }
-
-            String pm = qrPurchaseOrder.getPm();
-            if (StringUtils.isNotBlank(pm)){
-                tuZhi.setPm(pm);
             }
 
         }
@@ -357,12 +341,12 @@ public class ChatVoFactoryUtil {
      */
     public static List<String> convertPdfToImages(String pdfPath,String outputDir) throws IOException {
         List<String> pathList = new ArrayList<>();
-        String imageFormat ="png";
-        int dpi =300;
-        //String fileName = pdfPath.substring(pdfPath.lastIndexOf("/"), pdfPath.lastIndexOf("."));
+        String imageFormat = "png";
+        int dpi = 300;
         String fileName = extractFileName(pdfPath);
-        // 加载PDF文档
-        try (PDDocument document = PDDocument.load(new File(pdfPath))) {
+
+        // 使用 Loader 类加载 PDF 文档
+        try (PDDocument document = Loader.loadPDF(new File(pdfPath))) {
             PDFRenderer renderer = new PDFRenderer(document);
 
             // 创建输出目录
@@ -375,7 +359,7 @@ public class ChatVoFactoryUtil {
                 // 渲染页面为图像
                 BufferedImage image = renderer.renderImageWithDPI(page, dpi);
                 // 生成输出路径
-                String outputPath = String.format("%s"+fileName+"_%d.%s",  outputDir,  page + 1, imageFormat);
+                String outputPath = String.format("%s"+fileName+"_%d.%s", outputDir, page + 1, imageFormat);
                 // 保存图片
                 ImageIO.write(image, imageFormat, new File(outputPath));
                 pathList.add(outputPath);

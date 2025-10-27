@@ -2,6 +2,7 @@ package org.jeecg.modules.ZtKhBj.service.impl;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.jeecg.modules.ZtKhBj.Enums.BJStateEnum;
 import org.jeecg.modules.ZtKhBj.entity.ZtKhBj;
@@ -11,6 +12,8 @@ import org.jeecg.modules.ZtKhBj.service.IZtFileUploadService;
 import org.jeecg.modules.ZtKhBj.service.IZtKhBjService;
 import org.jeecg.modules.ZtKhBj.service.IZtLjbjService;
 import org.jeecg.modules.ZtKhBj.util.ProcessData;
+import org.jeecg.modules.bjConfig.ZtKhxx.entity.ZtKhxx;
+import org.jeecg.modules.bjConfig.ZtKhxx.service.IZtKhxxService;
 import org.jeecg.modules.bjConfig.util.OrderNumberGenerator;
 import org.jeecg.modules.config.Enums.TaskEnum;
 import org.jeecg.modules.config.TaskData;
@@ -34,6 +37,7 @@ import java.util.stream.Collectors;
  * @Date:   2025-06-05
  * @Version: V1.0
  */
+@Slf4j
 @Service
 public class ZtKhBjServiceImpl extends ServiceImpl<ZtKhBjMapper, ZtKhBj> implements IZtKhBjService {
 
@@ -46,6 +50,9 @@ public class ZtKhBjServiceImpl extends ServiceImpl<ZtKhBjMapper, ZtKhBj> impleme
 
     @Autowired
     private ZtKhBjMapper ztKhBjMapper;
+
+    @Autowired
+    private IZtKhxxService ztKhxxService;
 
 
     @Value("${jeecg.path.upload}")
@@ -192,5 +199,26 @@ public class ZtKhBjServiceImpl extends ServiceImpl<ZtKhBjMapper, ZtKhBj> impleme
         idSet.addAll(ids);
         idSet.addAll(strings);
         return new ArrayList<>(idSet);
+    }
+
+    @Override
+    public ZtKhBj queryOrSave(String fh, String kh) {
+        QueryWrapper<ZtKhxx> wrapper = new QueryWrapper<>();
+        wrapper.lambda().eq(ZtKhxx::getName,kh);
+        ZtKhxx one = ztKhxxService.getOne(wrapper);
+        if (one==null){
+            log.info("未查询到对应的该【{}】客户信息",kh);
+            return null;
+        }
+        QueryWrapper<ZtKhBj> khBjQueryWrapper = new QueryWrapper<>();
+        khBjQueryWrapper.lambda().eq(ZtKhBj::getQrbm,fh);
+        ZtKhBj ztKhBj = ztKhBjMapper.selectOne(khBjQueryWrapper);
+        if (ztKhBj==null){
+            ztKhBj = new ZtKhBj();
+            ztKhBj.setKh(one.getId());
+            ztKhBj.setQrbm(fh);
+            ztKhBjMapper.insert(ztKhBj);
+        }
+        return ztKhBj;
     }
 }

@@ -53,11 +53,5 @@ public class TuZhi {
     // 二维码上的数据
     // 一码通
     private String ymt;
-    // 番号
-    private String fh;
-    // 品名
-    private String pm;
-
-
 
 }

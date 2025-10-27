@@ -1,9 +1,8 @@
-package org.jeecg.modules.order.vo;
+package org.jeecg.modules.thirdparty.entity;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.spire.ms.imagecodecs.ico.spi.IcoImageReaderSpi;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;

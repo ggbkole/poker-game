@@ -19,6 +19,6 @@ public class ResetResidueNumJob implements Job {
     @Override
     public void execute(JobExecutionContext jobExecutionContext) throws JobExecutionException {
         log.info("每天重置剩余图层请求数量的任务开始执行...");
-        ztUserLayerService.resetResidueNum();
+        //ztUserLayerService.resetResidueNum();
     }
 }

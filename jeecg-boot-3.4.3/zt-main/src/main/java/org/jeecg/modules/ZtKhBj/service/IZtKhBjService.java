@@ -59,4 +59,12 @@ public interface IZtKhBjService extends IService<ZtKhBj> {
      * @return
      */
     List<String> getErrorList();
+
+    /**
+     * 根据番号和 客户名称 查询对应的分组如果没有就创建后返回分组信息
+     * @param fh
+     * @param kh
+     * @return
+     */
+    ZtKhBj queryOrSave(String fh, String kh);
 }

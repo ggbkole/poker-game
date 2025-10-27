@@ -7,18 +7,19 @@ import org.jeecg.modules.ZtKhBj.entity.ZtLjbj;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.io.Serializable;
 import java.util.Date;
 
 /**
  * 更多复杂查询
  */
 @Data
-public class QueryZtLjbjVo {
-    // 加工时长范围查询
-    private FwInteger jgTimeFw;
+public class QueryZtLjbjVo extends ZtLjbj {
+    // 加工时长范围 最小
+    private Integer jgTimeMin;
+    // 加工时长范围 最大
+    private Integer jgTimeMax;
 
-    // 材料费用范围查询
-//    private FwDouble clfy;
     /**
      * 材料是否没匹配
      */
@@ -29,27 +30,4 @@ public class QueryZtLjbjVo {
      */
     private String ids;
 
-    private Integer pageNo;
-
-    private Integer pageSize;
-
-    @Data
-    public static class FwTime{
-        // 开始时间
-        @JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd")
-        @DateTimeFormat(pattern="yyyy-MM-dd")
-        private Date startTime;
-         // 结束时间
-         @JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd")
-         @DateTimeFormat(pattern="yyyy-MM-dd")
-        private Date endTime;
-    }
-
-    @Data
-    public static class FwInteger{
-        // 开始的范围
-        private Integer start;
-        // 结束的范围
-        private Integer end;
-    }
 }

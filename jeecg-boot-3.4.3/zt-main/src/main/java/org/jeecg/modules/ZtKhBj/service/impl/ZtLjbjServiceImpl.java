@@ -428,11 +428,8 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
     private void setLjBjData(ZtLjbj ljbj, TuzhiData tuzhiData) {
         StpData stpData = tuzhiData.getStpData();
         TuZhi tuZhi = tuzhiData.getTuZhi();
-        // 新增 设置一码通 番号 和 品名
-        log.info("HHHHHH:一码通{}，番号{},品名{}",tuZhi.getYmt(),tuZhi.getFh(),tuZhi.getPm());
+
         ljbj.setYmt(tuZhi.getYmt());
-        ljbj.setFh(tuZhi.getFh());
-        ljbj.setPm(tuZhi.getPm());
 
         // 实际的体积
         ljbj.setSjtj(stpData.getSjTj());
@@ -993,6 +990,22 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
         ZtLjbj item = list.get(0);
         this.setInfo(item);
         return item;
+    }
+
+    /**
+     * 检查是否存在
+     * @param ymt
+     * @return
+     */
+    @Override
+    public Boolean checkCzByYmt(String ymt) {
+        QueryWrapper<ZtLjbj> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().eq(ZtLjbj::getYmt,ymt);
+        List<ZtLjbj> list = this.list(queryWrapper);
+        if (list==null || list.isEmpty()){
+            return false;
+        }
+        return true;
     }
 
 
