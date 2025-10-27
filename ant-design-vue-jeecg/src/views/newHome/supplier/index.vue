@@ -10,7 +10,7 @@
         </div>
         <!-- 图片 -->
         <div class="supplier_img_box relative">
-          <img src="@/assets/newHome/index.png" alt="" />
+          <img src="@/assets/newHome/index.png" style="width: 100%;" alt="" />
           <!-- <div class="supplier_img_icon absolute"></div>
             <div class="supplier_img_icon2 absolute"></div>
             <div class="supplier_img_icon3 absolute"></div>
@@ -37,7 +37,7 @@ export default {
   components: {
     SupplierForm,
   },
-  data() {
+  data () {
     return {
       activeName: '1',
       isPassing2: false,
@@ -45,8 +45,8 @@ export default {
     }
   },
   methods: {
-    callback() {},
-    handleClick() {
+    callback () { },
+    handleClick () {
       console.log(121212)
     },
   },
@@ -58,7 +58,8 @@ export default {
   /* height: 200vh; */
   width: 100%;
   background-image: url(../../../assets/newHome/img5.png);
-  background-repeat: no-repeat; /* 禁止重复 */
+  background-repeat: no-repeat;
+  /* 禁止重复 */
   background-position: 2vw -25vh;
   background-size: 140% 140%;
 }
@@ -66,21 +67,25 @@ export default {
 .supplier_content {
   /* height: calc(100vh - 50px - 27px); */
 }
+
 .supplier_img {
   margin-top: 40px;
 }
+
 .supplier_title {
   margin-top: 28px;
   line-height: 66px;
   color: rgba(29, 33, 48, 1);
   font-size: 66px;
 }
+
 .supplier_left,
 .supplier_right {
   margin-top: 25px;
   flex: 1;
   /* width: 963px; */
 }
+
 .supplier_left {
   /* gap: 10vh; */
   justify-content: space-evenly !important;
@@ -100,6 +105,7 @@ export default {
   border-radius: 24px;
   background-color: rgba(255, 255, 255, 1);
 }
+
 .supplier_weclome {
   /* height: 35px;
   line-height: 29px;
@@ -113,6 +119,7 @@ export default {
   color: rgba(29, 33, 48, 1);
   font-size: 24px;
 }
+
 .supplier_line {
   margin-top: 7px;
   margin-bottom: 23px;
@@ -125,9 +132,11 @@ export default {
   .supplier_title {
     font-size: 10vw;
   }
+
   .supplier_content {
     flex-direction: column;
   }
+
   .supplier_main {
     margin-right: auto;
   }
