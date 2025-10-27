@@ -475,15 +475,6 @@ export default {
 .progress-bar {
   height: 100%;
 }
-.content {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 100%;
-  z-index: 2;
-  color: #fff;
-}
 
 /* 排序动画 */
 /* 排序过渡动画 */
