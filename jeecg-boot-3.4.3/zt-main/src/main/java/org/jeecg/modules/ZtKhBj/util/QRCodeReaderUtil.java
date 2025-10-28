@@ -20,7 +20,7 @@ import java.util.Base64;
 public class QRCodeReaderUtil {
 
     // 语言库位置
-    private static final String LANGUAGE_DATA_PATH = "D:\\Tesseract-OCR\\tessdata";
+    private static final String LANGUAGE_DATA_PATH = "D:\\Program Files\\Tesseract-OCR\\tessdata";
 
     /**
      * 解析文件中的二维码内容
