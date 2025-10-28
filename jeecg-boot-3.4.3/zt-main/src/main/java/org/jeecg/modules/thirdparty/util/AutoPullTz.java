@@ -84,11 +84,19 @@ public class AutoPullTz {
                 continue;
             }
             erpTzInfos = erpTzInfos.stream().filter(item-> {
+
+                // 如果是无法报价的类型的材料 直接过滤 包含【绒布，标签，泡棉，硅胶皮】或者组合材料，以及，包胶后的等标识
+                Boolean flag = this.ignoreCl(item.getCl());
+                if (flag){
+                    return false;
+                }
+
                 String pdfId = item.getPdfStorageId();
                 String stpId = item.getDocStorageId();
                 if (StringUtils.isNotBlank(pdfId) && StringUtils.isNotBlank(stpId)) {
                     return true;
                 }
+
                 return false;
             }).collect(Collectors.toList());
             erpTzInfos = new ArrayList<>(erpTzInfos.stream().collect(Collectors.toMap(ErpTzInfo::getYmt, item -> item, (existing, replacement) -> replacement)).values());
@@ -114,12 +122,6 @@ public class AutoPullTz {
                 if (bool){
                     continue;
                 }
-                // 如果是无法报价的类型的材料 直接过滤 包含【绒布，标签，泡棉，硅胶皮】或者组合材料，以及，包胶后的等标识
-                Boolean flag = this.ignoreCl(erpTzInfo.getCl());
-                if (flag){
-                    continue;
-                }
-
                 this.add(erpTzInfo,pid);
             }
         }
@@ -132,7 +134,16 @@ public class AutoPullTz {
      * @return
      */
     private Boolean ignoreCl(String cl) {
-        String[] hsClList = StringUtils.split("绒布，标签，泡棉，硅胶皮,棒",",");
+        // 如果材料是空 就直接忽略
+        if (StringUtils.isBlank(cl)){
+            return true;
+        }
+        // 如果包含 + 就认为是组合材料
+        if (cl.contains("+")){
+            return true;
+        }
+
+        String[] hsClList = StringUtils.split("虚拟原材料,绒布，标签，泡棉，硅胶皮,棒",",");
         if (StringUtils.isNotBlank(cl)){
             for (String hsCl : hsClList) {
                 if (cl.contains(hsCl)) {
@@ -194,6 +205,11 @@ public class AutoPullTz {
         fileList.add(pdfFile);
         fileList.add(stpFile);
         String name = pdfFile.getName();
+        // 找到最后一个点的位置（区分扩展名）
+        int lastDotIndex = name.lastIndexOf(".");
+        // 截取从开头到最后一个点之前的部分（无扩展名）
+        name = lastDotIndex > 0 ? name.substring(0, lastDotIndex) : name;
+
         try {
             return  ShpFileUtil.zipFiles(fileList, name, directoryPath);
         } catch (IOException e) {

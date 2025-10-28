@@ -14,6 +14,7 @@ import org.jeecg.modules.external.vo.LibjYmtInfoVo;
 import org.jeecg.modules.external.vo.LjbjInfoVo;
 import org.jeecg.modules.thirdparty.mapper.ErpQrCodeViewMapper;
 import org.jeecg.modules.thirdparty.entity.QrCodeView;
+import org.jeecg.modules.thirdparty.mapper.ErpTzInfoMapper;
 import org.jeecg.modules.util.StrCommonUtil;
 import org.jeecg.modules.vlChat.util.ChatVoFactoryUtil;
 import org.springframework.beans.BeanUtils;
@@ -39,8 +40,12 @@ public class ExternalServiceImpl implements ExternalService {
     /**
      * 一码通存储的视图数据
      */
-    @Autowired
-    private ErpQrCodeViewMapper erpQrCodeViewMapper;
+//    @Autowired
+//    private ErpQrCodeViewMapper erpQrCodeViewMapper;
+
+
+//    @Autowired
+//    private ErpTzInfoMapper erpTzInfoMapper;
 
 
     /**
@@ -76,14 +81,14 @@ public class ExternalServiceImpl implements ExternalService {
 
         LjbjInfoVo ljbjInfoVo = this.getLjbjInfoVo(ljbj);
 
-        QrCodeView qrCodeView = null;
-        try {
-            QueryWrapper<QrCodeView> queryWrapper = new QueryWrapper<>();
-            queryWrapper.lambda().eq(QrCodeView::getYmt, query.getYmt());
-            qrCodeView = erpQrCodeViewMapper.selectOne(queryWrapper);
-        }catch (Exception e){
-            log.info("查询erp系统错误：{}",e.getMessage());
-        }
+//        QrCodeView qrCodeView = null;
+//        try {
+//            QueryWrapper<QrCodeView> queryWrapper = new QueryWrapper<>();
+//            queryWrapper.lambda().eq(QrCodeView::getYmt, query.getYmt());
+//            qrCodeView = erpQrCodeViewMapper.selectOne(queryWrapper);
+//        }catch (Exception e){
+//            log.info("查询erp系统错误：{}",e.getMessage());
+//        }
 
         // 开始设置组装信息
         LibjYmtInfoVo item = new LibjYmtInfoVo();
@@ -92,19 +97,21 @@ public class ExternalServiceImpl implements ExternalService {
         item.setYmt(query.getYmt());
         // 状态
         item.setState(ljbj.getState());
-
-        if (qrCodeView != null) {
-            // 品名
-            item.setPm(qrCodeView.getMc());
-            // 番号
-            item.setFh(qrCodeView.getFh());
-            // 数量
-            item.setNum(qrCodeView.getNum());
-            item.setTh(qrCodeView.getLjth());
-        }else {
-            // 数量
-            item.setNum(ljbj.getNum());
-        }
+        item.setPm(ljbj.getTitle());
+        item.setFh(ljbj.getSzh());
+        item.setNum(ljbj.getNum());
+//        if (qrCodeView != null) {
+//            // 品名
+//            item.setPm(qrCodeView.getMc());
+//            // 番号
+//            item.setFh(qrCodeView.getFh());
+//            // 数量
+//            item.setNum(qrCodeView.getNum());
+//            item.setTh(qrCodeView.getLjth());
+//        }else {
+//            // 数量
+//            item.setNum(ljbj.getNum());
+//        }
 
         //  查询对应面的 加工时长 与金额
         List<LjbjInfoVo.LjJc> ljJcList = Optional.ofNullable(ljbjInfoVo.getLjJcList()).orElse(new ArrayList<>());

@@ -238,10 +238,13 @@ public class ChatVoFactoryUtil {
                 tuZhi.setIdCode(purchaseNo);
             }
             // 零件名称
-            String name = qrPurchaseOrder.getPm();
+            String name = qrPurchaseOrder.getName();
             if (StringUtils.isNotBlank(name)){
                 tuZhi.setTitle(name);
             }
+            // 品名
+            tuZhi.setPm(qrPurchaseOrder.getPm());
+
             // 设置图号
             String partDrawingNo = qrPurchaseOrder.getPartDrawingNo();
             if (StringUtils.isNotBlank(partDrawingNo)){

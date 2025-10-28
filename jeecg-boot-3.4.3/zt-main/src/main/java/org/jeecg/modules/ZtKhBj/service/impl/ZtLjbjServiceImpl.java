@@ -474,6 +474,7 @@ public class ZtLjbjServiceImpl extends ServiceImpl<ZtLjbjMapper, ZtLjbj> impleme
 
         // 设置零件名称 和试制号
         ljbj.setTitle(tuZhi.getTitle());
+        ljbj.setPm(tuZhi.getPm());
 
         // 检查试制号是否存在，如果不存在则 错误
         ljbj.setSzh(tuZhi.getIdCode());

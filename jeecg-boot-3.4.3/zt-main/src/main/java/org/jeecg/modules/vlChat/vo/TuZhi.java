@@ -27,6 +27,11 @@ public class TuZhi {
      */
     private String title;
 
+    /**
+     * 品名
+     */
+    private String pm;
+
 
     /**
      * 图号

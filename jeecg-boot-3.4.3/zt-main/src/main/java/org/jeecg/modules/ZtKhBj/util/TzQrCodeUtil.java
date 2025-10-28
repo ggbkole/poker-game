@@ -77,7 +77,13 @@ public class TzQrCodeUtil {
                 // 设置是一码通查询出来的数据
                 return qrPurchaseOrder;
             }
-            qrPurchaseOrder.setPm(qrCodeView.getName());
+            String pm = qrCodeView.getName();
+            if (StringUtils.isNotBlank(pm) && pm.contains("#")){
+                String[] split = pm.split("#");
+                String name = split[split.length-1];
+                qrPurchaseOrder.setName(name);
+            }
+            qrPurchaseOrder.setPm(pm);
             qrPurchaseOrder.setMaterial(qrCodeView.getCl());
             qrPurchaseOrder.setTotalNum(qrCodeView.getNum());
             qrPurchaseOrder.setFh(qrCodeView.getFh());
