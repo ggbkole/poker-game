@@ -6,9 +6,9 @@ import com.google.zxing.*;
 import com.google.zxing.client.j2se.BufferedImageLuminanceSource;
 import com.google.zxing.common.HybridBinarizer;
 import com.google.zxing.qrcode.QRCodeReader;
-import net.sourceforge.tess4j.ITesseract;
-import net.sourceforge.tess4j.Tesseract;
-import net.sourceforge.tess4j.TesseractException;
+//import net.sourceforge.tess4j.ITesseract;
+//import net.sourceforge.tess4j.Tesseract;
+//import net.sourceforge.tess4j.TesseractException;
 import org.apache.commons.lang.StringUtils;
 import org.jeecg.modules.ZtKhBj.vo.QrPurchaseOrder;
 
@@ -132,17 +132,18 @@ public class QRCodeReaderUtil {
      * @return
      */
     public static String getOrcByBase64(String base64) {
-        byte[] imageBytes = Base64.getDecoder().decode(base64);
-        Tesseract tesseract = new Tesseract();
-        tesseract.setDatapath(LANGUAGE_DATA_PATH);
-        tesseract.setLanguage("chi_sim+eng");
-        try (InputStream inputStream = new ByteArrayInputStream(imageBytes)) {
-            BufferedImage image = ImageIO.read(inputStream);
-            return tesseract.doOCR(image);
-        } catch (TesseractException | IOException e) {
-            e.printStackTrace();
-            return null;
-        }
+//        byte[] imageBytes = Base64.getDecoder().decode(base64);
+//        Tesseract tesseract = new Tesseract();
+//        tesseract.setDatapath(LANGUAGE_DATA_PATH);
+//        tesseract.setLanguage("chi_sim+eng");
+//        try (InputStream inputStream = new ByteArrayInputStream(imageBytes)) {
+//            BufferedImage image = ImageIO.read(inputStream);
+//            return tesseract.doOCR(image);
+//        } catch (TesseractException | IOException e) {
+//            e.printStackTrace();
+//            return null;
+//        }
+        return null;
     }
 
 

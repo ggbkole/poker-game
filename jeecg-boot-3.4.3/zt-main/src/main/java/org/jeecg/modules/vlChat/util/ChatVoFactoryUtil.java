@@ -42,8 +42,8 @@ import java.util.regex.Pattern;
 public class ChatVoFactoryUtil {
 
 
-    @Autowired
-    private SzhUtil szhUtil;
+//    @Autowired
+//    private SzhUtil szhUtil;
 
     @Autowired
     private MatUtil matUtil;
@@ -277,11 +277,11 @@ public class ChatVoFactoryUtil {
             NumImg numData = getTuData(url, base64, NumImg.class);
             tuZhi.setPcs(numData.gainTotal());
         }
-        if (StringUtils.isBlank(tuZhi.getIdCode())){
-            // 提取 试制号 所在区域的图片
-            String idCode = szhUtil.getSzh(imgPath);
-            tuZhi.setIdCode(idCode);
-        }
+//        if (StringUtils.isBlank(tuZhi.getIdCode())){
+//            // 提取 试制号 所在区域的图片
+//            String idCode = szhUtil.getSzh(imgPath);
+//            tuZhi.setIdCode(idCode);
+//        }
         return tuzhiData;
     }
 

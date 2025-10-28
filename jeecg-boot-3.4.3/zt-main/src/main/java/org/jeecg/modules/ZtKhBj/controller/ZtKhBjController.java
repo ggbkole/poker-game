@@ -64,8 +64,8 @@ public class ZtKhBjController extends JeecgController<ZtKhBj, IZtKhBjService> {
 	@Autowired
 	private IZtKhBjService ztKhBjService;
 
-	 @Autowired
-	 private SzhUtil szhUtil;
+//	 @Autowired
+//	 private SzhUtil szhUtil;
 
 	/**
 	 * 分页列表查询
@@ -163,10 +163,10 @@ public class ZtKhBjController extends JeecgController<ZtKhBj, IZtKhBjService> {
 	 //@RequiresPermissions("org.jeecg.modules:zt_kh_bj:add")
 	 @PostMapping(value = "/checkSzh")
 	 public Result<?> checkSzh(@RequestParam(name="str", required = true) String str){
-		 Boolean b = szhUtil.checkSzhs(str);
-		 if (!b){
-			 return Result.OK("试制号错误！");
-		 }
+//		 Boolean b = szhUtil.checkSzhs(str);
+//		 if (!b){
+//			 return Result.OK("试制号错误！");
+//		 }
 		 ZtKhBj ztKhBj = ztKhBjService.getSzh(str);
 		 if (ztKhBj!=null){
 			 return Result.error("错误试制号不能重复");
