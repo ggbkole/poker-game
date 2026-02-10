@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>德州扑克 - 游戏中</title>
+    <link rel="stylesheet" href="poker-styles.css">
+</head>
+<body>
+    <div class="game-container">
+        <!-- 顶部信息栏 -->
+        <div class="top-bar">
+            <div class="room-info">
+                <span id="roomIdDisplay">🏠 房间: ------</span>
+                <span id="playerCount">👥 0/6</span>
+            </div>
+            <div class="pot-info">
+                <span>💰 底池: <span id="potAmount">0</span></span>
+            </div>
+            <button class="btn-leave" onclick="leaveRoom()">🚪 离开房间</button>
+        </div>
+
+        <!-- 游戏桌面 -->
+        <div class="poker-table">
+            <!-- 公共牌区域 -->
+            <div class="community-cards" id="communityCards">
+                <div class="card-placeholder">🃏</div>
+                <div class="card-placeholder">🃏</div>
+                <div class="card-placeholder">🃏</div>
+                <div class="card-placeholder">🃏</div>
+                <div class="card-placeholder">🃏</div>
+            </div>
+
+            <!-- 底池显示 -->
+            <div class="pot-display">
+                <div class="pot-chips">💰</div>
+                <div class="pot-amount" id="potAmountCenter">0</div>
+            </div>
+
+            <!-- 玩家位置 (6个位置) -->
+            <div class="player-seat seat-0" id="seat0">
+                <div class="player-card">空位</div>
+            </div>
+            <div class="player-seat seat-1" id="seat1">
+                <div class="player-card">空位</div>
+            </div>
+            <div class="player-seat seat-2" id="seat2">
+                <div class="player-card">空位</div>
+            </div>
+            <div class="player-seat seat-3" id="seat3">
+                <div class="player-card">空位</div>
+            </div>
+            <div class="player-seat seat-4" id="seat4">
+                <div class="player-card">空位</div>
+            </div>
+            <div class="player-seat seat-5" id="seat5">
+                <div class="player-card">空位</div>
+            </div>
+        </div>
+
+        <!-- 底部操作区 -->
+        <div class="action-panel">
+            <!-- 手牌显示 -->
+            <div class="hand-cards" id="handCards">
+                <div class="card-back">🂠</div>
+                <div class="card-back">🂠</div>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="action-buttons" id="actionButtons" style="display: none;">
+                <button class="btn-action btn-fold" onclick="playerAction('fold')">
+                    弃牌
+                </button>
+                <button class="btn-action btn-call" onclick="playerAction('call')">
+                    跟注 <span id="callAmount">0</span>
+                </button>
+                <button class="btn-action btn-raise" onclick="showRaiseInput()">
+                    加注
+                </button>
+                <button class="btn-action btn-allin" onclick="playerAction('allin')">
+                    全下
+                </button>
+            </div>
+
+            <!-- 加注滑块 -->
+            <div class="raise-panel" id="raisePanel" style="display: none;">
+                <input type="range" id="raiseSlider" min="0" max="1000" step="10" value="100">
+                <div class="raise-amount">
+                    加注: <span id="raiseAmount">100</span>
+                </div>
+                <button class="btn-confirm" onclick="confirmRaise()">确认</button>
+                <button class="btn-cancel" onclick="hideRaiseInput()">取消</button>
+            </div>
+
+            <!-- 准备按钮 -->
+            <div class="ready-panel" id="readyPanel">
+                <button class="btn-ready" onclick="toggleReady()">
+                    准备
+                </button>
+                <div class="ready-status" id="readyStatus"></div>
+            </div>
+        </div>
+
+        <!-- 聊天区域 -->
+        <div class="chat-panel">
+            <div class="chat-messages" id="chatMessages"></div>
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" placeholder="输入消息..." maxlength="100">
+                <button onclick="sendMessage()">发送</button>
+            </div>
+        </div>
+
+        <!-- 游戏状态提示 -->
+        <div class="game-status" id="gameStatus">
+            等待玩家加入...
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+    <script src="poker-game-logic.js"></script>
+</body>
+</html>
